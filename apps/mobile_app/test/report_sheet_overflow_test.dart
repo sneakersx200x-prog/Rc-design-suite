@@ -80,15 +80,18 @@ void main() {
     expect(
       worst,
       lessThanOrEqualTo(0),
-      reason: 'words printed below the page box are on the text layer and not '
+      reason:
+          'words printed below the page box are on the text layer and not '
           'on the paper: the sheet is longer than the page it was given',
     );
     expect(
-      RegExp(r'/Type\s*/Page[^s]').allMatches(String.fromCharCodes(bytes)).length,
+      RegExp(r'/Type\s*/Page[^s]')
+          .allMatches(String.fromCharCodes(bytes))
+          .length,
       greaterThan(1),
-      reason: 'the BOQ is the member that overflows; if this is 1 the test '
+      reason:
+          'the BOQ is the member that overflows; if this is 1 the test '
           'proves nothing about overflow',
     );
-
   });
 }

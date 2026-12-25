@@ -50,8 +50,7 @@ BarSchedule _bigSchedule() => BarSchedule(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('eighty members take more than one sheet, and the last one prints',
-      () async {
+  test('eighty members take more than one sheet, and the last one prints', () async {
     final fonts = await ReportFonts.load();
     final doc = pw.Document();
     final report = SchedulePdfReport(
@@ -70,13 +69,16 @@ void main() {
 
     final pages = int.parse(
       RegExp(r'Pages:\s+(\d+)')
-          .firstMatch(Process.runSync('pdfinfo', [file.path]).stdout.toString())!
+          .firstMatch(
+            Process.runSync('pdfinfo', [file.path]).stdout.toString(),
+          )!
           .group(1)!,
     );
     expect(
       pages,
       greaterThan(1),
-      reason: 'eighty members do not fit one A4: if this is 1 the sheet is '
+      reason:
+          'eighty members do not fit one A4: if this is 1 the sheet is '
           'dropping rows off the foot of the page',
     );
 
@@ -94,8 +96,10 @@ void main() {
     for (var i = 0; i < sheets.length; i++) {
       // pdftotext ends every page with a form feed, so the last chunk is empty.
       if (sheets[i].trim().isEmpty) continue;
-      final marks =
-          RegExp(r'^B\d+\s', multiLine: true).allMatches(sheets[i]).length;
+      final marks = RegExp(
+        r'^B\d+\s',
+        multiLine: true,
+      ).allMatches(sheets[i]).length;
       final lds = RegExp(r'ld \(cl 4-2-5-1').allMatches(sheets[i]).length;
       // The column names travel with the table: a continuation page without
       // them asks the reader to carry Mark, Section, Bottom, Top and kg in his
@@ -108,7 +112,8 @@ void main() {
       expect(
         lds,
         marks,
-        reason: 'sheet ${i + 1} carries $marks marks and $lds ld lines: a '
+        reason:
+            'sheet ${i + 1} carries $marks marks and $lds ld lines: a '
             'member is split across the page break',
       );
     }

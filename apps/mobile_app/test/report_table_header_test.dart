@@ -107,13 +107,16 @@ void main() {
       final headers = [for (final p in slice) _hasHeader(p)];
       if (!headers.first) withoutHeader.add(title);
       // ignore: avoid_print
-      print('$title · $count sheet(s) · header on '
-          '${headers.where((h) => h).length}');
+      print(
+        '$title · $count sheet(s) · header on '
+        '${headers.where((h) => h).length}',
+      );
       if (count > 1) {
         expect(
           headers.every((h) => h == headers.first),
           isTrue,
-          reason: '$title spans $count sheets and its column header is not on '
+          reason:
+              '$title spans $count sheets and its column header is not on '
               'every one of them: $headers',
         );
       }

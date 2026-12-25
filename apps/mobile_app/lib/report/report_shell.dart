@@ -293,7 +293,7 @@ class ReportShell {
             metaStrip(f, lang, meta),
             if (tableHeader != null && ctx.pageNumber > 1) ...[
               pw.SizedBox(height: 6),
-              ...tableHeader!,
+              ...tableHeader,
             ],
           ],
         ),
