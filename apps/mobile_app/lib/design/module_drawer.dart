@@ -56,9 +56,8 @@ class _DrawerOverlayState extends State<DrawerOverlay> {
               onPick: _pick,
               onOpenModules: () {
                 setState(() => _open = false);
-                Navigator.of(context).push(
-                  appRoute<void>((_) => const ModulesPage()),
-                );
+                Navigator.of(context)
+                    .push(appRoute<void>((_) => const ModulesPage()));
               },
             ),
           ),

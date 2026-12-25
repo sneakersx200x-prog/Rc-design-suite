@@ -5,11 +5,14 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../app_route.dart';
 import '../app_state.dart';
 import '../l10n.dart';
 import 'app_bottom_bar.dart';
 import 'element_status.dart';
 import 'module_drawer.dart';
+import 'module_nav.dart';
+import 'modules_page.dart';
 import 'tokens.dart';
 
 class SheetScaffold extends StatelessWidget {

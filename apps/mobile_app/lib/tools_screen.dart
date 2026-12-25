@@ -125,16 +125,12 @@ List<_Group> _toolGroups() => [
   _Group(
     'Structural analysis',
     'The frame, solved and drawn, before anything is designed on it.',
-    [
-      _entryFrom('analysis'),
-    ],
+    [_entryFrom('analysis')],
   ),
   _Group(
     'Influence lines',
     'One load moving over a span, and the line it draws.',
-    [
-      _entryFrom('influence'),
-    ],
+    [_entryFrom('influence')],
   ),
 ];
 
@@ -152,17 +148,13 @@ ToolEntry _entryFrom(String id) {
     title: m.title,
     subtitle: m.blurb,
     glyph: glyphOf(m.id),
-    icon: id == 'analysis'
-        ? Icons.account_tree_outlined
-        : Icons.timeline,
+    icon: id == 'analysis' ? Icons.account_tree_outlined : Icons.timeline,
     accent: 'other',
     source: SourceRef.method(
       tr(id == 'analysis' ? 'stiffness solution' : 'unit-load theorem'),
     ),
     open: m.builder!,
-    links: [
-      for (final link in _linksOf(id)) link,
-    ],
+    links: [for (final link in _linksOf(id)) link],
   );
 }
 
