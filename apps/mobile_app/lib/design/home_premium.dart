@@ -34,6 +34,7 @@ import '../footing_screen.dart';
 import '../aggregate_screen.dart';
 import '../building_screen.dart';
 import '../combined_footing_screen.dart';
+import '../panelled_screen.dart';
 import '../ribbed_screen.dart';
 import '../geotech_screen.dart';
 import '../pile_cap_screen.dart';
@@ -369,6 +370,17 @@ class _HomePremiumState extends State<HomePremium> {
       onTap: () =>
           Navigator.of(context)
               .push(appRoute<void>((_) => const RibbedScreen())),
+    ),
+    // Panelled beams are beams, not a slab: the tile stays neutral like the
+    // other tools, and the subtitle names the clause it designs to.
+    _DesignPage(
+      key: const ValueKey('home-page-panelled'),
+      title: tr('Panelled beams'),
+      subtitle: tr('Grid, 6-2-4'),
+      icon: Icons.grid_4x4_outlined,
+      onTap: () =>
+          Navigator.of(context)
+              .push(appRoute<void>((_) => const PanelledScreen())),
     ),
   ];
 

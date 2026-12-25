@@ -129,6 +129,7 @@ void main() {
     );
   });
   _perimeterAndHangers();
+  _secondExample();
 }
 
 void _perimeterAndHangers() {
@@ -199,6 +200,62 @@ void _perimeterAndHangers() {
       expect(s.alpha + s.beta, closeTo(1.0, 1e-9));
       expect(s.alpha, closeTo(0.6747, 5e-4));
       expect(s.beta, closeTo(0.3253, 5e-4));
+    });
+  });
+}
+
+void _secondExample() {
+  group('the lecture second example 12.0 x 10.0, the whole chain', () {
+    // Slides 36 to 39 design this panel with Dr Shaker's table (p.178):
+    // r = 1.20 gives alpha 0.45 and beta 0.25, B1 takes 0.79 t/m' and
+    // M = 20.87 t.m on a 10.0 m span. The engine follows the Grashoff shares
+    // (slide 7), so its load and moment are not those numbers; what the test
+    // checks is that the chain is whole - shares, load, moment, flange, depth,
+    // steel, shear, stirrups - and that nothing is refused on a panel that the
+    // lecture designs by hand.
+    final shares = panelledShares(longSpanM: 12.0, shortSpanM: 10.0)!;
+    final b1 = panelledBeamFor(
+      wAverageKnm2: 13.87,
+      share: shares.alpha,
+      spacingM: 4.0,
+      spanM: 10.0,
+      otherSpacingM: 3.5,
+      slabThicknessMm: 100,
+      beamWidthMm: 250,
+      beamDepthMm: 700,
+      coverMm: 50,
+      barMm: 22,
+      fcu: 25,
+      fy: 360,
+    )!;
+
+    test('the shares are Grashoff and add to one', () {
+      expect(shares.alpha + shares.beta, closeTo(1.0, 1e-9));
+      expect(shares.spanRatio, closeTo(1.2, 1e-9));
+    });
+
+    test('the moment is the line load over L squared over eight', () {
+      expect(
+        b1.momentKNm,
+        closeTo(b1.lineLoadKNm * 10.0 * 10.0 / 8, 1e-6),
+      );
+    });
+
+    test('nothing is refused and every number is a number', () {
+      expect(b1.refusal, isNull);
+      expect(b1.flangeWidthMm, closeTo(1850, 1e-6));
+      expect(b1.effectiveDepthMm, greaterThan(0));
+      expect(b1.asMm2, greaterThan(0));
+      expect(b1.qU, greaterThan(0));
+      expect(b1.qU, lessThan(b1.qUmax));
+      expect(b1.stirrupSpacingMm.isFinite, isTrue);
+    });
+
+    test('the depth is computed for the bar the sheet names', () {
+      // Two layers of phi 22: 700 - 50 - 22 - 12.5 = 615.5 mm. A phi 25 would
+      // move it, which is why the diameter is part of the depth.
+      expect(b1.barMm, 22);
+      expect(b1.effectiveDepthMm, closeTo(615.5, 0.01));
     });
   });
 }

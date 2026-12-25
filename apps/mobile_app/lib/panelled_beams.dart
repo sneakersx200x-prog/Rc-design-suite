@@ -93,6 +93,7 @@ class PanelledBeamDesign {
     required this.designMomentKNm,
     required this.flangeWidthMm,
     required this.effectiveDepthMm,
+    required this.barMm,
     required this.asMm2,
     required this.bars,
     required this.layers,
@@ -127,6 +128,8 @@ class PanelledBeamDesign {
   /// The effective flange width of 6-3-1-8 Eq [6-27a] p.6-38, in mm.
   final double flangeWidthMm;
   final double effectiveDepthMm;
+  /// The diameter the bars are, which the depth above was computed for.
+  final double barMm;
   final double asMm2;
 
   /// The bars that carry [asMm2], in words for the sheet.
@@ -205,15 +208,30 @@ PanelledBeamDesign? panelledBeamFor({
   // many layers there are, and the second pass moves the centroid down when
   // there are two. A beam whose bars need two layers and whose d still assumes
   // one is designed on a depth it does not have.
-  var d = beamDepthMm - coverMm - barMm / 2;
+  //
+  // The bar's own diameter moves d as well, so it is chosen from the steel and
+  // fed back: a beam designed on phi 22 and built with phi 25 is designed on a
+  // depth 1.5 mm too deep. The loop settles in two passes; three is the guard.
+  var bar = barMm;
+  var d = beamDepthMm - coverMm - bar / 2;
   final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
   var as = flexureAs(designMoment, d, fcd, fyd, b: flange);
-  var layers = barLayersFor(as, widthMm: beamWidthMm, coverMm: coverMm, barMm: barMm);
-  if (layers > 1) {
-    d = beamDepthMm - coverMm - barMm - clearBetweenLayersMm / 2;
-    as = flexureAs(designMoment, d, fcd, fyd, b: flange);
-    layers = barLayersFor(as, widthMm: beamWidthMm, coverMm: coverMm, barMm: barMm);
+  var layers = barLayersFor(as, widthMm: beamWidthMm, coverMm: coverMm, barMm: bar);
+  for (var pass = 0; pass < 3; pass++) {
+    final chosen = barDiameterFor(as, widthMm: beamWidthMm, coverMm: coverMm);
+    final nextD = beamDepthMm -
+        coverMm -
+        (layers > 1 ? chosen + clearBetweenLayersMm / 2 : chosen / 2);
+    final nextAs = flexureAs(designMoment, nextD, fcd, fyd, b: flange);
+    final nextLayers =
+        barLayersFor(nextAs, widthMm: beamWidthMm, coverMm: coverMm, barMm: chosen);
+    final settled = chosen == bar && nextLayers == layers;
+    bar = chosen;
+    d = nextD;
+    as = nextAs;
+    layers = nextLayers;
+    if (settled) break;
   }
 
   final shear = lineLoad * spanM / 2;
@@ -254,6 +272,7 @@ PanelledBeamDesign? panelledBeamFor({
     designMomentKNm: designMoment,
     flangeWidthMm: flange,
     effectiveDepthMm: d,
+    barMm: bar,
     asMm2: as,
     bars: barsFor(as, widthMm: beamWidthMm, coverMm: coverMm),
     layers: layers,
@@ -334,6 +353,7 @@ class PerimeterBeamDesign {
     required this.asMm2,
     required this.asFromMomentMm2,
     required this.asMinMm2,
+    required this.asMinCodeMm2,
     required this.governedByMinimum,
     required this.bars,
     required this.basis,
@@ -352,10 +372,11 @@ class PerimeterBeamDesign {
   /// The larger of the moment's steel and the minimum below.
   final double asMm2;
   final double asFromMomentMm2;
-  /// 1.1 / fy * b * d, the lecture's minimum (slide 30). PRACTICE: the code's
-  /// own minimum for a beam is a clause of its own and this module has not
-  /// read it into the sheet.
+  /// 1.1 / fy * b * d, the lecture's minimum (slide 30). PRACTICE: the printed
+  /// minimum is the 0.1 percent of 4-2-1-2-4 p.4-5 below, which is lower.
   final double asMinMm2;
+  /// 0.001 b d, the printed minimum of 4-2-1-2-4 p.4-5.
+  final double asMinCodeMm2;
   final bool governedByMinimum;
   final String bars;
   final String basis;
@@ -410,8 +431,21 @@ PerimeterBeamDesign? perimeterBeamFor({
   if (d <= 0) return null;
   final asMoment =
       flexureAs(mDesign, d, 0.67 * fcu / 1.5, fy / 1.15, b: beamWidthMm);
-  final asMin = 1.1 / fy * beamWidthMm * d;
-  final as = asMoment.isFinite && asMoment > asMin ? asMoment : asMin;
+  // The printed minimum of 4-2-1-2-4 p.4-5: the ratio shall not fall below
+  // 0.1 percent in any case, so 0.001 b d.
+  final asMinCode = 0.001 * beamWidthMm * d;
+  // The lecture's own minimum (slide 30), higher and marked PRACTICE.
+  final asMinLecture = 1.1 / fy * beamWidthMm * d;
+  var as = asMoment.isFinite ? asMoment : 0.0;
+  var minGoverns = false;
+  if (asMinCode > as) {
+    as = asMinCode;
+    minGoverns = true;
+  }
+  if (asMinLecture > as) {
+    as = asMinLecture;
+    minGoverns = true;
+  }
   return PerimeterBeamDesign(
     selfWeightKNm: self,
     extraKNm: extraKNm,
@@ -421,8 +455,9 @@ PerimeterBeamDesign? perimeterBeamFor({
     designMomentKNm: mDesign,
     asMm2: as,
     asFromMomentMm2: asMoment,
-    asMinMm2: asMin,
-    governedByMinimum: !(asMoment.isFinite && asMoment > asMin),
+    asMinMm2: asMinLecture,
+    asMinCodeMm2: asMinCode,
+    governedByMinimum: minGoverns,
     bars: barsFor(as, widthMm: beamWidthMm, coverMm: coverMm),
     basis: 'PRACTICE | lecture 2 slides 20-21: w = 1.4 b t gammaC + '
         '(area/span) W_av, M = wL^2/11 at the edge and wL^2/9 inside. '
@@ -441,3 +476,25 @@ PerimeterBeamDesign? perimeterBeamFor({
       basis: 'PRACTICE | lecture 2 slide 19: hangers = (0.1 to 0.2) As of the '
           'crossing beam. Not printed in 6-2-4 p.6-16.',
     );
+
+/// The diameter the bars of [asMm2] would be, from the same list [barsFor]
+/// prints, so the depth is computed for the bar the sheet names.
+double barDiameterFor(
+  double asMm2, {
+  required double widthMm,
+  required double coverMm,
+  double linkMm = 8,
+}) {
+  if (asMm2.isNaN || asMm2.isInfinite || asMm2 <= 0 || widthMm <= 0) return 16;
+  const diameters = [16.0, 18.0, 20.0, 22.0, 25.0];
+  const clearBetween = 25.0;
+  for (final dia in diameters) {
+    final area = math.pi * dia * dia / 4;
+    final count = (asMm2 / area).ceil();
+    final usable = widthMm - 2 * coverMm - 2 * linkMm + clearBetween;
+    final perLayer = (usable / (dia + clearBetween)).floor();
+    if (perLayer < 1) continue;
+    if ((count / perLayer).ceil() <= 2) return dia;
+  }
+  return diameters.last;
+}

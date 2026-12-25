@@ -239,7 +239,8 @@ class _PanelledScreenState extends State<PanelledScreen> {
             value: entry.$2!.effectiveDepthMm.toStringAsFixed(1),
             unit: 'mm',
             source: 'Fig (4-3) p.4-3 with 4-2-1-1 item 1 p.4-1',
-            note: tr('to the level of As, so the centre of the layers'),
+            note: '${tr('to the level of As, so the centre of the layers')} · '
+                'phi ${entry.$2!.barMm.toStringAsFixed(0)}',
           ),
           SheetValue(
             label: tr('Steel As'),
@@ -365,8 +366,10 @@ class _PanelledScreenState extends State<PanelledScreen> {
                   label: tr('Steel As'),
                   value: beam.asMm2.toStringAsFixed(0),
                   unit: 'mm²',
-                  source: 'PRACTICE | lecture 2 slide 30: '
-                      'As,min = 1.1/fy b d',
+                  source: '4-2-1-2-4 p.4-5: the ratio is not less than 0.1% '
+                      '(= ${beam.asMinCodeMm2.toStringAsFixed(0)} mm2). '
+                      'PRACTICE | lecture 2 slide 30: 1.1/fy b d = '
+                      '${beam.asMinMm2.toStringAsFixed(0)} mm2.',
                   note: '${beam.bars} · '
                       '${beam.governedByMinimum ? "the minimum governs" : "the moment governs"}',
                 ),
