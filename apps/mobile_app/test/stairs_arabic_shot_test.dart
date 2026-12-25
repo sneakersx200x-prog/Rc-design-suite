@@ -97,5 +97,11 @@ void main() {
     await tester.tap(find.text(tr('DESIGN')).first);
     await tester.pumpAndSettle();
     await picture('design.png');
+
+    // The steel tab: the check names, their verdicts and the long notes, which
+    // is where a paragraph that wraps badly shows at 360 dp.
+    await tester.tap(find.text(tr('STEEL')).first);
+    await tester.pumpAndSettle();
+    await picture('steel.png');
   });
 }

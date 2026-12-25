@@ -983,7 +983,11 @@ class _StairsScreenState extends State<StairsScreen> {
                 'Cut',
                 m.lengthBreakdown == null
                     ? '${m.cutLengthMm.round()} mm'
-                    : '${m.cutLengthMm.round()} mm = ${m.lengthBreakdown}',
+                    // The breakdown is arithmetic - '2 x 9.4 + 2722 + 630' -
+                    // and inside an Arabic line it comes back out of order, so
+                    // the whole sum is one isolated Latin run.
+                    : '${m.cutLengthMm.round()} mm = '
+                          '${sym(m.lengthBreakdown!)}',
               ),
               _kv(
                 context,

@@ -25,6 +25,7 @@
 
 import 'dart:math' as math;
 
+import 'l10n.dart';
 import 'stair_engine.dart';
 import 'stair_detailing.dart';
 import 'stair_space.dart';
@@ -575,9 +576,10 @@ class StairDrawing {
       widthMm: run + landing,
       heightMm: stairDepth + 480,
       direction: 1,
-      note:
-          'The arrow runs with the rise: flight 1 up, across the half landing, '
-          'flight 2 up. S1 runs along the flight, S3 across it.',
+      note: tr(
+        'The arrow runs with the rise: flight 1 up, across the half landing, '
+        'flight 2 up. S1 runs along the flight, S3 across it.',
+      ),
     );
   }
 
@@ -1050,10 +1052,11 @@ class StairDrawing {
       // line: the height is measured from there, not from the nosing line.
       heightMm: riseEnd - soffitAt(0) + 620,
       direction: 1,
-      note:
-          'The flight rises to the right, the direction the plan arrow runs. '
-          'The main bar is flat in the bottom landing, bent up the slope and '
-          'flat again in the top landing: the crank.',
+      note: tr(
+        'The flight rises to the right, the direction the plan arrow runs. The '
+        'main bar is flat in the bottom landing, bent up the slope and flat '
+        'again in the top landing: the crank.',
+      ),
     );
   }
 
@@ -1241,10 +1244,11 @@ class StairDrawing {
       widthMm: depth + 900,
       heightMm: space.riseMm + 400,
       direction: 1,
-      note:
-          'Every flight carries the same number of risers the plan numbers: '
-          '${space.risersPerFlight.join(' then ')}, '
-          '${space.risersTotal} in all.',
+      note: trf(
+        'Every flight carries the same number of risers the plan numbers: '
+        '{0}, {1} in all.',
+        [space.risersPerFlight.join(' ثم '), '${space.risersTotal}'],
+      ),
     );
   }
 
@@ -1392,10 +1396,11 @@ class StairDrawing {
       widthMm: w + 700,
       heightMm: waist + rise + 420,
       direction: 0,
-      note:
-          'The bottom bars are S1, the distribution steel above them is S3, and '
-          'the steel over a support is S2 at the top face, because the moment '
-          'there is negative.',
+      note: tr(
+        'The bottom bars are S1, the distribution steel above them is S3, and '
+        'the steel over a support is S2 at the top face, because the moment '
+        'there is negative.',
+      ),
     );
   }
 
@@ -1488,10 +1493,11 @@ class StairDrawing {
       widthMm: w + 260,
       heightMm: th + rise * k + 160,
       direction: 0,
-      note:
-          'One step at 1:5. The section stays at 1:1 because the DXF is '
-          'measured from it; this detail exists so the waist and the cover can '
-          'be read without a scale that would make the model lie.',
+      note: tr(
+        'One step at 1:5. The section stays at 1:1 because the DXF is measured '
+        'from it; this detail exists so the waist and the cover can be read '
+        'without a scale that would make the model lie.',
+      ),
     );
   }
 

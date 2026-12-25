@@ -958,8 +958,12 @@ class SheetValue extends StatelessWidget {
                     color: missing ? context.palette.muted : tone,
                   ),
                 ),
-                SizedBox(
-                  width: 44,
+                // The unit column was a fixed 44 px, which is enough for 'mm'
+                // and not for 'mm2/درجة': the Arabic unit came out as 'mm2/…'.
+                // It is a minimum now, and the row is allowed to give it the
+                // room the unit needs.
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 44, maxWidth: 92),
                   child: Padding(
                     padding: const EdgeInsets.only(left: 6),
                     child: Text(

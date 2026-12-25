@@ -7,6 +7,13 @@ import 'app_state.dart';
 //
 // A missing key returns the English, which is visible in a render rather than
 // silently blank.
+//
+// **An engine file carries English; the Arabic lives here.** A sentence an
+// engine builds is written in English at the engine and translated at its print
+// site, or, when it carries numbers, built with trf() and keyed here. Arabic
+// typed into an engine file is Arabic the English screen cannot switch off and
+// the glossary cannot reach; a guard catches it after the fact, and this note is
+// so the next person knows before the guard does.
 
 /// The fy-correction line the layout screen prints beside the deflection table.
 /// cl 4-3-1-3-1 (ب) on printed p.4-65 divides the table's L/d values by Eq
@@ -1651,6 +1658,12 @@ const Map<String, String> _ar = {
   'Comfort 2R + T, low': 'الراحة 2R + T، منخفضة',
   'Going, maximum': 'النائمة، الأقصى',
   'Practice, upper bound on a going': 'ممارسة، حد أعلى للنائمة',
+  'The flight rises to the right, the direction the plan arrow runs. The main bar is flat in the bottom landing, bent up the slope and flat again in the top landing: the crank.': 'القلبة طالعة على اليمين، في اتجاه سهم المسقط. والسيخ الرئيسي أفقي في البسطة السفلية، وبيتكسر طالع على الميل، ويرجع أفقي في البسطة العلوية: الكسحة.',
+  'The bottom bars are S1, the distribution steel above them is S3, and the steel over a support is S2 at the top face, because the moment there is negative.': 'الأسياخ السفلية هي S1، وحديد التوزيع فوقها هو S3، والحديد فوق الارتكاز هو S2 في الوجه العلوي، لأن العزم هناك سالب.',
+  'The arrow runs with the rise: flight 1 up, across the half landing, flight 2 up. S1 runs along the flight, S3 across it.': 'السهم ماشي مع الطلوع: القلبة 1 طالعة، وبعدين البسطة الوسطى، والقلبة 2 طالعة. وS1 ماشي على طول القلبة، وS3 على عرضها.',
+  'Every flight carries the same number of risers the plan numbers: {0}, {1} in all.': 'كل قلبة شايلة نفس عدد القوائم اللي بيرقمها المسقط: {0}، و{1} في الإجمالي.',
+  'One step at 1:5. The section stays at 1:1 because the DXF is measured from it; this detail exists so the waist and the cover can be read without a scale that would make the model lie.': 'درجة واحدة بمقياس 1:5. والمقطع يفضل 1:1 لأن الـ DXF بيتقاس منه؛ والتفصيلة دي موجودة عشان السماكة والغطاء يتقروا من غير مقياس يخلي الموديل يكدب.',
+  'a {0} mm support with a 90 deg hook ({1} mm, {2} mm spare), the support growing {3} mm. The hook on the {4} mm support leaves it {5} mm short, and with no hook the support would have to be {6} mm.': 'ارتكاز {0} mm بخطاف 90 درجة ({1} mm، و{2} mm فاضي)، والارتكاز بيكبر {3} mm. والخطاف على ارتكاز {4} mm بيسيبه ناقص {5} mm، ومن غير خطاف الارتكاز لازم يكون {6} mm.',
   'span / 30 for a simply supported slab, 6-2-1-3-2': 'البحر / 30 لبلاطة بسيطة الارتكاز، 6-2-1-3-2',
   'span / 35, 6-2-1-3-2': 'البحر / 35، 6-2-1-3-2',
   'span / 40, 6-2-1-3-2': 'البحر / 40، 6-2-1-3-2',

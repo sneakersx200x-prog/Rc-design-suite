@@ -65,6 +65,10 @@ const _symbols = <String>{
   'Eq',
   // 'BC' is the building code's own abbreviation, and ECP is the other code's.
   'BC',
+  // As,dist is a subscripted symbol, not the word 'dist'.
+  'dist',
+  // DXF is a file format's own name, like PDF.
+  'DXF',
   // 'phi' is how the sheets write the bar diameter symbol in a sentence.
   'phi',
 };
@@ -162,7 +166,7 @@ void main() {
     'columns': 24,
     'footings': 10,
     'pile cap': 3,
-    'stairs': 13,
+    'stairs': 0,
   };
 
   final screens = <String, Widget>{

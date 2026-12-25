@@ -268,12 +268,12 @@
     "arabic": 2
   },
   "lib/stair_drawings.dart": {
-    "english": 15,
+    "english": 10,
     "arabic": 0
   },
   "lib/stair_guide.dart": {
-    "english": 1,
-    "arabic": 37
+    "english": 0,
+    "arabic": 38
   },
   "lib/stairs_guide.dart": {
     "english": 0,

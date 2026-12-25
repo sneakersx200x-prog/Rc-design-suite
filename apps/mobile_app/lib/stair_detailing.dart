@@ -1648,11 +1648,20 @@ class StairDetailer {
     final plain = (math.max(0, ldMm - bearing) / 10).ceil() * 10.0;
     final short = ldHookedMm - (bearing + support);
     final hookSpare = bearing + withHook - ldHookedMm;
-    return 'a ${withHook.round()} mm support with a 90 deg hook '
-        '(${(bearing + withHook).round()} mm, ${hookSpare.round()} mm spare), '
-        'the support growing ${(withHook - support).round()} mm. The hook on '
-        'the ${support.round()} mm support leaves it ${short.round()} mm short, '
-        'and with no hook the support would have to be ${plain.round()} mm.';
+    return trf(
+      'a {0} mm support with a 90 deg hook ({1} mm, {2} mm spare), the support '
+      'growing {3} mm. The hook on the {4} mm support leaves it {5} mm short, '
+      'and with no hook the support would have to be {6} mm.',
+      [
+        '${withHook.round()}',
+        '${(bearing + withHook).round()}',
+        '${hookSpare.round()}',
+        '${(withHook - support).round()}',
+        '${support.round()}',
+        '${short.round()}',
+        '${plain.round()}',
+      ],
+    );
   }
 
   static double _areaFor(double diaMm, double spacingMm) =>
