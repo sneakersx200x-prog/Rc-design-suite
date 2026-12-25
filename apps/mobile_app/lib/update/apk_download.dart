@@ -19,18 +19,22 @@ import 'apk_download_io.dart'
 /// [intoPath] is the folder the file goes in; null means the app's own cache
 /// folder, and a test passes its own so the real download path can be exercised
 /// without a phone.
+/// [bodyStall] is how long the stream may go silent before the connection is
+/// called dead. A test passes a short one; the app uses thirty seconds.
 Future<DownloadResult> downloadApk(
   String url, {
   required void Function(int received, int total) onProgress,
   String expectedSha256 = '',
   int expectedSize = 0,
   String? intoPath,
+  Duration bodyStall = const Duration(seconds: 30),
 }) => impl.downloadApk(
   url,
   onProgress: onProgress,
   expectedSha256: expectedSha256,
   expectedSize: expectedSize,
   intoPath: intoPath,
+  bodyStall: bodyStall,
 );
 
 /// The APK an earlier attempt downloaded, if it is still the published file.
