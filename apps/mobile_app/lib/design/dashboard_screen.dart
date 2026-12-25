@@ -409,13 +409,25 @@ class _Header extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 10),
+        // Two chips, the way his page carries them: what still asks a question
+        // and what came out numerically wrong. A third chip for the passes was
+        // a count nobody acts on, and it pushed the two that matter apart.
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
-            _Chip(word: 'PASS', count: pass, colour: MColors.pass),
-            _Chip(word: 'REVIEW', count: review, colour: MColors.review),
-            _Chip(word: 'FAIL', count: fail, colour: MColors.fail),
+            _Chip(
+              word: 'Review required ·',
+              count: review,
+              colour: MColors.review,
+              countFirst: false,
+            ),
+            _Chip(
+              word: fail == 1 ? 'numeric failure' : 'numeric failures',
+              count: fail,
+              colour: fail == 0 ? MColors.pass : MColors.fail,
+              countFirst: true,
+            ),
           ],
         ),
       ],
@@ -425,11 +437,20 @@ class _Header extends StatelessWidget {
 
 /// One status chip: a dot in the state's colour, the count, and the word.
 class _Chip extends StatelessWidget {
-  const _Chip({required this.word, required this.count, required this.colour});
+  const _Chip({
+    required this.word,
+    required this.count,
+    required this.colour,
+    this.countFirst = true,
+  });
 
   final String word;
   final int count;
   final Color colour;
+
+  /// "0 numeric failures" reads count first; "Review required · 4" reads the
+  /// words first. One chip cannot have both orders, so the caller says which.
+  final bool countFirst;
 
   @override
   Widget build(BuildContext context) {
@@ -451,7 +472,7 @@ class _Chip extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           Text(
-            '$count $word',
+            countFirst ? '$count $word' : '$word $count',
             style: TextStyle(
               fontFamily: 'Manrope',
               fontSize: 11.5,
