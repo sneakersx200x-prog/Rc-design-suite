@@ -530,12 +530,11 @@ class WallPdfReport {
       // face - on a 2000 wall at 125 the gap was 100 mm of steel the elevation
       // said was not there - so the closing bar is placed on the cover and the
       // bars between it keep the engine's spacing.
-      final coverMmDrawn = coverPt / scale;
-      final n = ((l - 2 * coverMmDrawn) / sBar).floor();
-      final xs = <double>[
-        for (var i = 0; i < n && i < 400; i++) coverMmDrawn + i * sBar,
-        l - coverMmDrawn,
-      ];
+      final xs = wallBarPositions(
+        lengthMm: l,
+        coverMm: coverPt / scale,
+        spacingMm: sBar,
+      );
       // A hairline for a bar: at 1:73 a 130 mm spacing is 1.7 mm of paper, and
       // the main-steel width would close the gaps into a red slab over the wall.
       canvas
@@ -635,6 +634,27 @@ class WallPdfReport {
   /// The state word of a check: the whole sentence when it FAILS, because then
   /// the numbers are the reason the row is being read, and one word when it does
   /// not, because nine three-line sentences do not fit on the sheet.
+  /// Where the vertical bars stand along the wall, in millimetres from the
+  /// left face.
+  ///
+  /// The call on the sheet says "@ 125", so 125 is the largest spacing the
+  /// drawing may show, never the average: the count is what fits at that
+  /// spacing, and the bars are then spread evenly between the two covers, so
+  /// the first bar is a cover off one face, the last a cover off the other, and
+  /// every gap is under the spacing the call prints.
+  static List<double> wallBarPositions({
+    required double lengthMm,
+    required double coverMm,
+    required double spacingMm,
+  }) {
+    final clear = lengthMm - 2 * coverMm;
+    if (clear <= 0 || spacingMm <= 0) return const [];
+    final bars = (clear / spacingMm).ceil() + 1;
+    if (bars < 2 || bars > 400) return const [];
+    final step = clear / (bars - 1);
+    return [for (var i = 0; i < bars; i++) coverMm + i * step];
+  }
+
   static String _state(String v) =>
       v.startsWith('FAIL') ? v : (v.startsWith('OK') ? 'OK' : 'REVIEW');
 
