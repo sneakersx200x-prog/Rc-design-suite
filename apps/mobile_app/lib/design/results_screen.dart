@@ -23,7 +23,6 @@ import '../materials/quantity_board.dart';
 import 'app_bottom_bar.dart';
 import 'dashboard_palette.dart';
 import 'results_board.dart';
-import 'sheet_scaffold.dart';
 import 'tokens.dart';
 
 /// One figure on a tile: the value, its unit, and the rate line under it.
@@ -1879,57 +1878,6 @@ Color _diaColour(double mm) => switch (mm.round()) {
   _ => DeckDark.pink,
 };
 
-/// The tile's small line under the figure, in Arabic, built from the same
-/// engine numbers the English line uses.
-/// What a tile's figure is made of, from the board's own split: the concrete
-/// between the footings and the rest, the steel by diameter, the cement and the
-/// sand by use, the brick between the two walls. A material with no split in
-/// the board draws no strip.
-List<(double, Color)> _strip(String key, QuantityBoard? board) {
-  if (board == null) return const [];
-  List<(double, Color)> share(Map<String, double> parts, List<Color> tones) {
-    final total = parts.values.fold<double>(0, (a, b) => a + (b > 0 ? b : 0));
-    if (total <= 0) return const [];
-    final out = <(double, Color)>[];
-    var i = 0;
-    for (final v in parts.values) {
-      if (v <= 0) continue;
-      out.add((v / total, tones[i % tones.length]));
-      i++;
-    }
-    return out;
-  }
-
-  const tones = [
-    DeckDark.blue,
-    DeckDark.teal,
-    DeckDark.violet,
-    DeckDark.amber,
-  ];
-  switch (key) {
-    case 'concrete':
-      final footing = board.tile('concrete')?.extra;
-      final total = board.concreteM3;
-      if (total == null || total <= 0 || footing == null) return const [];
-      final f = footing.isEmpty ? 0.0 : footing.first.$2;
-      if (f <= 0) return const [];
-      return [(f / total, DeckDark.blue), ((total - f) / total, DeckDark.teal)];
-    case 'steel':
-      final byDia = board.tile('steel')?.extra ?? const <(String, double)>[];
-      if (byDia.isEmpty) return const [];
-      return share({for (final e in byDia) e.$1: e.$2}, tones);
-    case 'cement':
-      return share(board.cementByUse, tones);
-    case 'sand':
-      return share(board.sandByUse, tones);
-    case 'brick':
-      final s = board.brickExternalShare;
-      if (s == null) return const [];
-      return [(s, DeckDark.rose), (1 - s, DeckDark.amber)];
-    default:
-      return const [];
-  }
-}
 
 /// The caption under a tile, from the board's own figures: the cement's
 /// tonnes, the sand that goes into the concrete, the sand-to-gravel ratio and

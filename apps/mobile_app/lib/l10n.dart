@@ -3623,6 +3623,8 @@ const Map<String, String> _ar = {
   'Tie beams are not counted: the app designs no tie beam yet, so the concrete of the tie beams is not in these figures.': 'كمرات الربط غير محسوبة: التطبيق لا يصمم كمرة ربط بعد، فخرسانة كمرات الربط ليست في هذه الأرقام.',
   "His own sheet's take-off on this same building is {0} m3 of concrete, or {1} m3 with its 3 % waste and its pile cap. That is his take-off, not this report's figure.": 'حصر شيتاته على نفس المبنى: {0} م³ خرسانة، أو {1} م³ مع نسبة الهالك 3٪ والكمرة العلوية. هذا حصره هو، وليس رقم هذا التقرير.',
   'Steel {0} t is the bill: the designed bars {1} t, the laps {2} t, the anchored ends {3} t, and the {4} % waste {5} t.': 'الحديد {0} طن هو الحساب: الأسياخ المصممة {1} طن، اللحام {2} طن، الأطراف المثبتة {3} طن، والهالك {4}٪ {5} طن.',
+  'Cement in mix': 'الأسمنت في الخلطة',
+  "the project's own minimum": 'الحد الأدنى بتاع المشروع نفسه',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

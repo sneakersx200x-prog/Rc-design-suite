@@ -174,7 +174,7 @@ ProjectCost projectCost() {
     // board and there is one figure per material on the page.
     quantities: quantitiesFromBoard(
       board,
-      steelTon: bill != null && bill.complete ? bill.computedKg / 1000 : null,
+      steelTon: bill.complete ? bill.computedKg / 1000 : null,
     ),
     board: board,
     steelBill: bill,
