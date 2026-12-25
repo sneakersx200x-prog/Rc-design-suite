@@ -211,16 +211,30 @@ class SettingsScreen extends StatelessWidget {
 }
 
 /// A line that appears only when notifications are switched off for this app.
-class _NotificationNotice extends StatelessWidget {
+///
+/// The question is asked once, when the line is first built, and the answer is
+/// kept. It used to be asked from `build`, so every rebuild of this screen - a
+/// language switch, a theme switch, a tap on any choice above it - opened a
+/// platform channel and started a three second timeout again, on the frame he
+/// was waiting for.
+class _NotificationNotice extends StatefulWidget {
   const _NotificationNotice({required this.t});
 
   final String Function(String, String) t;
 
   @override
+  State<_NotificationNotice> createState() => _NotificationNoticeState();
+}
+
+class _NotificationNoticeState extends State<_NotificationNotice> {
+  late final Future<bool> _enabled = notificationsEnabled();
+
+  @override
   Widget build(BuildContext context) {
     final p = Palette.of(Theme.of(context).brightness);
+    final t = widget.t;
     return FutureBuilder<bool>(
-      future: notificationsEnabled(),
+      future: _enabled,
       builder: (context, snapshot) {
         if (snapshot.data != false) return const SizedBox.shrink();
         return Padding(
