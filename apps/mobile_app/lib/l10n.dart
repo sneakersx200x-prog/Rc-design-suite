@@ -131,7 +131,6 @@ const Map<String, String> _ar = {
       'شاشة القواعد، جنب شطفة القاعدة المنفصلة',
   'Concrete and steel grades': 'رتبة الخرسانة والحديد',
   'Concrete mix screen': 'شاشة الخلطة',
-  'Open': 'افتح',
   'Concrete grade f_cu': 'رتبة الخرسانة f_cu',
   'Steel grade f_y': 'رتبة الحديد f_y',
   'Slab screen': 'شاشة البلاطة',
@@ -537,6 +536,9 @@ const Map<String, String> _ar = {
   'Slabs': 'البلاطات',
   'Model': 'المجسم',
   'The building in 3D': 'المجسم ثلاثي الأبعاد',
+  'Add project': 'ضيف مشروع',
+  'Open': 'افتح',
+  'Last edited {0}': 'آخر تعديل {0}',
   'Stairs': 'السلالم',
   'The building': 'المبنى',
   // The layout module is named after its own screen, 'Site layout' ->

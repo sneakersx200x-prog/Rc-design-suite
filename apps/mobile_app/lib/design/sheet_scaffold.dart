@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_route.dart';
 import '../app_state.dart';
 import '../l10n.dart';
+import 'app_bottom_bar.dart';
 import 'element_status.dart';
 import 'module_drawer.dart';
 import 'module_nav.dart';
@@ -119,6 +120,10 @@ class SheetScaffold extends StatelessWidget {
     return _SheetChrome(
       builder: (context, openMenu) => Scaffold(
       backgroundColor: context.palette.ground,
+      // The bar is on every screen: the drawer moves sideways, the bar moves
+      // between the four places the app is made of, and neither is the other's
+      // substitute.
+      bottomNavigationBar: const AppBottomBar(),
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(

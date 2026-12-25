@@ -22,7 +22,6 @@ import '../beams_screen.dart';
 import '../new_project_screen.dart';
 import '../ownership.dart';
 import '../project_store.dart';
-import '../projects_screen.dart';
 import '../bar_schedules_screen.dart';
 import '../inputs_screen.dart';
 import '../settings_screen.dart';
@@ -40,6 +39,8 @@ import '../pile_cap_screen.dart';
 import '../slab_screen.dart';
 import '../punching_screen.dart';
 import '../portal_frame_screen.dart';
+import 'app_bottom_bar.dart';
+import 'modules_page.dart';
 import 'module_glyphs.dart';
 import '../loads_screen.dart';
 import '../seismic_screen.dart';
@@ -394,7 +395,7 @@ class _HomePremiumState extends State<HomePremium> {
       // Not const: a const child is the same instance on every rebuild, so the
       // element is never rebuilt and the bar kept the language it was first
       // built in - English labels under Arabic tiles.
-      bottomNavigationBar: _Bar(),
+      bottomNavigationBar: const AppBottomBar(current: 'home'),
       body: Container(
         // The gradient is the app's face. It is the palette's own three
         // grounds, so on paper it is a pale blue page shading into white and on
@@ -431,6 +432,10 @@ class _HomePremiumState extends State<HomePremium> {
                   _ProjectCard(
                     projectName: projectName ?? AppState.instance.projectName,
                     verdict: verdict,
+                    modified: AppState.instance.project?.modified,
+                    onOpen: () => Navigator.of(context).push(
+                      appRoute<void>((_) => const ModulesPage()),
+                    ),
                     onCreate: () async {
                       final p = await Navigator.of(context).push<Project>(
                         appRoute<Project>((_) => const NewProjectScreen()),
@@ -438,29 +443,7 @@ class _HomePremiumState extends State<HomePremium> {
                       if (p != null) setState(() {});
                     },
                   ),
-                  const SizedBox(height: 12),
-                  _SettingsRow(),
                   const SizedBox(height: 20),
-                  // The design pages he can enter now. They are not part of his
-                  // eight-module grid, so the count on that grid stays his.
-                  // Two to a row, the width of half the page less the gap: three
-                  // and four to a row broke words in half ("Com bine d foo ting"),
-                  // and a card whose title cannot be read is not a card.
-                  LayoutBuilder(
-                    builder: (context, c) {
-                      const gap = 12.0;
-                      final w = (c.maxWidth - gap) / 2;
-                      return Wrap(
-                        spacing: gap,
-                        runSpacing: gap,
-                        children: [
-                          for (final page in _designPages(context))
-                            SizedBox(width: w, child: page),
-                        ],
-                      );
-                    },
-                  ),
-
                   const SizedBox(height: 26),
                   Row(
                     children: [
@@ -524,7 +507,30 @@ class _HomePremiumState extends State<HomePremium> {
                       );
                     },
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 26),
+                  // The design pages he can enter now. They are not part of his
+                  // eight-module grid, so the count on that grid stays his.
+                  // Two to a row, the width of half the page less the gap: three
+                  // and four to a row broke words in half ("Com bine d foo ting"),
+                  // and a card whose title cannot be read is not a card.
+                  LayoutBuilder(
+                    builder: (context, c) {
+                      const gap = 12.0;
+                      final w = (c.maxWidth - gap) / 2;
+                      return Wrap(
+                        spacing: gap,
+                        runSpacing: gap,
+                        children: [
+                          for (final page in _designPages(context))
+                            SizedBox(width: w, child: page),
+                        ],
+                      );
+                    },
+                  ),
+
+                  const SizedBox(height: 22),
+                  _SettingsRow(),
+                  const SizedBox(height: 14),
                   const _Legend(),
                   const SizedBox(height: 12),
                   const _NoticeStrip(),
@@ -837,10 +843,18 @@ class _RulePainter extends CustomPainter {
 }
 
 class _ProjectCard extends StatelessWidget {
-  const _ProjectCard({this.projectName, this.verdict, this.onCreate});
+  const _ProjectCard({
+    this.projectName,
+    this.verdict,
+    this.modified,
+    this.onCreate,
+    this.onOpen,
+  });
   final String? projectName;
   final String? verdict;
+  final DateTime? modified;
   final Future<void> Function()? onCreate;
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -890,6 +904,22 @@ class _ProjectCard extends StatelessWidget {
                   ),
                 ],
               ),
+              if (open && modified != null) ...[
+                const SizedBox(height: 5),
+                Text(
+                  trf('Last edited {0}', [
+                    '${modified!.year}-'
+                        '${modified!.month.toString().padLeft(2, '0')}-'
+                        '${modified!.day.toString().padLeft(2, '0')}',
+                  ]),
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 9.5,
+                    color: context.palette.mutedDeep,
+                  ),
+                ),
+              ],
               const SizedBox(height: 7),
               Text(
                 tr('Computed by the app, in the app'),
@@ -900,38 +930,79 @@ class _ProjectCard extends StatelessWidget {
                   color: context.palette.muted,
                 ),
               ),
-              if (!open && onCreate != null) ...[
-                const SizedBox(height: 10),
-                // No project, no numbers, and nothing to open: this is the way in.
-                GestureDetector(
-                  onTap: () => onCreate!(),
-                  // The one filled control on the page: brand ground, dark
-                  // text, 48 high, radius 12, no border and no shadow.
-                  child: Container(
-                    height: 48,
-                    alignment: Alignment.center,
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    decoration: BoxDecoration(
-                      color: context.palette.brand,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      tr('Create a project'),
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: ['NotoSansArabic'],
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: context.palette.ground,
+              // Starting a project is the first thing the page offers, beside
+              // the project it would start: it used to live behind the
+              // projects list in the bar, two taps and a screen away from the
+              // one thing this page is about.
+              if (onCreate != null) ...[
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    if (open && onOpen != null) ...[
+                      _HomeButton(
+                        key: const ValueKey('home-open-project'),
+                        label: tr('Open'),
+                        filled: true,
+                        onTap: onOpen!,
                       ),
+                      const SizedBox(width: 10),
+                    ],
+                    _HomeButton(
+                      key: const ValueKey('home-add-project'),
+                      label: tr('Add project'),
+                      filled: !open,
+                      onTap: () => onCreate!(),
                     ),
-                  ),
+                  ],
                 ),
               ],
             ],
           ),
         ),
       ],
+    );
+  }
+}
+
+/// One button on the home screen: filled for the thing to do first, outlined
+/// for the one beside it. Two ways in, one shape.
+class _HomeButton extends StatelessWidget {
+  const _HomeButton({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.filled = false,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 44,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        decoration: BoxDecoration(
+          color: filled ? p.brand : null,
+          borderRadius: BorderRadius.circular(12),
+          border: filled ? null : Border.all(color: p.hairline),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: filled ? p.ground : p.ink,
+          ),
+        ),
+      ),
     );
   }
 }
@@ -1287,103 +1358,6 @@ class _NoticeStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       const NoticeStrip(tone: NoticeTone.severe);
-}
-
-class _Bar extends StatelessWidget {
-  const _Bar();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: context.palette.groundTop,
-        border: Border(top: BorderSide(color: context.palette.hairline)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 60,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _BarItem(
-                icon: Icons.home_rounded,
-                label: tr('Home'),
-                active: true,
-              ),
-              _BarItem(
-                icon: Icons.folder_outlined,
-                label: tr('Projects'),
-                onTap: () =>
-                    Navigator.of(context)
-                        .push(appRoute<void>((_) => const ProjectsScreen())),
-              ),
-              // The tools section: every aid that helps work a number out.
-              // The item was inert until the section existed; a bar item with
-              // no screen behind it is a label, and this one has a screen now.
-              _BarItem(
-                icon: Icons.build_outlined,
-                label: tr('Tools'),
-                onTap: () =>
-                    Navigator.of(context)
-                        .push(appRoute<void>((_) => const ToolsScreen())),
-              ),
-              _BarItem(
-                icon: Icons.settings_outlined,
-                label: tr('Settings'),
-                onTap: () =>
-                    Navigator.of(context)
-                        .push(appRoute<void>((_) => const SettingsScreen())),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _BarItem extends StatelessWidget {
-  const _BarItem({
-    required this.icon,
-    required this.label,
-    this.active = false,
-    this.onTap,
-  });
-  final IconData icon;
-  final String label;
-  final bool active;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = active ? MColors.blue500 : const Color(0xFF7C8FA6);
-    // A bar item with no screen behind it is a label, not a button: it is
-    // inert and it does not swallow a tap that would otherwise do nothing.
-    final body = Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(icon, size: 19, color: color),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
-            fontSize: 9.5,
-            fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-            color: color,
-          ),
-        ),
-      ],
-    );
-    if (onTap == null) return body;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: body,
-    );
-  }
 }
 
 /// A page the app can already open. Two of them exist and they are the ones

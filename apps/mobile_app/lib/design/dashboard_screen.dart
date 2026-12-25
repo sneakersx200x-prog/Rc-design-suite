@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../l10n.dart';
 
 import '../plan_editor/plan_canvas.dart';
 import '../plan_editor/plan_doc.dart';
 import '../plan_editor/plan_geometry.dart';
 import '../plan_editor/plan_to_model.dart';
 import '../app_route.dart';
+import 'app_bottom_bar.dart';
 import 'module_drawer.dart';
-import 'module_nav.dart';
 import 'modules_page.dart';
 import 'material_tokens.dart';
 import 'tokens.dart';
@@ -310,14 +309,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ],
         ],
       ),
-      bottomNavigationBar: _BottomNav(
-        onModules: () {
-          setState(() => _panelOpen = false);
-          Navigator.of(context).push(
-            appRoute<void>((_) => const ModulesPage()),
-          );
-        },
-      ),
+      bottomNavigationBar: const AppBottomBar(current: 'home'),
     );
   }
 }
@@ -448,80 +440,6 @@ class _Chip extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// The five tabs the direction carries, 62 tall. Every tab opens a screen the
-/// app already has.
-///
-/// The first tab is the modules page, not the drawer: the drawer is the list
-/// for moving, the page is the one that says what each module is. The drawer
-/// keeps its own button in the top bar, so neither replaces the other.
-class _BottomNav extends StatelessWidget {
-  const _BottomNav({required this.onModules});
-
-  final VoidCallback onModules;
-
-  void _open(BuildContext context, String moduleId) {
-    for (final m in kNavCatalogue) {
-      if (m.id == moduleId && m.builder != null) {
-        Navigator.of(context).push(appRoute<void>(m.builder!));
-        return;
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    final items = <(IconData, String, VoidCallback?)>[
-      (Icons.apps, 'Modules', onModules),
-      (Icons.assignment_outlined, 'Inputs', () => _open(context, 'load-chain')),
-      (Icons.straighten, 'Design', () => _open(context, 'beams')),
-      (Icons.grid_on, 'Quantities', () => _open(context, 'schedules')),
-      (Icons.description_outlined, 'Reports', () => _open(context, 'reports')),
-    ];
-    return Container(
-      height: 62,
-      decoration: BoxDecoration(
-        color: p.card,
-        border: Border(top: BorderSide(color: p.hairline)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Row(
-          children: [
-            for (final (icon, word, tap) in items)
-              Expanded(
-                child: InkWell(
-                  onTap: tap ?? onModules,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        icon,
-                        size: 17,
-                        color: tap == null ? p.ink : p.muted,
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        tr(word),
-                        style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['NotoSansArabic'],
-                          fontSize: 9,
-                          fontWeight: FontWeight.w600,
-                          color: tap == null ? p.ink : p.muted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-          ],
-        ),
       ),
     );
   }
