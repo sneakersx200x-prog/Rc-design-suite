@@ -426,7 +426,7 @@ List<SeismicRow> seismicLimitRows({Translate t = tr}) => [
   SeismicRow(
     label: 'The vertical spectrum',
     value: '',
-    source: '8-5 · p.124 · 8-7-3-5-2 · p.145',
+    source: '8-5 · p.124',
     note:
         'The spectrum has its own table, T_C 0.15 s and a factor of 3.0 '
         'against the horizontal 0.25-0.6 and 2.5, and it is not computed '

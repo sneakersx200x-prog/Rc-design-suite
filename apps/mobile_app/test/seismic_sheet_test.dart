@@ -100,12 +100,17 @@ void main() {
         date: DateTime(2026, 12, 24),
         isDemo: false,
       );
-      expect(members.first.count, 2);
+      // The member's own sheet count: three since the limits moved to their
+      // own sheet instead of falling off the foot of the second one.
+      expect(members.first.count, 3);
 
       final fonts = await ReportFonts.load();
       final doc = pw.Document();
-      final pages = members.first.page!(fonts, doc, 1, 2);
-      expect(pages, hasLength(2));
+      final pages = members.first.page!(fonts, doc, 1, 3);
+      // Three sheets since 25 December: the limits had fallen off the foot of
+      // the second one and the sheet still promised them in its subtitle. The
+      // paper carries its assumptions and its gaps or it does not claim them.
+      expect(pages, hasLength(3));
       for (final p in pages) {
         doc.addPage(p);
       }

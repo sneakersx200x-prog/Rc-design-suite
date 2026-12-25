@@ -6,10 +6,13 @@
 // F_b = 257.47 and drops the nine gates that could have stopped it is the
 // defect the seismic page was written to avoid.
 //
-// Two sheets, not one: the chain with the storeys is one, the checks, the
-// assumptions and what the sheet does not do is the other. A single sheet lost
-// the last section off the foot of the page, and a section that is silently
-// missing reads exactly like a section that had nothing to say.
+// Three sheets, not one: the chain with its inputs is the first, the storeys
+// and the checks the second, and the assumptions with what the sheet does not
+// do the third. Each time the paper was given one sheet fewer than it needed,
+// the last section fell off the foot of the page and nothing said so: a section
+// that is silently missing reads exactly like a section that had nothing to
+// say. The subtitle of the second sheet still promised «limits» while the
+// limits had gone, which is how this was found.
 
 import 'package:pdf/widgets.dart' as pw;
 
@@ -32,7 +35,7 @@ class SeismicPdfReport {
   });
 
   /// How many sheets this report prints.
-  static const int sheetCount = 2;
+  static const int sheetCount = 3;
 
   final String lang;
   final String projectName;
@@ -152,7 +155,7 @@ class SeismicPdfReport {
     ReportFonts f,
     pw.Document doc, {
     int firstSheet = 1,
-    int sheetCount = 2,
+    int sheetCount = 3,
   }) {
     final v = report.values;
     // The sheet prints the R the engine used, which is 4.25 while the
@@ -225,7 +228,7 @@ class SeismicPdfReport {
         sheetCount: sheetCount,
         f: f,
         lang: lang,
-        member: 'Seismic (storeys, checks and limits)',
+        member: 'Seismic (storeys and checks)',
         subtitle: 'ECP 201-2012 · chapter 8 · the storey forces, the checks, and what is not carried',
         projectName: projectName,
         revision: revision,
@@ -259,14 +262,35 @@ class SeismicPdfReport {
                 rowOf(r),
             ]),
           ],
+        ],
+      ),
+      ReportShell.page(
+        sheetNumber: firstSheet + 2,
+        sheetCount: sheetCount,
+        f: f,
+        lang: lang,
+        member: 'Seismic (assumptions and limits)',
+        subtitle: 'ECP 201-2012 · chapter 8 · what the numbers assume and what is not carried',
+        projectName: projectName,
+        revision: revision,
+        date: date,
+        isDemo: isDemo,
+        documentTitle: 'Seismic',
+        showDrawing: false,
+        drawing: (height) => pw.SizedBox(),
+        meta: _meta(),
+        note:
+            'Every assumption the calculation made, said out loud, and every '
+            'part of the chapter this sheet does not carry - each with the '
+            'clause and page it would have come from.',
+        flow: [
           if (report.notes.isNotEmpty) ...[
-            pw.SizedBox(height: 8),
             ReportShell.section(f, lang, 'ASSUMPTIONS ON THE RECORD', [
               for (final n in report.notes)
                 ReportShell.row(f, lang, 'Note', paper(n), '', '', 'REVIEW'),
             ]),
+            pw.SizedBox(height: 8),
           ],
-          pw.SizedBox(height: 8),
           ReportShell.section(f, lang, 'WHAT THIS SHEET DOES NOT DO', [
             for (final r in limits) rowOf(r),
             // The language, said out loud on the paper: this sheet prints its

@@ -256,7 +256,12 @@ const Map<String, String> docAr = {
   'Every line names the clause and the page it came from in ECP {} ({}) chapter {}. A missing input is printed where the number would have been, with the clause that asks for it, and nothing under it was filled in with a plausible number.': 'كل سطر بيسمّي البند والصفحة اللي جاء منها في الكود المصري {} ({}) الباب {}. وأي مدخل ناقص بيتطبع في مكان الرقم مع البند اللي بيطلبه، ومفيش حاجة تحتيه اتملت برقم معقول.',
   'THE CHAIN': 'السلسلة',
   'THE INPUTS': 'المدخلات',
-  'Seismic (storeys, checks and limits)': 'الزلازل (الأدوار والفحوص والحدود)',
+  'Seismic (storeys and checks)': 'الزلازل (الأدوار والفحوص)',
+  'Seismic (assumptions and limits)': 'الزلازل (الافتراضات والحدود)',
+  'ECP {}{} · chapter {} · what the numbers assume and what is not carried':
+      'الكود المصري {}{} · الباب {} · اللي الأرقام بتفترضه واللي مش متحمَّل',
+  'Every assumption the calculation made, said out loud, and every part of the chapter this sheet does not carry - each with the clause and page it would have come from.':
+      'كل افتراض عمله الحساب بيتقال صريح، وكل جزء من الباب الشيت ده مابيشيلهوش - كل واحد ببنده وصفحته اللي كان هيجي منها.',
   'ECP {}{} · chapter {} · the storey forces, the checks, and what is not carried':
       'الكود المصري {}{} · الباب {} · قوى الأدوار والفحوص واللي مش متحمَّل',
   'Storey forces top down, one line per storey; each check carries the limit the chapter states, and every gap is named.': 'قوى الأدوار من فوق لتحت، سطر لكل دور؛ وكل فحص معاه الحد اللي الباب بيقوله، وكل نقص مسمّى.',
