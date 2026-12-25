@@ -2035,6 +2035,7 @@ const Map<String, String> _ar = {
   'INVALID INPUT': 'مدخلات ناقصة',
   'INPUT BLOCKED': 'مدخلات ناقصة',
   'PARTIAL': 'جزئي',
+  'Not started': 'لم يبدأ',
   'NO ELEMENTS': 'مفيش عناصر',
   'CURRENT': 'الحالي',
   'not entered: {0}. The panels are not designed until they are.':

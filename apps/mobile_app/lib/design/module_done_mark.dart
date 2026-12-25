@@ -1,17 +1,8 @@
-// The completion mark on a module's card: a filled green dot when the module is
-// finished, a hollow ring when it is not.
-//
-// It replaced a dot in the engine's own colour, which said nothing a reader
-// could act on: two cards carried a dot and the rest did not, and the dot's
-// colour changed with the engine rather than with the work. One mark, one
-// meaning, read from the catalogue: a module is complete when it has a screen
-// behind it, and the default is incomplete until that is proven.
-//
-// The shape carries the meaning as well as the colour - filled against hollow -
-// because a reader who does not separate green from grey still sees a ring and
-// a disc.
+// The module state is separate from the colour that identifies its module.
+// Complete is green, partial is an amber ring, and not started is red.
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n.dart';
 import 'module_state.dart';
 import 'tokens.dart';
 
@@ -37,35 +28,23 @@ class ModuleDoneMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
-    switch (state) {
-      case ModuleState.built:
-        return Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: greenFor(context),
-            shape: BoxShape.circle,
-          ),
-        );
-      case ModuleState.notStarted:
-        return Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: redFor(context),
-            shape: BoxShape.circle,
-          ),
-        );
-      case ModuleState.inProgress:
-        return Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: p.mutedDeep, width: 1.4),
-          ),
-        );
-    }
+    final (label, color) = switch (state) {
+      ModuleState.built => (tr('COMPLETE'), greenFor(context)),
+      ModuleState.inProgress => (tr('PARTIAL'), context.palette.review),
+      ModuleState.notStarted => (tr('Not started'), redFor(context)),
+    };
+    final partial = state == ModuleState.inProgress;
+    return Semantics(
+      label: label,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: partial ? null : color,
+          border: partial ? Border.all(color: color, width: 1.4) : null,
+          shape: BoxShape.circle,
+        ),
+      ),
+    );
   }
 }

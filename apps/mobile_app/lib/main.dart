@@ -15,6 +15,7 @@ import 'plan_editor/plan_doc.dart';
 import 'footing_engine.dart';
 import 'building_model.dart';
 import 'design/home_premium.dart';
+import 'design/module_state.dart';
 import 'design/start_screen.dart';
 import 'app_route.dart';
 import 'update/update_gate.dart';
@@ -45,7 +46,10 @@ Future<void> main() async {
   }
   // The project has to be on hand before the first screen builds, so a typed
   // value is never briefly replaced by a default on launch.
-  await AppState.instance.ensureLoaded();
+  await Future.wait<void>([
+    AppState.instance.ensureLoaded(),
+    loadModuleStates(),
+  ]);
   runApp(const RcDesignSuiteApp());
 }
 
