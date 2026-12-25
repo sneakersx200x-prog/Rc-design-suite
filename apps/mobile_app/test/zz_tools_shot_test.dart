@@ -28,7 +28,12 @@ Future<void> _loadFonts() async {
 void main() {
   setUpAll(_loadFonts);
 
-  Future<void> shoot(WidgetTester t, String name, Brightness b, String lang) async {
+  Future<void> shoot(
+    WidgetTester t,
+    String name,
+    Brightness b,
+    String lang,
+  ) async {
     AppState.instance.setLanguage(lang);
     final ar = lang == 'ar';
     t.view.physicalSize = const Size(360, 900);
