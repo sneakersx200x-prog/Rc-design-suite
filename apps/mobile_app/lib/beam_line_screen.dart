@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'bar_schedule.dart';
+import 'influence/development_length.dart';
 import 'bar_schedules.dart';
 import 'design/bar_schedule_table.dart';
 import 'beam_loads.dart';
@@ -304,40 +305,63 @@ class BeamLineScreen extends StatelessWidget {
     sheetMm: hisBeamTopMm,
   );
 
+  /// A bar with the anchorage of cl. 4-2-5-3-a (p.4-54) added at each end that
+  /// terminates: Ld from eqs [4-66] and [4-67] (p.4-50, p.4-51) plus 0.30 d,
+  /// with the As(required)/As(provided) reduction of p.4-51 item z. No lap is
+  /// added here: this beam is carried in one length, and a lap in a member in
+  /// axial tension is not offered at all (p.4-58 item e).
+  BarChoice _anchored(BarChoice b) {
+    final r = developmentLengthMm(
+      fcuMPa: lineDesign.inputs.fcu,
+      fyMPa: lineDesign.inputs.fy,
+      barDiaMm: b.diameterMm,
+      beta: 0.75, // deformed bar, Table 4-8 p.4-53
+    );
+    if (r.ldMm == null) return b; // refused by the module, no guessed length
+    var ldM = r.ldMm! / 1000;
+    // The As(required)/As(provided) reduction of p.4-51 item z applies to an
+    // anchorage and never to a lap: p.4-57 defines a lap as equal to Ld, so
+    // discounting both would take the same credit twice for one bar.
+    if (b.requiredMm2 > 0 && b.areaMm2 > b.requiredMm2) {
+      ldM = ldM * (b.requiredMm2 / b.areaMm2);
+    }
+    return withAnchorage(b, ldM: ldM, dMm: design.dBottomMm);
+  }
+
   /// The bars the design's areas become: bottom and top, one mark each, with
-  /// the length taken as the span and no anchorage added yet.
+  /// the anchorage of cl. 4-2-5-3-a added at each end that terminates.
   List<BarChoice> get bars {
     final d = design;
     final span = line.beams.first.spanM;
     return [
       // His diameters only, the same two the schedule uses (Inputs C40, C41),
       // so the screen and the sheet cannot show different bars.
-      chooseBars(
+      _anchored(chooseBars(
         requiredMm2: d.asPosMm2,
         lengthM: span,
         position: 'bottom',
         mark: '${line.name}-B1',
         allowedMm: hisBeamBottomMm,
         maxBars: 12,
-      ),
-      chooseBars(
+      )),
+      _anchored(chooseBars(
         requiredMm2: d.asNegMm2 > d.asMinMm2 ? d.asNegMm2 : d.asMinMm2,
         lengthM: span,
         position: 'top over the support',
         mark: '${line.name}-T1',
         allowedMm: hisBeamTopMm,
         maxBars: 12,
-      ),
+      )),
       // The longitudinal torsion steel is its own mark: it is added to the
       // bending steel, not merged into it, and his workbook computes no such
       // item at all.
       if (torsionDesign?.steel != null)
-        chooseBars(
+        _anchored(chooseBars(
           requiredMm2: torsionDesign!.steel!.aslMm2,
           lengthM: span,
           position: 'torsion, around the perimeter',
           mark: '${line.name}-T2',
-        ),
+        )),
     ];
   }
 
@@ -826,6 +850,7 @@ class BeamLineScreen extends StatelessWidget {
                   ? 'not laid out: no bar count up to 8 carries ${b.requiredMm2.toStringAsFixed(0)} mm2'
                   : '${b.label}  ·  ${b.areaMm2.toStringAsFixed(0)} mm2 against '
                         '${b.requiredMm2.toStringAsFixed(0)}  ·  ${b.lengthM.toStringAsFixed(2)} m  ·  '
+                        '${b.lengthBasis.isEmpty ? '' : '${b.lengthBasis}  ·  '}'
                         '${b.weightKg.toStringAsFixed(1)} kg',
             ),
           const SizedBox(height: 10),
@@ -851,7 +876,11 @@ class BeamLineScreen extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             tr(
-              'Bar lengths stop at the support: anchorage and lap are not added, because his Ld table is not transcribed yet. They are not guessed.',
+              'Bar lengths carry the anchorage of cl. 4-2-5-3-a (p.4-54): Ld + 0.30 d at each end that '
+              'terminates, with Ld from eqs [4-66] and [4-67] (p.4-50, p.4-51) and the As(required)/'
+              'As(provided) reduction of p.4-51 item z. No lap is added: this beam is carried in one '
+              'length, and a lap in a member in axial tension is not offered at all, because p.4-58 '
+              'item e forbids it.',
             ),
             style: TextStyle(
               fontFamily: 'Manrope',
