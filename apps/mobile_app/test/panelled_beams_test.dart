@@ -320,7 +320,6 @@ void _secondExample() {
       expect(b1.barMm, 22);
       expect(b1.effectiveDepthMm, closeTo(615.5, 0.01));
     });
-
   });
 }
 

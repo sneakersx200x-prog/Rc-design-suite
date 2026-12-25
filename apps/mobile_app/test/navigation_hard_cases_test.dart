@@ -49,7 +49,9 @@ void main() {
   testWidgets('every screen survives a double tap, a rotation and back', (
     tester,
   ) async {
-    final p = await tester.runAsync(() => AppState.instance.store.create('فاضي'));
+    final p = await tester.runAsync(
+      () => AppState.instance.store.create('فاضي'),
+    );
     AppState.instance.project = p;
 
     final nav = GlobalKey<NavigatorState>();
@@ -61,9 +63,13 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2400);
 
     await tester.pumpWidget(
-      appFrame(Navigator(key: nav, onGenerateRoute: (_) => MaterialPageRoute<void>(
-        builder: (_) => const SizedBox.shrink(),
-      ))),
+      appFrame(
+        Navigator(
+          key: nav,
+          onGenerateRoute: (_) =>
+              MaterialPageRoute<void>(builder: (_) => const SizedBox.shrink()),
+        ),
+      ),
     );
     await tester.pump();
 

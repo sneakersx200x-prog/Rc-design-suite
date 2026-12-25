@@ -64,9 +64,8 @@ void main() {
       root(
         Navigator(
           key: nav,
-          onGenerateRoute: (_) => MaterialPageRoute<void>(
-            builder: (_) => const SizedBox.shrink(),
-          ),
+          onGenerateRoute: (_) =>
+              MaterialPageRoute<void>(builder: (_) => const SizedBox.shrink()),
         ),
       ),
     );
@@ -80,7 +79,11 @@ void main() {
 
     nav.currentState!.push(
       appRoute<void>(
-        (_) => _Probe(key: probe, controller: field, onState: (s) => stateBefore ??= s),
+        (_) => _Probe(
+          key: probe,
+          controller: field,
+          onState: (s) => stateBefore ??= s,
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -113,9 +116,8 @@ void main() {
       root(
         Navigator(
           key: nav,
-          onGenerateRoute: (_) => MaterialPageRoute<void>(
-            builder: (_) => const SizedBox.shrink(),
-          ),
+          onGenerateRoute: (_) =>
+              MaterialPageRoute<void>(builder: (_) => const SizedBox.shrink()),
         ),
       ),
     );

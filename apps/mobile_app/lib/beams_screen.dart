@@ -285,7 +285,8 @@ class _BeamsScreenState extends State<BeamsScreen> {
             _RefusedLineRow(
               line: lines[i],
               why:
-                  beamLineRefusal(model, lines[i]) ?? 'the loads are not entered',
+                  beamLineRefusal(model, lines[i]) ??
+                  'the loads are not entered',
               // A refused line still has a page, and that page says what is
               // missing: the row is the way to it, not a dead end.
               onTap: () => Navigator.of(context).push(

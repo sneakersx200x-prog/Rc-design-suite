@@ -314,8 +314,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   final mu = inp.momentOverrideKNm ?? result.designMoment;
   // The design shear is what arrives from one side at the face of the column,
   // not the support reaction, which is both spans pushing in together.
-  final q =
-      inp.shearOverrideKN ?? result.designShearAtFace(inp.columnWidthM);
+  final q = inp.shearOverrideKN ?? result.designShearAtFace(inp.columnWidthM);
   final asNeg = inp.hoggingOverrideKNm?.abs() ?? result.maxHogging.abs();
   // The span moment the bottom steel is sized for: the envelope's, when the
   // caller has one, and the plain solve's when it does not.

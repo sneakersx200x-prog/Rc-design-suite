@@ -88,47 +88,54 @@ void main() {
     return overflowed;
   }
 
-  testWidgets('a continuous line: the redistribution and the steel it did not move', (
-    tester,
-  ) async {
-    final overflowed = await pumpIt(tester, xSpans: const [5, 5, 5], height: 2200);
-    expect(overflowed, isEmpty, reason: overflowed.join('\n'));
+  testWidgets(
+    'a continuous line: the redistribution and the steel it did not move',
+    (tester) async {
+      final overflowed = await pumpIt(
+        tester,
+        xSpans: const [5, 5, 5],
+        height: 2200,
+      );
+      expect(overflowed, isEmpty, reason: overflowed.join('\n'));
 
-    // The two lines the picture has to hold at once.
-    final redistribution = find.textContaining('% on the interior supports');
-    expect(redistribution, findsOneWidget);
-    // The hogging row is printed either way; which sentence it prints is the
-    // finding, so it is read rather than required.
-    final hogging = find.textContaining('Steel, hogging');
-    final hogValue = tester
-        .widgetList<Text>(find.byType(Text))
-        .map((t) => t.data ?? '')
-        .firstWhere(
-          (s) => s.contains('mm2 for M-') || s.contains('As,min governs'),
-          orElse: () => 'none',
-        );
-    // ignore: avoid_print
-    print('HOGGING| $hogValue');
+      // The two lines the picture has to hold at once.
+      final redistribution = find.textContaining('% on the interior supports');
+      expect(redistribution, findsOneWidget);
+      // The hogging row is printed either way; which sentence it prints is the
+      // finding, so it is read rather than required.
+      final hogging = find.textContaining('Steel, hogging');
+      final hogValue = tester
+          .widgetList<Text>(find.byType(Text))
+          .map((t) => t.data ?? '')
+          .firstWhere(
+            (s) => s.contains('mm2 for M-') || s.contains('As,min governs'),
+            orElse: () => 'none',
+          );
+      // ignore: avoid_print
+      print('HOGGING| $hogValue');
 
-    final redTop = tester.getTopLeft(redistribution).dy;
-    final hogTop = tester.getTopLeft(hogging).dy;
-    final frameHeight = tester.view.physicalSize.height;
-    // ignore: avoid_print
-    print('POSITIONS redistribution $redTop, hogging $hogTop, frame $frameHeight');
-    expect(redTop, lessThan(frameHeight));
-    expect(hogTop, lessThan(frameHeight));
+      final redTop = tester.getTopLeft(redistribution).dy;
+      final hogTop = tester.getTopLeft(hogging).dy;
+      final frameHeight = tester.view.physicalSize.height;
+      // ignore: avoid_print
+      print(
+        'POSITIONS redistribution $redTop, hogging $hogTop, frame $frameHeight',
+      );
+      expect(redTop, lessThan(frameHeight));
+      expect(hogTop, lessThan(frameHeight));
 
-    for (final t in tester.widgetList<Text>(find.byType(Text))) {
-      final s = t.data ?? '';
-      if (s.contains('kN.m') || s.contains('mm2')) {
-        // ignore: avoid_print
-        print('ROW| $s');
+      for (final t in tester.widgetList<Text>(find.byType(Text))) {
+        final s = t.data ?? '';
+        if (s.contains('kN.m') || s.contains('mm2')) {
+          // ignore: avoid_print
+          print('ROW| $s');
+        }
       }
-    }
 
-    await shot(tester, 'beam-card-redistribution-360.png');
-    await tester.pump(const Duration(milliseconds: 600));
-  });
+      await shot(tester, 'beam-card-redistribution-360.png');
+      await tester.pump(const Duration(milliseconds: 600));
+    },
+  );
 
   testWidgets('a single span: no redistribution line at all', (tester) async {
     final overflowed = await pumpIt(tester, xSpans: const [6], height: 2200);

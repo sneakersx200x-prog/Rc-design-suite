@@ -36,7 +36,8 @@ void main() {
     expect(
       t.view.physicalSize.width / t.view.devicePixelRatio,
       360,
-      reason: 'a shot at any width but 360 dp is a shot of a phone nobody holds',
+      reason:
+          'a shot at any width but 360 dp is a shot of a phone nobody holds',
     );
     addTearDown(t.view.reset);
     await t.pumpWidget(appFrame(screen));

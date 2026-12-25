@@ -241,9 +241,7 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
           // recorded, and the "dark and white do not work" he reported. A new
           // key gives a new element, so the whole home tree is built again in
           // the new theme on the same frame.
-          home: DashboardScreen.enabled
-              ? _dashboard()
-              : const _Entry(),
+          home: DashboardScreen.enabled ? _dashboard() : const _Entry(),
         );
       },
     );
@@ -269,10 +267,7 @@ final ThemeData _darkTheme = appTheme(Brightness.dark);
 /// above the slab. The pile cap is zero here because this building has none;
 /// the perimeter, the floor area and the beam length all come from the grid,
 /// not from typed numbers.
-ProjectMaterials _dashMaterials(
-  BuildingModel m,
-  List<FootingResult> design,
-) {
+ProjectMaterials _dashMaterials(BuildingModel m, List<FootingResult> design) {
   final w = m.xSpans.fold<double>(0, (a, s) => a + s);
   final d = m.ySpans.fold<double>(0, (a, s) => a + s);
   final beamLength = (m.ySpans.length + 1) * w + (m.xSpans.length + 1) * d;
@@ -416,7 +411,6 @@ class _BuildFailure extends StatelessWidget {
 /// plan all read this, so a number on one panel cannot belong to a different
 /// building from the drawing beside it.
 BuildingModel _dashModel() => BuildingModel();
-
 
 /// The same model drawn as a plan: a column at every grid intersection and a
 /// wall along every grid line, taken from the model's own spans rather than

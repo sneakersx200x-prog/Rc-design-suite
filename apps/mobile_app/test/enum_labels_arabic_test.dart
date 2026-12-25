@@ -54,8 +54,9 @@ void main() {
         // Only the enums that carry the pair.
         if (!body.contains('this.en, this.ar')) continue;
         final name = m.group(1)!;
-        for (final v in RegExp(r"\b\w+\('((?:[^'\\]|\\.)*)',\s*'")
-            .allMatches(body)) {
+        for (final v in RegExp(
+          r"\b\w+\('((?:[^'\\]|\\.)*)',\s*'",
+        ).allMatches(body)) {
           final en = v.group(1)!;
           if (!translations.containsKey(en)) {
             missing.add('$name: "$en"  (${entry.key})');
@@ -66,7 +67,8 @@ void main() {
     expect(
       missing,
       isEmpty,
-      reason: 'These enum labels have no Arabic entry, so they print English '
+      reason:
+          'These enum labels have no Arabic entry, so they print English '
           'on an Arabic screen and no literal scan can see them:\n'
           '${missing.join('\n')}',
     );

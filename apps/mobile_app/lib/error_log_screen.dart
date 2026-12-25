@@ -33,7 +33,10 @@ class _ErrorLogScreenState extends State<ErrorLogScreen> {
     String t(String en, String arText) => ar ? arText : en;
     return SheetScaffold(
       title: t('Last faults', 'آخر الأعطال'),
-      subtitle: t('FAULTS / WHAT FAILED AND WHERE', 'الأعطال / إيه اللي وقع وفين'),
+      subtitle: t(
+        'FAULTS / WHAT FAILED AND WHERE',
+        'الأعطال / إيه اللي وقع وفين',
+      ),
       tabs: const [],
       tabIndex: 0,
       onTab: (_) {},
@@ -52,7 +55,7 @@ class _ErrorLogScreenState extends State<ErrorLogScreen> {
         Text(
           t(
             'The app writes down a failure instead of losing it. Nothing here '
-            'is sent anywhere.',
+                'is sent anywhere.',
             'التطبيق بيكتب العطل بدل ما يضيعه. مفيش حاجة هنا بتتبعت لأي مكان.',
           ),
           style: Type.caption(p),
@@ -67,10 +70,7 @@ class _ErrorLogScreenState extends State<ErrorLogScreen> {
             final lines = snapshot.data ?? const <String>[];
             if (lines.isEmpty) {
               return Text(
-                t(
-                  'No faults recorded.',
-                  'مفيش أعطال متسجلة.',
-                ),
+                t('No faults recorded.', 'مفيش أعطال متسجلة.'),
                 style: Type.body(p),
               );
             }

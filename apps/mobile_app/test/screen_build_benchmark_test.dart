@@ -45,7 +45,9 @@ void main() {
       final sw = Stopwatch()..start();
       warmBeamVerdicts();
       sw.stop();
-      _say('warm_beams_ms=${(sw.elapsedMicroseconds / 1000).toStringAsFixed(1)}');
+      _say(
+        'warm_beams_ms=${(sw.elapsedMicroseconds / 1000).toStringAsFixed(1)}',
+      );
       final sw2 = Stopwatch()..start();
       final hit = beamSheetFor(beamsModelOfProject());
       sw2.stop();

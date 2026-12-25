@@ -67,8 +67,9 @@ class BeamPatternEnvelope {
   /// The design moment: the redistributed one when it exists, because that is
   /// the set the reinforcement is sized on, and the elastic one only when there
   /// was nothing to redistribute.
-  double get designAbsMomentKNm =>
-      redistributionNote == null ? maxAbsMomentKNm : redistributedMaxAbsMomentKNm;
+  double get designAbsMomentKNm => redistributionNote == null
+      ? maxAbsMomentKNm
+      : redistributedMaxAbsMomentKNm;
 
   /// The design hogging, on the same rule.
   double get designHoggingKNm =>
@@ -174,8 +175,10 @@ BeamPatternEnvelope envelopeBeam({
             wKnm: wDeadKnm[i] + (p[i] ? wLiveKnm[i] : 0.0),
           ),
       ],
-      [for (var s = 0; s <= lengthsM.length; s++)
-        dead.supportMoments[s] + live.supportMoments[s]],
+      [
+        for (var s = 0; s <= lengthsM.length; s++)
+          dead.supportMoments[s] + live.supportMoments[s],
+      ],
       [
         for (var s = 0; s <= lengthsM.length; s++)
           dead.reactions[s] + live.reactions[s],
@@ -187,8 +190,7 @@ BeamPatternEnvelope envelopeBeam({
             dead.spanResults[i].leftMoment + live.spanResults[i].leftMoment,
             dead.spanResults[i].rightMoment + live.spanResults[i].rightMoment,
             const [],
-            dead.spanResults[i].leftReaction +
-                live.spanResults[i].leftReaction,
+            dead.spanResults[i].leftReaction + live.spanResults[i].leftReaction,
             dead.spanResults[i].rightReaction +
                 live.spanResults[i].rightReaction,
             dead.spanResults[i].maxSagging + live.spanResults[i].maxSagging,

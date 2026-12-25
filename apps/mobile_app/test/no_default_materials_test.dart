@@ -71,10 +71,13 @@ const Map<String, int> knownParamDefaults = {
   // Bar schedules and the slab schedule build their rows on a grade they were
   // not given. A schedule on 30/400 is a schedule for another building.
   'lib/bar_schedules.dart  double fcu = 30,': 2,
-  'lib/slab_schedule.dart  List<SlabBarRow> slabBarSchedule(TwoWayDesign d, {double fcu = 30}) {': 1,
-  'lib/slab_schedule.dart  SlabAnchorage slabAnchorage(TwoWayDesign d, {double fcu = 30}) => SlabAnchorage(': 1,
+  'lib/slab_schedule.dart  List<SlabBarRow> slabBarSchedule(TwoWayDesign d, {double fcu = 30}) {':
+      1,
+  'lib/slab_schedule.dart  SlabAnchorage slabAnchorage(TwoWayDesign d, {double fcu = 30}) => SlabAnchorage(':
+      1,
   // Development length and the shop sheets: the same pair, the same defect.
-  'lib/development_length.dart  double bendDiameterFor({required double phiMm, double fy = 400}) =>': 1,
+  'lib/development_length.dart  double bendDiameterFor({required double phiMm, double fy = 400}) =>':
+      1,
   'lib/dxf/shop_sheets.dart  double fcu = 30,': 1,
   'lib/dxf/shop_sheets.dart  double fy = 400,': 1,
 };
@@ -167,12 +170,14 @@ void main() {
     final added = <String>[];
     for (final e in offenders.entries) {
       final allowed = knownParamDefaults[e.key] ?? 0;
-      if (e.value > allowed) added.add('${e.key}  (${e.value}x, allowed $allowed)');
+      if (e.value > allowed)
+        added.add('${e.key}  (${e.value}x, allowed $allowed)');
     }
     final gone = <String>[];
     for (final e in knownParamDefaults.entries) {
       final found = offenders[e.key] ?? 0;
-      if (found < e.value) gone.add('${e.key}  (${e.value}x listed, $found found)');
+      if (found < e.value)
+        gone.add('${e.key}  (${e.value}x listed, $found found)');
     }
     expect(
       added,

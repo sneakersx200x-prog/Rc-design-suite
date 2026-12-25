@@ -28,7 +28,10 @@ void main() {
       supportMoments: _supports,
       spanMoments: _spans,
     )!;
-    expect(104.568722222222 - r.supportMoments[1], closeTo(10.4568722222222, 1e-9));
+    expect(
+      104.568722222222 - r.supportMoments[1],
+      closeTo(10.4568722222222, 1e-9),
+    );
   });
 
   test('the sum over the member does not move', () {
@@ -53,7 +56,10 @@ void main() {
     expect(r.appliedFraction, 0.06);
     expect(r.cappedBySection, isTrue);
     expect(r.note, contains('reduced to it'));
-    expect(104.568722222222 - r.supportMoments[1], closeTo(6.2741233333333, 1e-9));
+    expect(
+      104.568722222222 - r.supportMoments[1],
+      closeTo(6.2741233333333, 1e-9),
+    );
   });
 
   test('a section that allows more still stops at the ten percent', () {
@@ -71,6 +77,9 @@ void main() {
       redistributeMoments(supportMoments: [1, 2], spanMoments: [1, 2]),
       isNull,
     );
-    expect(redistributeMoments(supportMoments: [1, 2], spanMoments: []), isNull);
+    expect(
+      redistributeMoments(supportMoments: [1, 2], spanMoments: []),
+      isNull,
+    );
   });
 }

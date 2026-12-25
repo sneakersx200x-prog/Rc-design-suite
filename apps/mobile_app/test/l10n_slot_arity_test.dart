@@ -125,15 +125,18 @@ void main() {
         final slots = _slotCount(lit.toString());
         if (args.length != slots) {
           final line = '\n'.allMatches(s.substring(0, m.start)).length + 1;
-          problems.add('$path:$line  args=${args.length} slots=$slots  '
-              ':: ${lit.toString()}');
+          problems.add(
+            '$path:$line  args=${args.length} slots=$slots  '
+            ':: ${lit.toString()}',
+          );
         }
       }
     }
     expect(
       problems,
       isEmpty,
-      reason: 'A trf literal and its call site disagree:\n${problems.join('\n')}',
+      reason:
+          'A trf literal and its call site disagree:\n${problems.join('\n')}',
     );
   });
 }

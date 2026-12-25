@@ -72,7 +72,9 @@ void main() {
     final model = building();
     final probe = frame3ForModel(model, fcuMpa: _frameFcu);
     final roof = probe.nodeOf.last;
-    final pushed = frame3ForModel(model, fcuMpa: _frameFcu,
+    final pushed = frame3ForModel(
+      model,
+      fcuMpa: _frameFcu,
       loads: [Frame3Load(roof.first, fx: 100)],
     );
     final r = pushed.frame.solve();

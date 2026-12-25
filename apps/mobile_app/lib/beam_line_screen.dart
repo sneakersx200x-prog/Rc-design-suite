@@ -86,7 +86,11 @@ class BeamVerdictStrip extends StatelessWidget {
         if (constraints.maxWidth >= 220) {
           return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [chip, const SizedBox(width: 10), Expanded(child: reason)],
+            children: [
+              chip,
+              const SizedBox(width: 10),
+              Expanded(child: reason),
+            ],
           );
         }
         return Column(
@@ -451,16 +455,18 @@ class BeamLineScreen extends StatelessWidget {
               // it: a label a couple of characters wide stands one word per
               // line in a circle, and that is not a button anybody can read.
               if (constraints.maxWidth >= 260) {
-                return Row(children: [Expanded(child: report), dxf]);
+                return Row(
+                  children: [
+                    Expanded(child: report),
+                    dxf,
+                  ],
+                );
               }
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   report,
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: dxf,
-                  ),
+                  Align(alignment: AlignmentDirectional.centerEnd, child: dxf),
                 ],
               );
             },
@@ -1160,37 +1166,43 @@ class _SeismicControlState extends State<_SeismicControl> {
               fit: BoxFit.scaleDown,
               alignment: AlignmentDirectional.centerStart,
               child: SegmentedButton<String>(
-              style: ButtonStyle(
-                visualDensity: VisualDensity.compact,
-                // Unselected only: the selected segment keeps the theme's own
-                // on-secondary ink, which is the one pair that reads on the
-                // filled pill.
-                foregroundColor: WidgetStateProperty.resolveWith(
-                  (states) => states.contains(WidgetState.selected)
-                      ? null
-                      : context.palette.inkSoft,
+                style: ButtonStyle(
+                  visualDensity: VisualDensity.compact,
+                  // Unselected only: the selected segment keeps the theme's own
+                  // on-secondary ink, which is the one pair that reads on the
+                  // filled pill.
+                  foregroundColor: WidgetStateProperty.resolveWith(
+                    (states) => states.contains(WidgetState.selected)
+                        ? null
+                        : context.palette.inkSoft,
+                  ),
+                  iconColor: WidgetStateProperty.resolveWith(
+                    (states) => states.contains(WidgetState.selected)
+                        ? null
+                        : context.palette.inkSoft,
+                  ),
+                  side: WidgetStatePropertyAll(
+                    BorderSide(color: context.palette.hairline),
+                  ),
                 ),
-                iconColor: WidgetStateProperty.resolveWith(
-                  (states) => states.contains(WidgetState.selected)
-                      ? null
-                      : context.palette.inkSoft,
-                ),
-                side: WidgetStatePropertyAll(
-                  BorderSide(color: context.palette.hairline),
-                ),
+                segments: [
+                  ButtonSegment(value: 'seismic', label: Text(tr('seismic'))),
+                  ButtonSegment(
+                    value: 'gravity',
+                    label: Text(tr('not seismic')),
+                  ),
+                  ButtonSegment(
+                    value: 'not stated',
+                    label: Text(tr('not stated')),
+                  ),
+                ],
+                selected: {state},
+                showSelectedIcon: false,
+                onSelectionChanged: (v) {
+                  AppState.instance.setBeamSeismic(v.first);
+                  setState(() {});
+                },
               ),
-              segments: [
-                ButtonSegment(value: 'seismic', label: Text(tr('seismic'))),
-                ButtonSegment(value: 'gravity', label: Text(tr('not seismic'))),
-                ButtonSegment(value: 'not stated', label: Text(tr('not stated'))),
-              ],
-              selected: {state},
-              showSelectedIcon: false,
-              onSelectionChanged: (v) {
-                AppState.instance.setBeamSeismic(v.first);
-                setState(() {});
-              },
-            ),
             ),
           ),
           const SizedBox(height: 2),

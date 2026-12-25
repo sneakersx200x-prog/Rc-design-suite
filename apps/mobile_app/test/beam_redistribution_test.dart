@@ -32,14 +32,17 @@ void main() {
     expect(r.supportMoments[1], lessThan(solved.supportMoments[1].abs()));
   });
 
-  test('a section that allows less reaches the wrapper as the applied fraction', () {
-    final wrapped = wrapForRedistribution(
-      ContinuousBeam(three).solve(),
-      permittedFraction: 0.05,
-    );
-    expect(wrapped.redistributed!.appliedFraction, 0.05);
-    expect(wrapped.redistributed!.cappedBySection, isTrue);
-  });
+  test(
+    'a section that allows less reaches the wrapper as the applied fraction',
+    () {
+      final wrapped = wrapForRedistribution(
+        ContinuousBeam(three).solve(),
+        permittedFraction: 0.05,
+      );
+      expect(wrapped.redistributed!.appliedFraction, 0.05);
+      expect(wrapped.redistributed!.cappedBySection, isTrue);
+    },
+  );
 
   test('a single span has nothing to redistribute and keeps its moments', () {
     final wrapped = wrapForRedistribution(

@@ -74,7 +74,9 @@ void main() {
   testWidgets('every screen builds on a project with nothing entered', (
     tester,
   ) async {
-    final p = await tester.runAsync(() => AppState.instance.store.create('فاضي'));
+    final p = await tester.runAsync(
+      () => AppState.instance.store.create('فاضي'),
+    );
     AppState.instance.project = p;
     final failures = <String>[];
 
@@ -102,7 +104,9 @@ void main() {
   testWidgets('a screen survives being built twice and torn down', (
     tester,
   ) async {
-    final p = await tester.runAsync(() => AppState.instance.store.create('فاضي'));
+    final p = await tester.runAsync(
+      () => AppState.instance.store.create('فاضي'),
+    );
     AppState.instance.project = p;
     final failures = <String>[];
 

@@ -130,9 +130,9 @@ class SettingsScreen extends StatelessWidget {
             style: Type.caption(p),
           ),
           trailing: const Icon(Icons.chevron_right),
-          onTap: () => Navigator.of(context).push(
-            appRoute<void>((_) => const ErrorLogScreen()),
-          ),
+          onTap: () =>
+              Navigator.of(context)
+                  .push(appRoute<void>((_) => const ErrorLogScreen())),
         ),
         const SizedBox(height: Space.lg),
         Text(

@@ -648,8 +648,9 @@ class _SlabPanelListState extends State<SlabPanelList> {
   /// callback, and the screen that owns it sets state). One list, read three
   /// times, is the same answer for a third of the work - and it is still built
   /// from the thickness on the field, so the rows answer the moment it changes.
-  List<ElementStatus> _statusesOf(List<PanelNode> panels, double thickness) =>
-      [for (final p in panels) _panelStatus(p, thickness)];
+  List<ElementStatus> _statusesOf(List<PanelNode> panels, double thickness) => [
+    for (final p in panels) _panelStatus(p, thickness),
+  ];
 
   ElementStatus _panelsStatusOf(List<ElementStatus> all) {
     // A missing input outranks a review: nothing under it was computed.

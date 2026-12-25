@@ -48,7 +48,9 @@ BeamMoments wrapForRedistribution(
   final spans = result.spanResults.map((r) => r.maxSagging.abs()).toList();
   return BeamMoments(
     elasticSupports: List<double>.from(result.supportMoments),
-    elasticSpans: List<double>.from(result.spanResults.map((r) => r.maxSagging)),
+    elasticSpans: List<double>.from(
+      result.spanResults.map((r) => r.maxSagging),
+    ),
     redistributed: redistributeMoments(
       supportMoments: supports,
       spanMoments: spans,

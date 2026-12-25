@@ -682,7 +682,8 @@ const Map<String, String> _ar = {
   'bottom, long': 'سفلي، الطويل',
   'top, long': 'علوي، الطويل',
   'Every bay here is at most {0} by {1} m, so L/S is {2} at the widest and all {3} panels are two-way. Each one is designed now: thickness from his own solid-slab expression, moments in both directions, steel in both directions, flexure and shear checked. Two routes are shown because they disagree, and the reason is stated on the panel: the code route of Eq 4-82 and Eq 6-8, and the plate coefficient table the workbook itself designs from, which is Table 6-1 of the 2025 print, clause 6-3-1-2, and applies here because the live load is {4} kN/m2 against the 5 kN/m2 limit the clause sets.': 'كل باكية هنا {0} في {1} م على الأكثر، أي L/S = {2} عند الأوسع، وعدد البلاطات {3} كلها باتجاهين. كل بلاطة مصممة الآن: السمك من تعبير الشيت نفسه للبلاطة المصمتة، والعزوم في الاتجاهين، والحديد في الاتجاهين، مع فحص الانحناء والقص. وتعرض طريقتان لأنهما تختلفان، والسبب مكتوب على البلاطة: طريقة الكود بمعادلتي \u20664-82\u2069 و\u20666-8\u2069، وجدول معاملات اللوحة الذي يصمم به الشيت نفسه، وهو جدول \u20686-1\u2069 من مطبوع \u2068203-2025\u2069، بند \u20686-3-1-2-6\u2069، وينطبق هنا لأن الحمل الحي {4} ك.ن/م² مقابل \u20685\u2069 في البند.',
-  'load {0} kN/m2, from the Loads screen': 'الحمل {0} ك.نيوتن/م² من شاشة الأحمال',
+  'load {0} kN/m2, from the Loads screen':
+      'الحمل {0} ك.نيوتن/م² من شاشة الأحمال',
   'A panel is designed as a one-way solid slab when its long span is at least twice its short span, which is his workbook\'s own rule, and as a two-way solid slab below it. Ribbed and flat slabs are still named as that type and left undesigned, with the reason, rather than given a number from an engine that does not cover them yet.': 'تصمم البلاطة كبلاطة مصمتة باتجاه واحد عندما يكون بحرها الطويل ضعف بحرها القصير على الأقل، وهي قاعدة الشيت نفسه، وباتجاهين لما دون ذلك. أما البلاطات المعصبة والمسطحة فتسمى بنوعها وتترك بلا تصميم مع ذكر السبب، بدل إعطائها رقما من محرك لا يغطيها بعد.',
   'CODE-VERIFIED: the plate coefficient table is ECP 203-2025 Table 6-1, clause 6-3-1-2, printed page 6-8; the divisors are Eq 6-7a/b/c and the closed forms Eq 6-8. His eleven alpha and beta pairs match the printed table and the divisors match the equations. The clause\'s limit is on the live load, not the factored load: 5 kN/m2 against this model\'s {6}, so every panel is inside it. The code equations give {0} and {1} sagging, the table gives {2} and {3}; the design takes the larger of the two in each direction, so the sagging steel is {4} and {5} mm2/m. The hogging steel comes from the table route alone, because the code route gives no support moment of its own.': 'متحقق من الكود: جدول معاملات اللوحة هو جدول \u20686-1\u2069 من \u2068203-2025 ECP\u2069، بند \u20686-3-1-2-6\u2069، صفحة \u20686-8\u2069 المطبوعة؛ والقواسم هي معادلات \u20686-7a/b/c\u2069 والصيغ المغلقة \u20686-8\u2069. أزواج ألفا وبيتا الأحد عشر في الشيت مطابقة للجدول المطبوع، والقواسم مطابقة للمعادلات. وحد البند على الحمل الحي لا على الحمل المصمم: \u20685\u2069 ك.ن/م² مقابل {6} في هذا الموديل، فكل بلاطة داخلة فيه. معادلات الكود تعطي {0} و{1} سفلي، والجدول يعطي {2} و{3}؛ والتصميم يأخذ الأكبر منهما في كل اتجاه، فيكون حديد السفلي {4} و{5} مم²/م. أما حديد العلوي فيأتي من مسار الجدول وحده، لأن مسار الكود لا يعطي عزما للركيزة من عنده.',
   'one thickness': 'سمك واحد',
@@ -1330,7 +1331,8 @@ const Map<String, String> _ar = {
   'NO WALLS': 'لا حوائط',
   'bracing': 'التدعيم',
   'rho': 'نسبة التسليح',
-  'A blank field stays blank. The engine prints REVIEW for it, and never reads it as a zero.': 'الحقل الفارغ يبقى فارغا. المحرك يطبع عليه مراجعة، ولا يقرأه صفرا أبدا.',
+  'A blank field stays blank. The engine prints REVIEW for it, and never reads it as a zero.':
+      'الحقل الفارغ يبقى فارغا. المحرك يطبع عليه مراجعة، ولا يقرأه صفرا أبدا.',
   'Field': 'الحقل',
   'Unit': 'الوحدة',
   'Cell': 'الخلية',
@@ -3105,7 +3107,8 @@ const Map<String, String> _ar = {
   'Moment at the section {0} m': 'عزم عند المقطع {0} m',
   'free': 'حر',
   'EXAMPLE - a ready example, not your data': 'مثال جاهز — مش بياناتك',
-  'Supports: pin at joint {0} and roller at joint {1} - change them with the two sliders below.': 'الإسناد: مفصل عند عقدة {0} ورولر عند عقدة {1} — غيرهما من الحالتين تحت.',
+  'Supports: pin at joint {0} and roller at joint {1} - change them with the two sliders below.':
+      'الإسناد: مفصل عند عقدة {0} ورولر عند عقدة {1} — غيرهما من الحالتين تحت.',
   'Return the path to the bottom chord': 'رجع المسار للوتر السفلي',
   'Rejected: {0}': 'مرفوض: {0}',
   '{0} The shape has to be statically determinate (m + r = 2j) before forces or influence lines come out. Change the members or the supports.': '{0} الشكل لازم يكون محدد استاتيكيا (m + r = 2j) قبل ما تطلع قوى أو خطوط تأثير. عدل الأعضاء أو الإسناد.',
@@ -3188,7 +3191,8 @@ const Map<String, String> _ar = {
   'The diagrams and the influence lines': 'المخططات وخطوط التأثير',
   'M and Q under the drawing, and the influence lines under them: a unit load travelling the span, each drawing at its own scale.': 'M و Q تحت الرسمة، وتحتها خطوط التأثير: حمل وحدة بيتحرك على البحر، وكل رسمة بمقياسها.',
   'The load cases': 'حالات التحميل',
-  'Every span carries its dead and live load, and the envelope gathers the cases and gives the largest and the smallest value.': 'لكل بحر حمله الدائم والحي، والمغلف بيجمع الحالات ويطلع أقصى وأقل قيمة.',
+  'Every span carries its dead and live load, and the envelope gathers the cases and gives the largest and the smallest value.':
+      'لكل بحر حمله الدائم والحي، والمغلف بيجمع الحالات ويطلع أقصى وأقل قيمة.',
   'The beam carries vertical load only, so N = 0 at every section.':
       'الكمرة محملة عمودي بس، ف N = 0 في كل مقطع.',
   'Pin and roller give the same numbers in a beam with vertical loads; the difference shows in the frame.': 'المفصلية والبعجل بيدوا نفس الأرقام في كمرة بأحمال رأسية؛ الفرق بيظهر في الإطار.',

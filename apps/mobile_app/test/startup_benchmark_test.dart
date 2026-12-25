@@ -59,21 +59,27 @@ void main() {
     final alone = Stopwatch()..start();
     await tester.pumpWidget(appFrame(const StartScreen(playIntro: false)));
     alone.stop();
-    _say('start_screen_alone_ms=${(alone.elapsedMicroseconds / 1000).toStringAsFixed(1)}');
+    _say(
+      'start_screen_alone_ms=${(alone.elapsedMicroseconds / 1000).toStringAsFixed(1)}',
+    );
 
     // The same screen with the opening film running.
     await tester.pumpWidget(const SizedBox.shrink());
     final intro = Stopwatch()..start();
     await tester.pumpWidget(appFrame(const StartScreen()));
     intro.stop();
-    _say('start_screen_with_intro_ms=${(intro.elapsedMicroseconds / 1000).toStringAsFixed(1)}');
+    _say(
+      'start_screen_with_intro_ms=${(intro.elapsedMicroseconds / 1000).toStringAsFixed(1)}',
+    );
 
     // The app root as it launches, launch check included.
     await tester.pumpWidget(const SizedBox.shrink());
     final root = Stopwatch()..start();
     await tester.pumpWidget(const RcDesignSuiteApp());
     root.stop();
-    _say('app_root_first_frame_ms=${(root.elapsedMicroseconds / 1000).toStringAsFixed(1)}');
+    _say(
+      'app_root_first_frame_ms=${(root.elapsedMicroseconds / 1000).toStringAsFixed(1)}',
+    );
 
     // Let the launch check and the warm-up land, then let go of everything.
     await tester.pump(const Duration(seconds: 10));

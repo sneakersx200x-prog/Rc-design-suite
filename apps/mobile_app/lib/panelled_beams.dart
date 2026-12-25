@@ -196,6 +196,7 @@ PanelledBeamDesign? panelledBeamFor({
   required double fcu,
   required double fy,
   double stirrupMm = 8,
+
   /// Which steel the bars are, for the percentage floor of 4-2-1-2-ج item 1:
   /// 0.25 per cent of A_c for mild, 0.15 to 0.18 per cent for deformed. Null
   /// is the caller not having said, and the mild figure stands in - the larger
@@ -267,18 +268,17 @@ PanelledBeamDesign? panelledBeamFor({
   // note under item 1 reads that for T and L sections the minimum steel is
   // computed on the web width. The flange is passed only for A_c, the concrete
   // area the percentage floor is taken on.
-  BeamMinSteel minAt(double effectiveDepthMm, double asFlexMm2) =>
-      beamAsMinMm2(
-        widthMm: beamWidthMm,
-        effectiveDepthMm: effectiveDepthMm,
-        depthMm: beamDepthMm,
-        fcu: fcu,
-        fy: fy,
-        asFlexMm2: asFlexMm2,
-        flangeWidthMm: flange,
-        flangeThicknessMm: slabThicknessMm,
-        mildSteel: mildSteel,
-      );
+  BeamMinSteel minAt(double effectiveDepthMm, double asFlexMm2) => beamAsMinMm2(
+    widthMm: beamWidthMm,
+    effectiveDepthMm: effectiveDepthMm,
+    depthMm: beamDepthMm,
+    fcu: fcu,
+    fy: fy,
+    asFlexMm2: asFlexMm2,
+    flangeWidthMm: flange,
+    flangeThicknessMm: slabThicknessMm,
+    mildSteel: mildSteel,
+  );
   var asFlex = flexureAs(designMoment, d, fcd, fyd, b: flange);
   var asMin = minAt(d, asFlex);
   var as = maxOf2(asFlex, asMin.mm2);
