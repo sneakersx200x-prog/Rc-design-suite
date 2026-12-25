@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../design/system/tokens.dart';
+import '../l10n.dart';
 import 'beam_solver.dart';
 import 'frame_model.dart';
 import 'frame_painter.dart';
@@ -143,24 +144,29 @@ class _FrameViewState extends State<FrameView> {
         _card(p, [
           Row(
             children: [
-              Text(
-                'إطار — ارسم عقد وأعضاء',
-                style: TextStyle(
-                  color: p.textPrimary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
+              Expanded(
+                child: Text(
+                  tr('Frame - draw joints and members'),
+                  style: TextStyle(
+                    color: p.textPrimary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               Text(
-                '\u2066${_nodes.length}\u2069 عقدة · \u2066${_members.length}\u2069 عضو',
+                trf('{0} joints · {1} members', [
+                  '${_nodes.length}',
+                  '${_members.length}',
+                ]),
                 style: TextStyle(color: p.textSecondary, fontSize: 11),
               ),
             ],
           ),
           const SizedBox(height: 4),
           Text(
-            'دوس في الفراغ تضيف عقدة، دوس على عقدة وبعدين على عقدة تانية تعمل عضو، اسحب عقدة تحركها، دوس على عضو تختاره.',
+            tr('Tap the empty space to add a joint, tap a joint and then another to make a member, drag a joint to move it, tap a member to select it.'),
             style: TextStyle(
               color: p.textSecondary,
               fontSize: 10.5,
@@ -213,11 +219,13 @@ class _FrameViewState extends State<FrameView> {
               },
             ),
           ),
-          Row(
+          Wrap(
+            spacing: 4,
+            runSpacing: 2,
             children: [
               TextButton(
                 onPressed: () => setState(_template),
-                child: const Text('مثال إطار'),
+                child: Text(tr('Frame example')),
               ),
               TextButton(
                 onPressed: _selectedMember == null
@@ -226,11 +234,11 @@ class _FrameViewState extends State<FrameView> {
                         _members.removeAt(_selectedMember!);
                         _selectedMember = null;
                       }),
-                child: const Text('امسح العضو'),
+                child: Text(tr('Delete the member')),
               ),
               TextButton(
                 onPressed: _selectedNode == null ? null : _deleteNode,
-                child: const Text('امسح العقدة'),
+                child: Text(tr('Delete the joint')),
               ),
             ],
           ),
@@ -241,7 +249,7 @@ class _FrameViewState extends State<FrameView> {
           Row(
             children: [
               Text(
-                'سماكة البلاطة',
+                tr('Slab thickness'),
                 style: TextStyle(color: p.textSecondary, fontSize: 11),
               ),
               Expanded(
@@ -280,7 +288,7 @@ class _FrameViewState extends State<FrameView> {
         if (!solution.ok)
           _card(p, [
             Text(
-              solution.error ?? 'الشكل مش مستقر.',
+              solution.error ?? tr('The frame is not stable.'),
               style: TextStyle(
                 color: p.error,
                 fontSize: 12.5,
@@ -290,8 +298,25 @@ class _FrameViewState extends State<FrameView> {
           ])
         else ...[
           _card(p, [
+            _FrameBadge(p),
+            const SizedBox(height: 4),
             Text(
-              'اتزان الشكل: \u2066${solution.globalResidual.toStringAsExponential(1)} kN\u2069',
+              tr(
+                'Direct stiffness on the plane frame: the reactions and N, Q and M '
+                'are arithmetic, checked against closed solutions and equilibrium '
+                'in the automated test. No clause of the code decides them.',
+              ),
+              style: TextStyle(
+                color: p.textSecondary,
+                fontSize: 10.5,
+                height: 1.45,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              trf('Equilibrium of the frame: {0} kN', [
+                solution.globalResidual.toStringAsExponential(1),
+              ]),
               style: TextStyle(color: p.textSecondary, fontSize: 11),
             ),
             const SizedBox(height: 6),
@@ -446,7 +471,7 @@ class _FrameViewState extends State<FrameView> {
     final load = _loads[n]?.$2 ?? 0.0;
     return _card(p, [
       Text(
-        'العقدة ${n + 1}',
+        trf('Joint {0}', ['${n + 1}']),
         style: TextStyle(
           color: p.textPrimary,
           fontSize: 12,
@@ -459,9 +484,9 @@ class _FrameViewState extends State<FrameView> {
         runSpacing: 6,
         children: [
           for (final (label, value) in [
-            ('مثبتة', FrameSupport.fixed),
-            ('مفصلية', FrameSupport.pin),
-            ('بعجل', FrameSupport.roller),
+            (tr('fixed'), FrameSupport.fixed),
+            (tr('pinned'), FrameSupport.pin),
+            (tr('on rollers'), FrameSupport.roller),
           ])
             _pick(
               p,
@@ -471,7 +496,7 @@ class _FrameViewState extends State<FrameView> {
             ),
           _pick(
             p,
-            'بدون ركيزة',
+            tr('no support'),
             kind == null,
             () => setState(() => _supports.remove(n)),
           ),
@@ -485,7 +510,7 @@ class _FrameViewState extends State<FrameView> {
           for (final v in [0.0, -10.0, -20.0, -30.0])
             _pick(
               p,
-              'حمل ${fmt(v)} kN',
+              trf('Load {0} kN', [fmt(v)]),
               (load - v).abs() < 1e-9,
               () => setState(() => _loads[n] = (0.0, v, 0.0)),
             ),
@@ -534,7 +559,7 @@ class _FrameViewState extends State<FrameView> {
     final angle = math.atan2(b.y - a.y, b.x - a.x) * 180 / math.pi;
     return _card(p, [
       Text(
-        'العضو ${m.i + 1}-${m.j + 1}',
+        trf('Member {0}-{1}', ['${m.i + 1}', '${m.j + 1}']),
         style: TextStyle(
           color: p.textPrimary,
           fontSize: 12,
@@ -545,7 +570,7 @@ class _FrameViewState extends State<FrameView> {
       Row(
         children: [
           Text(
-            'طول العضو',
+            tr('Member length'),
             style: TextStyle(color: p.textSecondary, fontSize: 11),
           ),
           const SizedBox(width: 8),
@@ -568,7 +593,7 @@ class _FrameViewState extends State<FrameView> {
           ),
           const SizedBox(width: 14),
           Text(
-            'الزاوية',
+            tr('Angle'),
             style: TextStyle(color: p.textSecondary, fontSize: 11),
           ),
           const SizedBox(width: 8),
@@ -593,13 +618,13 @@ class _FrameViewState extends State<FrameView> {
         ],
       ),
       Text(
-        'اكتب الرقم أو اسحب العقدة — الاتنين بيحدّثوا بعض.',
+        tr('Type the number or drag the joint - the two keep each other right.'),
         style: TextStyle(color: p.textSecondary, fontSize: 10),
       ),
-      _slider(p, 'عرض b', m.b, 0.20, 0.60, (v) => setState(() => m.b = v)),
-      _slider(p, 'عمق h', m.h, 0.30, 1.20, (v) => setState(() => m.h = v)),
+      _slider(p, tr('Width b'), m.b, 0.20, 0.60, (v) => setState(() => m.b = v)),
+      _slider(p, tr('Depth h'), m.h, 0.30, 1.20, (v) => setState(() => m.h = v)),
       Text(
-        'التغيير بيدخل التحليل نفسه: A = ${fmt(m.b * m.h, digits: 3)} m² و I = ${fmt(m.b * m.h * m.h * m.h / 12, digits: 4)} m⁴.',
+        trf('The change goes into the analysis itself: A = {0} m² and I = {1} m⁴.', [fmt(m.b * m.h, digits: 3), fmt(m.b * m.h * m.h * m.h / 12, digits: 4)]),
         style: TextStyle(color: p.textSecondary, fontSize: 10.5),
       ),
       const SizedBox(height: 8),
@@ -609,25 +634,25 @@ class _FrameViewState extends State<FrameView> {
         children: [
           _pick(
             p,
-            'مفيش حمل',
+            tr('no load'),
             m.load == null,
             () => setState(() => m.load = null),
           ),
           _pick(
             p,
-            'موزّع −10',
+            tr('distributed -10'),
             m.load?.isPoint == false && (m.load?.q1 ?? 0) == -10,
             () => setState(() => m.load = const MemberLoad.uniform(-10)),
           ),
           _pick(
             p,
-            'موزّع −20',
+            tr('distributed -20'),
             m.load?.isPoint == false && (m.load?.q1 ?? 0) == -20,
             () => setState(() => m.load = const MemberLoad.uniform(-20)),
           ),
           _pick(
             p,
-            'مركّز −20',
+            tr('point -20'),
             m.load?.isPoint == true,
             () => setState(
               () => m.load = MemberLoad.point(
@@ -651,8 +676,8 @@ class _FrameViewState extends State<FrameView> {
                   setState(() => _placingSupport = !_placingSupport),
               child: Text(
                 _placingSupport
-                    ? 'دوس على العضو في المكان اللي عايز الركيزة فيه'
-                    : 'ضيف ركيزة عند نقطة',
+                    ? tr('Tap the member where you want the support')
+                    : tr('Add a support at a point'),
               ),
             ),
           ),
@@ -685,7 +710,7 @@ class _FrameViewState extends State<FrameView> {
     final minQv = stations.map((s) => s.q).reduce(math.min);
     return _card(p, [
       Text(
-        'العضو ${_members[index].i + 1}-${_members[index].j + 1} — N و Q و M',
+        trf('Member {0}-{1} - N, Q and M', ['${_members[index].i + 1}', '${_members[index].j + 1}']),
         style: TextStyle(
           color: p.textPrimary,
           fontSize: 12,
@@ -736,7 +761,7 @@ class _FrameViewState extends State<FrameView> {
       ),
       const SizedBox(height: 10),
       Text(
-        'خط تأثير — حِمل وحدة بيمشي على العضو ${_members[index].i + 1}-${_members[index].j + 1}',
+        trf('Influence line - a unit load travelling member {0}-{1}', ['${_members[index].i + 1}', '${_members[index].j + 1}']),
         style: TextStyle(
           color: p.textPrimary,
           fontSize: 11.5,
@@ -746,7 +771,7 @@ class _FrameViewState extends State<FrameView> {
       Row(
         children: [
           Text(
-            'المقطع عند',
+            tr('Section at'),
             style: TextStyle(color: p.textSecondary, fontSize: 10.5),
           ),
           Expanded(
@@ -910,4 +935,34 @@ class _FrameViewState extends State<FrameView> {
       children: children,
     ),
   );
+}
+
+/// The label the frame's numbers carry: arithmetic, checked against closed
+/// answers, and no clause of the code decides them.
+class _FrameBadge extends StatelessWidget {
+  const _FrameBadge(this.p);
+  final Palette p;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+        decoration: BoxDecoration(
+          border: Border.all(color: p.warning.withValues(alpha: 0.6)),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Text(
+          tr('ARITHMETIC ONLY'),
+          style: TextStyle(
+            color: p.warning,
+            fontSize: 9.5,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.6,
+          ),
+        ),
+      ),
+    );
+  }
 }

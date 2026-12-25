@@ -65,6 +65,17 @@ void main() {
     await shoot(t, 'zz_trolley', height: 2400);
   });
 
+  testWidgets('the frame tab, Arabic', (t) async {
+    AppState.instance.setLanguage('ar');
+    await t.pumpWidget(appFrame(const InfluenceScreen()));
+    await t.pump(const Duration(seconds: 1));
+    await t.tap(find.text('إطار').first);
+    await t.pump(const Duration(seconds: 2));
+    await shoot(t, 'zz_frame_ar', height: 2600);
+    AppState.instance.setLanguage('en');
+    await t.pump(const Duration(seconds: 2));
+  });
+
   testWidgets('the frame tab, English', (t) async {
     await t.pumpWidget(appFrame(const InfluenceScreen()));
     await t.pump(const Duration(seconds: 1));
