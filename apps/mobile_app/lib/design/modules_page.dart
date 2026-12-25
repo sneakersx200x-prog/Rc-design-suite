@@ -13,8 +13,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app_route.dart';
+import '../app_state.dart';
+import '../new_project_screen.dart';
+import '../project_store.dart';
 import '../l10n.dart';
 import 'module_drawer.dart';
+import 'module_done_mark.dart';
 import 'module_glyphs.dart';
 import 'module_nav.dart';
 import 'tokens.dart';
@@ -88,19 +92,39 @@ class _ModulesPageState extends State<ModulesPage> {
                   ),
                 ),
                 Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
-                    children: [
-                      for (final group in NavGroup.values) ...[
-                        _GroupHeader(
-                          group: group,
-                          count: navEntriesIn(group).length,
-                        ),
-                        const SizedBox(height: 10),
-                        _CardGrid(entries: navEntriesIn(group), onOpen: _open),
-                        const SizedBox(height: 22),
-                      ],
-                    ],
+                  child: ValueListenableBuilder<int>(
+                    valueListenable: AppState.instance.revision,
+                    builder: (context, _, _) {
+                      final project = AppState.instance.project;
+                      return ListView(
+                        padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
+                        children: [
+                          if (project == null)
+                            _NoProject(
+                              onAdd: () => Navigator.of(context).push(
+                                appRoute<void>(
+                                  (_) => const NewProjectScreen(),
+                                ),
+                              ),
+                            )
+                          else
+                            _ProjectHeader(project: project),
+                          const SizedBox(height: 20),
+                          for (final group in NavGroup.values) ...[
+                            _GroupHeader(
+                              group: group,
+                              count: navEntriesIn(group).length,
+                            ),
+                            const SizedBox(height: 10),
+                            _CardGrid(
+                              entries: navEntriesIn(group),
+                              onOpen: _open,
+                            ),
+                            const SizedBox(height: 22),
+                          ],
+                        ],
+                      );
+                    },
                   ),
                 ),
               ],
@@ -129,6 +153,156 @@ class _ModulesPageState extends State<ModulesPage> {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// The project the reader has open, at the head of the page: its name, its
+/// state, when it was last written and how many modules it holds.
+///
+/// Every number here comes from the project itself - the name, `modified` and
+/// the modules map the workbook wrote. A count typed into a screen is a number
+/// nobody computed, and the first thing a reader does with it is trust it.
+class _ProjectHeader extends StatelessWidget {
+  const _ProjectHeader({required this.project});
+
+  final Project project;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final edited =
+        '${project.modified.year}-'
+        '${project.modified.month.toString().padLeft(2, '0')}-'
+        '${project.modified.day.toString().padLeft(2, '0')}';
+    return Container(
+      key: const ValueKey('modules-project-header'),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: p.card,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: p.hairline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  project.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: p.ink,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                height: 20,
+                padding: const EdgeInsetsDirectional.only(start: 6, end: 9),
+                decoration: BoxDecoration(
+                  color: p.hairline.withValues(alpha: 0.45),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 5,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: p.muted,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      tr('NO RESULTS YET'),
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontSize: 9,
+                        fontWeight: FontWeight.w700,
+                        color: p.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '${trf('Last edited {0}', [edited])} · '
+            '${trf('{0} modules', ['${project.modules.length}'])}',
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 10,
+              color: p.mutedDeep,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// No project open: one line that says so, and the way to start one. Not an
+/// empty page under a header that says nothing.
+class _NoProject extends StatelessWidget {
+  const _NoProject({required this.onAdd});
+
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Row(
+      key: const ValueKey('modules-no-project'),
+      children: [
+        Expanded(
+          child: Text(
+            tr('No project open'),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 12,
+              color: p.muted,
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        GestureDetector(
+          key: const ValueKey('modules-add-project'),
+          onTap: onAdd,
+          child: Container(
+            height: 36,
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(
+              color: p.brand,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              tr('Add project'),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: p.ground,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -272,7 +446,12 @@ class _ModuleCard extends StatelessWidget {
                     ),
                   ),
                   const Spacer(),
-                  if (!built)
+                  ModuleDoneMark(
+                    key: ValueKey('module-done-${entry.id}'),
+                    state: entry.state,
+                  ),
+                  if (!built) ...[
+                    const SizedBox(width: 6),
                     Text(
                       tr('planned'),
                       style: TextStyle(
@@ -283,6 +462,7 @@ class _ModuleCard extends StatelessWidget {
                         color: p.mutedDeep,
                       ),
                     ),
+                  ],
                 ],
               ),
               const Spacer(),

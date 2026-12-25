@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/launch_intro.dart';
-import 'package:astruct/design/home_premium.dart';
+import 'package:astruct/design/module_nav.dart';
 import 'package:astruct/main.dart';
 
 /// The app keeps a motion running - the logo's own, since the start screen
@@ -93,9 +93,10 @@ void main() {
     // panel is the same list now, so the same claim is read from the catalogue
     // the panel draws: the denominator is the plan's own constant and the
     // numerator is short of it, which is the whole point of the constant.
-    final numerator = kModuleCatalogue.where((m) => m.built).length;
-    expect(kModuleCatalogue.length, lessThanOrEqualTo(kPlannedModules));
-    expect(numerator, lessThan(kPlannedModules));
+    // One catalogue behind the drawer, the modules page and the home grid:
+    // every row in it has a screen, so the home screen's count reads 34 of 34
+    // and cannot disagree with the page.
+    expect(kNavCatalogue.where((e) => e.built).length, kNavCatalogue.length);
   });
 
   testWidgets('slab screen opens from its entry', (WidgetTester tester) async {

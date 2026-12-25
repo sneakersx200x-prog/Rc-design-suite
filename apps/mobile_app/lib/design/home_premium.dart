@@ -1,3 +1,34 @@
+import 'package:material_ui/material_ui.dart';
+import 'sheet_scaffold.dart';
+import '../app_route.dart';
+import '../app_state.dart';
+import '../l10n.dart';
+import '../new_project_screen.dart';
+import '../ownership.dart';
+import '../project_store.dart';
+import '../bar_schedules_screen.dart';
+import '../inputs_screen.dart';
+import '../settings_screen.dart';
+import '../aggregate_screen.dart';
+import '../building_screen.dart';
+import '../combined_footing_screen.dart';
+import '../ribbed_screen.dart';
+import '../geotech_screen.dart';
+import '../slab_screen.dart';
+import 'app_bottom_bar.dart';
+import 'module_done_mark.dart';
+import 'modules_page.dart';
+import 'module_glyphs.dart';
+import '../loads_screen.dart';
+import '../seismic_screen.dart';
+import '../wind_screen.dart';
+import '../plan_screen.dart';
+import 'tokens.dart';
+import '../charts_screen.dart';
+import '../tools_screen.dart';
+import '../app_identity.dart';
+import 'module_nav.dart';
+
 // Home, drawn on the splash's sheet: the same hairlines, the same blueprint
 // grid, the same dimension and bubble vocabulary. The project card carries a
 // miniature of the elevation, the tiles carry drawn marks, and every module
@@ -7,70 +38,12 @@
 // and says NOT AVAILABLE, and the only verdict words on the screen are the
 // sheet's own.
 
-import 'package:material_ui/material_ui.dart';
 
-import 'sheet_scaffold.dart';
 
-import '../influence/influence_screen.dart';
-import '../levels_screen.dart';
-import '../load_chain_screen.dart';
 
-import '../app_route.dart';
-import '../app_state.dart';
-import '../l10n.dart';
-import '../beams_screen.dart';
-import '../new_project_screen.dart';
-import '../ownership.dart';
-import '../project_store.dart';
-import '../bar_schedules_screen.dart';
-import '../inputs_screen.dart';
-import '../settings_screen.dart';
-import '../column_screen.dart';
-import '../schedule_screen.dart';
-import '../stairs_screen.dart';
-import '../walls_screen.dart';
-import '../footing_screen.dart';
-import '../aggregate_screen.dart';
-import '../building_screen.dart';
-import '../combined_footing_screen.dart';
-import '../ribbed_screen.dart';
-import '../geotech_screen.dart';
-import '../pile_cap_screen.dart';
-import '../slab_screen.dart';
-import '../punching_screen.dart';
-import '../portal_frame_screen.dart';
-import 'app_bottom_bar.dart';
-import 'modules_page.dart';
-import 'module_glyphs.dart';
-import '../loads_screen.dart';
-import '../seismic_screen.dart';
-import '../wind_screen.dart';
-import '../plan_screen.dart';
-import 'tokens.dart';
-import '../reports_screen.dart';
-import '../analysis_screen.dart';
-import '../charts_screen.dart';
-import '../tools_screen.dart';
-import '../app_identity.dart';
 
 /// The screens that have not moved to the new design yet keep the reading
 /// direction they were built in, so nothing half-migrated ships.
-class _Legacy extends StatelessWidget {
-  const _Legacy(this.child);
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) =>
-      Directionality(textDirection: TextDirection.rtl, child: child);
-}
-
-/// Every module the app plans to carry, built or not. The denominator of the
-/// built count comes from here and from nowhere else: counted from the tiles on
-/// screen it grew with every module added, so "11 / 11" read as finished while
-/// Mix, Chart, Warnings and the analysis module were still missing. It is top
-/// level so the test can hold the counter to it instead of to a copy of 18.
-const int kPlannedModules = 18;
-
 class HomePremium extends StatefulWidget {
   const HomePremium({super.key, this.projectName, this.verdict});
 
@@ -94,132 +67,24 @@ class _HomePremiumState extends State<HomePremium> {
   // engines beside it are rebuilt in the app and checked against the sheet's
   // cached results, which is a different claim.
 
-  static final List<_Module> _modules = [
-    // The tile opens the app's own beam lines, so the tile says what it is. The
-    // workbook comparison lives inside a line's screen when a file is open.
-    _Module(
-      'beams',
-      'Beams',
-      'Flexure, shear, stirrups',
-      GlyphKind.beam,
-      _Engine.ownEngine,
-      (_) => const BeamsScreen(),
-    ),
-    _Module(
-      'slabs',
-      'Slabs',
-      'Solid, flat, panel tables',
-      GlyphKind.slab,
-      _Engine.ownEngine,
-      (_) => const SlabScreen(),
-    ),
-    _Module(
-      'punching',
-      'Punching',
-      'Critical perimeter, both methods',
-      GlyphKind.punch,
-      _Engine.ownEngine,
-      (_) => const PunchingScreen(),
-    ),
-    _Module(
-      'columns',
-      'Columns',
-      'Axial and biaxial',
-      GlyphKind.column,
-      _Engine.ownEngine,
-      (_) => const _Legacy(ColumnScreen()),
-    ),
-    _Module(
-      'rigid-frame',
-      'Rigid frame',
-      'One bay, monolithic joint',
-      GlyphKind.analysis,
-      _Engine.ownEngine,
-      (_) => const PortalFrameScreen(),
-    ),
-    _Module(
-      'walls',
-      'Walls',
-      'Shear walls, both routes',
-      GlyphKind.wall,
-      _Engine.ownEngine,
-      (_) => const WallsScreen(),
-    ),
-    _Module(
-      'footings',
-      'Footings',
-      'Isolated footings',
-      GlyphKind.footing,
-      _Engine.ownEngine,
-      (_) => const _Legacy(FootingScreen()),
-    ),
-    _Module(
-      'pile-cap',
-      'Pile cap',
-      'Caps and anchorage',
-      GlyphKind.pileCap,
-      _Engine.ownEngine,
-      (_) => const _Legacy(PileCapScreen()),
-    ),
-    _Module(
-      'stairs',
-      'Stairs',
-      'One flight, one-way slab',
-      GlyphKind.slab,
-      _Engine.ownEngine,
-      (_) => const StairsScreen(),
-    ),
-    _Module(
-      'levels',
-      'Levels',
-      'Benchmark and the survey',
-      GlyphKind.slab,
-      _Engine.ownEngine,
-      (_) => const LevelsScreen(),
-    ),
-    _Module(
-      'load-chain',
-      'Load chain',
-      'Slab to beam to column to soil',
-      GlyphKind.analysis,
-      _Engine.ownEngine,
-      (_) => const LoadChainScreen(),
-    ),
-    _Module(
-      'schedules',
-      'Schedules',
-      'Bars, counts, weights',
-      GlyphKind.schedule,
-      _Engine.ownEngine,
-      (_) => const ScheduleScreen(),
-    ),
-    _Module(
-      'analysis',
-      'Analysis',
-      'The frame, line by line',
-      GlyphKind.analysis,
-      _Engine.ownEngine,
-      (_) => const AnalysisScreen(),
-    ),
-    // The internal actions and influence lines: N, Q, M at a section of a beam,
-    // a truss or the project's own frame, and the unit-load line that goes with
-    // them. It reads the open project, so it sits beside Analysis.
-    _Module(
-      'influence',
-      'Influence',
-      'N, Q, M and influence lines',
-      GlyphKind.analysis,
-      _Engine.ownEngine,
-      (_) => const InfluenceScreen(),
-    ),
-    _Module(
-      'reports',
-      'Reports',
-      'The set, as one PDF',
-      GlyphKind.reports,
-      _Engine.ownEngine,
-      (_) => const ReportsScreen(),
-    ),
+  /// The home screen's grid, read from the one catalogue the drawer and the
+  /// modules page read: same names, same order, same count.
+  ///
+  /// It used to be a second hand-written list, and it drifted: the grid had 28
+  /// tiles while the drawer had 34, and the count above it read 15 of a plan of
+  /// 18 that nothing kept. A number on the home screen that does not count the
+  /// thing under it is worse than no number.
+  List<_Module> get _modules => [
+    for (final e in kNavCatalogue)
+      _Module(
+        e.id,
+        e.title,
+        e.blurb,
+        glyphOf(e.id),
+        e.built ? _Engine.ownEngine : _Engine.none,
+        e.builder,
+        e.state,
+      ),
   ];
 
   /// The design pages he can enter now, two to a row. They are not part of his
@@ -423,7 +288,6 @@ class _HomePremiumState extends State<HomePremium> {
                 children: [
                   _Header(),
                   const SizedBox(height: 14),
-                  const _PreviewBanner(),
                   if (AppState.instance.storageError != null) ...[
                     const SizedBox(height: 14),
                     _StorageBanner(message: AppState.instance.storageError!),
@@ -467,8 +331,8 @@ class _HomePremiumState extends State<HomePremium> {
                         // remembering to. The denominator is the plan, fixed in
                         // one place, so it does not grow with the numerator.
                         trf('{0} BUILT / {1}', [
-                          '${_modules.where((m) => m.built).length}',
-                          '$kPlannedModules',
+                          '${kNavCatalogue.where((e) => e.built).length}',
+                          '${kNavCatalogue.length}',
                         ]),
                         style: TextStyle(
                           fontFamily: 'Manrope',
@@ -573,64 +437,6 @@ class _StorageBanner extends StatefulWidget {
 /// a release is the one thing this build must not be: the numbers on these
 /// screens are still being checked against his sheet, and a person who takes one
 /// of them to site has to see on the page itself that he must not.
-class _PreviewBanner extends StatelessWidget {
-  const _PreviewBanner();
-
-  @override
-  Widget build(BuildContext context) {
-    final accent = context.palette.review;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        border: Border.all(color: accent.withValues(alpha: 0.55)),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            margin: const EdgeInsets.only(top: 5),
-            width: 6,
-            height: 6,
-            decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'نسخة تجريبية، مش للاستخدام في التنفيذ',
-                  textDirection: TextDirection.rtl,
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
-                    height: 1.45,
-                    color: accent,
-                  ),
-                ),
-                Text(
-                  'PREVIEW BUILD · NOT FOR CONSTRUCTION USE',
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.1,
-                    height: 1.45,
-                    color: accent,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _StorageBannerState extends State<_StorageBanner> {
   bool _open = false;
 
@@ -1109,8 +915,9 @@ class _Module {
     this.subtitle,
     this.glyph,
     this.engine,
-    this.builder,
-  );
+    this.builder, [
+    this.state = ModuleState.built,
+  ]);
 
   /// A name the code and the tests hold, separate from the title he reads.
   ///
@@ -1123,6 +930,9 @@ class _Module {
   final GlyphKind glyph;
   final _Engine engine;
   final WidgetBuilder? builder;
+
+  /// The module's own state, from the catalogue.
+  final ModuleState state;
 
   bool get built => engine != _Engine.none;
   String get status => switch (engine) {
@@ -1216,15 +1026,10 @@ class _Tile extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-                if (built)
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: BoxDecoration(
-                      color: module.statusColor,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
+                ModuleDoneMark(
+                  key: ValueKey<String>('home-done-${module.id}'),
+                  state: module.state,
+                ),
               ],
             ),
             const SizedBox(height: 12),
@@ -1462,51 +1267,3 @@ class _DesignPage extends StatelessWidget {
   }
 }
 
-/// The three groups the drawer shows the modules in.
-enum ModuleGroup {
-  design('DESIGN'),
-  analysis('ANALYSIS'),
-  project('PROJECT');
-
-  const ModuleGroup(this.label);
-  final String label;
-}
-
-/// One module as the drawer needs it: the same id and title the home grid
-/// draws, so the two lists cannot drift apart.
-class ModuleEntry {
-  const ModuleEntry(
-    this.id,
-    this.title,
-    this.group,
-    this.builder,
-    this.engineWord,
-  );
-  final String id;
-  final String title;
-  final ModuleGroup group;
-
-  /// The word the grid prints under the tile: which engine answers.
-  final String engineWord;
-
-  /// The screen this module opens, or null when the module is planned and not
-  /// built. The drawer shows the difference instead of hiding it: a row that
-  /// looks tappable and does nothing is the dead button this app must not have.
-  final WidgetBuilder? builder;
-
-  bool get built => builder != null;
-}
-
-/// The drawer's list, built from the catalogue above rather than written out a
-/// second time: a module added to the grid appears in the drawer on the same
-/// commit, and a module that exists in neither place cannot appear in one.
-final List<ModuleEntry> kModuleCatalogue = [
-  for (final m in _HomePremiumState._modules)
-    ModuleEntry(m.id, m.title, _groupOf(m.id), m.builder, m.status),
-];
-
-ModuleGroup _groupOf(String id) => switch (id) {
-  'load-chain' || 'analysis' || 'influence' => ModuleGroup.analysis,
-  'levels' || 'schedules' || 'reports' => ModuleGroup.project,
-  _ => ModuleGroup.design,
-};

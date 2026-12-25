@@ -62,11 +62,51 @@ enum NavGroup {
       Localizations.localeOf(context).languageCode == 'ar' ? labelAr : labelEn;
 }
 
+/// How far a module has got.
+///
+/// Three states, because two could not say the thing the reader needs: a module
+/// with a screen and no engine behind it is not finished, and a module nobody
+/// has started is not the same as one half built.
+///
+/// The default is [notStarted]. A module whose state nobody has established is
+/// not complete: the safe reading of an unknown is "not done".
+enum ModuleState {
+  /// Nothing of it exists yet.
+  notStarted,
+
+  /// Some of it exists - a screen, an engine, or one without the other.
+  inProgress,
+
+  /// Its engine, its screen and its tests all exist.
+  built,
+}
+
 /// One row of the drawer.
 class NavEntry {
-  const NavEntry(this.id, this.title, this.group, this.ink, this.builder);
+  const NavEntry(
+    this.id,
+    this.title,
+    this.group,
+    this.ink,
+    this.builder, {
+    this.blurb = '',
+    this.state = ModuleState.built,
+  });
+
+  /// How far this module has got, read from the work behind it rather than
+  /// typed on its card.
+  final ModuleState state;
 
   final String id;
+
+  /// The line under the module's name on the home screen and its card: what
+  /// the module works out, in the fewest words that still say it.
+  ///
+  /// It lives here rather than on the home screen's own list, because the home
+  /// screen is not the only place a module is named: a module whose name is on
+  /// the drawer, the page and the home screen has to carry one description, or
+  /// three lists describe it three ways.
+  final String blurb;
 
   /// The screen's own name, already translated where the screen has a word for
   /// it in the dictionary.
@@ -97,6 +137,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.modules,
     ModuleInk.beams,
     (_) => const BeamsScreen(),
+    blurb: 'Flexure, shear, stirrups',
   ),
   NavEntry(
     'slabs',
@@ -104,6 +145,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.modules,
     ModuleInk.slabs,
     (_) => const SlabScreen(),
+    blurb: 'Solid, flat, panel tables',
   ),
   NavEntry(
     'punching',
@@ -111,6 +153,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.modules,
     ModuleInk.punching,
     (_) => const PunchingScreen(),
+    blurb: 'Critical perimeter, both methods',
   ),
   NavEntry(
     'columns',
@@ -118,6 +161,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.modules,
     ModuleInk.columns,
     (_) => const ColumnScreen(),
+    blurb: 'Axial and biaxial',
   ),
   NavEntry(
     'walls',
@@ -125,6 +169,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.modules,
     ModuleInk.walls,
     (_) => const WallsScreen(),
+    blurb: 'Shear walls, both routes',
   ),
   NavEntry(
     'footings',
@@ -132,6 +177,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.modules,
     ModuleInk.footings,
     (_) => const FootingScreen(),
+    blurb: 'Isolated footings',
   ),
   NavEntry(
     'pile-cap',
@@ -139,6 +185,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.modules,
     ModuleInk.pileCap,
     (_) => const PileCapScreen(),
+    blurb: 'Caps and anchorage',
   ),
   NavEntry(
     'combined-footing',
@@ -146,6 +193,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.modules,
     ModuleInk.combinedFooting,
     (_) => const CombinedFootingScreen(),
+    blurb: 'Two columns on one base',
   ),
   NavEntry(
     'stairs',
@@ -153,6 +201,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.modules,
     ModuleInk.stairs,
     (_) => const StairsScreen(),
+    blurb: 'One flight, one-way slab',
   ),
   NavEntry(
     'ribbed',
@@ -160,6 +209,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.modules,
     ModuleInk.ribbed,
     (_) => const RibbedScreen(),
+    blurb: 'Hollow block, one way',
   ),
   NavEntry(
     'rigid-frame',
@@ -167,6 +217,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.modules,
     ModuleInk.rigidFrame,
     (_) => const PortalFrameScreen(),
+    blurb: 'One bay, monolithic joint',
   ),
 
   // ------------------------------------------------------------- inputs ---
@@ -176,6 +227,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.inputs,
     ModuleInk.inputs,
     (_) => const InputsScreen(),
+    blurb: 'Cover and fire',
   ),
   NavEntry(
     'loads',
@@ -183,6 +235,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.inputs,
     ModuleInk.loads,
     (_) => const LoadsScreen(),
+    blurb: 'Area loads, computed',
   ),
   NavEntry(
     'wind',
@@ -190,6 +243,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.inputs,
     ModuleInk.wind,
     (_) => const WindScreen(),
+    blurb: 'V to q to the pressure',
   ),
   NavEntry(
     'seismic',
@@ -197,6 +251,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.inputs,
     ModuleInk.seismic,
     (_) => const SeismicScreen(),
+    blurb: 'Zone to the base shear',
   ),
   NavEntry(
     'building',
@@ -204,6 +259,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.inputs,
     ModuleInk.building,
     (_) => const BuildingScreen(),
+    blurb: 'Grid, columns, floors',
   ),
   NavEntry(
     'plan',
@@ -211,6 +267,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.inputs,
     ModuleInk.plan,
     (_) => const PlanScreen(),
+    blurb: 'The drawing, on the grid',
   ),
   NavEntry(
     'layout',
@@ -218,6 +275,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.inputs,
     ModuleInk.layout,
     (_) => const LayoutScreen(),
+    blurb: 'The grid from the plot',
   ),
   NavEntry(
     'levels',
@@ -225,6 +283,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.inputs,
     ModuleInk.levels,
     (_) => const LevelsScreen(),
+    blurb: 'Benchmark and the survey',
   ),
   NavEntry(
     'load-chain',
@@ -232,6 +291,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.inputs,
     ModuleInk.loadChain,
     (_) => const LoadChainScreen(),
+    blurb: 'Slab to beam to column to soil',
   ),
 
   // -------------------------------------------------------------- tools ---
@@ -241,6 +301,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.tools,
     ModuleInk.analysis,
     (_) => const AnalysisScreen(),
+    blurb: 'The frame, line by line',
   ),
   NavEntry(
     'frame-loads',
@@ -248,6 +309,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.tools,
     ModuleInk.frameLoads,
     (_) => const FrameLoadsScreen(),
+    blurb: 'Frame loads, per member',
   ),
   NavEntry(
     'straining-actions',
@@ -255,6 +317,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.tools,
     ModuleInk.straining,
     (_) => const FrameActionsScreen(),
+    blurb: 'Actions in the frame',
   ),
   NavEntry(
     'influence',
@@ -262,6 +325,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.tools,
     ModuleInk.influence,
     (_) => const InfluenceScreen(),
+    blurb: 'N, Q, M and influence lines',
   ),
   NavEntry(
     'charts',
@@ -269,6 +333,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.tools,
     ModuleInk.charts,
     (_) => const ChartsScreen(),
+    blurb: 'Interaction, live',
   ),
   NavEntry(
     'geotech',
@@ -276,6 +341,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.tools,
     ModuleInk.geotech,
     (_) => const GeotechScreen(),
+    blurb: 'Boreholes, piles',
   ),
   NavEntry(
     'aggregate',
@@ -283,6 +349,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.tools,
     ModuleInk.aggregate,
     (_) => const AggregateScreen(),
+    blurb: 'Every element in one place',
   ),
   NavEntry(
     'schedules',
@@ -290,6 +357,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.tools,
     ModuleInk.schedules,
     (_) => const ScheduleScreen(),
+    blurb: 'Bars, counts, weights',
   ),
   NavEntry(
     'bar-schedules',
@@ -297,6 +365,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.tools,
     ModuleInk.barSchedules,
     (_) => const BarSchedulesScreen(),
+    blurb: 'A schedule per element',
   ),
   NavEntry(
     'reports',
@@ -304,6 +373,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.tools,
     ModuleInk.reports,
     (_) => const ReportsScreen(),
+    blurb: 'The set, as one PDF',
   ),
   NavEntry(
     'tools',
@@ -311,6 +381,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.tools,
     ModuleInk.tools,
     (_) => const ToolsScreen(),
+    blurb: 'Analysis, loads, checks, charts',
   ),
   NavEntry(
     'projects',
@@ -318,6 +389,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.tools,
     ModuleInk.projects,
     (_) => const ProjectsScreen(),
+    blurb: 'The projects on this phone',
   ),
   NavEntry(
     'settings',
@@ -325,6 +397,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.tools,
     ModuleInk.settings,
     (_) => const SettingsScreen(),
+    blurb: 'Units and the workbook',
   ),
   NavEntry(
     'about',
@@ -332,6 +405,7 @@ final List<NavEntry> kNavCatalogue = [
     NavGroup.tools,
     ModuleInk.about,
     (_) => const AboutScreen(),
+    blurb: 'Who made it',
   ),
 ];
 

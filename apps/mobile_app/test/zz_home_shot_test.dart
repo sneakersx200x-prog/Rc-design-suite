@@ -72,15 +72,15 @@ void main() {
   }
 
   testWidgets('home light en', (t) async {
-    await shoot(t, 'home_after_light_en', Brightness.light, 'en');
+    await shoot(t, 'home_after2_light_en', Brightness.light, 'en');
   });
   testWidgets('home dark en', (t) async {
-    await shoot(t, 'home_after_dark_en', Brightness.dark, 'en');
+    await shoot(t, 'home_after2_dark_en', Brightness.dark, 'en');
   });
   testWidgets('home light ar', (t) async {
-    await shoot(t, 'home_after_light_ar', Brightness.light, 'ar');
+    await shoot(t, 'home_after2_light_ar', Brightness.light, 'ar');
   });
   testWidgets('home dark ar', (t) async {
-    await shoot(t, 'home_after_dark_ar', Brightness.dark, 'ar');
+    await shoot(t, 'home_after2_dark_ar', Brightness.dark, 'ar');
   });
 }
