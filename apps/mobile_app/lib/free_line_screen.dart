@@ -171,7 +171,10 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
             at,
             _influenceKind,
             path: shape.path,
-            samples: 24,
+            // The line is straight between a node and the section, so the
+            // breakpoints are the whole curve: drawing the breakpoints alone
+            // means the picture and the printed peak cannot disagree.
+            samples: 0,
           );
         } on UnstableStructure catch (e) {
           unstable = e.toString();
@@ -446,7 +449,7 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
             style: MTypeSheet.of(context).unit,
           ),
           Text(
-            tr('The curve is drawn from samples; the peak is read at the section, not at the nearest sample.'),
+            tr('The curve is drawn between the nodes and the section; the peak is read at the section.'),
             style: MTypeSheet.of(context).unit,
           ),
         ],

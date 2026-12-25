@@ -931,11 +931,14 @@ InfluenceLine influenceAtSection(
   final l = model.memberLength(member);
   final eps = l * 1e-7;
   final sectionChainage = _chainageOf(model, route, member, atM);
+  // Both faces are plotted at the section's own chainage - the offset is in the
+  // solve, not on the drawing - so the drawn jump sits exactly where the number
+  // says it does. The two are a hair apart only to keep their order.
   if (atM - eps > 0) {
-    stops.add((member, sectionChainage - eps, atM - eps));
+    stops.add((member, sectionChainage - 1e-12, atM - eps));
   }
   if (atM + eps < l) {
-    stops.add((member, sectionChainage + eps, atM + eps));
+    stops.add((member, sectionChainage + 1e-12, atM + eps));
   }
   stops.sort((a, b) => a.$2.compareTo(b.$2));
   final values = <double>[];
@@ -1027,7 +1030,7 @@ List<(int, double, double)> _routeStops(
       acc += model.memberLength(r);
     }
   }
-  for (var i = 0; i <= samples; i++) {
+  for (var i = 0; i <= samples && samples > 0; i++) {
     chainages.add(total * i / samples);
   }
   for (final c in chainages.toList()..sort()) {
