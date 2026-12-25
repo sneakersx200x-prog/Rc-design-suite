@@ -2030,6 +2030,8 @@ const Map<String, String> _ar = {
   'Nothing below is computed until they are numbers above zero.':
       'مفيش حاجة تحت بتتحسب لحد ما تبقى أرقام أكبر من صفر.',
   'INVALID INPUT': 'مدخلات ناقصة',
+  'PARTIAL': 'جزئي',
+  'NO ELEMENTS': 'مفيش عناصر',
   'CURRENT': 'الحالي',
   'not entered: {0}. The panels are not designed until they are.':
       'مش متسجل: {0}. البلاطات مش هتتصمم غير لما تتكتب.',
