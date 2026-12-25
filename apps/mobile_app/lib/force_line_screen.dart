@@ -55,7 +55,16 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
   bool _dragging = false;
   int get _influenceSamples => _dragging ? 12 : 60;
 
-  LineShape get _shape => buildShape(_kind, spanM: _spanM);
+  /// The supports the reader has set, or null while the shape's own stand.
+  List<SupportKind>? _supports;
+
+  LineShape get _baseShape => buildShape(_kind, spanM: _spanM);
+
+  LineShape get _shape {
+    final base = _baseShape;
+    final s = _supports;
+    return s == null ? base : base.withSupports(s);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -95,6 +104,8 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
         _structure(shape, load, solved, refusal),
         const SizedBox(height: 12),
         _loadControls(shape),
+        const SizedBox(height: 10),
+        _supportPicker(shape),
         if (refusal != null) ...[
           const SizedBox(height: 14),
           _refusalCard(refusal),
@@ -576,6 +587,54 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
             ),
         ],
       ),
+    );
+  }
+
+  /// One row of support chips per node: the engineer's decision, not the
+  /// shape's. A support changed here changes the structure, and a structure
+  /// with no load path is refused by the engine rather than drawn.
+  Widget _supportPicker(LineShape shape) {
+    final t = MTypeSheet.of(context);
+    String word(SupportKind k) => switch (k) {
+      SupportKind.fixed => tr('Fixed'),
+      SupportKind.pin => tr('Pin'),
+      SupportKind.roller => tr('Roller'),
+      SupportKind.free => tr('Free'),
+    };
+    return Wrap(
+      key: const ValueKey('support-picker'),
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        for (var n = 0; n < shape.model.nodes.length; n++)
+          GestureDetector(
+            key: ValueKey('support-node-$n'),
+            onTap: () => setState(() {
+              final current = [
+                for (final node in _shape.model.nodes) node.support,
+              ];
+              current[n] = switch (current[n]) {
+                SupportKind.pin => SupportKind.roller,
+                SupportKind.roller => SupportKind.fixed,
+                SupportKind.fixed => SupportKind.free,
+                SupportKind.free => SupportKind.pin,
+              };
+              _supports = current;
+            }),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+              decoration: BoxDecoration(
+                color: context.palette.fill.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: context.palette.hairline),
+              ),
+              child: Text(
+                '${n + 1} · ${word(shape.model.nodes[n].support)}',
+                style: t.meta.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+      ],
     );
   }
 
