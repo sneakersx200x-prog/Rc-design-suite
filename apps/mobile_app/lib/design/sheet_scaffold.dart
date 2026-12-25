@@ -373,29 +373,6 @@ class SheetTopBar extends StatelessWidget {
                     ),
                   ),
                 ),
-              // The drawer's button sits beside the chip, not beside the name:
-              // the room it needs is taken from the chip's ceiling, which is
-              // the only part of this bar that has any to spare. The name is
-              // the first thing read on the sheet and it keeps its whole word.
-              if (onMenu != null)
-                IconButtonTheme(
-                  data: IconButtonThemeData(
-                    style: IconButton.styleFrom(
-                      minimumSize: const Size(_menuWidth, 34),
-                      padding: EdgeInsets.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      iconSize: 18,
-                      foregroundColor: context.palette.ink.withValues(
-                        alpha: 0.82,
-                      ),
-                    ),
-                  ),
-                  child: IconButton(
-                    key: const ValueKey('sheet-drawer-button'),
-                    onPressed: onMenu,
-                    icon: const Icon(Icons.menu),
-                  ),
-                ),
               // The chip keeps its own slot in the bar, and the name keeps
               // its whole word: the name is bounded and the chip takes the
               // width it needs, so neither paints over the other.
@@ -458,13 +435,16 @@ class SheetTopBar extends StatelessWidget {
                         ),
                       ],
                     ),
+                    if (stateWord != null && stateColor != null) ...[
+                      const SizedBox(height: 5),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: _chip(context),
+                      ),
+                    ],
                   ],
                 ),
               ),
-              if (stateWord != null && stateColor != null) ...[
-                const SizedBox(width: 6),
-                _chip(context),
-              ],
             ],
           ),
         ],
@@ -1527,23 +1507,6 @@ class SheetBarActions extends StatelessWidget {
             ),
           ),
         action(
-          IconButton(
-            onPressed: () => AppState.instance.setThemeMode(
-              AppState.instance.themeMode == 'dark' ? 'light' : 'dark',
-            ),
-            icon: Icon(
-              AppState.instance.themeMode == 'dark'
-                  ? Icons.light_mode_outlined
-                  : Icons.dark_mode_outlined,
-              size: 18,
-              color: p.ink,
-            ),
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-            tooltip: tr('Theme'),
-          ),
-        ),
-        action(
           FeedbackAction(screen: screenTitle, subtitle: tr('OWN ENGINE')),
         ),
         action(AssistantAction(screenTitle: screenTitle)),
@@ -1584,6 +1547,23 @@ class SheetBarActions extends StatelessWidget {
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
             tooltip: tr('Needs attention'),
+          ),
+        ),
+        action(
+          IconButton(
+            onPressed: () => AppState.instance.setThemeMode(
+              AppState.instance.themeMode == 'dark' ? 'light' : 'dark',
+            ),
+            icon: Icon(
+              AppState.instance.themeMode == 'dark'
+                  ? Icons.light_mode_outlined
+                  : Icons.dark_mode_outlined,
+              size: 18,
+              color: p.ink,
+            ),
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+            tooltip: tr('Theme'),
           ),
         ),
         action(
