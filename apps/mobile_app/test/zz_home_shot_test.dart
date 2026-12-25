@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/app_theme.dart';
 import 'package:astruct/design/home_premium.dart';
+import 'package:astruct/design/module_state.dart';
 import 'package:astruct/design/tokens.dart' as palette;
 
 Future<void> _loadFonts() async {
@@ -36,6 +37,7 @@ void main() {
   ) async {
     AppState.instance.project = null;
     AppState.instance.startProjectIfNone('Riverside Tower');
+    await loadModuleStates();
     AppState.instance.setLanguage(lang);
     final ar = lang == 'ar';
     t.view.physicalSize = const Size(360, 900);
@@ -72,15 +74,15 @@ void main() {
   }
 
   testWidgets('home light en', (t) async {
-    await shoot(t, 'home_after2_light_en', Brightness.light, 'en');
+    await shoot(t, 'home_after3_light_en', Brightness.light, 'en');
   });
   testWidgets('home dark en', (t) async {
-    await shoot(t, 'home_after2_dark_en', Brightness.dark, 'en');
+    await shoot(t, 'home_after3_dark_en', Brightness.dark, 'en');
   });
   testWidgets('home light ar', (t) async {
-    await shoot(t, 'home_after2_light_ar', Brightness.light, 'ar');
+    await shoot(t, 'home_after3_light_ar', Brightness.light, 'ar');
   });
   testWidgets('home dark ar', (t) async {
-    await shoot(t, 'home_after2_dark_ar', Brightness.dark, 'ar');
+    await shoot(t, 'home_after3_dark_ar', Brightness.dark, 'ar');
   });
 }

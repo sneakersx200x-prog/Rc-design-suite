@@ -44,13 +44,13 @@ void main() {
           palette: b == Brightness.dark
               ? palette.SheetPalette.dark
               : palette.SheetPalette.light,
-          child: Localizations.override(
-            context: context,
-            locale: Locale(lang),
-            child: Directionality(
-              textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
-              child: child ?? const SizedBox.shrink(),
-            ),
+          // No Locale override here: the page carries a BackButton, and a
+          // locale with no MaterialLocalizations delegates under it throws.
+          // The words come from AppState's language; only the direction is
+          // forced.
+          child: Directionality(
+            textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
+            child: child ?? const SizedBox.shrink(),
           ),
         ),
         home: const ToolsScreen(),

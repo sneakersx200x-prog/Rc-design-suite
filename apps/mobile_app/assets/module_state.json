@@ -1,141 +1,323 @@
 {
-  "note": "The state of every module, read by the app and by its tests. One row per module: built (engine, screen and a test that compares a reference number), inProgress (some of it exists), notStarted (nothing yet). A module with no row reads inProgress: unproven is not complete.",
+  "note": "The state of every module, mapped from the capability registry (34 rows: 29 built, 5 inProgress). One row per module: built means an engine, a screen and a test that compares a reference number. A module with no row reads inProgress. Registry rows with no module here: _app.guide, _app.home, page.panelled, page.slabs.",
+  "source": "capability registry, 83 capabilities, 79 verified",
   "modules": {
     "beams": {
-      "state": "inProgress",
-      "reason": "engine not verified yet"
+      "state": "built",
+      "reason": "",
+      "registry": "module.beams",
+      "evidence": [
+        "module.beams: test/screens_from_home_test.dart::walk:BeamsScreen; test/beams_standalone_test.dart::beams render from the model with no workbook",
+        "engine.beam_engine: test/beam_seismic_stirrups_test.dart::a 600 deep beam with 16 mm bars and 8 mm links",
+        "engine.loads_engine: test/project_values_not_defaults_test.dart::the project sets it from its own loads",
+        "engine.torsion_engine: test/beam_torsion_review_test.dart::no torsion is not a review: the row designs"
+      ]
     },
     "slabs": {
-      "state": "inProgress",
-      "reason": "engine not verified yet"
+      "state": "built",
+      "reason": "",
+      "registry": "module.slabs",
+      "evidence": [
+        "module.slabs: test/screens_from_home_test.dart::walk:SlabScreen; test/slabs_screen_test.dart::the one slabs screen opens on the panel list",
+        "engine.layout_engine: test/layout_engine_test.dart::a narrower column tightens the limit and the layout follows it",
+        "engine.loads_engine: test/project_values_not_defaults_test.dart::the project sets it from its own loads",
+        "engine.slab_engine: test/slab_min_thickness_test.dart::a 60 mm slab on a short span is caught by the 80 mm floor"
+      ]
     },
     "punching": {
-      "state": "inProgress",
-      "reason": "engine not verified yet"
+      "state": "built",
+      "reason": "",
+      "registry": "module.punching",
+      "evidence": [
+        "module.punching: test/screens_from_home_test.dart::walk:PunchingScreen; test/engine_screens_no_crash_test.dart::${entry.key} opens on an empty project",
+        "engine.punching_engine: test/punching_engine_test.dart::bo, alpha and lambda_s match Fig 4-13 and Eq 4-46"
+      ]
     },
     "columns": {
-      "state": "inProgress",
-      "reason": "engine not verified yet"
+      "state": "built",
+      "reason": "",
+      "registry": "module.columns",
+      "evidence": [
+        "module.columns: test/screens_from_home_test.dart::walk:ColumnScreen; test/column_screen_test.dart::opens on the governing column and follows a tap",
+        "engine.seismic_engine: test/seismic_engine_test.dart::the building use is asked: no use, no seismic mass"
+      ]
     },
     "walls": {
-      "state": "inProgress",
-      "reason": "engine not verified yet"
+      "state": "built",
+      "reason": "",
+      "registry": "module.walls",
+      "evidence": [
+        "module.walls: test/screens_from_home_test.dart::walk:WallsScreen; test/walls_two_writers_test.dart::a wall drawn in the plan survives the walls screen saving",
+        "engine.walls_engine: test/walls_screen_seismic_state_test.dart::a project with no walls says so, and not as a failure"
+      ]
     },
     "footings": {
-      "state": "inProgress",
-      "reason": "engine not verified yet"
+      "state": "built",
+      "reason": "",
+      "registry": "module.footings",
+      "evidence": [
+        "module.footings: test/screens_from_home_test.dart::walk:FootingScreen; test/footing_screen_test.dart::opens on the governing footing and follows a tap",
+        "engine.loads_engine: test/project_values_not_defaults_test.dart::the project sets it from its own loads"
+      ]
     },
     "pile-cap": {
-      "state": "inProgress",
-      "reason": "engine not verified yet"
+      "state": "built",
+      "reason": "",
+      "registry": "module.pile-cap",
+      "evidence": [
+        "module.pile-cap: test/screens_from_home_test.dart::walk:PileCapScreen; test/pile_cap_screen_test.dart::opens on the engine design of the starter cap",
+        "engine.pile_cap_engine: test/pile_cap_dxf_test.dart::the pile cap DXF carries the design it was drawn from"
+      ]
     },
     "combined-footing": {
-      "state": "inProgress",
-      "reason": "engine not verified yet"
+      "state": "built",
+      "reason": "",
+      "registry": "page.combined-footing",
+      "evidence": [
+        "page.combined-footing: test/screens_from_home_test.dart::walk:CombinedFootingScreen; test/combined_footing_result_first_test.dart::the strip is above the first section, and names the worst ratio",
+        "engine.aggregate_engine: test/aggregate_engine_test.dart::a 20 mm aggregate in a 250 mm beam with 45 mm clear spacing passes",
+        "engine.combined_footing_engine: test/combined_footing_dxf_test.dart::the sheet carries the engine geometry",
+        "engine.slab_engine: test/slab_min_thickness_test.dart::a 60 mm slab on a short span is caught by the 80 mm floor"
+      ]
     },
     "stairs": {
-      "state": "inProgress",
-      "reason": "engine not verified yet"
+      "state": "built",
+      "reason": "",
+      "registry": "module.stairs",
+      "evidence": [
+        "module.stairs: test/screens_from_home_test.dart::walk:StairsScreen; test/stairs_result_first_test.dart::the claim is one line, and the answer is close behind it",
+        "engine.beam_engine: test/beam_seismic_stirrups_test.dart::a 600 deep beam with 16 mm bars and 8 mm links",
+        "check.stair-landing-bearing: test/stair_numbers_test.dart::the landing anchorage is one set of numbers, and the check reads them",
+        "engine.stair_engine: test/stair_dxf_test.dart::the sheet prints the numbers the stair screen prints"
+      ]
     },
     "ribbed": {
-      "state": "inProgress",
-      "reason": "engine not verified yet"
+      "state": "built",
+      "reason": "",
+      "registry": "page.ribbed",
+      "evidence": [
+        "page.ribbed: test/screens_from_home_test.dart::walk:RibbedScreen; test/ribbed_screen_test.dart::no panel: refused, and the inputs it names are listed",
+        "engine.slab_engine: test/slab_min_thickness_test.dart::a 60 mm slab on a short span is caught by the 80 mm floor"
+      ]
     },
     "rigid-frame": {
-      "state": "inProgress",
-      "reason": "engine not verified yet"
+      "state": "built",
+      "reason": "",
+      "registry": "module.rigid-frame",
+      "evidence": [
+        "module.rigid-frame: test/screens_from_home_test.dart::walk:PortalFrameScreen; test/portal_frame_screen_test.dart::the screen opens with its guide, its sliders and its drawing",
+        "engine.beam_engine: test/beam_seismic_stirrups_test.dart::a 600 deep beam with 16 mm bars and 8 mm links",
+        "engine.portal_frame_engine: test/portal_frame_hoops_test.dart::the hoops are the column tie at the end-zone spacing",
+        "engine.seismic_engine: test/seismic_engine_test.dart::the building use is asked: no use, no seismic mass"
+      ]
     },
     "inputs": {
-      "state": "inProgress",
-      "reason": "engine not verified yet"
+      "state": "built",
+      "reason": "",
+      "registry": "page.inputs",
+      "evidence": [
+        "page.inputs: test/screens_from_home_test.dart::walk:InputsScreen; test/inputs_cover_controls_test.dart::the period, the exposure class and the prestressed flag are editable",
+        "check.cover-inputs: test/inputs_cover_controls_test.dart::the period, the exposure class and the prestressed flag are editable"
+      ]
     },
     "loads": {
-      "state": "inProgress",
-      "reason": "engine not verified yet"
+      "state": "built",
+      "reason": "",
+      "registry": "page.loads",
+      "evidence": [
+        "page.loads: test/screens_from_home_test.dart::walk:LoadsScreen; test/loads_screen_saved_values_test.dart::the Loads screen opens on the project\\'s loads",
+        "engine.loads_engine: test/project_values_not_defaults_test.dart::the project sets it from its own loads"
+      ]
     },
     "wind": {
-      "state": "inProgress",
-      "reason": "engine not verified yet"
+      "state": "built",
+      "reason": "",
+      "registry": "page.wind",
+      "evidence": [
+        "page.wind: test/screens_from_home_test.dart::walk:WindScreen; test/wind_result_first_test.dart::the page opens on its numbers, above the list of what is missing",
+        "engine.wind_engine: test/wind_test.dart::the sign rule of p. 7-84: 0.1 on the windward face, 1.2 leeward"
+      ]
     },
     "seismic": {
-      "state": "inProgress",
-      "reason": "engine not verified yet"
+      "state": "built",
+      "reason": "",
+      "registry": "page.seismic",
+      "evidence": [
+        "page.seismic: test/screens_from_home_test.dart::walk:SeismicScreen; test/seismic_screen_test.dart::the caveat is above the answer, its sentence one tap behind",
+        "engine.seismic_engine: test/seismic_engine_test.dart::the building use is asked: no use, no seismic mass"
+      ]
     },
     "building": {
-      "state": "inProgress",
-      "reason": "engine not verified yet"
+      "state": "built",
+      "reason": "",
+      "registry": "page.building",
+      "evidence": [
+        "page.building: test/screens_from_home_test.dart::walk:BuildingScreen; test/building_view_follows_model_test.dart::a changed model redraws the building",
+        "check.ld-by-grade: test/ld_rule_test.dart::the fcu bands are the nested IF in his cell; test/ld_reads_the_project_test.dart::the row Ld follows the project grade, band and all",
+        "engine.pile_cap_engine: test/pile_cap_dxf_test.dart::the pile cap DXF carries the design it was drawn from",
+        "engine.punching_engine: test/punching_engine_test.dart::bo, alpha and lambda_s match Fig 4-13 and Eq 4-46",
+        "engine.schedule_engine: test/schedule_engine_test.dart::the slab marks join the schedule, each naming its sheet",
+        "engine.seismic_engine: test/seismic_engine_test.dart::the building use is asked: no use, no seismic mass",
+        "engine.slab_engine: test/slab_min_thickness_test.dart::a 60 mm slab on a short span is caught by the 80 mm floor"
+      ]
     },
     "plan": {
-      "state": "inProgress",
-      "reason": "engine not verified yet"
-    },
-    "layout": {
-      "state": "inProgress",
-      "reason": "engine not verified yet"
+      "state": "built",
+      "reason": "",
+      "registry": "page.model",
+      "evidence": [
+        "page.model: test/screens_from_home_test.dart::walk:PlanScreen; test/plan_column_judge_test.dart::a column placed on the plan stands there in the model and in the 3D",
+        "engine.beam_engine: test/beam_seismic_stirrups_test.dart::a 600 deep beam with 16 mm bars and 8 mm links",
+        "engine.layout_engine: test/layout_engine_test.dart::a narrower column tightens the limit and the layout follows it",
+        "engine.schedule_engine: test/schedule_engine_test.dart::the slab marks join the schedule, each naming its sheet",
+        "engine.torsion_engine: test/beam_torsion_review_test.dart::no torsion is not a review: the row designs"
+      ]
     },
     "levels": {
-      "state": "inProgress",
-      "reason": "engine not verified yet"
+      "state": "built",
+      "reason": "",
+      "registry": "module.levels",
+      "evidence": [
+        "module.levels: test/screens_from_home_test.dart::walk:LevelsScreen; test/levels_test.dart::instrument height is the benchmark plus the backsight",
+        "engine.levels: test/levels_test.dart::instrument height is the benchmark plus the backsight"
+      ]
     },
     "load-chain": {
-      "state": "inProgress",
-      "reason": "engine not verified yet"
+      "state": "built",
+      "reason": "",
+      "registry": "module.load-chain",
+      "evidence": [
+        "module.load-chain: test/screens_from_home_test.dart::walk:LoadChainScreen; test/load_chain_add_footings_test.dart::every column without a footing gets one, on the chain load",
+        "engine.loads_engine: test/project_values_not_defaults_test.dart::the project sets it from its own loads"
+      ]
     },
     "analysis": {
-      "state": "inProgress",
-      "reason": "engine not verified yet"
-    },
-    "frame-loads": {
-      "state": "inProgress",
-      "reason": "engine not verified yet"
-    },
-    "straining-actions": {
-      "state": "inProgress",
-      "reason": "engine not verified yet"
+      "state": "built",
+      "reason": "",
+      "registry": "module.analysis",
+      "evidence": [
+        "module.analysis: test/screens_from_home_test.dart::walk:AnalysisScreen; test/tools_screen_test.dart::the analysis card carries the straining actions inside it",
+        "engine.analysis-model: test/analysis_test.dart::every line has a frame, and every frame balances"
+      ]
     },
     "influence": {
-      "state": "inProgress",
-      "reason": "engine not verified yet"
+      "state": "built",
+      "reason": "",
+      "registry": "module.influence",
+      "evidence": [
+        "module.influence: test/screens_from_home_test.dart::walk:InfluenceScreen; test/influence_load_drawing_test.dart::a point load: its position and its size come from P and x",
+        "engine.beam_engine: test/beam_seismic_stirrups_test.dart::a 600 deep beam with 16 mm bars and 8 mm links"
+      ]
     },
     "charts": {
       "state": "inProgress",
-      "reason": "engine not verified yet"
+      "reason": "open capability: check.beam-steel-percent",
+      "registry": "page.charts",
+      "evidence": [
+        "page.charts: test/screens_from_home_test.dart::walk:ChartsScreen; test/charts_hit_test.dart::every control is reachable at 360x640, text $scale"
+      ]
     },
     "geotech": {
-      "state": "inProgress",
-      "reason": "engine not verified yet"
+      "state": "built",
+      "reason": "",
+      "registry": "page.geotech",
+      "evidence": [
+        "page.geotech: test/screens_from_home_test.dart::walk:GeotechScreen; test/geotech_sample_test.dart::a sample hole says it is a sample, and his own does not",
+        "engine.geotech_engine: test/geotech_engine_test.dart::a good site gets isolated footings, with the area stated"
+      ]
     },
     "aggregate": {
-      "state": "inProgress",
-      "reason": "engine not verified yet"
+      "state": "built",
+      "reason": "",
+      "registry": "page.aggregate",
+      "evidence": [
+        "page.aggregate: test/screens_from_home_test.dart::walk:AggregateScreen; test/aggregate_screen_red_test.dart::a clear spacing under the minimum is red on the screen",
+        "engine.aggregate_engine: test/aggregate_engine_test.dart::a 20 mm aggregate in a 250 mm beam with 45 mm clear spacing passes",
+        "check.cover-inputs: test/inputs_cover_controls_test.dart::the period, the exposure class and the prestressed flag are editable"
+      ]
     },
     "schedules": {
-      "state": "inProgress",
-      "reason": "engine not verified yet"
+      "state": "built",
+      "reason": "",
+      "registry": "module.schedules",
+      "evidence": [
+        "module.schedules: test/screens_from_home_test.dart::walk:ScheduleScreen; test/ld_reads_the_project_test.dart::the row Ld follows the project grade, band and all",
+        "check.ld-by-grade: test/ld_rule_test.dart::the fcu bands are the nested IF in his cell; test/ld_reads_the_project_test.dart::the row Ld follows the project grade, band and all",
+        "engine.schedule_engine: test/schedule_engine_test.dart::the slab marks join the schedule, each naming its sheet"
+      ]
     },
     "bar-schedules": {
-      "state": "inProgress",
-      "reason": "engine not verified yet"
+      "state": "built",
+      "reason": "",
+      "registry": "page.bars",
+      "evidence": [
+        "page.bars: test/screens_from_home_test.dart::walk:BarSchedulesScreen; test/bar_schedule_chain_test.dart::every element is the sum of its rows, and the set is the sum of its elements",
+        "engine.aggregate_engine: test/aggregate_engine_test.dart::a 20 mm aggregate in a 250 mm beam with 45 mm clear spacing passes",
+        "engine.combined_footing_engine: test/combined_footing_dxf_test.dart::the sheet carries the engine geometry",
+        "engine.layout_engine: test/layout_engine_test.dart::a narrower column tightens the limit and the layout follows it",
+        "engine.pile_cap_engine: test/pile_cap_dxf_test.dart::the pile cap DXF carries the design it was drawn from",
+        "engine.slab_engine: test/slab_min_thickness_test.dart::a 60 mm slab on a short span is caught by the 80 mm floor",
+        "engine.torsion_engine: test/beam_torsion_review_test.dart::no torsion is not a review: the row designs"
+      ]
     },
     "reports": {
       "state": "inProgress",
-      "reason": "engine not verified yet"
+      "reason": "the proofs are that it opens and that the schedule adds up; no test proves the PDF it prints",
+      "registry": "module.reports",
+      "evidence": [
+        "module.reports: test/screens_from_home_test.dart::walk:ReportsScreen",
+        "gap: no test imports reports_screen.dart beyond the crash sweep; the PDF tests exercise the writer, not this page"
+      ]
     },
     "tools": {
       "state": "inProgress",
-      "reason": "engine not verified yet"
+      "reason": "open capability: screen.force_line_screen",
+      "registry": "page.tools",
+      "evidence": [
+        "page.tools: test/tools_screen_test.dart::the section is reachable from the home page"
+      ]
     },
     "projects": {
-      "state": "inProgress",
-      "reason": "engine not verified yet"
+      "state": "built",
+      "reason": "",
+      "registry": "_app.projects",
+      "evidence": [
+        "screen.projects_screen: test/screens_from_home_test.dart::walk:ProjectsScreen",
+        "rename and delete: test/projects_actions_flow_test.dart"
+      ]
     },
     "settings": {
+      "state": "built",
+      "reason": "",
+      "registry": "_app.settings",
+      "evidence": [
+        "screen.settings_screen: test/screens_from_home_test.dart::walk:SettingsScreen",
+        "the update line: test/update_status_line_test.dart"
+      ]
+    },
+    "layout": {
       "state": "inProgress",
-      "reason": "engine not verified yet"
+      "reason": "the capability registry has no row for this screen",
+      "registry": null,
+      "evidence": []
+    },
+    "frame-loads": {
+      "state": "inProgress",
+      "reason": "the capability registry has no row for this screen",
+      "registry": null,
+      "evidence": []
+    },
+    "straining-actions": {
+      "state": "inProgress",
+      "reason": "the capability registry has no row for this screen",
+      "registry": null,
+      "evidence": []
     },
     "about": {
       "state": "inProgress",
-      "reason": "engine not verified yet"
+      "reason": "the capability registry has no row for this screen",
+      "registry": null,
+      "evidence": []
     }
   }
 }

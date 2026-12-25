@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/app_theme.dart';
+import 'package:astruct/design/module_state.dart';
 import 'package:astruct/design/modules_page.dart';
 import 'package:astruct/design/tokens.dart' as palette;
 
@@ -33,6 +34,7 @@ void main() {
     final p = AppState.instance.startProjectIfNone('برج النيل');
     p.setValue('slab', 'fcu', 30.0);
     p.setValue('loads', 'live', 2.5);
+    await loadModuleStates();
     AppState.instance.setLanguage(lang);
     final ar = lang == 'ar';
     t.view.physicalSize = const Size(360, 900);
