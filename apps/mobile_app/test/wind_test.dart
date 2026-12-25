@@ -539,4 +539,3 @@ WindInputs _building({double height = 30, double? cs = 1.0}) => WindInputs(
   csEntered: cs,
   internalHeightM: 15,
 );
-

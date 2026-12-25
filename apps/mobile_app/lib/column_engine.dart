@@ -186,6 +186,7 @@ class ColumnsConfig {
         'على الجاذبية وحدها: عزم الزلازل هو اللي بيتصمم عليه العمود في مبنى '
         'بيتحرك أفقياً.';
   }
+
   final double coverMm;
   final double barDiaMm;
   final double stirrupDiaMm;
@@ -1482,7 +1483,12 @@ ColumnsDesign modelColumnDesign(
   // could read off an empty result do not exist, which is the only form of the
   // refusal that cannot be skipped.
   if (config.seismicCaseRefusal != null) {
-    return ColumnsDesign(config, const [], overrides: overrides, heldMm: heldMm);
+    return ColumnsDesign(
+      config,
+      const [],
+      overrides: overrides,
+      heldMm: heldMm,
+    );
   }
 
   // The joint moment comes from the plane frame: one beam line with the columns

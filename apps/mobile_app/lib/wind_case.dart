@@ -287,7 +287,11 @@ windStoreyForcesKN({
     axis: axis,
   ).single;
   if (!c.complete) {
-    return (forcesKN: const <double>[], levelsM: const <double>[], refusal: c.reason);
+    return (
+      forcesKN: const <double>[],
+      levelsM: const <double>[],
+      refusal: c.reason,
+    );
   }
   final path = result.path!;
   final geometry = bands!;
@@ -304,7 +308,8 @@ windStoreyForcesKN({
       return (
         forcesKN: const <double>[],
         levelsM: const <double>[],
-        refusal: 'the height ${b.levelM.toStringAsFixed(2)} m is outside table '
+        refusal:
+            'the height ${b.levelM.toStringAsFixed(2)} m is outside table '
             '(7-3): there is no k, so there is no force',
       );
     }

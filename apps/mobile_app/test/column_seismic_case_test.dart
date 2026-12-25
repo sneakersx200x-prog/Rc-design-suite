@@ -37,8 +37,7 @@ void main() {
     seismicCaseComputed: caseComputed,
   );
 
-  test('a seismic project with no case names it missing and designs nothing',
-      () {
+  test('a seismic project with no case names it missing and designs nothing', () {
     final c = config(seismic: true);
     expect(c.seismicCaseRefusal, isNotNull);
     final d = modelColumnDesign(building(), c);

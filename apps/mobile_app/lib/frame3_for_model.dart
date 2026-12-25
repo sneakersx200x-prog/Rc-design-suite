@@ -499,24 +499,36 @@ Frame3Envelope frame3Envelope(
     return out;
   }
 
-  final cases = <({String name, double Function(String, int) live, List<Frame3Load> loads})>[
-    (name: 'gravity, all spans loaded', live: (_, _) => 1.0, loads: const []),
-    for (final (lineName, spanIndex) in spans)
-      (
-        name: 'live on $lineName span ${spanIndex + 1}',
-        live: (String l, int s) => (l == lineName && s == spanIndex) ? 1.0 : 0.0,
-        loads: const <Frame3Load>[],
-      ),
-    // Gravity in full under each lateral case: a lateral case is a combination,
-    // not a load by itself, and a column sized on the wind alone would be sized
-    // on a building with no floors.
-    for (final c in lateralCases)
-      (
-        name: c.name,
-        live: (String _, int _) => 1.0,
-        loads: loadsForLateral(c),
-      ),
-  ];
+  final cases =
+      <
+        ({
+          String name,
+          double Function(String, int) live,
+          List<Frame3Load> loads,
+        })
+      >[
+        (
+          name: 'gravity, all spans loaded',
+          live: (_, _) => 1.0,
+          loads: const [],
+        ),
+        for (final (lineName, spanIndex) in spans)
+          (
+            name: 'live on $lineName span ${spanIndex + 1}',
+            live: (String l, int s) =>
+                (l == lineName && s == spanIndex) ? 1.0 : 0.0,
+            loads: const <Frame3Load>[],
+          ),
+        // Gravity in full under each lateral case: a lateral case is a combination,
+        // not a load by itself, and a column sized on the wind alone would be sized
+        // on a building with no floors.
+        for (final c in lateralCases)
+          (
+            name: c.name,
+            live: (String _, int _) => 1.0,
+            loads: loadsForLateral(c),
+          ),
+      ];
 
   final best = <String, ColumnEnvelopeMoment>{};
   final solved = <String>[];
@@ -566,13 +578,16 @@ Frame3Envelope frame3Envelope(
       // supplied is not named: the envelope over its cases is the answer, and
       // the case that governed is printed beside the moment.
       if (!lateralCases.any((c) => c.axis == 'x'))
-        'wind, along X': 'no lateral case pushes along X: the wind case for '
+        'wind, along X':
+            'no lateral case pushes along X: the wind case for '
             'this direction has not been applied to the space frame',
       if (!lateralCases.any((c) => c.axis == 'y'))
-        'wind, along Y': 'no lateral case pushes along Y: the wind case for '
+        'wind, along Y':
+            'no lateral case pushes along Y: the wind case for '
             'this direction has not been applied to the space frame',
       if (!lateralCases.any((c) => c.isSeismic))
-        'seismic': 'no seismic case has been applied to the space frame: a '
+        'seismic':
+            'no seismic case has been applied to the space frame: a '
             'project that is seismic needs one, and a project that is not says '
             'so instead of leaving this empty',
       ...extraMissingCases,

@@ -34,9 +34,7 @@ void main() {
   );
 
   ColumnEnvelopeMoment at(Frame3Envelope e, String columnId, int storey) =>
-      e.moments.firstWhere(
-        (m) => m.columnId == columnId && m.storey == storey,
-      );
+      e.moments.firstWhere((m) => m.columnId == columnId && m.storey == storey);
 
   test('with no lateral case the envelope names every family missing', () {
     final e = frame3Envelope(building());
@@ -86,7 +84,10 @@ void main() {
     );
     final e = frame3Envelope(m, lateralCases: [windY]);
     final first = m.columns.first.id;
-    expect(at(e, first, 2).momentYKNm, greaterThan(at(gravity, first, 2).momentYKNm));
+    expect(
+      at(e, first, 2).momentYKNm,
+      greaterThan(at(gravity, first, 2).momentYKNm),
+    );
     expect(at(e, first, 2).governingCaseY, 'wind, along Y');
   });
 
@@ -107,7 +108,11 @@ void main() {
       () => frame3Envelope(
         building(),
         lateralCases: const [
-          LateralCase(name: 'wind, along X', axis: 'x', storeyForcesKN: [10, 10, 10]),
+          LateralCase(
+            name: 'wind, along X',
+            axis: 'x',
+            storeyForcesKN: [10, 10, 10],
+          ),
         ],
       ),
       throwsArgumentError,
