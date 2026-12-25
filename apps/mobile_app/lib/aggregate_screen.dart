@@ -912,7 +912,7 @@ class _Chip extends StatelessWidget {
             text,
             softWrap: true,
             style: MTypeSheet.of(context).item.copyWith(
-              color: selected ? Colors.white : p.ink,
+              color: selected ? p.onBrand : p.ink,
               fontWeight: FontWeight.w600,
             ),
           ),

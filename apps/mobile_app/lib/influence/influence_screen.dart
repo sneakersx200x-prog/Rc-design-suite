@@ -1031,7 +1031,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
                       textDirection: TextDirection.ltr,
                       style: TextStyle(
                         color: base.members[i].label == selected
-                            ? Colors.white
+                            ? p.onBrand
                             : p.textPrimary,
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
@@ -1106,7 +1106,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
                   ][i],
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: _tab == i ? Colors.white : p.textPrimary,
+                    color: _tab == i ? p.onBrand : p.textPrimary,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                   ),
@@ -2591,9 +2591,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
                     child: Text(
                       labels[i],
                       style: TextStyle(
-                        color: current == values[i]
-                            ? Colors.white
-                            : p.textPrimary,
+                        color: current == values[i] ? p.onBrand : p.textPrimary,
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
                       ),
@@ -2845,7 +2843,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           child: Text(
             label,
             style: TextStyle(
-              color: on ? Colors.white : p.textPrimary,
+              color: on ? p.onBrand : p.textPrimary,
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
             ),
@@ -2889,7 +2887,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
                     child: Text(
                       items[i],
                       style: TextStyle(
-                        color: i == selected ? Colors.white : p.textPrimary,
+                        color: i == selected ? p.onBrand : p.textPrimary,
                         fontSize: 12,
                         fontWeight: i == selected
                             ? FontWeight.w700

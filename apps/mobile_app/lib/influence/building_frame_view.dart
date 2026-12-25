@@ -542,7 +542,7 @@ class _BuildingFrameViewState extends State<BuildingFrameView> {
           child: Text(
             label,
             style: TextStyle(
-              color: on ? Colors.white : p.textSecondary,
+              color: on ? p.onBrand : p.textSecondary,
               fontSize: 11.5,
               fontWeight: on ? FontWeight.w700 : FontWeight.w500,
             ),

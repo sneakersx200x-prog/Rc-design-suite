@@ -1044,7 +1044,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
             fontFamilyFallback: ['NotoSansArabic'],
             fontSize: 11.5,
             fontWeight: FontWeight.w600,
-            color: on ? Colors.white : p.textSecondary,
+            color: on ? p.onBrand : p.textSecondary,
           ),
         ),
       ),
