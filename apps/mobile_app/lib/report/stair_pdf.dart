@@ -22,6 +22,7 @@ import '../stair_drawings.dart';
 import '../stair_space.dart';
 import 'report_fonts.dart';
 import 'drawing_palette.dart';
+import 'doc_l10n.dart';
 import 'report_shell.dart';
 import '../app_identity.dart';
 
@@ -131,7 +132,7 @@ class StairPdfReport {
     _refuseIfRefused();
     final f = await ReportFonts.load();
     final doc = pw.Document(
-      title: 'Stair — $projectName',
+      title: '${docTr(lang, 'Stair')} — $projectName',
       subject: 'Stair: plan, side view, elevation, sections and schedule',
       creator: kAppName,
     );

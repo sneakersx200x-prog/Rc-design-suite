@@ -15,6 +15,7 @@ import 'dart:convert';
 import '../app_state.dart';
 import '../geotech_engine.dart';
 import 'report_fonts.dart';
+import 'doc_l10n.dart';
 import 'report_shell.dart';
 import 'set_pdf.dart';
 
@@ -147,7 +148,10 @@ class GeotechPdfReport {
   /// This sheet on its own, for a test that wants to read what it drew.
   Future<List<int>> build() async {
     final f = await ReportFonts.load();
-    final doc = pw.Document(title: 'Foundation and piles — $projectName');
+    final doc = pw.Document(
+      title:
+          '${docTr(lang, 'Foundation and piles')} — $projectName',
+    );
     doc.addPage(page(f, doc));
     return doc.save();
   }

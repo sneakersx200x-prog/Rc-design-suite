@@ -24,6 +24,7 @@ import '../footing_engine.dart';
 import '../load_model.dart';
 import '../wall_engine.dart';
 import 'report_fonts.dart';
+import 'doc_l10n.dart';
 import 'report_shell.dart';
 import 'set_pdf.dart';
 import '../app_identity.dart';
@@ -87,7 +88,7 @@ class InputsPdfReport {
   Future<List<int>> build() async {
     final f = await ReportFonts.load();
     final doc = pw.Document(
-      title: 'Inputs and loads — $projectName',
+      title: '${docTr(lang, 'Inputs and loads')} — $projectName',
       author: SetPdfReport.author,
       subject: '$kAppName design report',
       creator: SetPdfReport.creator,

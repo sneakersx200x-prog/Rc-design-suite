@@ -16,6 +16,7 @@ import '../seismic_note_text.dart';
 
 import '../footing_engine.dart';
 import 'report_fonts.dart';
+import 'doc_l10n.dart';
 import 'report_shell.dart';
 import 'thickness_sentence.dart';
 import 'set_pdf.dart';
@@ -98,7 +99,7 @@ class FootingPdfReport {
   Future<List<int>> build() async {
     final f = await ReportFonts.load();
     final doc = pw.Document(
-      title: 'Footings — $projectName',
+      title: '${docTr(lang, 'Footings')} — $projectName',
       author: SetPdfReport.author,
       subject: '$kAppName design report',
       creator: SetPdfReport.creator,

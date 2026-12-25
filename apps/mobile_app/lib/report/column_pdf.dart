@@ -6,6 +6,7 @@ import 'package:pdf/widgets.dart' as pw;
 import '../column_engine.dart';
 import 'report_fonts.dart';
 import 'drawing_palette.dart';
+import 'doc_l10n.dart';
 import 'report_shell.dart';
 import '../slab_two_way.dart';
 import '../app_identity.dart';
@@ -96,7 +97,7 @@ class ColumnPdfReport {
     final f = await ReportFonts.load();
     final g = group;
     final doc = pw.Document(
-      title: 'Column ${g.code} — $projectName',
+      title: '${docTr(lang, 'Column')} ${g.code} — $projectName',
       author: 'Abdelrahman Mamdouh Khalaf',
       subject: '$kAppName design report',
       creator: kAppName,
