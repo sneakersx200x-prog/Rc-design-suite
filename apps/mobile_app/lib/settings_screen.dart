@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'aggregate_engine.dart' show kDefaultKind, kDefaultNominalMaxMm;
 import 'app_state.dart';
+import 'error_log_screen.dart';
 import 'reports_screen.dart';
 import 'ownership.dart';
 import 'design/sheet_scaffold.dart';
@@ -111,6 +112,25 @@ class SettingsScreen extends StatelessWidget {
         const SizedBox(height: 8),
         const AggregateSettings(),
         const SizedBox(height: 24),
+        // The record of what failed. A row, not a hidden file: when he says the
+        // app broke, this is where the answer is.
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.bug_report_outlined),
+          title: Text(t('Last faults', 'آخر الأعطال'), style: Type.body(p)),
+          subtitle: Text(
+            t(
+              'What failed, where, and when. Nothing leaves the phone.',
+              'إيه اللي وقع وفين وامتى. مفيش حاجة بتطلع من الموبايل.',
+            ),
+            style: Type.caption(p),
+          ),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.of(context).push(
+            appRoute<void>((_) => const ErrorLogScreen()),
+          ),
+        ),
+        const SizedBox(height: Space.lg),
         Text(
           t('COMPARE AGAINST A WORKBOOK', 'المقارنة مع ملف إكسل'),
           style: TextStyle(

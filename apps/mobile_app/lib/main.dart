@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'diagnostics/crash_log.dart';
 import 'beams_screen.dart' show warmBeamVerdicts;
 import 'app_theme.dart';
 import 'design/tokens.dart' as palette;
@@ -28,6 +29,10 @@ Future<void> main() async {
   // has had the app close in his hand twice; a visible, readable failure is
   // better than a closed app even when the cause is not yet fixed.
   ErrorWidget.builder = (details) => _BuildFailure(details: details);
+  // Every failure the framework or the event loop catches is written down
+  // before anything else runs: "there are faults" is answered by a record, not
+  // by a guess.
+  CrashLog.install();
   // The semantics tree, compiled in with --dart-define=A11Y=true. It is what a
   // screen reader uses, and it is also the only way a browser harness can name
   // a control: a Flutter page is a canvas, so a click by coordinate lands on
@@ -383,8 +388,6 @@ class _BuildFailure extends StatelessWidget {
 /// building from the drawing beside it.
 BuildingModel _dashModel() => BuildingModel();
 
-List<FootingResult> _dashDesign() =>
-    footingsForModel(_dashModel(), config: sampleFootingsConfig).results;
 
 /// The same model drawn as a plan: a column at every grid intersection and a
 /// wall along every grid line, taken from the model's own spans rather than
