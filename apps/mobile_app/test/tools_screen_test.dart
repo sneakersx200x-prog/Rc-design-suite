@@ -83,6 +83,14 @@ void main() {
   testWidgets('the section is reachable from the home page', (tester) async {
     await open(tester, const HomePremium());
     final card = find.byKey(const ValueKey('home-page-tools'));
+    // The page reads project, modules, tools: the section's tile sits under
+    // thirty-four module cards now, so the walk scrolls to it.
+    await tester.scrollUntilVisible(
+      card,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     expect(card, findsOneWidget);
     await tester.ensureVisible(card);
     await tester.pumpAndSettle();
@@ -96,14 +104,12 @@ void main() {
   ) async {
     await open(tester, const HomePremium());
     // The bar item that was inert until the section existed: it is a door now.
-    final bar = find.descendant(
-      of: find.byType(BottomNavigationBar).evaluate().isEmpty
-          ? find.byType(Scaffold).first
-          : find.byType(BottomNavigationBar),
-      matching: find.text('Tools'),
-    );
-    expect(bar, findsWidgets);
-    await tester.tap(bar.first);
+    // The bar at the foot of the page, by its own key: the page also carries a
+    // "Tools" tile further down, and a tap found by its text could land on
+    // either.
+    final bar = find.byKey(const ValueKey('bar-tools'));
+    expect(bar, findsOneWidget);
+    await tester.tap(bar);
     await tester.pumpAndSettle();
     expect(find.byType(ToolsScreen), findsOneWidget);
   });

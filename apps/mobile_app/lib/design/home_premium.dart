@@ -331,9 +331,14 @@ class _HomePremiumState extends State<HomePremium> {
                         // that gains a screen moves it without anyone
                         // remembering to. The denominator is the plan, fixed in
                         // one place, so it does not grow with the numerator.
-                        trf('{0} BUILT / {1}', [
-                          '${kNavCatalogue.where((e) => e.built).length}',
+                        // The count says what the marks under it say. It used
+                        // to read "15 BUILT / 18" against a plan nothing kept,
+                        // and then "34 / 34" beside thirty-four hollow rings:
+                        // a number that contradicts the mark beside it teaches
+                        // the reader to believe neither.
+                        trf('{0} modules · {1} verified', [
                           '${kNavCatalogue.length}',
+                          '${kNavCatalogue.where((e) => e.state == ModuleState.built).length}',
                         ]),
                         style: TextStyle(
                           fontFamily: 'Manrope',

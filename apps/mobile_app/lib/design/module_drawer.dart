@@ -6,9 +6,67 @@
 // like every other one.
 import 'package:material_ui/material_ui.dart';
 
+import '../app_route.dart';
 import '../l10n.dart';
 import 'module_nav.dart';
+import 'modules_page.dart';
 import 'tokens.dart';
+
+/// A screen with the drawer over it.
+///
+/// The sheet chrome and the tools page both want the same thing: the panel laid
+/// over the content, opened from a button in the screen's own header, closed by
+/// a tap beside it, and absent from the tree while it is closed. Written once
+/// here so a screen that is not a sheet still gets the same drawer.
+class DrawerOverlay extends StatefulWidget {
+  const DrawerOverlay({super.key, required this.builder});
+
+  /// The screen, given the callback that opens the panel.
+  final Widget Function(BuildContext, VoidCallback openMenu) builder;
+
+  @override
+  State<DrawerOverlay> createState() => _DrawerOverlayState();
+}
+
+class _DrawerOverlayState extends State<DrawerOverlay> {
+  bool _open = false;
+
+  void _pick(NavEntry entry) {
+    setState(() => _open = false);
+    Navigator.of(context).push(appRoute<void>(entry.builder!));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        widget.builder(context, () => setState(() => _open = true)),
+        if (_open) ...[
+          Positioned.fill(
+            child: GestureDetector(
+              onTap: () => setState(() => _open = false),
+              child: ColoredBox(color: Colors.black.withValues(alpha: 0.45)),
+            ),
+          ),
+          Positioned(
+            top: 0,
+            bottom: 0,
+            left: 0,
+            child: ModuleDrawerPanel(
+              onPick: _pick,
+              onOpenModules: () {
+                setState(() => _open = false);
+                Navigator.of(context).push(
+                  appRoute<void>((_) => const ModulesPage()),
+                );
+              },
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
 
 class ModuleDrawerPanel extends StatelessWidget {
   const ModuleDrawerPanel({

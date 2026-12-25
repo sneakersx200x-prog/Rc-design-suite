@@ -5,14 +5,11 @@
 
 import 'package:material_ui/material_ui.dart';
 
-import '../app_route.dart';
 import '../app_state.dart';
 import '../l10n.dart';
 import 'app_bottom_bar.dart';
 import 'element_status.dart';
 import 'module_drawer.dart';
-import 'module_nav.dart';
-import 'modules_page.dart';
 import 'tokens.dart';
 
 class SheetScaffold extends StatelessWidget {
@@ -117,7 +114,7 @@ class SheetScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _SheetChrome(
+    return DrawerOverlay(
       builder: (context, openMenu) => Scaffold(
       backgroundColor: context.palette.ground,
       // The bar is on every screen: the drawer moves sideways, the bar moves
@@ -220,63 +217,6 @@ class SheetScaffold extends StatelessWidget {
         ),
       ),
       ),
-    );
-  }
-}
-
-/// The sheet's chrome, with the drawer over it.
-///
-/// The drawer is on every screen the way the direction asks: one panel, opened
-/// from the bar, closed by a tap beside it. It is laid over the sheet rather
-/// than built into it, so a screen keeps its fields and its scroll while the
-/// reader moves, and nothing of it is in the tree while it is closed - an
-/// invisible layer over a sheet is a tap that never reaches the field under it.
-class _SheetChrome extends StatefulWidget {
-  const _SheetChrome({required this.builder});
-
-  /// The sheet, given the callback that opens the panel.
-  final Widget Function(BuildContext, VoidCallback) builder;
-
-  @override
-  State<_SheetChrome> createState() => _SheetChromeState();
-}
-
-class _SheetChromeState extends State<_SheetChrome> {
-  bool _open = false;
-
-  void _pick(NavEntry entry) {
-    setState(() => _open = false);
-    Navigator.of(context).push(appRoute<void>(entry.builder!));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        widget.builder(context, () => setState(() => _open = true)),
-        if (_open) ...[
-          Positioned.fill(
-            child: GestureDetector(
-              onTap: () => setState(() => _open = false),
-              child: ColoredBox(color: Colors.black.withValues(alpha: 0.45)),
-            ),
-          ),
-          Positioned(
-            top: 0,
-            bottom: 0,
-            left: 0,
-            child: ModuleDrawerPanel(
-              onPick: _pick,
-              onOpenModules: () {
-                setState(() => _open = false);
-                Navigator.of(context).push(
-                  appRoute<void>((_) => const ModulesPage()),
-                );
-              },
-            ),
-          ),
-        ],
-      ],
     );
   }
 }

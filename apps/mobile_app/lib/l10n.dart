@@ -551,6 +551,7 @@ const Map<String, String> _ar = {
   'One flight, one-way slab': 'قلبة واحدة، بلاطة باتجاه واحد',
   'Two columns on one base': 'عمودان على قاعدة واحدة',
   'Add project': 'ضيف مشروع',
+  '{0} modules · {1} verified': '{0} موديول · {1} متحقَّق',
   'No project open': 'مفيش مشروع مفتوح',
   '{0} modules': '{0} موديول',
   'Open': 'افتح',
