@@ -5,15 +5,28 @@
 /// print. A screen marks one with an asterisk and says under the block what
 /// the asterisk means, because a citation nobody read is not a source.
 const Set<String> kPendingClauses = {
+  '3-2-1-1-3',
+  '3-2-2-6',
   '3-5-3',
   '3-5-3-10',
   '4-2-5-1 | المدخلات Inputs!I466',
+  '4-3-1-2-4',
+  '4-3-2-3',
   '6-1-4-5',
   '6-1-7',
+  '6-10-3',
+  '6-2-1-3-6',
   '6-2-3',
+  '6-2-8-6',
+  '6-4-6-4',
   '6-5-2-6 | the printed number of clause 6-2-5-6 (chapter-6 index: printed 6-5-2-6, app 6-2-5-6, p.6-26 «الأحمال التصميمية المؤثرة على كمرة الحافة») - the app already cites 6-2-5-6 in punching_engine, l10n and punching_screen',
   '6-5-3-3',
+  '6-6-2-4',
+  '6-7-2-3-4',
+  '6-7-2-4-1',
+  '6-7-2-4-2',
   '6-7-5-1-3',
   '6-8-1-3',
   '8-4-1-4',
+  '8-6-2-2-2',
 };
