@@ -24,6 +24,8 @@ import 'seismic_card.dart';
 import 'seismic_detailing.dart';
 import 'seismic_engine.dart';
 import 'seismic_project.dart';
+import 'climate_project.dart';
+import 'climate_tables.dart';
 import 'seismic_zones.dart';
 
 /// A section header's top to the top of its first field, in pixels. The
@@ -98,7 +100,21 @@ class _SeismicScreenState extends State<SeismicScreen> {
           AppState.instance.project?.modules[kSeismicModule]?[kSeismicInputKey]
               as String?,
         );
-    if (i == null) return;
+    if (i == null) {
+      // The place page answers the place when the engineer picks a governorate.
+      // Taken only where table (8-2-b) prints one row for it: a governorate the
+      // table prints several rows for is a choice inside it, and the page does
+      // not make that choice for him.
+      final climate = decodeClimateInput(
+        AppState.instance.project?.modules[kClimateModule]?[kClimateInputKey]
+            as String?,
+      );
+      final g = governorateOf(climate?.governorate);
+      if (g != null && g.seismicIsOneRow) {
+        _place = g.seismicRows.first.city ?? g.seismicRows.first.governorate;
+      }
+      return;
+    }
     _place = i.place;
     _ag.text = i.agG == null ? '' : _plain(i.agG!);
     _type = i.spectralType;

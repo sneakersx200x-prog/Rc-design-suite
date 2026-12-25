@@ -20,6 +20,8 @@ import 'l10n.dart';
 import 'number_input.dart';
 import 'wind_card.dart';
 import 'wind_engine.dart';
+import 'climate_project.dart';
+import 'climate_tables.dart';
 import 'wind_project.dart';
 import 'wind_special.dart';
 import 'wind_tables.dart';
@@ -98,7 +100,20 @@ class _WindScreenState extends State<WindScreen> {
     final page = decodeWindPage(
       AppState.instance.project?.modules[kWindModule]?[kWindInputKey] as String?,
     );
-    if (page == null) return;
+    if (page == null) {
+      // The place page answers the site when the engineer picks a governorate,
+      // so the wind page opens on it instead of asking for the same fact twice.
+      // Only a governorate that holds exactly one row of table (7-1) is taken:
+      // where the table prints several sites inside it, which one is the site is
+      // his to say and the page leaves it empty.
+      final climate = decodeClimateInput(
+        AppState.instance.project?.modules[kClimateModule]?[kClimateInputKey]
+            as String?,
+      );
+      final g = governorateOf(climate?.governorate);
+      if (g != null) _site = soleWindSite(g);
+      return;
+    }
     final i = page.inputs;
     _route = i.route;
     _site = i.site;
