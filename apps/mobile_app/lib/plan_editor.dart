@@ -633,7 +633,9 @@ class PlanEditorPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.4,
       );
-      _label(canvas, c.id, Offset(rect.left, rect.bottom + 2), soft);
+      // Beside the square, not under it: the bottom row's label landed on the
+      // axis numbers, and "C4" printed over "5 m" is neither.
+      _label(canvas, c.id, Offset(rect.right + 3, rect.center.dy - 6), soft);
     }
 
     // The point a hold left, which is where a column would stand: a square the
