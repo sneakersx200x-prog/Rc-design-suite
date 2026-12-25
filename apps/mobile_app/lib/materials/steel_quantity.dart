@@ -76,6 +76,10 @@ class SteelQuantity {
     required double? ldMm,
     required double? lapMm,
     required double wastePercent,
+    // Ld moves with the bar's diameter, so a bill that carries more than one
+    // diameter cannot use a single number without misstating some of its rows.
+    // When the caller can resolve it per bar, it does.
+    double? Function(double diameterMm)? ldMmFor,
   }) {
     final byKind = <String, double>{};
     for (final e in schedules) {
@@ -105,9 +109,11 @@ class SteelQuantity {
     for (final e in schedules) {
       for (final r in e.rows) {
         if (!r.counted || r.anchorages <= 0) continue;
+        final ld = ldMmFor?.call(r.diameterMm) ?? ldMm;
+        if (ld == null) continue;
         anchorBars += r.count * r.anchorages;
         anchorKg +=
-            r.count * r.anchorages * (ldMm! / 1000) * barKgPerM(r.diameterMm);
+            r.count * r.anchorages * (ld / 1000) * barKgPerM(r.diameterMm);
       }
     }
 
@@ -149,7 +155,8 @@ class SteelQuantity {
             name: 'anchorage',
             kg: anchorKg,
             basis:
-                '$anchorBars anchored ends at Ld ${ldMm!.toStringAsFixed(0)} mm '
+                '$anchorBars anchored ends at '
+                '${ldMm != null ? 'Ld ${ldMm.toStringAsFixed(0)} mm' : "each bar's own Ld"} '
                 '(cl. 4-2-5-1, eq. 4-66 and table 4-9): the ends the rows state, '
                 'times the development length',
           );

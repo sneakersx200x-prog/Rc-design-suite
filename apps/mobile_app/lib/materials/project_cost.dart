@@ -8,12 +8,15 @@
 
 import '../app_state.dart';
 import '../bar_schedules_screen.dart' show elementsFromProject;
+import '../development_length.dart';
 import '../footing_engine.dart';
 import '../l10n.dart';
+import 'steel_schedule.dart';
 import 'building_concrete.dart';
 import 'material_cost.dart';
 import 'project_materials.dart';
 import 'quantity_board.dart';
+import 'steel_quantity.dart';
 
 /// What the project's card shows: the quantities, or the reason there are none.
 class ProjectCost {
@@ -22,6 +25,7 @@ class ProjectCost {
     this.missingReason,
     this.note,
     this.board,
+    this.steelBill,
   });
 
   final MaterialQuantities? quantities;
@@ -37,6 +41,11 @@ class ProjectCost {
   /// The results board's six tiles and the cement split by use, from the same
   /// run as the quantities above. The dashboard reads this.
   final QuantityBoard? board;
+
+  /// The steel bill: the designed bars plus the laps, the anchored ends and the
+  /// waste, each part with its own basis. The board's steel tile is the designed
+  /// fold only, which is the right number for a bar list and not for a price.
+  final SteelQuantity? steelBill;
 
   bool get computed => quantities != null;
 
@@ -76,6 +85,20 @@ ProjectCost projectCost() {
           [footings.refusal!],
         );
 
+  // The tie beams are not a designed element in this app: the seismic engine
+  // takes their presence as an input to its footing factor and designs no
+  // section for them, so there is nothing to count. Saying so is the whole of
+  // what can be done until they are an element of their own; a section chosen
+  // here would be a number nobody designed.
+  final tieNote = tr(
+    'Tie beams are not counted: the app designs no tie beam yet, so the '
+    'concrete of the tie beams is not in these figures.',
+  );
+  final omissionNote = [
+    if (footingNote != null) footingNote,
+    tieNote,
+  ].join(' ');
+
   final materials = projectMaterialsFor(
     project: state.project,
     rcConcreteM3: rcConcrete,
@@ -93,10 +116,31 @@ ProjectCost projectCost() {
   );
 
   // The steel the schedules cut, summed the way the schedule page sums it.
+  final schedules = elementsFromProject();
   var steelKg = 0.0;
-  for (final element in elementsFromProject()) {
+  for (final element in schedules) {
     steelKg += element.totalKg;
   }
+
+  // The bill behind that fold: the laps, the anchored ends and the waste, each
+  // computed from the row's own facts and the lengths the tree holds. Ld is
+  // resolved per bar diameter, because Ld moves with the bar. The lap is the
+  // sheet's own 800 mm (FM8) and the waste is the app's 8 %.
+  final grades = projectMaterialsForSchedule();
+  final bill = SteelQuantity.of(
+    schedules: schedules,
+    ldMm: null,
+    ldMmFor: grades.fcu == null || grades.fy == null
+        ? null
+        : (d) => developmentLengthMm(
+            phiMm: d,
+            fy: grades.fy!,
+            fcu: grades.fcu!,
+            surface: BarSurface.deformed,
+          ),
+    lapMm: 800,
+    wastePercent: 8,
+  );
 
   final takeoff = materials.takeoff;
   final concrete = materials.concreteVolumeM3 ?? 0;
@@ -115,13 +159,14 @@ ProjectCost projectCost() {
   if (takeoff == null || materials.concreteVolumeM3 == null) {
     return ProjectCost(
       missingReason: materials.missingReason,
-      note: footingNote,
+      note: omissionNote,
       board: board,
+      steelBill: bill,
     );
   }
 
   return ProjectCost(
-    note: footingNote,
+    note: omissionNote,
     // The card prices the board's own six figures, not a second set computed
     // beside it. The takeoff and the mix used to give one page two answers for
     // the same material - 303.5 m3 of concrete on the tile and 335.25 on the
@@ -129,6 +174,7 @@ ProjectCost projectCost() {
     // board and there is one figure per material on the page.
     quantities: quantitiesFromBoard(board),
     board: board,
+    steelBill: bill,
   );
 }
 

@@ -138,6 +138,10 @@ class CostLine {
 
   String get unit => item.unit;
 
+  /// A line the design produced. A zero quantity is a design that has not
+  /// made the element, not an element worth nothing.
+  bool get computed => quantity > 0;
+
   bool get priced => price != null && quantity > 0;
 
   double? get amount => priced ? quantity * price! : null;

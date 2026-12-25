@@ -46,7 +46,7 @@ class ProjectReportData {
     required this.cost,
     this.isDemo = false,
     this.revision,
-    this.quantitiesNote,
+    this.quantitiesNotes = const [],
     this.costNote,
     this.ownershipAr,
     this.ownershipEn,
@@ -70,10 +70,14 @@ class ProjectReportData {
 
   final String? revision;
 
-  /// A sentence under the quantities table: what a figure is taken from, when
-  /// it is not the whole of it. A steel line that is one element's steel has to
-  /// say so on the page, or it reads as the building's.
-  final String? quantitiesNote;
+  /// The sentences under the quantities table, one paragraph each: what a
+  /// figure is taken from when it is not the whole of it, what the figure
+  /// leaves out, and - on the sheet's own building - what his take-off gives.
+  ///
+  /// One string per paragraph, never one string joined with spaces: two Arabic
+  /// sentences in one run are laid out as one, and the second opens inside the
+  /// first.
+  final List<String> quantitiesNotes;
 
   /// A sentence under the cost table: what is not priced, or why.
   final String? costNote;
@@ -289,7 +293,11 @@ class ProjectReport {
       for (final line in data.cost.lines)
         [
           _itemName(line.item),
-          _qty(line.quantity, line.item),
+          // A zero quantity is a design that has not produced the element, not
+          // an element worth nothing: it prints as not computed, never as 0.
+          line.computed
+              ? _qty(line.quantity, line.item)
+              : _s('not computed', 'غير محسوب'),
           _unitName(line.unit),
           line.price == null ? '-' : _price(line.price!),
           line.amount == null
@@ -402,10 +410,6 @@ class ProjectReport {
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.fromLTRB(28, 26, 28, 22),
-        footer: (_) => pw.Container(
-          margin: const pw.EdgeInsets.only(top: 8),
-          child: _footer(),
-        ),
         build: (context) => [
           // Title block: what this page is, of which project, made when.
           pw.Container(
@@ -483,15 +487,10 @@ class ProjectReport {
               align: _nameAlign,
             ),
           ),
-          if (data.quantitiesNote != null)
+          for (final note in data.quantitiesNotes)
             pw.Padding(
               padding: const pw.EdgeInsets.only(top: 3),
-              child: _text(
-                data.quantitiesNote!,
-                7,
-                color: muted,
-                align: _nameAlign,
-              ),
+              child: _text(note, 7, color: muted, align: _nameAlign),
             ),
           _heading(_s('MATERIAL COST', 'تكلفة المواد')),
           _costTable(),
@@ -512,6 +511,10 @@ class ProjectReport {
             6.6,
             color: muted,
             align: _nameAlign,
+          ),
+          pw.Container(
+            margin: const pw.EdgeInsets.only(top: 10),
+            child: _footer(),
           ),
         ],
       ),

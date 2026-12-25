@@ -8,6 +8,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
+import '../building_model.dart';
 import '../design/project_data_screen.dart' show projectDataSections;
 import '../design/system/tokens.dart';
 import '../l10n.dart';
@@ -15,6 +16,7 @@ import '../materials/cost_card.dart';
 import '../materials/material_cost.dart';
 import '../materials/quantity_board.dart';
 import '../materials/project_cost.dart';
+import '../materials/steel_quantity.dart';
 import '../ownership.dart';
 import 'no_project_dialog.dart';
 import 'project_report.dart';
@@ -35,24 +37,81 @@ Future<List<int>> buildProjectReport() async {
   ).build().save();
 }
 
+/// The sheet's own building: 15 x 12 m, five floors, a 140 mm slab.
+///
+/// The sheet's take-off numbers belong to that building and to no other, so the
+/// page prints them only when the project on screen is that building. Widening
+/// this condition without widening the sheet's numbers would print one
+/// building's take-off on another building's report, which is worse than
+/// printing no comparison at all.
+const double _sheetWidthM = 15.0;
+const double _sheetDepthM = 12.0;
+const int _sheetFloors = 5;
+const double _sheetSlabThicknessM = 0.14;
+
+/// `الكميات BOQ!D15`: slab + beams + columns + footings + tie beams, before
+/// waste. And D17, the same with the sheet's 3 % waste and its pile cap.
+const double _sheetConcreteM3 = 275.01;
+const double _sheetConcreteWithWasteM3 = 292.14;
+
+/// True only on the sheet's own building, within a millimetre and a half-floor
+/// of it. Not a tolerance for "close enough": a project that is not this
+/// building gets no comparison line.
+bool isSheetBuilding(BuildingModel m) =>
+    (m.widthM - _sheetWidthM).abs() < 1e-6 &&
+    (m.depthM - _sheetDepthM).abs() < 1e-6 &&
+    m.floors == _sheetFloors &&
+    (m.slabThicknessM - _sheetSlabThicknessM).abs() < 1e-6;
+
+/// The sheet's take-off beside ours, or null when this is not the sheet's
+/// building. Labelled as his, because a take-off from another workbook printed
+/// on our page reads as ours.
+String? sheetTakeoffNote(BuildingModel m) {
+  if (!isSheetBuilding(m)) return null;
+  return trf(
+    'His own sheet\'s take-off on this same building is {0} m3 of concrete, or '
+    '{1} m3 with its 3 % waste and its pile cap. That is his take-off, not this '
+    'report\'s figure.',
+    [
+      _sheetConcreteM3.toStringAsFixed(2),
+      _sheetConcreteWithWasteM3.toStringAsFixed(2),
+    ],
+  );
+}
+
 /// Everything the page prints, gathered from the project.
 ProjectReportData projectReportData() {
   final state = AppState.instance;
   final cost = projectCost();
   final prices = projectPrices();
-  final material =
-      cost.withPrices(prices) ??
-      MaterialCost.of(
-        const MaterialQuantities(
+  // The six figures are the results board's own, and the steel is the bill's
+  // total. The page and the screen therefore print one set of numbers: the
+  // board is the object the tiles read, and the bill is what the steel line
+  // prices. A project whose bill cannot be made prints the steel as not
+  // computed and leaves it out of the total, rather than pricing a fragment.
+  final board = cost.board;
+  final bill = cost.steelBill;
+  final fromBoard = board == null
+      ? const MaterialQuantities(
           concreteM3: 0,
           steelTon: 0,
           cementBags: 0,
           sandM3: 0,
           dolomiteM3: 0,
           bricks: 0,
-        ),
-        prices,
-      );
+        )
+      : MaterialQuantities.fromBoard(board);
+  final material = MaterialCost.of(
+    MaterialQuantities(
+      concreteM3: fromBoard.concreteM3,
+      steelTon: bill != null && bill.complete ? bill.computedKg / 1000 : 0,
+      cementBags: fromBoard.cementBags,
+      sandM3: fromBoard.sandM3,
+      dolomiteM3: fromBoard.dolomiteM3,
+      bricks: fromBoard.bricks,
+    ),
+    prices,
+  );
   final unpriced = material.unpriced;
   return ProjectReportData(
     projectName: state.project?.name ?? tr('Default model (demo)'),
@@ -62,9 +121,9 @@ ProjectReportData projectReportData() {
     isDemo: state.project == null,
     sections: [
       for (final section in projectDataSectionsForReport())
-        ReportSection(section.$1, section.$2),
+        ReportSection(section.$1, _withBoardFigures(section.$2, board, bill)),
     ],
-    quantitiesNote: brickNote(cost.board),
+    quantitiesNotes: _quantitiesNotes(cost, state.model),
     cost: material,
     costNote: unpriced.isEmpty
         ? null
@@ -76,6 +135,32 @@ ProjectReportData projectReportData() {
     productLine: Ownership.productLine,
   );
 }
+
+/// The sentences under the quantities table, in the reader's language: what the
+/// steel figure is made of, what the brick line is, what the figure leaves out,
+/// and - on the sheet's own building only - what his take-off gives for the
+/// same building.
+List<String> _quantitiesNotes(ProjectCost cost, BuildingModel model) => [
+  if (cost.steelBill case final bill? when bill.complete) steelBillNote(bill),
+  if (brickNote(cost.board) case final brick?) brick,
+  if (cost.note case final omission?) omission,
+  if (sheetTakeoffNote(model) case final sheet?) sheet,
+];
+
+/// What the steel figure is: the four parts of the bill, so a reader can see
+/// that the number is not the designed bars alone.
+String steelBillNote(SteelQuantity bill) => trf(
+  'Steel {0} t is the bill: the designed bars {1} t, the laps {2} t, the '
+  'anchored ends {3} t, and the {4} % waste {5} t.',
+  [
+    (bill.computedKg / 1000).toStringAsFixed(2),
+    ((bill.designedKg ?? 0) / 1000).toStringAsFixed(2),
+    ((bill.lapsKg ?? 0) / 1000).toStringAsFixed(2),
+    ((bill.anchorageKg ?? 0) / 1000).toStringAsFixed(2),
+    (100 * ((bill.wasteKg ?? 0) / ((bill.designedKg ?? 1)))).toStringAsFixed(0),
+    ((bill.wasteKg ?? 0) / 1000).toStringAsFixed(2),
+  ],
+);
 
 /// The brick line's own sentence: the count, the wall split and what the mortar
 /// share is. The share is the takeoff's arithmetic - mortar volume over wall
@@ -103,6 +188,57 @@ String? brickNote(QuantityBoard? board) {
           : ' · ${(100 * mortar).toStringAsFixed(0)} % mortar joints',
     ],
   );
+}
+
+/// The steel row, carrying the bill instead of the designed fold.
+///
+/// The sheet's row is the schedule's designed steel, which is the right number
+/// for a bar list and not the number a price is built on: it has no laps, no
+/// anchored ends and no waste. The report replaces that one row's value with the
+/// bill's total, and prints «not computed» with the missing part named when the
+/// bill cannot be made. Every other row is the sheet's own, unchanged.
+List<ReportRow> _withBoardFigures(
+  List<ReportRow> rows,
+  QuantityBoard? board,
+  SteelQuantity? bill,
+) {
+  if (board == null) return rows;
+  // The quantities section is the only one that carries a ton row and a bag
+  // row; the sections above it are the project's own data. Everywhere else the
+  // rows are left exactly as the sheet prints them.
+  final isQuantities =
+      rows.any((r) => r.unit == 'ton') && rows.any((r) => r.unit == 'bag');
+  if (!isQuantities) return rows;
+
+  double? v(String key) => board.tile(key)?.value;
+  String num(double? x, int places) =>
+      x == null ? tr('not computed') : x.toStringAsFixed(places);
+
+  // The three cubic-metre rows in the section's own order: concrete, then the
+  // two aggregates. The ton, bag and piece rows are identified by their unit,
+  // which no other row in the section carries.
+  final cubic = [v('concrete'), v('sand'), v('gravel')];
+  var cubicAt = 0;
+  return [
+    for (final row in rows)
+      switch (row.unit) {
+        'ton' => ReportRow(
+          row.label,
+          bill != null && bill.complete
+              ? (bill.computedKg / 1000).toStringAsFixed(2)
+              : tr('not computed'),
+          unit: row.unit,
+        ),
+        'bag' => ReportRow(row.label, num(v('cement'), 2), unit: row.unit),
+        'pcs' => ReportRow(row.label, num(v('brick'), 0), unit: row.unit),
+        'm3' => ReportRow(
+          row.label,
+          num(cubicAt < cubic.length ? cubic[cubicAt++] : null, 2),
+          unit: row.unit,
+        ),
+        _ => row,
+      },
+  ];
 }
 
 /// The project data sheet's sections as the page prints them: a title and its
