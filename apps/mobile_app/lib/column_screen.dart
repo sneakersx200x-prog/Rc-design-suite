@@ -323,10 +323,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
     if (design.groups.isEmpty) return _groups();
     return [
       VerificationTab(
-        sheet: columnVerification(
-          _row,
-          lambdaLimit: design.config.lambdaLimit,
-        ),
+        sheet: columnVerification(_row, lambdaLimit: design.config.lambdaLimit),
       ),
     ];
   }

@@ -147,9 +147,11 @@ CrackWidthResult crackWidth(CrackWidthInput i) {
   // compute, so the cap is not applied here and is reported instead.
   final dPrime = i.coverMm + i.barDiaMm / 2;
   final tef = 2.5 * dPrime;
-  notes.add('t_ef = 2.5 x ${dPrime.toStringAsFixed(0)} = ${tef.toStringAsFixed(0)} mm; '
-      'the slab cap (t - c)/3 of p.4-70 is not applied here because c at the '
-      'cracking stage is not computed in this unit');
+  notes.add(
+    't_ef = 2.5 x ${dPrime.toStringAsFixed(0)} = ${tef.toStringAsFixed(0)} mm; '
+    'the slab cap (t - c)/3 of p.4-70 is not applied here because c at the '
+    'cracking stage is not computed in this unit',
+  );
   final acef = i.bMm * tef;
   final rhoR = as / acef;
 
@@ -164,21 +166,29 @@ CrackWidthResult crackWidth(CrackWidthInput i) {
   const beta = 1.70;
 
   final sRm = 50 + 0.25 * k1 * k2 * (i.barDiaMm / rhoR);
-  final mCrRatio = i.serviceMomentKnm <= 0 ? 0.0 : i.crackingMomentKnm / i.serviceMomentKnm;
+  final mCrRatio = i.serviceMomentKnm <= 0
+      ? 0.0
+      : i.crackingMomentKnm / i.serviceMomentKnm;
   final bracket = 1 - beta1 * beta2 * mCrRatio * mCrRatio;
   final epsSm = bracket * i.steelStressMpa / 200000;
   if (bracket <= 0) {
-    notes.add('M_cr/M >= 1: the section is at or below its cracking moment, so '
-        'no crack is computed and the width below is an upper bound');
+    notes.add(
+      'M_cr/M >= 1: the section is at or below its cracking moment, so '
+      'no crack is computed and the width below is an upper bound',
+    );
   }
   final wk = beta * sRm * (epsSm < 0 ? 0 : epsSm);
 
-  notes.add('f_s cap: p.4-70 refers to "the value in Table 4-11", which is the '
-      'exposure table and not a stress table. No stress cap is applied here; '
-      'the reference is carried as an open question, not as a limit');
-  notes.add('sigma_s enters [4-85] as a multiplier of the whole bracket, which '
-      'is read from the printed shape: the lower half of p.4-67 is blank in '
-      'the scan');
+  notes.add(
+    'f_s cap: p.4-70 refers to "the value in Table 4-11", which is the '
+    'exposure table and not a stress table. No stress cap is applied here; '
+    'the reference is carried as an open question, not as a limit',
+  );
+  notes.add(
+    'sigma_s enters [4-85] as a multiplier of the whole bracket, which '
+    'is read from the printed shape: the lower half of p.4-67 is blank in '
+    'the scan',
+  );
 
   return CrackWidthResult(
     wkMm: wk,
@@ -199,7 +209,9 @@ CrackWidthResult crackWidth(CrackWidthInput i) {
 /// reading in it is unsettled.
 String crackLine(CrackWidthResult r) {
   final verdict = r.passes ? 'PASS' : 'FAIL';
-  final scan = r.assumedFromScan ? ' [reading of p.4-67 assumed from the scan]' : '';
+  final scan = r.assumedFromScan
+      ? ' [reading of p.4-67 assumed from the scan]'
+      : '';
   return '$verdict | crack width ${r.wkMm.toStringAsFixed(3)} mm against '
       '${r.wMaxMm.toStringAsFixed(2)} mm (cl. 4-3-3, eq [4-83], Table 4-12 p.4-69)$scan';
 }
@@ -212,9 +224,11 @@ String crackLine(CrackWidthResult r) {
 /// failure someone has to fix rather than a silent assumption.
 double concreteModulusOrThrow({required double? ecMpa}) {
   if (ecMpa == null || ecMpa <= 0) {
-    throw StateError('Ec (N/mm2) is required for the cracked-section steel '
-        'stress of cl. 4-3-3; the app has no source for it yet, so it is not '
-        'defaulted here');
+    throw StateError(
+      'Ec (N/mm2) is required for the cracked-section steel '
+      'stress of cl. 4-3-3; the app has no source for it yet, so it is not '
+      'defaulted here',
+    );
   }
   return ecMpa;
 }
@@ -257,22 +271,24 @@ CrackWidthResult crackCheckForRectangularSection({
   final z = d * (1 - k / 3);
   final sigmaS = as <= 0 || z <= 0 ? 0.0 : serviceMomentKnm * 1e6 / (as * z);
 
-  return crackWidth(CrackWidthInput(
-    section: section,
-    fcu: fcu,
-    fy: fy,
-    bMm: bMm,
-    hMm: hMm,
-    coverMm: coverMm,
-    barDiaMm: barDiaMm,
-    barCount: barCount,
-    serviceMomentKnm: serviceMomentKnm,
-    igMm4: ig,
-    ytMm: yt,
-    crackingMomentKnm: mcr,
-    steelStressMpa: sigmaS,
-    plainBars: plainBars,
-    sustainedLoad: sustainedLoad,
-    axialTension: axialTension,
-  ));
+  return crackWidth(
+    CrackWidthInput(
+      section: section,
+      fcu: fcu,
+      fy: fy,
+      bMm: bMm,
+      hMm: hMm,
+      coverMm: coverMm,
+      barDiaMm: barDiaMm,
+      barCount: barCount,
+      serviceMomentKnm: serviceMomentKnm,
+      igMm4: ig,
+      ytMm: yt,
+      crackingMomentKnm: mcr,
+      steelStressMpa: sigmaS,
+      plainBars: plainBars,
+      sustainedLoad: sustainedLoad,
+      axialTension: axialTension,
+    ),
+  );
 }

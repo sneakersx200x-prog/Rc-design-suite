@@ -24,22 +24,21 @@ BeamResult _beam({
   double muPos = 0,
   double muNeg = 0,
   double q = 20,
-}) =>
-    designBeam(
-      width: 250,
-      depth: depth,
-      fcu: 30,
-      fy: 400,
-      cover: 25,
-      bottomBar: 16,
-      topBar: 16,
-      stirrup: 8,
-      muPos: muPos,
-      muNegLeft: muNeg,
-      muNegRight: muNeg,
-      qSupport: q,
-      clearSpanM: 4,
-    );
+}) => designBeam(
+  width: 250,
+  depth: depth,
+  fcu: 30,
+  fy: 400,
+  cover: 25,
+  bottomBar: 16,
+  topBar: 16,
+  stirrup: 8,
+  muPos: muPos,
+  muNegLeft: muNeg,
+  muNegRight: muNeg,
+  qSupport: q,
+  clearSpanM: 4,
+);
 
 void main() {
   test('the limit at these sections is the one the hand work gives', () {
@@ -55,8 +54,11 @@ void main() {
 
   test('a section past its limit fails flexure, and says so on the face', () {
     final r = _beam(depth: 400, muPos: 150);
-    expect(r.flexureOk, isFalse,
-        reason: 'M+ 150 against a limit of 96.4 kN.m was reported as a pass');
+    expect(
+      r.flexureOk,
+      isFalse,
+      reason: 'M+ 150 against a limit of 96.4 kN.m was reported as a pass',
+    );
     expect(r.flexureLine, startsWith('FAIL'));
     expect(r.flexureLine, contains('M+ 150.0'));
   });
@@ -73,12 +75,14 @@ void main() {
     // moment past its limit: 60 kN.m on 250 x 300 against 50.2.
     final r = _beam(depth: 300, muPos: 60, q: 15);
     expect(r.sectionOk, isTrue, reason: 'the shear is fine; the moment is not');
-    expect(r.sectionOk && r.flexureOk, isFalse,
-        reason: 'this is the expression the landing beam reported as a pass');
+    expect(
+      r.sectionOk && r.flexureOk,
+      isFalse,
+      reason: 'this is the expression the landing beam reported as a pass',
+    );
   });
 
-  test('steel stops growing past the limit instead of looking like a design',
-      () {
+  test('steel stops growing past the limit instead of looking like a design', () {
     final under = _beam(depth: 400, muPos: 96);
     final over = _beam(depth: 400, muPos: 150);
     // Uncapped, the quadratic kept answering: the 150 kN.m case returned about

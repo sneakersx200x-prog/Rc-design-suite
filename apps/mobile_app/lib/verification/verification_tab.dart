@@ -85,7 +85,8 @@ class VerificationTab extends StatelessWidget {
           )
         else ...[
           for (final c in sheet.checks) _checkRow(context, c),
-          if (sheet.checksNote().isNotEmpty) _plain(context, sheet.checksNote()),
+          if (sheet.checksNote().isNotEmpty)
+            _plain(context, sheet.checksNote()),
         ],
         const SizedBox(height: 20),
         SectionLabel(tr('SITE TESTS'), trailing: tr('WHAT THE CODE REQUIRES')),
@@ -128,13 +129,13 @@ class VerificationTab extends StatelessWidget {
     return Text(
       pickText(
         'الحساب ≠ الكود ≠ المعمل: الفحص اللي جنبه «حساب» اتحقق منه حسابياً ومفيش بند '
-        'وراه، واللي جنبه «كود» متحقق من بند مقروء من الطبعة، واللي جنبه «معمل» '
-        'جاي من عينة أو قلب أو هبوط — والتلاتة مش حاجة واحدة.',
+            'وراه، واللي جنبه «كود» متحقق من بند مقروء من الطبعة، واللي جنبه «معمل» '
+            'جاي من عينة أو قلب أو هبوط — والتلاتة مش حاجة واحدة.',
         'Calculation is not the code and not the laboratory: a row marked '
-        'CALCULATION was checked by arithmetic with no clause behind it, a row '
-        'marked CODE is held to a clause read off the print, and a row marked '
-        'LABORATORY comes back from a cube, a core or a slump. They are three '
-        'different claims.',
+            'CALCULATION was checked by arithmetic with no clause behind it, a row '
+            'marked CODE is held to a clause read off the print, and a row marked '
+            'LABORATORY comes back from a cube, a core or a slump. They are three '
+            'different claims.',
       ),
       style: _type(context, size: 9.5, height: 1.45, colour: p.mutedDeep),
     );
@@ -148,10 +149,7 @@ class VerificationTab extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            c.title(),
-            style: _type(context, size: 10.2, height: 1.35),
-          ),
+          Text(c.title(), style: _type(context, size: 10.2, height: 1.35)),
           const SizedBox(height: 2),
           SourceLine(c.source, dense: true),
         ],
@@ -161,10 +159,7 @@ class VerificationTab extends StatelessWidget {
 
   Widget _plain(BuildContext context, String text) => Padding(
     padding: const EdgeInsets.only(top: 2, bottom: 6),
-    child: Text(
-      text,
-      style: _type(context, colour: context.palette.mutedDeep),
-    ),
+    child: Text(text, style: _type(context, colour: context.palette.mutedDeep)),
   );
 
   /// One card: a coloured spine, the words, and the source line under them.
@@ -244,10 +239,7 @@ class VerificationTab extends StatelessWidget {
       ],
       if (c.note().isNotEmpty) ...[
         const SizedBox(height: 3),
-        Text(
-          c.note(),
-          style: _type(context, size: 9.8, colour: p.mutedDeep),
-        ),
+        Text(c.note(), style: _type(context, size: 9.8, colour: p.mutedDeep)),
       ],
       const SizedBox(height: 3),
       SourceLine(c.source, dense: true),
@@ -291,7 +283,12 @@ class VerificationTab extends StatelessWidget {
     return _card(context, p.brand, [
       Text(
         t.name(),
-        style: _type(context, size: 11.5, height: 1.35, weight: FontWeight.w600),
+        style: _type(
+          context,
+          size: 11.5,
+          height: 1.35,
+          weight: FontWeight.w600,
+        ),
       ),
       const SizedBox(height: 3),
       Text(t.condition(), style: _type(context, size: 10.2, height: 1.45)),

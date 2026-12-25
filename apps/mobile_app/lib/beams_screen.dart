@@ -124,6 +124,7 @@ class _BeamsScreenState extends State<BeamsScreen> {
   /// the most steel. He looks at that one first every time, and walks to a
   /// particular line only when something on it looks wrong.
   String? _pickedLine;
+
   /// The building the project holds: its own bays, floors and load, so a grid
   /// he typed is the grid the beams are designed on. With no project it opens
   /// on the app's default building rather than on nothing.
@@ -228,88 +229,90 @@ class _BeamsScreenState extends State<BeamsScreen> {
       children: _tab == 1
           ? _checksTab(context)
           : [
-        // The guide is content about this sheet's own steps, not a general
-        // action: named where a reader looks for content, not a book icon in
-        // the bar beside the frame-loads button.
-        GuideRow(
-          title: 'Beam guide',
-          subtitle: 'ECP 203/2025 · every step, its clause and its page',
-          onTap: () => Navigator.of(context).push(
-            appRoute<void>(
-              (_) => GuideStepsScreen(
-                title: tr('Beam guide'),
-                subtitle: tr(
-                  'ECP 203/2025 · every step, its clause and its page',
-                ),
-                steps: beamGuideStepData(),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                tr('Every beam line in the model, designed by the app'),
-                style: Type.body(p),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: Space.xs),
-        Text(
-          tr(
-            'No file is needed for this list. The load is the panel reduction for the slab plus the '
-            'wall and the beam\'s own weight, both factored; the analysis is a continuous beam over '
-            'each line\'s own spans. Tap a line for its shear, moment and steel.',
-          ),
-          style: Type.caption(p),
-        ),
-        const SizedBox(height: Space.md),
-        Row(
-          children: [
-            Expanded(child: Text(tr('Design load'), style: Type.caption(p))),
-            Text(
-              loadKnm2 == null
-                  ? tr('not entered')
-                  : '${loadKnm2!.toStringAsFixed(3)} kN/m²',
-              style: Type.value(p).copyWith(fontSize: 13),
-            ),
-          ],
-        ),
-        const SizedBox(height: Space.lg),
-        for (var i = 0; i < lines.length; i++) ...[
-          if (sheet.designs[i] case final d?)
-            _LineRow(
-              line: lines[i],
-              design: d,
-              onTap: () => Navigator.of(context).push(
-                appRoute<void>(
-                  (_) => BeamLineScreen(line: lines[i], model: model),
+              // The guide is content about this sheet's own steps, not a general
+              // action: named where a reader looks for content, not a book icon in
+              // the bar beside the frame-loads button.
+              GuideRow(
+                title: 'Beam guide',
+                subtitle: 'ECP 203/2025 · every step, its clause and its page',
+                onTap: () => Navigator.of(context).push(
+                  appRoute<void>(
+                    (_) => GuideStepsScreen(
+                      title: tr('Beam guide'),
+                      subtitle: tr(
+                        'ECP 203/2025 · every step, its clause and its page',
+                      ),
+                      steps: beamGuideStepData(),
+                    ),
+                  ),
                 ),
               ),
-            )
-          else
-            // A line that cannot be designed is a row that says so. Leaving it
-            // out of the list made the sheet look complete: the line existed in
-            // the model, the reader counted nine rows and the tenth was gone.
-            _RefusedLineRow(
-              line: lines[i],
-              why:
-                  beamLineRefusal(model, lines[i]) ??
-                  'the loads are not entered',
-              // A refused line still has a page, and that page says what is
-              // missing: the row is the way to it, not a dead end.
-              onTap: () => Navigator.of(context).push(
-                appRoute<void>(
-                  (_) => BeamLineScreen(line: lines[i], model: model),
-                ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      tr('Every beam line in the model, designed by the app'),
+                      style: Type.body(p),
+                    ),
+                  ),
+                ],
               ),
-            ),
-          const SizedBox(height: Space.sm),
-        ],
-      ],
+              const SizedBox(height: Space.xs),
+              Text(
+                tr(
+                  'No file is needed for this list. The load is the panel reduction for the slab plus the '
+                  'wall and the beam\'s own weight, both factored; the analysis is a continuous beam over '
+                  'each line\'s own spans. Tap a line for its shear, moment and steel.',
+                ),
+                style: Type.caption(p),
+              ),
+              const SizedBox(height: Space.md),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(tr('Design load'), style: Type.caption(p)),
+                  ),
+                  Text(
+                    loadKnm2 == null
+                        ? tr('not entered')
+                        : '${loadKnm2!.toStringAsFixed(3)} kN/m²',
+                    style: Type.value(p).copyWith(fontSize: 13),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Space.lg),
+              for (var i = 0; i < lines.length; i++) ...[
+                if (sheet.designs[i] case final d?)
+                  _LineRow(
+                    line: lines[i],
+                    design: d,
+                    onTap: () => Navigator.of(context).push(
+                      appRoute<void>(
+                        (_) => BeamLineScreen(line: lines[i], model: model),
+                      ),
+                    ),
+                  )
+                else
+                  // A line that cannot be designed is a row that says so. Leaving it
+                  // out of the list made the sheet look complete: the line existed in
+                  // the model, the reader counted nine rows and the tenth was gone.
+                  _RefusedLineRow(
+                    line: lines[i],
+                    why:
+                        beamLineRefusal(model, lines[i]) ??
+                        'the loads are not entered',
+                    // A refused line still has a page, and that page says what is
+                    // missing: the row is the way to it, not a dead end.
+                    onTap: () => Navigator.of(context).push(
+                      appRoute<void>(
+                        (_) => BeamLineScreen(line: lines[i], model: model),
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: Space.sm),
+              ],
+            ],
     );
   }
 
@@ -366,10 +369,7 @@ class _BeamsScreenState extends State<BeamsScreen> {
             InkWell(
               onTap: () => setState(() => _pickedLine = e.$1),
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 9,
-                  vertical: 5,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                 decoration: BoxDecoration(
                   color: e.$1 == picked.$1 ? p.surface : null,
                   border: Border.all(

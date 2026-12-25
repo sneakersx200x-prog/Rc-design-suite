@@ -135,9 +135,7 @@ class _StairsScreenState extends State<StairsScreen> {
         // whatever state the stair is in: a stair the space refused has no
         // numbers, and the tab says which input is missing rather than nothing.
         6 => [
-          VerificationTab(
-            sheet: stairVerification(_project.design, detail),
-          ),
+          VerificationTab(sheet: stairVerification(_project.design, detail)),
         ],
         // DESIGN, STEEL and DRAWINGS are all built from a detailed flight. A
         // stair the space refused has none, so those three print the refusal

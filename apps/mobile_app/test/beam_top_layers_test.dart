@@ -141,16 +141,16 @@ void main() {
     final lines = {for (final l in BuildingModel().beamLines) l.name: l};
     for (final r in demo.rows) {
       final line = lines[r.mark]!;
-      final spanM =
-          line.beams.map((b) => b.spanM).reduce((a, b) => a > b ? a : b);
+      final spanM = line.beams
+          .map((b) => b.spanM)
+          .reduce((a, b) => a > b ? a : b);
       final bottom = RegExp(r'(\d+) T(\d+)').firstMatch(r.bottomBars)!;
       final top = RegExp(r'(\d+) T(\d+)')
           .allMatches(r.topBars)
           .map((m) => (int.parse(m[1]!), double.parse(m[2]!)))
           .toList();
-      var oneSpan = int.parse(bottom[1]!) *
-          spanM *
-          barKgPerM(double.parse(bottom[2]!));
+      var oneSpan =
+          int.parse(bottom[1]!) * spanM * barKgPerM(double.parse(bottom[2]!));
       oneSpan += top[0].$1 * spanM * barKgPerM(top[0].$2);
       if (top.length > 1) {
         oneSpan += top[1].$1 * 0.6 * spanM * barKgPerM(top[1].$2);

@@ -241,8 +241,11 @@ BeamLineDesign? designBeamLineWithLoads(
       ? 0.0
       : (lm.liveFactor * live / designLoad).clamp(0.0, 1.0);
   var depthMm = 0.0;
-  var usedInputs =
-      BeamDesignInputs(fcu: gradeFcu, fy: gradeFy, elementLabel: line.name);
+  var usedInputs = BeamDesignInputs(
+    fcu: gradeFcu,
+    fy: gradeFy,
+    elementLabel: line.name,
+  );
   late BeamDesign d;
   late ContinuousBeamResult r;
   ContinuousBeamResult? serviceResult;
@@ -263,7 +266,8 @@ BeamLineDesign? designBeamLineWithLoads(
   // different -- and a service moment from a different beam than the one being
   // built would be worse than none.
   final lmService = model.loads;
-  final serviceIntensity = (lmService.totalDeadKnm2 ?? 0) + (lmService.liveKnm2 ?? 0);
+  final serviceIntensity =
+      (lmService.totalDeadKnm2 ?? 0) + (lmService.liveKnm2 ?? 0);
   final serviceSlab = computeBeamLineLoads(model, line, serviceIntensity);
   var serviceSelf = 0.0;
   var self = 0.0;
@@ -286,8 +290,9 @@ BeamLineDesign? designBeamLineWithLoads(
       serviceResult = ContinuousBeam([
         for (var i = 0; i < line.beams.length; i++)
           BeamSpan(
-              lengthM: line.beams[i].spanM,
-              wKnm: serviceSlab.momentKNm[i] + wall + serviceSelf),
+            lengthM: line.beams[i].spanM,
+            wKnm: serviceSlab.momentKNm[i] + wall + serviceSelf,
+          ),
       ]).solve();
     }
     // The live load is patterned: every span loaded, alternate spans, and each

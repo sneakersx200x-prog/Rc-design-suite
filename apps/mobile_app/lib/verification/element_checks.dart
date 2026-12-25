@@ -107,8 +107,7 @@ ElementVerification beamVerification(BeamDesign d) {
       source: const SourceRef.office(
         'the app\'s buildability floor, not a clause of the code',
       ),
-      noteAr:
-          '٧٥ مم حد تنفيذي اختاره التطبيق، مش رقم من الكود — ولذلك حالته مراجعة مش فشل.',
+      noteAr: '٧٥ مم حد تنفيذي اختاره التطبيق، مش رقم من الكود — ولذلك حالته مراجعة مش فشل.',
       noteEn:
           '75 mm is a buildability floor the app chose, not a code value, so its '
           'state is a review and not a failure.',
@@ -201,7 +200,8 @@ ElementVerification columnVerification(
           ? CheckVerdict.notComputed
           : (g.axialUtil <= 1.0 ? CheckVerdict.pass : CheckVerdict.fail),
       source: const SourceRef.code('Eq 4-12-a', page: '4-11'),
-      noteAr: 'P_u مقابل مقاومة القطاع، بنسبة استغلال '
+      noteAr:
+          'P_u مقابل مقاومة القطاع، بنسبة استغلال '
           '${(g.axialUtil * 100).toStringAsFixed(0)}٪.',
       noteEn:
           'P_u against the section capacity, at '
@@ -215,9 +215,7 @@ ElementVerification columnVerification(
       limit: _knm(g.mCapXKNm),
       verdict: g.mCapXKNm <= 0
           ? CheckVerdict.notComputed
-          : (g.mEqXKNm <= g.mCapXKNm
-                ? CheckVerdict.pass
-                : CheckVerdict.fail),
+          : (g.mEqXKNm <= g.mCapXKNm ? CheckVerdict.pass : CheckVerdict.fail),
       source: const SourceRef.code('Eq 6-44 on p.6-52, Table 6-12-a on p.6-51'),
       noteAr: 'العزم المكافئ بعد β مقابل قدرة الاتجاه.',
       noteEn: 'The equivalent moment after beta against that direction\'s capacity.',
@@ -230,9 +228,7 @@ ElementVerification columnVerification(
       limit: _knm(g.mCapYKNm),
       verdict: g.mCapYKNm <= 0
           ? CheckVerdict.notComputed
-          : (g.mEqYKNm <= g.mCapYKNm
-                ? CheckVerdict.pass
-                : CheckVerdict.fail),
+          : (g.mEqYKNm <= g.mCapYKNm ? CheckVerdict.pass : CheckVerdict.fail),
       source: const SourceRef.code('Eq 6-44 on p.6-52, Table 6-12-a on p.6-51'),
       noteAr: 'نفس المقارنة في الاتجاه التاني.',
       noteEn: 'The same comparison in the other direction.',
@@ -317,7 +313,6 @@ ElementVerification columnVerification(
   );
 }
 
-
 /// The verdict the engine's own sentence carries.
 ///
 /// The engines state a check as a sentence that opens with its own word: OK,
@@ -336,7 +331,6 @@ CheckVerdict verdictFromSentence(String s) {
   }
   return CheckVerdict.review;
 }
-
 
 // ---- pile caps -----------------------------------------------------------
 
@@ -455,7 +449,8 @@ ElementVerification footingVerification(FootingResult f) {
           : (f.pressureWithinAllowable ? CheckVerdict.pass : CheckVerdict.fail),
       source: const SourceRef.code('6-7-1 item 1', page: '6-69'),
       noteAr: 'الأحمال على مساحة القاعدة مقابل الإجهاد الصافي المسموح.',
-      noteEn: 'The loads over the footing area against the net allowable pressure.',
+      noteEn:
+          'The loads over the footing area against the net allowable pressure.',
     ),
     VerificationCheck(
       id: 'full_contact',
@@ -494,7 +489,10 @@ ElementVerification footingVerification(FootingResult f) {
       verdict: f.anchorageSatisfied
           ? CheckVerdict.pass
           : CheckVerdict.notComputed,
-      source: const SourceRef.code('4-2-5-1, Eq 4-66, Table 4-9', page: '4-50 / 4-53'),
+      source: const SourceRef.code(
+        '4-2-5-1, Eq 4-66, Table 4-9',
+        page: '4-50 / 4-53',
+      ),
       noteAr: f.anchorageRoute,
       noteEn: f.anchorageRoute,
     ),
@@ -553,7 +551,8 @@ ElementVerification combinedFootingVerification(CombinedFootingDesign d) {
           ? CheckVerdict.notComputed
           : (d.qMaxKnm2 <= allow ? CheckVerdict.pass : CheckVerdict.fail),
       source: const SourceRef.code('6-7-1 item 1', page: '6-69'),
-      noteAr: 'الأحمال التشغيلية على مساحة القاعدة، وأقل ضغط '
+      noteAr:
+          'الأحمال التشغيلية على مساحة القاعدة، وأقل ضغط '
           '${d.qMinKnm2.toStringAsFixed(1)} kN/m².',
       noteEn:
           'Service loads over the footing area; the lowest pressure is '
@@ -566,7 +565,8 @@ ElementVerification combinedFootingVerification(CombinedFootingDesign d) {
       value: d.relativeStiffnessKr.toStringAsFixed(2),
       verdict: d.rigid ? CheckVerdict.pass : CheckVerdict.review,
       source: const SourceRef.code('6-7-3', page: '6-73'),
-      noteAr: 'K_r مقابل ٠٫٥٠، ومعيار التباعد المجاور '
+      noteAr:
+          'K_r مقابل ٠٫٥٠، ومعيار التباعد المجاور '
           '${d.adjacentSpacingMm.toStringAsFixed(0)} مم.',
       noteEn:
           'K_r against 0.50, with the adjacent-spacing criterion at '
@@ -583,7 +583,10 @@ ElementVerification combinedFootingVerification(CombinedFootingDesign d) {
           : (d.shearRatioLongitudinal <= 1
                 ? CheckVerdict.pass
                 : CheckVerdict.fail),
-      source: const SourceRef.code('4-2-2-2, Eq 4-29 / 4-30', page: '4-19 / 4-21'),
+      source: const SourceRef.code(
+        '4-2-2-2, Eq 4-29 / 4-30',
+        page: '4-19 / 4-21',
+      ),
       noteAr: 'القص الحاكم ${d.vGovernKn.toStringAsFixed(1)} kN.',
       noteEn: 'The governing shear is ${d.vGovernKn.toStringAsFixed(1)} kN.',
     ),
@@ -598,9 +601,14 @@ ElementVerification combinedFootingVerification(CombinedFootingDesign d) {
           : (d.shearRatioTransverse <= 1
                 ? CheckVerdict.pass
                 : CheckVerdict.fail),
-      source: const SourceRef.code('4-2-2-2, Eq 4-29 / 4-30', page: '4-19 / 4-21'),
-      noteAr: 'القطاع العرضي على ${d.transverseSectionMm.toStringAsFixed(0)} مم.',
-      noteEn: 'The transverse section at ${d.transverseSectionMm.toStringAsFixed(0)} mm.',
+      source: const SourceRef.code(
+        '4-2-2-2, Eq 4-29 / 4-30',
+        page: '4-19 / 4-21',
+      ),
+      noteAr:
+          'القطاع العرضي على ${d.transverseSectionMm.toStringAsFixed(0)} مم.',
+      noteEn:
+          'The transverse section at ${d.transverseSectionMm.toStringAsFixed(0)} mm.',
     ),
     VerificationCheck(
       id: 'punching',
@@ -612,7 +620,8 @@ ElementVerification combinedFootingVerification(CombinedFootingDesign d) {
           ? CheckVerdict.notComputed
           : (d.punchingRatio <= 1 ? CheckVerdict.pass : CheckVerdict.fail),
       source: const SourceRef.code('4-2-2-3', page: '4-28'),
-      noteAr: 'المحيط ${d.punchingPerimeterMm.toStringAsFixed(0)} مم، والحمل '
+      noteAr:
+          'المحيط ${d.punchingPerimeterMm.toStringAsFixed(0)} مم، والحمل '
           '${d.punchingLoadKn.toStringAsFixed(1)} kN.',
       noteEn:
           'Perimeter ${d.punchingPerimeterMm.toStringAsFixed(0)} mm, load '
@@ -630,7 +639,8 @@ ElementVerification combinedFootingVerification(CombinedFootingDesign d) {
                 ? CheckVerdict.pass
                 : CheckVerdict.fail),
       source: const SourceRef.code('Eq 4-1', page: '4-4'),
-      noteAr: 'الحد الأدنى ${d.asMinMm2.toStringAsFixed(0)} مم²، والعزم الأقصى '
+      noteAr:
+          'الحد الأدنى ${d.asMinMm2.toStringAsFixed(0)} مم²، والعزم الأقصى '
           '${d.maxSaggingKnm.toStringAsFixed(1)} kN·m موجب و'
           '${d.maxHoggingKnm.toStringAsFixed(1)} kN·m سالب.',
       noteEn:
@@ -675,7 +685,6 @@ ElementVerification combinedFootingVerification(CombinedFootingDesign d) {
 }
 
 // ---- slabs ---------------------------------------------------------------
-
 
 /// The solid-slab checks, read off the rows the slab engine already produced.
 ///
@@ -792,9 +801,7 @@ ElementVerification wallVerification(WallDesign w) {
       value: w.md == null ? '' : _knm(w.md!),
       limit: w.mCap == null ? '' : _knm(w.mCap!),
       verdict: verdictFromSentence(w.momentCheck),
-      source: const SourceRef.code(
-        '6-5-2-1-1 on p.6-58, Eq 6-38 on p.6-46',
-      ),
+      source: const SourceRef.code('6-5-2-1-1 on p.6-58, Eq 6-38 on p.6-46'),
       noteAr: w.momentCheck,
       noteEn: w.momentCheck,
     ),
@@ -802,7 +809,9 @@ ElementVerification wallVerification(WallDesign w) {
       id: 'steel_max',
       nameAr: 'الحد الأقصى للتسليح الرأسي',
       nameEn: 'Maximum vertical steel',
-      value: w.asProvided == null ? '' : '${w.asProvided!.toStringAsFixed(0)} mm²',
+      value: w.asProvided == null
+          ? ''
+          : '${w.asProvided!.toStringAsFixed(0)} mm²',
       limit: w.asMax == null ? '' : '${w.asMax!.toStringAsFixed(0)} mm²',
       verdict: verdictFromSentence(w.steelMaxCheck),
       source: const SourceRef.code('6-5-2-2-1, p.6-61'),
@@ -830,7 +839,9 @@ ElementVerification wallVerification(WallDesign w) {
       id: 'steel_min',
       nameAr: 'الحد الأدنى للتسليح الرأسي',
       nameEn: 'Minimum vertical steel',
-      value: w.asProvided == null ? '' : '${w.asProvided!.toStringAsFixed(0)} mm²',
+      value: w.asProvided == null
+          ? ''
+          : '${w.asProvided!.toStringAsFixed(0)} mm²',
       limit: w.asMinTotalMm2 == null
           ? ''
           : '${w.asMinTotalMm2!.toStringAsFixed(0)} mm²',
@@ -1063,7 +1074,9 @@ ElementVerification ribbedVerification(RibbedPanelDesign d) {
       id: 'rib_flexure',
       nameAr: 'عزم العصب ومقاومته',
       nameEn: 'The rib moment and what the section can carry',
-      value: rib == null ? '' : '${rib.momentPerRibKNm.toStringAsFixed(1)} kN·m',
+      value: rib == null
+          ? ''
+          : '${rib.momentPerRibKNm.toStringAsFixed(1)} kN·m',
       verdict: rib == null
           ? CheckVerdict.notComputed
           : (rib.overStressed ? CheckVerdict.fail : CheckVerdict.pass),
@@ -1094,7 +1107,10 @@ ElementVerification ribbedVerification(RibbedPanelDesign d) {
             : (d.rib!.asRequiredMm2 >= d.rib!.asMinMm2 - 1e-9
                   ? CheckVerdict.pass
                   : CheckVerdict.fail),
-        source: const SourceRef.code('6-2-1-2-3 on p.6-6, note 1 of 4-2-1-2-ح on p.4-10', page: '6-6, 4-10'),
+        source: const SourceRef.code(
+          '6-2-1-2-3 on p.6-6, note 1 of 4-2-1-2-ح on p.4-10',
+          page: '6-6, 4-10',
+        ),
         noteAr:
             'النسب من 6-2-1-2-3 ص.6-6 على القطاع الفعلي، والقطاع T أو L بياخد '
             'حده على عرض الجذع بملاحظة ١ في ح-٢-١-٢-٤ ص.٤-١٠ — والمحرك بيحسب على '
@@ -1150,7 +1166,12 @@ ElementVerification panelledVerification(
 ) {
   final rows = <VerificationCheck>[];
 
-  void addDirection(String id, String labelAr, String labelEn, PanelledBeamDesign? b) {
+  void addDirection(
+    String id,
+    String labelAr,
+    String labelEn,
+    PanelledBeamDesign? b,
+  ) {
     if (b == null) {
       rows.add(
         VerificationCheck(

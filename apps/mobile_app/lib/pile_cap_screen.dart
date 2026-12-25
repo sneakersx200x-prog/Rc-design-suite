@@ -76,10 +76,6 @@ class _PileCapScreenState extends State<PileCapScreen> {
     return 'CHECKS PASS';
   }
 
-
-
-
-
   @override
   Widget build(BuildContext context) {
     // One design, built once: the exports and the schedule read the same
@@ -259,8 +255,6 @@ class _PileCapScreenState extends State<PileCapScreen> {
             ),
     );
   }
-
-
 
   List<Widget> _cap() {
     // The plan draws the steel the design computed, so it asks the design for

@@ -215,7 +215,8 @@ const List<SiteTest> kSiteTests = [
     nameAr: 'الخرسانة الطازجة: الكثافة — كثافة الخرسانة',
     nameEn: 'Fresh concrete - density',
     conditionAr: 'عند إجراء الخلطة التأكيدية',
-    conditionEn: 'At the trial mix. The table states no acceptance value for density.',
+    conditionEn:
+        'At the trial mix. The table states no acceptance value for density.',
     source: SourceRef.code('Table 8-2-b', page: '8-9'),
   ),
   SiteTest(
@@ -302,7 +303,8 @@ const List<SiteTest> kSiteTests = [
     id: 'protecting-fresh-concrete-from-rain-and-',
     stageAr: _after,
     stageEn: _afterEn,
-    nameAr: 'بعد الصب: الوقاية — وقاية الخرسانة حديثة الصب من المطر والجفاف السريع',
+    nameAr:
+        'بعد الصب: الوقاية — وقاية الخرسانة حديثة الصب من المطر والجفاف السريع',
     nameEn: 'Protecting fresh concrete from rain and rapid drying',
     conditionAr: 'فور الصب. القبول: تغطية كاملة بغطاء مناسب من وقت انتهاء الصب حتى الوقت الذي يصبح فيه السطح صلداً بدرجة كافية',
     conditionEn: 'Immediately after the pour. Acceptance: full covering from the end of the pour until the surface is hard enough.',

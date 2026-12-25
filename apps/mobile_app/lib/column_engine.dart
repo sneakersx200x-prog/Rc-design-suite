@@ -1076,7 +1076,10 @@ class ColumnsDesign {
         slender ? (0.25 + 0.052 * lambda) / 100 : 0.0,
       );
       final asMinStrengthMm2 =
-          mu * pd * 1000 / (c.k1 * c.fcu! + mu * (c.k2 * c.fy! - c.k1 * c.fcu!));
+          mu *
+          pd *
+          1000 /
+          (c.k1 * c.fcu! + mu * (c.k2 * c.fy! - c.k1 * c.fcu!));
       final asMinFloorMm2 = c.muActive * area;
       final asMinTotalMm2 = math.max(asMinStrengthMm2, asMinFloorMm2);
 

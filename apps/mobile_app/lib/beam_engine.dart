@@ -265,8 +265,7 @@ class BeamResult {
   /// printing, waiting here for the first caller to show it on a screen.
   bool get shearOk => q <= qUmax;
   bool get sectionOk => q <= qUmax;
-  bool get flexureOk =>
-      muLimBottom + 1e-9 >= muPos && muLimTop + 1e-9 >= muNeg;
+  bool get flexureOk => muLimBottom + 1e-9 >= muPos && muLimTop + 1e-9 >= muNeg;
 
   /// The flexure check in words, face by face, so a caller that has to say why
   /// a section failed does not have to rebuild the comparison itself.
@@ -280,15 +279,20 @@ class BeamResult {
     }
     final parts = <String>[];
     if (!sag) {
-      parts.add('M+ ${muPos.toStringAsFixed(1)} kN.m against Mu,lim '
-          '${muLimBottom.toStringAsFixed(1)} at dB');
+      parts.add(
+        'M+ ${muPos.toStringAsFixed(1)} kN.m against Mu,lim '
+        '${muLimBottom.toStringAsFixed(1)} at dB',
+      );
     }
     if (!hog) {
-      parts.add('M- ${muNeg.toStringAsFixed(1)} kN.m against Mu,lim '
-          '${muLimTop.toStringAsFixed(1)} at dT');
+      parts.add(
+        'M- ${muNeg.toStringAsFixed(1)} kN.m against Mu,lim '
+        '${muLimTop.toStringAsFixed(1)} at dT',
+      );
     }
     return 'FAIL | ${parts.join(', ')}';
   }
+
   bool get lateralOk => lateral?.ok ?? false;
   bool get bearingOk => bearing?.ok ?? false;
 

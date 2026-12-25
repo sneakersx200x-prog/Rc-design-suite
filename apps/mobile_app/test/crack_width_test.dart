@@ -55,22 +55,24 @@ void main() {
 
   test('sustained load halves beta2 and lowers the width', () {
     final shortTerm = crackWidth(_input());
-    final sustained = crackWidth(CrackWidthInput(
-      section: ExposureSection.first,
-      fcu: 30,
-      fy: 400,
-      bMm: 250,
-      hMm: 600,
-      coverMm: 25,
-      barDiaMm: 16,
-      barCount: 4,
-      serviceMomentKnm: 150,
-      igMm4: 4.5e9,
-      ytMm: 300,
-      crackingMomentKnm: 49.29,
-      steelStressMpa: 200,
-      sustainedLoad: true,
-    ));
+    final sustained = crackWidth(
+      CrackWidthInput(
+        section: ExposureSection.first,
+        fcu: 30,
+        fy: 400,
+        bMm: 250,
+        hMm: 600,
+        coverMm: 25,
+        barDiaMm: 16,
+        barCount: 4,
+        serviceMomentKnm: 150,
+        igMm4: 4.5e9,
+        ytMm: 300,
+        crackingMomentKnm: 49.29,
+        steelStressMpa: 200,
+        sustainedLoad: true,
+      ),
+    );
     expect(sustained.wkMm, greaterThan(shortTerm.wkMm));
   });
 
@@ -85,56 +87,65 @@ void main() {
     // phi/rho_r then falls, so the crack narrows to 0.1240. The engine was
     // right and the test's title was the only thing wrong with it.
     final thin = crackWidth(_input());
-    final thick = crackWidth(CrackWidthInput(
-      section: ExposureSection.first,
-      fcu: 30,
-      fy: 400,
-      bMm: 250,
-      hMm: 600,
-      coverMm: 25,
-      barDiaMm: 22,
-      barCount: 2,
-      serviceMomentKnm: 150,
-      igMm4: 4.5e9,
-      ytMm: 300,
-      crackingMomentKnm: 49.29,
-      steelStressMpa: 200,
-    ));
+    final thick = crackWidth(
+      CrackWidthInput(
+        section: ExposureSection.first,
+        fcu: 30,
+        fy: 400,
+        bMm: 250,
+        hMm: 600,
+        coverMm: 25,
+        barDiaMm: 22,
+        barCount: 2,
+        serviceMomentKnm: 150,
+        igMm4: 4.5e9,
+        ytMm: 300,
+        crackingMomentKnm: 49.29,
+        steelStressMpa: 200,
+      ),
+    );
     expect(thin.wkMm, closeTo(0.1414, 0.0005));
     expect(thick.wkMm, closeTo(0.1788, 0.0005));
     expect(thick.wkMm, greaterThan(thin.wkMm));
   });
 
-  test('the same count of a thicker bar is more steel, and a narrower crack',
-      () {
-    // 4T16 against 4T25: the area goes from 804 to 1963 mm2 and the crack
-    // narrows, which is the engine following rho_r rather than the diameter.
-    // Kept as its own case so the two effects cannot be confused again.
-    final four = crackWidth(CrackWidthInput(
-      section: ExposureSection.first,
-      fcu: 30,
-      fy: 400,
-      bMm: 250,
-      hMm: 600,
-      coverMm: 25,
-      barDiaMm: 25,
-      barCount: 4,
-      serviceMomentKnm: 150,
-      igMm4: 4.5e9,
-      ytMm: 300,
-      crackingMomentKnm: 49.29,
-      steelStressMpa: 200,
-    ));
-    expect(four.wkMm, closeTo(0.1240, 0.0005));
-    expect(four.wkMm, lessThan(crackWidth(_input()).wkMm));
-  });
+  test(
+    'the same count of a thicker bar is more steel, and a narrower crack',
+    () {
+      // 4T16 against 4T25: the area goes from 804 to 1963 mm2 and the crack
+      // narrows, which is the engine following rho_r rather than the diameter.
+      // Kept as its own case so the two effects cannot be confused again.
+      final four = crackWidth(
+        CrackWidthInput(
+          section: ExposureSection.first,
+          fcu: 30,
+          fy: 400,
+          bMm: 250,
+          hMm: 600,
+          coverMm: 25,
+          barDiaMm: 25,
+          barCount: 4,
+          serviceMomentKnm: 150,
+          igMm4: 4.5e9,
+          ytMm: 300,
+          crackingMomentKnm: 49.29,
+          steelStressMpa: 200,
+        ),
+      );
+      expect(four.wkMm, closeTo(0.1240, 0.0005));
+      expect(four.wkMm, lessThan(crackWidth(_input()).wkMm));
+    },
+  );
 
-  test('the result says a reading in it is unsettled, and the line carries it', () {
-    final r = crackWidth(_input());
-    expect(r.assumedFromScan, isTrue);
-    expect(crackLine(r), contains('PASS'));
-    expect(crackLine(r), contains('4-3-3'));
-    expect(crackLine(r), contains('assumed from the scan'));
-    expect(r.notes.any((n) => n.contains('Table 4-11')), isTrue);
-  });
+  test(
+    'the result says a reading in it is unsettled, and the line carries it',
+    () {
+      final r = crackWidth(_input());
+      expect(r.assumedFromScan, isTrue);
+      expect(crackLine(r), contains('PASS'));
+      expect(crackLine(r), contains('4-3-3'));
+      expect(crackLine(r), contains('assumed from the scan'));
+      expect(r.notes.any((n) => n.contains('Table 4-11')), isTrue);
+    },
+  );
 }
