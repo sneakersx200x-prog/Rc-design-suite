@@ -696,11 +696,12 @@ class ShopSheet {
       y -= smallMm * b.lead * k;
       doc.text(
         b.text,
-        x: x + smallMm * b.indent,
+        // Arabic sits on the column's right edge, where a reader looks for it.
+        x: b.arabic ? x + notesW - smallMm * 2.4 - smallMm * b.indent : x + smallMm * b.indent,
         y: y,
         heightMm: smallMm,
         layer: DxfLayers.text,
-        align: DxfAlign.left,
+        align: b.arabic ? DxfAlign.right : DxfAlign.left,
       );
     }
     // The box is the notes and a margin round them: paper under a box that
