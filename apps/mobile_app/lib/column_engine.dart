@@ -6,6 +6,14 @@
 // Every number here has a basis, and the screen is required to show it. The
 // sheet itself says the module is not code-verified; this file does not change
 // that, it only makes the same chain run outside Excel.
+//
+// A sentence this file hands to a screen is written in English here and in
+// Arabic in lib/l10n.dart under the same characters - a constant in this file,
+// its translation keyed by that constant's exact text. Not the Arabic in the
+// engine: an engine that carries the Arabic itself is one the English UI
+// cannot read, and the guard in test/engine_language_guard_test.dart counts
+// those. kSeismicCaseRefusal below is the pattern; copy it rather than write
+// the next refusal another way.
 
 import 'dart:math' as math;
 
