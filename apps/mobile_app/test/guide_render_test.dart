@@ -1,6 +1,9 @@
 @Tags(['golden'])
 library;
 
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,7 +19,27 @@ Widget footingGuide() => GuideStepsScreen(
   moves: footingGuideMoveData(),
 );
 
+// The goldens are drawn in the app's own fonts. A run that does not load them
+// draws every glyph in the test font, so the picture differs from the recording
+// in every pixel and the failure says nothing about the screen. aggregate_shots
+// loads them for the same reason.
+Future<void> _loadFonts() async {
+  for (final entry in {
+    'Manrope': 'assets/fonts/Manrope.ttf',
+    'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
+    'MaterialIcons': 'test/fixtures/fonts/MaterialIcons-Regular.otf',
+  }.entries) {
+    final file = File(entry.value);
+    if (!file.existsSync()) continue;
+    final loader = FontLoader(entry.key);
+    loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
+    await loader.load();
+  }
+}
+
 void main() {
+  setUpAll(_loadFonts);
+
   Future<void> pump(WidgetTester tester, Widget child) async {
     tester.view.physicalSize = const Size(1080, 3200);
     tester.view.devicePixelRatio = 3.0;
