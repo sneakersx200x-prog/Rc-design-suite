@@ -236,12 +236,19 @@ SetPdfReport setForModel(
         ],
       ),
       if (walls.isNotEmpty)
+        // A wall is two sheets: its numbers and its verdict, then its
+        // elevation. One page could not hold both - the checks and the drawing
+        // together ran the page over - and a wall whose drawing was cut to fit
+        // the table is a wall with no drawing. Each of the two names the other's
+        // sheet number, so a man holding one of them knows where the rest is.
         ReportMember(
           title: 'Walls',
-          count: walls.length,
-          verdicts: [for (final w in walls) wallSheetStatus(w)],
+          count: walls.length * 2,
+          verdicts: [
+            for (final w in walls) ...[wallSheetStatus(w), wallSheetStatus(w)],
+          ],
           page: (f, doc, first, total) => [
-            for (var i = 0; i < walls.length; i++)
+            for (var i = 0; i < walls.length; i++) ...[
               WallPdfReport(
                 lang: lang,
                 projectName: projectName,
@@ -250,7 +257,24 @@ SetPdfReport setForModel(
                 wall: walls[i],
                 isDemo: isDemo,
                 config: wallConfig ?? wallConfigFromAppState(),
-              ).page(f, doc, sheetNumber: first + i, sheetCount: total),
+                twinSheet: first + i * 2 + 1,
+              ).page(f, doc, sheetNumber: first + i * 2, sheetCount: total),
+              WallPdfReport(
+                lang: lang,
+                projectName: projectName,
+                revision: revision,
+                date: date,
+                wall: walls[i],
+                isDemo: isDemo,
+                config: wallConfig ?? wallConfigFromAppState(),
+                twinSheet: first + i * 2,
+              ).elevationPage(
+                f,
+                doc,
+                sheetNumber: first + i * 2 + 1,
+                sheetCount: total,
+              ),
+            ],
           ],
         ),
       // The punching sheet is always in the set. It used to be dropped when

@@ -24,6 +24,7 @@ class WallPdfReport {
     required this.wall,
     required this.isDemo,
     this.config,
+    this.twinSheet,
   });
 
   final String lang;
@@ -40,6 +41,11 @@ class WallPdfReport {
   /// the drawing then calls the cover '-' rather than assume one.
   final WallConfig? config;
 
+  /// The sheet number of this wall's other page. A wall is two sheets - its
+  /// numbers and its elevation - and each of them says where its twin is, or a
+  /// man holding one of them is looking for a page he cannot name.
+  final int? twinSheet;
+
   pw.Page page(
     ReportFonts f,
     pw.Document doc, {
@@ -53,7 +59,7 @@ class WallPdfReport {
       sheetCount: sheetCount,
       f: f,
       lang: lang,
-      member: 'Wall ${i.id}',
+      member: 'Wall ${i.id} \u00b7 1 of 2 \u00b7 checks and bars',
       subtitle: 'ECP 203-2025 · shear wall · Eq 6-56 and 6-4-2 to 6-4-6',
       projectName: projectName,
       revision: revision,
@@ -243,15 +249,29 @@ class WallPdfReport {
           ),
         ]),
         pw.SizedBox(height: 6),
+        // The steel and the seismic minimums of 6-8-3-3, on this sheet: a sheet
+        // that sends a man to another page to find out why a wall failed has
+        // lost him. Every check is printed with its own numbers, and the verdict
+        // below reads all of them.
+        ReportShell.section(f, lang, 'STEEL AND SEISMIC, 6-8-3-3', [
+          ReportShell.row(
+            f,
+            lang,
+            'Steel per face',
+            _state(w.steelSpacingCheck),
+            '',
+            '',
+            'ARITHMETIC ONLY',
+          ),
+          ..._steelRows(f),
+        ]),
+        pw.SizedBox(height: 6),
         _verdict(f),
       ],
-      drawing: (height) => pw.CustomPaint(
-        size: PdfPoint(
-          ReportShell.pageWidth - 2 * ReportShell.sideMargin,
-          height,
-        ),
-        painter: (canvas, size) => _elevation(canvas, size, w, doc),
-      ),
+      // The elevation is the wall's second sheet, so this page prints no
+      // drawing and the checks take the room it would have had.
+      showDrawing: false,
+      drawing: (height) => pw.SizedBox(height: height),
       note:
           'The wall in elevation, to its own proportions, with the vertical bars as placed and the '
           'beam it carries across the top. Not computed here, as his own sheet says: the biaxial moment '
@@ -262,8 +282,112 @@ class WallPdfReport {
           'Nothing on this sheet is a shear pass for a reinforced wall. The bar on the drawing is '
           'the arrangement the engine picks for the area each face needs: the smallest diameter '
           'whose spacing holds the 3t/300 cap of 6-5 and still clears the bar itself. Anchorage is '
-          'not checked here, so no Ld is printed.',
+          'not checked here, so no Ld is printed. '
+          'The elevation is on sheet ${twinSheet ?? '-'}.',
     );
+  }
+
+  /// The wall's second sheet: the elevation alone, at the largest scale the
+  /// card allows, with the bars, the cover, the dimensions and the callouts on
+  /// it, and one line naming the sheet its numbers are on.
+  pw.Page elevationPage(
+    ReportFonts f,
+    pw.Document doc, {
+    int sheetNumber = 1,
+    int sheetCount = 1,
+  }) {
+    final w = wall;
+    final i = w.input;
+    return ReportShell.page(
+      sheetNumber: sheetNumber,
+      sheetCount: sheetCount,
+      f: f,
+      lang: lang,
+      member: 'Wall ${i.id} \u00b7 2 of 2 \u00b7 elevation',
+      subtitle: 'ECP 203-2025 \u00b7 shear wall \u00b7 the elevation and the bars on it',
+      projectName: projectName,
+      revision: revision,
+      date: date,
+      isDemo: isDemo,
+      documentTitle: 'Wall ${i.id} elevation',
+      meta: [
+        ('t', i.t == null ? '-' : '${i.t!.toStringAsFixed(0)} mm'),
+        ('L', i.length == null ? '-' : '${i.length!.toStringAsFixed(0)} mm'),
+        ('H', i.height == null ? '-' : '${i.height!.toStringAsFixed(0)} mm'),
+        ('Lf', i.lf == null ? '-' : '${i.lf!.toStringAsFixed(0)} mm'),
+        (
+          'cover',
+          config == null ? '-' : '${config!.cover.toStringAsFixed(0)} mm',
+        ),
+      ],
+      flow: [
+        ReportShell.section(f, lang, 'THE BARS ON THIS ELEVATION', [
+          ReportShell.row(
+            f,
+            lang,
+            'Vertical, each face',
+            w.steelSpacingCheck,
+            '',
+            '',
+            'ARITHMETIC ONLY',
+          ),
+          ReportShell.row(
+            f,
+            lang,
+            'Horizontal',
+            w.seismicHorizontalBarCheck,
+            '',
+            '',
+            'ARITHMETIC ONLY',
+          ),
+        ]),
+      ],
+      drawing: (height) => pw.CustomPaint(
+        size: PdfPoint(
+          ReportShell.pageWidth - 2 * ReportShell.sideMargin,
+          height,
+        ),
+        painter: (canvas, size) => _elevation(canvas, size, w, doc),
+      ),
+      note:
+          'The wall in elevation, to its own proportions, with the vertical bars at the arrangement '
+          'the engine picks for the area each face needs, the beam it carries across the top, and the '
+          'cover off the concrete face. Nothing on this sheet is a design: the numbers it is drawn '
+          'from, and the verdict they carry, are on sheet ${twinSheet ?? '-'}.',
+    );
+  }
+
+  /// The checks of 6-8-3-3 and the steel maximum, one row each, with the
+  /// engine's own numbers in the row: a check that says FAIL has to show what
+  /// it failed on.
+  List<pw.Widget> _steelRows(ReportFonts f) {
+    final w = wall;
+    final checks = <(String, String)>[
+      ('Steel at its maximum, 4 % of Ac', w.steelMaxCheck),
+      ('Vertical, 6-8-3-3-1', w.seismicVerticalCheck),
+      ('Vertical bar and spacing, 6-8-3-3-1', w.seismicVerticalBarCheck),
+      ('Horizontal, 6-8-3-3-2', w.seismicHorizontalCheck),
+      ('Horizontal bar and spacing, 6-8-3-3-2', w.seismicHorizontalBarCheck),
+      ('Ties, 6-8-3-3-3', w.seismicTieCheck),
+      ('Total vertical, 6-5-2-2-1', w.seismicTotalVerticalCheck),
+      ('Concentrated bars, 6-8-3-3-3', w.seismicConcentratedCheck),
+    ];
+    // The engine's own sentence is three lines long, and nine of them do not
+    // fit on a page beside the two routes. So each check prints its state, and
+    // the check that FAILS prints the whole sentence with its numbers: the one
+    // case where the numbers are the reason the man is reading the row.
+    return [
+      for (final (label, value) in checks)
+        ReportShell.row(
+          f,
+          lang,
+          label,
+          _state(value),
+          '',
+          '',
+          'ARITHMETIC ONLY',
+        ),
+    ];
   }
 
   pw.Widget _verdict(ReportFonts f) {
@@ -271,15 +395,23 @@ class WallPdfReport {
     // The seismic minimum is the third way a wall fails: it can clear both
     // routes and still be under 0.25 % of 6-8-3-3-1, which is the wall this
     // clause exists for. A sheet that says PASS over it says the wrong thing.
-    final failed =
-        w.capacityCheck.startsWith('FAIL') ||
-        w.momentCheck.startsWith('FAIL') ||
-        w.seismicVerticalCheck.startsWith('FAIL');
-    final review =
-        !failed &&
-        (w.capacityCheck.startsWith('REVIEW') ||
-            w.momentCheck.startsWith('REVIEW') ||
-            w.seismicVerticalCheck.startsWith('REVIEW'));
+    // Every check on the sheet, not the two routes and one seismic row: a PASS
+    // printed over a failing tie is the same lie as a FAIL that points at a
+    // number nobody printed.
+    final all = [
+      w.capacityCheck,
+      w.momentCheck,
+      w.steelMaxCheck,
+      w.seismicVerticalCheck,
+      w.seismicVerticalBarCheck,
+      w.seismicHorizontalCheck,
+      w.seismicHorizontalBarCheck,
+      w.seismicTieCheck,
+      w.seismicTotalVerticalCheck,
+      w.seismicConcentratedCheck,
+    ];
+    final failed = all.any((c) => c.startsWith('FAIL'));
+    final review = !failed && all.any((c) => c.startsWith('REVIEW'));
     final word = failed ? 'FAIL' : (review ? 'REVIEW' : 'PASS');
     final colour = failed
         ? PdfColor.fromInt(0xFF9B1C1C)
@@ -489,6 +621,12 @@ class WallPdfReport {
     );
     callout('scale 1:${(1 / (scale * 0.3528)).round()}', 6, muted);
   }
+
+  /// The state word of a check: the whole sentence when it FAILS, because then
+  /// the numbers are the reason the row is being read, and one word when it does
+  /// not, because nine three-line sentences do not fit on the sheet.
+  static String _state(String v) =>
+      v.startsWith('FAIL') ? v : (v.startsWith('OK') ? 'OK' : 'REVIEW');
 
   static String _f(double? v, int digits) =>
       v == null ? '-' : v.toStringAsFixed(digits);
