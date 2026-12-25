@@ -33,9 +33,7 @@ Future<void> _loadFonts() async {
     await l.load();
   }
 
-  final icons = File(
-    '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
-  );
+  final icons = File('test/fixtures/fonts/MaterialIcons-Regular.otf');
   if (icons.existsSync()) {
     final l = FontLoader('MaterialIcons');
     l.addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync())));

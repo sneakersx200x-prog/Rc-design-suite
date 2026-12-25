@@ -16,6 +16,7 @@ import 'design/element_status.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'geotech_engine.dart';
+import 'l10n.dart';
 import 'text/bidi.dart';
 
 /// A figure with its unit, or a range of them, set as one left-to-right run.
@@ -32,11 +33,30 @@ String _fig(String number, String unit) => _ltr('$number $unit');
 /// keeps 'kN' with both brackets when the label wraps at 1.5x text.
 String _unit(String u) => '(\u2060$u\u2060)';
 
+/// The percent sign, in the reader's own script.
+String _pct(String n) => isArabic ? '$n٪' : '$n%';
+
+/// The engine's own names, in the language the sheet is being read in. The
+/// Arabic is the word the sheet has always printed; the English is the same
+/// name the printed sheet uses.
+String _soilName(SoilKind k) => isArabic ? k.labelAr : k.labelEn;
+String _foundationName(FoundationKind k) => isArabic ? k.labelAr : k.labelEn;
+String _pileTypeName(PileTypeInfo t) => isArabic ? t.labelAr : t.labelEn;
+String _qAllSourceName(QAllSource s) => switch (s) {
+  QAllSource.report => tr('from the soil report'),
+  QAllSource.user => tr('entered by the engineer'),
+  QAllSource.assumed => tr('assumed - not from a report'),
+};
+
+/// The layer the pile tip rests in, named in the reader's language.
+String _bearingLayerName(PileGroupDesign g) =>
+    isArabic ? g.bearingLayerAr : g.bearingLayerEn;
+
 /// One layer's share of the pile capacity, each figure in its own run so the
 /// right-to-left paragraph cannot reorder it.
 String _shareLine(PileLayerShare s) =>
-    '${_fig('${s.fromM.toStringAsFixed(1)}–${s.toM.toStringAsFixed(1)}', 'م')} · '
-    '${s.kind.labelAr} · '
+    '${_fig('${s.fromM.toStringAsFixed(1)}–${s.toM.toStringAsFixed(1)}', tr('m'))} · '
+    '${_soilName(s.kind)} · '
     '${_fig(s.unitSkinKpa.toStringAsFixed(1), 'kPa')} · '
     '${_fig(s.capacityKN.toStringAsFixed(1), 'kN')}';
 
@@ -414,7 +434,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
         foregroundColor: p.ink,
         elevation: 0,
         title: Text(
-          'الجسات والأساسات',
+          tr('Geotech and foundations'),
           style: MTypeSheet.of(context).screen.copyWith(color: p.ink),
         ),
       ),
@@ -433,10 +453,12 @@ class _GeotechScreenState extends State<GeotechScreen> {
               Expanded(
                 child: Text(
                   _noHoles
-                      ? 'مفيش جسات — مفيش توصية'
+                      ? tr('No boreholes - no recommendation')
                       : _sample
-                      ? 'عيّنة — مفيش توصية'
-                      : r?.kind.labelAr ?? 'مفيش توصية',
+                      ? tr('Sample - no recommendation')
+                      : r == null
+                      ? tr('No recommendation')
+                      : _foundationName(r.kind),
                   style: MTypeSheet.of(context).item
                       .copyWith(color: p.ink, fontWeight: FontWeight.w700),
                 ),
@@ -452,26 +474,26 @@ class _GeotechScreenState extends State<GeotechScreen> {
           const SizedBox(height: MSpace.lg),
 
           // ---- boreholes -------------------------------------------------
-          SectionLabel('الجسات', trailing: '${_holes.length}'),
+          SectionLabel(tr('Boreholes'), trailing: '${_holes.length}'),
           Wrap(
             spacing: MSpace.sm,
             children: [
               for (var i = 0; i < _holes.length; i++)
                 _Chip(
                   text: _holes[i].isSample
-                      ? '${_holes[i].id} · عيّنة'
+                      ? '${_holes[i].id} · ${tr('Sample')}'
                       : _holes[i].id,
                   selected: i == _hole,
                   onTap: () => setState(() => _hole = i),
                 ),
               if (_sample)
                 _Chip(
-                  text: 'امسح العيّنة',
+                  text: tr('Clear the sample'),
                   selected: false,
                   onTap: _clearSample,
                 ),
               _Chip(
-                text: '+ جسة',
+                text: tr('+ Borehole'),
                 selected: false,
                 onTap: () {
                   setState(() {
@@ -515,8 +537,9 @@ class _GeotechScreenState extends State<GeotechScreen> {
               ),
               child: Text(
                 isolateRuns(
-                  'مفيش جسات على المشروع — ضيف جسة واكتب طبقاتها من تقرير '
-                  'الجسات. لحد ما تدخلها مفيش توصية ولا تصميم.',
+                  tr(
+                    'There are no boreholes on this project - add one and write its layers from the soil report. Until they are in, there is no recommendation and no design.',
+                  ),
                 ),
                 style: MTypeSheet.of(context).item
                     .copyWith(color: p.ink, height: 1.5),
@@ -525,9 +548,9 @@ class _GeotechScreenState extends State<GeotechScreen> {
           if (!_noHoles) ...[
             _NumField(
               key: ValueKey('gwt-${_current.id}'),
-              label: 'منسوب المياه الجوفية (م)',
+              label: tr('Groundwater level (m)'),
               value: _current.gwtDepthM,
-              source: 'من تقرير الجسات',
+              source: tr('From the soil report'),
               onChanged: (v) => _replaceHole(
                 Borehole(
                   id: _current.id,
@@ -540,11 +563,15 @@ class _GeotechScreenState extends State<GeotechScreen> {
             ),
             _NumField(
               key: ValueKey('groundLevel-${_current.id}'),
-              label: 'منسوب سطح الأرض (م)',
+              label: tr('Ground level (m)'),
               value: _current.groundLevelM,
               source: _current.hasLevel
-                  ? 'من تقرير الجسات — المناسيب تحت محسوبة منه'
-                  : 'مش مدخل — المناسيب مش هتتحسب، والعمق لوحده هو اللي بيتعرض',
+                  ? tr(
+                      'From the soil report - the levels below are measured from it',
+                    )
+                  : tr(
+                      'Not entered - the levels will not be computed, and the depth alone is what is shown',
+                    ),
               onChanged: (v) => _replaceHole(
                 Borehole(
                   id: _current.id,
@@ -559,46 +586,41 @@ class _GeotechScreenState extends State<GeotechScreen> {
             // Where the hole is on the plan. The model has carried x and y since
             // the first version and there was no field for them, so every hole
             // sat at the origin: a plan with one borehole on it, all of them.
-            Row(
-              children: [
-                Expanded(
-                  child: _NumField(
-                    key: ValueKey('x-${_current.id}'),
-                    label: 'إحداثي x (م)',
-                    value: _current.xM,
-                    source: 'من تقرير الجسات — موقع الجسة على المسقط',
-                    onChanged: (v) => _replaceHole(
-                      Borehole(
-                        id: _current.id,
-                        xM: v,
-                        yM: _current.yM,
-                        gwtDepthM: _current.gwtDepthM,
-                        groundLevelM: _current.groundLevelM,
-                        layers: _current.layers,
-                      ),
-                    ),
-                  ),
+            // One under the other. Side by side at 360 each label had about
+            // seventy pixels beside a ninety-six pixel field, so «إحداثي x (م)»
+            // broke to a word a line and «من تقرير الجسات — موقع الجسة على
+            // المسقط» ran five lines down the side of the box.
+            _NumField(
+              key: ValueKey('x-${_current.id}'),
+              label: tr('Coordinate x (m)'),
+              value: _current.xM,
+              source: tr('From the soil report - the borehole on the plan'),
+              onChanged: (v) => _replaceHole(
+                Borehole(
+                  id: _current.id,
+                  xM: v,
+                  yM: _current.yM,
+                  gwtDepthM: _current.gwtDepthM,
+                  groundLevelM: _current.groundLevelM,
+                  layers: _current.layers,
                 ),
-                const SizedBox(width: MSpace.sm),
-                Expanded(
-                  child: _NumField(
-                    key: ValueKey('y-${_current.id}'),
-                    label: 'إحداثي y (م)',
-                    value: _current.yM,
-                    source: 'من تقرير الجسات — موقع الجسة على المسقط',
-                    onChanged: (v) => _replaceHole(
-                      Borehole(
-                        id: _current.id,
-                        xM: _current.xM,
-                        yM: v,
-                        gwtDepthM: _current.gwtDepthM,
-                        groundLevelM: _current.groundLevelM,
-                        layers: _current.layers,
-                      ),
-                    ),
-                  ),
+              ),
+            ),
+            _NumField(
+              key: ValueKey('y-${_current.id}'),
+              label: tr('Coordinate y (m)'),
+              value: _current.yM,
+              source: tr('From the soil report - the borehole on the plan'),
+              onChanged: (v) => _replaceHole(
+                Borehole(
+                  id: _current.id,
+                  xM: _current.xM,
+                  yM: v,
+                  gwtDepthM: _current.gwtDepthM,
+                  groundLevelM: _current.groundLevelM,
+                  layers: _current.layers,
                 ),
-              ],
+              ),
             ),
             for (var i = 0; i < _current.layers.length; i++) ...[
               _LayerRow(
@@ -657,7 +679,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: _Chip(
-                text: '+ طبقة',
+                text: tr('+ Layer'),
                 selected: false,
                 onTap: () {
                   final last = _current.layers.isEmpty
@@ -717,14 +739,14 @@ class _GeotechScreenState extends State<GeotechScreen> {
           const SizedBox(height: MSpace.lg),
 
           // ---- the decision inputs ---------------------------------------
-          SectionLabel('أساس التوصية'),
+          SectionLabel(tr("The recommendation's basis")),
           _NumField(
             key: const ValueKey('founding'),
-            label: 'عمق التأسيس (م)',
+            label: tr('Founding depth (m)'),
             value: _founding,
             source: _founding <= 0
-                ? 'مش مدخل — التوصية متوقفة عليه'
-                : 'من اختيارك، وفوق منسوب المياه',
+                ? tr('Not entered - the recommendation waits on it')
+                : tr('Your choice, and above the water level'),
             onChanged: (v) {
               setState(() => _founding = v);
               _persist();
@@ -732,9 +754,12 @@ class _GeotechScreenState extends State<GeotechScreen> {
           ),
           _NumField(
             key: const ValueKey('qAll'),
-            label: 'قدرة التحمل المسموحة ${_unit('kPa')}',
+            label:
+                '${tr('Allowable bearing pressure from the report')} ${_unit('kPa')}',
             value: _qAll,
-            source: 'من تقرير الجسات أو اختبار تحميل — مش محسوبة هنا',
+            source: tr(
+              'From the soil report or a load test - not computed here',
+            ),
             onChanged: (v) {
               setState(() => _qAll = v);
               _persist();
@@ -742,9 +767,9 @@ class _GeotechScreenState extends State<GeotechScreen> {
           ),
           _NumField(
             key: const ValueKey('load'),
-            label: 'الحمل الكلي للخدمة ${_unit('kN')}',
+            label: '${tr('Total service load')} ${_unit('kN')}',
             value: _load,
-            source: 'مجموع أحمال الأعمدة — اختياري',
+            source: tr('The sum of the column loads - optional'),
             onChanged: (v) {
               setState(() => _load = v);
               _persist();
@@ -752,9 +777,9 @@ class _GeotechScreenState extends State<GeotechScreen> {
           ),
           _NumField(
             key: const ValueKey('plan'),
-            label: 'مسقط المنشأ (م²)',
+            label: tr('Footprint (m2)'),
             value: _plan,
-            source: 'اختياري: بيه نحسب نسبة المساحة',
+            source: tr('Optional: the area fraction is computed from it'),
             onChanged: (v) {
               setState(() => _plan = v);
               _persist();
@@ -762,9 +787,9 @@ class _GeotechScreenState extends State<GeotechScreen> {
           ),
           _NumField(
             key: const ValueKey('spacing'),
-            label: 'أقرب بحر بين عمودين (م)',
+            label: tr('Nearest span between two columns (m)'),
             value: _spacing,
-            source: 'اختياري: بيحكم القواعد المشتركة',
+            source: tr('Optional: it governs the combined footings'),
             onChanged: (v) {
               setState(() => _spacing = v);
               _persist();
@@ -772,9 +797,9 @@ class _GeotechScreenState extends State<GeotechScreen> {
           ),
           _NumField(
             key: const ValueKey('columns'),
-            label: 'عدد الأعمدة',
+            label: tr('Column count'),
             value: _columns.toDouble(),
-            source: 'اختياري: بيحكم نصيب القاعدة من الحمل',
+            source: tr("Optional: it governs the footing's share of the load"),
             onChanged: (v) {
               setState(() => _columns = v.round());
               _persist();
@@ -796,7 +821,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
             const SizedBox(height: MSpace.lg),
           ],
           if (r != null && !_noHoles) ...[
-            SectionLabel('التوصية'),
+            SectionLabel(tr('The recommendation')),
             Container(
               padding: const EdgeInsets.all(MSpace.md),
               decoration: BoxDecoration(
@@ -808,7 +833,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    r.kind.labelAr,
+                    _foundationName(r.kind),
                     style: MTypeSheet.of(context).value
                         .copyWith(color: p.brand),
                   ),
@@ -823,7 +848,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
                       ),
                     ),
                   Text(
-                    'ضغط التصميم '
+                    '${tr('Design pressure')} '
                     '${_fig(_bearing.qAllKpa.toStringAsFixed(0), 'kPa')} — '
                     '${isolateRuns(_bearing.note)}',
                     style: MTypeSheet.of(context).item
@@ -845,9 +870,9 @@ class _GeotechScreenState extends State<GeotechScreen> {
                   ],
                   if (r.requiredAreaM2 > 0)
                     Text(
-                      'المساحة المطلوبة '
-                      '${_fig(r.requiredAreaM2.toStringAsFixed(0), 'م²')}'
-                      '${r.areaFraction > 0 ? ' = ${_ltr('${(r.areaFraction * 100).toStringAsFixed(0)}٪')} من المسقط' : ''}',
+                      '${tr('Required area')} '
+                      '${_fig(r.requiredAreaM2.toStringAsFixed(0), tr('m2'))}'
+                      '${r.areaFraction > 0 ? ' = ${_pct((r.areaFraction * 100).toStringAsFixed(0))} ${tr('of the footprint')}' : ''}',
                       style: MTypeSheet.of(context).item
                           .copyWith(color: p.inkSoft),
                     ),
@@ -866,7 +891,9 @@ class _GeotechScreenState extends State<GeotechScreen> {
                 for (final k in FoundationKind.values)
                   _Chip(
                     key: ValueKey('pick-${k.name}'),
-                    text: k == r.kind ? '${k.labelAr} · التوصية' : k.labelAr,
+                    text: k == r.kind
+                        ? '${_foundationName(k)} · ${tr('recommended')}'
+                        : _foundationName(k),
                     selected: _shownKind == k,
                     onTap: () {
                       setState(() {
@@ -893,8 +920,14 @@ class _GeotechScreenState extends State<GeotechScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'اخترت ${_chosenKind!.labelAr} بدل توصية التربة '
-                      '(${r.kind.labelAr}) — اكتب ليه، لأن ده اللي هيتقرا بعدين.',
+                      trf(
+                        "You chose {0} instead of the soil's recommendation ({1}) - "
+                        'say why, because this is what is read later.',
+                        [
+                          _foundationName(_chosenKind!),
+                          _foundationName(r.kind),
+                        ],
+                      ),
                       style: MTypeSheet.of(context).item
                           .copyWith(color: p.ink, height: 1.5),
                     ),
@@ -920,7 +953,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
             const SizedBox(height: MSpace.lg),
 
             // ---- piles ------------------------------------------------------
-            SectionLabel('الخوازيق'),
+            SectionLabel(tr('Piles')),
             if (!_pileTouched) ...[
               Container(
                 padding: const EdgeInsets.all(MSpace.md),
@@ -932,9 +965,9 @@ class _GeotechScreenState extends State<GeotechScreen> {
                 ),
                 child: Text(
                   isolateRuns(
-                    'مفيش بيانات خوازيق محفوظة للمشروع ده. القطر والطول اللي تحت '
-                    'افتراضيين (٦٠٠ مم / ١٥ م) — مش من تصميمك، وأول ما تعدّلهم '
-                    'بيتحفظوا مع الجسات.',
+                    tr(
+                      'No pile data is saved for this project. The diameter and the length below are defaults (600 mm / 15 m) - not from your design, and the moment you change them they are saved with the geotech.',
+                    ),
                   ),
                   style: MTypeSheet.of(context).meta
                       .copyWith(color: p.ink, height: 1.5),
@@ -951,8 +984,9 @@ class _GeotechScreenState extends State<GeotechScreen> {
               ),
               child: Text(
                 isolateRuns(
-                  'سعة الخازوق محسوبة بأصول هندسية معلنة، مش ببند كود مصري — '
-                  'راجعها مع تقرير الجسات.',
+                  tr(
+                    'The pile capacity is computed from stated engineering origins, not from an Egyptian code clause - review it against the soil report.',
+                  ),
                 ),
                 style: MTypeSheet.of(context).item
                     .copyWith(color: p.ink, height: 1.5),
@@ -960,9 +994,11 @@ class _GeotechScreenState extends State<GeotechScreen> {
             ),
             _NumField(
               key: const ValueKey('pileTotalLoad'),
-              label: 'الحمل الكلي على الخوازيق ${_unit('kN')}',
+              label: '${tr('Total load on the piles')} ${_unit('kN')}',
               value: _totalLoadKN,
-              source: 'من تحليل المبنى — صفر يعني العدد مش محسوب',
+              source: tr(
+                'From the building analysis - zero means the count is not computed',
+              ),
               onChanged: (v) {
                 setState(() => _totalLoadKN = v);
                 _persist();
@@ -970,8 +1006,12 @@ class _GeotechScreenState extends State<GeotechScreen> {
             ),
             Text(
               isolateRuns(
-                'الطبقات اللي السعة محسوبة عليها هي طبقات جسة ${_current.id} '
-                '(نفس الطبقات فوق، بمناسيبها وSPT)، ومقاسها اللي بتعدّله تحت.',
+                trf(
+                  'The layers the capacity is computed on are the layers of '
+                  'borehole {0} (the same layers above, with their levels and '
+                  'SPT), at the size you change below.',
+                  [_current.id],
+                ),
               ),
               style: MTypeSheet.of(context).meta
                   .copyWith(color: p.inkSoft, height: 1.5),
@@ -988,8 +1028,9 @@ class _GeotechScreenState extends State<GeotechScreen> {
                 ),
                 child: Text(
                   isolateRuns(
-                    'السعة دي ناقصة: فيه طبقة رملية بلا φ، فاحتكاكها اتحسب صفر. '
-                    'إدخل φ من التقرير — الرقم مش جاهز للاعتماد.',
+                    tr(
+                      'This capacity is short: a sand layer has no phi, so its skin was counted as zero. Enter phi from the report - the number is not ready to be relied on.',
+                    ),
                   ),
                   style: MTypeSheet.of(context).item
                       .copyWith(color: p.review, height: 1.5),
@@ -1007,46 +1048,52 @@ class _GeotechScreenState extends State<GeotechScreen> {
             const SizedBox(height: MSpace.sm),
             _NumField(
               key: const ValueKey('diameter'),
-              label: 'قطر الخازوق (مم)',
+              label: tr('Pile diameter (mm)'),
               value: _diameter,
-              source: 'من تصميمك — المدى العملي للنوع مكتوب فوق',
+              source: tr(
+                "From your design - the type's practical range is written above",
+              ),
               onChanged: (v) => _setPile(() => _diameter = v),
             ),
             _NumField(
               key: const ValueKey('length'),
-              label: 'طول الخازوق (م)',
+              label: tr('Pile length (m)'),
               value: _length,
-              source: 'من منسوب القاعدة لأسفل',
+              source: tr("Down from the footing's level"),
               onChanged: (v) => _setPile(() => _length = v),
             ),
             _NumField(
               key: const ValueKey('alpha'),
-              label: 'α (طفلة) — صفر يعني معامل النوع',
+              label: tr('alpha (clay) - zero means the type factor'),
               value: _alpha,
-              source:
-                  'أصل هندسي: ${pileTypes[_type]!.alpha.toStringAsFixed(2)} للنوع، وتُستبدل بقيمة التقرير',
+              source: trf(
+                'Engineering origin: {0} for the type, replaced by the '
+                "report's value",
+                [pileTypes[_type]!.alpha.toStringAsFixed(2)],
+              ),
               onChanged: (v) => _setPile(() => _alpha = v),
             ),
             _NumField(
               key: const ValueKey('k'),
-              label: 'K (رمل) — صفر يعني معامل النوع',
+              label: tr('K (sand) - zero means the type factor'),
               value: _k,
-              source:
-                  'أصل هندسي: ${pileTypes[_type]!.k.toStringAsFixed(2)} للنوع',
+              source: trf('Engineering origin: {0} for the type', [
+                pileTypes[_type]!.k.toStringAsFixed(2),
+              ]),
               onChanged: (v) => _setPile(() => _k = v),
             ),
             _NumField(
               key: const ValueKey('fs'),
-              label: 'معامل الأمان',
+              label: tr('Factor of safety'),
               value: _fs,
-              source: 'أصل هندسي: ٢٫٥ افتراضي',
+              source: tr('Engineering origin: 2.5 by default'),
               onChanged: (v) => _setPile(() => _fs = v),
             ),
             _NumField(
               key: const ValueKey('nq'),
-              label: 'Nq للارتكاز في الرمل',
+              label: tr('Nq for the base in sand'),
               value: _nq,
-              source: 'أصل هندسي: ٣٠ افتراضي',
+              source: tr('Engineering origin: 30 by default'),
               onChanged: (v) => _setPile(() => _nq = v),
             ),
             const SizedBox(height: MSpace.sm),
@@ -1061,21 +1108,33 @@ class _GeotechScreenState extends State<GeotechScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _kv(
-                    'المساحة A',
-                    '${pile.baseAreaM2.toStringAsFixed(4)} م²',
+                    tr('Area A'),
+                    '${pile.baseAreaM2.toStringAsFixed(4)} ${tr('m2')}',
                     p,
                   ),
-                  _kv('المحيط', '${pile.perimeterM.toStringAsFixed(3)} م', p),
                   _kv(
-                    'ارتكاز الوحدة',
+                    tr('Perimeter'),
+                    '${pile.perimeterM.toStringAsFixed(3)} ${tr('m')}',
+                    p,
+                  ),
+                  _kv(
+                    tr('Unit base'),
                     _fig(pile.baseUnitKpa.toStringAsFixed(1), 'kPa'),
                     p,
                   ),
-                  _kv('الارتكاز', '${pile.baseKN.toStringAsFixed(1)} kN', p),
-                  _kv('الاحتكاك', '${pile.skinKN.toStringAsFixed(1)} kN', p),
-                  _kv('الأقصى', '${pile.ultimateKN.toStringAsFixed(1)} kN', p),
                   _kv(
-                    'المسموح (÷ ${_ltr(pile.safetyFactor.toStringAsFixed(1))})',
+                    tr('Pile base'),
+                    '${pile.baseKN.toStringAsFixed(1)} kN',
+                    p,
+                  ),
+                  _kv(tr('Skin'), '${pile.skinKN.toStringAsFixed(1)} kN', p),
+                  _kv(
+                    tr('Ultimate'),
+                    '${pile.ultimateKN.toStringAsFixed(1)} kN',
+                    p,
+                  ),
+                  _kv(
+                    '${tr('Allowable')} (÷ ${_ltr(pile.safetyFactor.toStringAsFixed(1))})',
                     '${pile.allowableKN.toStringAsFixed(1)} kN',
                     p,
                     strong: true,
@@ -1101,9 +1160,11 @@ class _GeotechScreenState extends State<GeotechScreen> {
             ),
             Text(
               isolateRuns(
-                'فحص ممارسة: ارتكاز الوحدة فوق '
-                '${_fig(kPileBaseReviewKpa.toStringAsFixed(0), 'kPa')} بيتعلَّم '
-                'مراجعة — ومفيش بند بيحدد السقف، فالرقم مش بيتسقّف.',
+                trf(
+                  'A practice check: a unit base above {0} is marked review - no '
+                  'clause sets the ceiling, so the number is not capped.',
+                  [_fig(kPileBaseReviewKpa.toStringAsFixed(0), 'kPa')],
+                ),
               ),
               style: MTypeSheet.of(context).meta
                   .copyWith(color: p.muted, height: 1.5),
@@ -1145,7 +1206,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'من الحمل للعدد والطول',
+                          tr('From the load to the count and the length'),
                           style: MTypeSheet.of(context).item.copyWith(
                             color: p.ink,
                             fontWeight: FontWeight.w700,
@@ -1161,12 +1222,13 @@ class _GeotechScreenState extends State<GeotechScreen> {
                         Text(
                           isolateRuns(
                             g.bearingLayerAr == kNoBearingLayerAr
-                                ? 'قاعدة الخازوق مش جوّه أي طبقة · أقصى طول في '
-                                      'الجسة '
-                                      '${_fig(g.maxLengthM.toStringAsFixed(1), 'م')}'
-                                : 'القاعدة في ${g.bearingLayerAr} · أقصى طول في '
-                                      'الجسة '
-                                      '${_fig(g.maxLengthM.toStringAsFixed(1), 'م')}',
+                                ? '${tr('The pile tip is inside no layer')} · '
+                                      '${tr('the longest in the borehole')} '
+                                      '${_fig(g.maxLengthM.toStringAsFixed(1), tr('m'))}'
+                                : '${tr('The tip is in')} '
+                                      '${_bearingLayerName(g)} · '
+                                      '${tr('the longest in the borehole')} '
+                                      '${_fig(g.maxLengthM.toStringAsFixed(1), tr('m'))}',
                           ),
                           style: MTypeSheet.of(context).meta
                               .copyWith(color: p.muted, height: 1.4),
@@ -1182,9 +1244,9 @@ class _GeotechScreenState extends State<GeotechScreen> {
                         const SizedBox(height: 6),
                         Text(
                           isolateRuns(
-                            'تقدير ممارسة — مش تصميم معتمد: العدد والطول '
-                            'بيتحسبوا بنفس معادلات السعة اللي فوق، والكود المصري '
-                            '٢٠٣ مالوش بند خوازيق.',
+                            tr(
+                              'A practice estimate, not an approved design: the count and the length are computed with the same capacity equations above, and the Egyptian code 203 has no pile clause.',
+                            ),
                           ),
                           style: MTypeSheet.of(context).meta
                               .copyWith(color: p.muted, height: 1.5),
@@ -1207,7 +1269,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'توزيع الاحتكاك على الطبقات',
+                    tr('The skin down the layers'),
                     style: MTypeSheet.of(context).item.copyWith(color: p.ink),
                   ),
                   const SizedBox(height: 4),
@@ -1449,7 +1511,7 @@ class _LayerRow extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        layer.kind.labelAr,
+                        _soilName(layer.kind),
                         style: MTypeSheet.of(context).item.copyWith(
                           color: p.ink,
                           fontWeight: FontWeight.w600,
@@ -1470,12 +1532,17 @@ class _LayerRow extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
+          // Three to a line, not four. At 360 a fourth column leaves each label
+          // about seventy pixels, and «q_all (kPa)» broke into two lines that
+          // then sat on the box's top border: the label is above the field or it
+          // is not, and there is no width for it to be both.
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: _MiniNum(
                   key: ValueKey('from-$index'),
-                  label: 'من',
+                  label: tr('From'),
                   value: layer.fromM,
                   onChanged: onFrom,
                 ),
@@ -1484,7 +1551,7 @@ class _LayerRow extends StatelessWidget {
               Expanded(
                 child: _MiniNum(
                   key: ValueKey('to-$index'),
-                  label: 'إلى',
+                  label: tr('To'),
                   value: layer.toM,
                   onChanged: onTo,
                 ),
@@ -1493,13 +1560,18 @@ class _LayerRow extends StatelessWidget {
               Expanded(
                 child: _MiniNum(
                   key: ValueKey('strength-$index'),
-                  label: layer.kind.cohesive ? 'cu (kPa)' : 'φ°',
+                  label: layer.kind.cohesive ? 'cu (kPa)' : '\u2066φ°\u2069',
                   emptyIsMissing: true,
                   value: layer.kind.cohesive ? layer.cuKpa : layer.phiDeg,
                   onChanged: onStrength,
                 ),
               ),
-              const SizedBox(width: MSpace.sm),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Expanded(
                 child: _MiniNum(
                   key: ValueKey('qall-$index'),
@@ -1509,11 +1581,7 @@ class _LayerRow extends StatelessWidget {
                   onChanged: onQAll,
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
+              const SizedBox(width: MSpace.sm),
               Expanded(
                 child: _MiniNum(
                   key: ValueKey('spt-$index'),
@@ -1540,12 +1608,14 @@ class _LayerRow extends StatelessWidget {
           // sat beside the gamma cell and read as gamma's source line.
           Text(
             groundLevelM == 0
-                ? 'منسوب الطبقة: سطح الأرض مش مدخل — العمق '
-                      '${_fig('${layer.fromM.toStringAsFixed(2)}–${layer.toM.toStringAsFixed(2)}', 'م')}'
-                : 'منسوب الطبقة (م): من '
+                ? '${tr('Layer level: the ground level is not entered')} — '
+                      '${tr('the depth')} '
+                      '${_fig('${layer.fromM.toStringAsFixed(2)}–${layer.toM.toStringAsFixed(2)}', tr('m'))}'
+                : '${tr('Layer level (m)')}: ${tr('from')} '
                       '${_ltr((groundLevelM - layer.fromM).toStringAsFixed(2))} '
-                      'إلى ${_ltr((groundLevelM - layer.toM).toStringAsFixed(2))} · '
-                      'سمك ${_fig((layer.toM - layer.fromM).toStringAsFixed(2), 'م')}',
+                      '${tr('to')} ${_ltr((groundLevelM - layer.toM).toStringAsFixed(2))} · '
+                      '${tr('thickness')} '
+                      '${_fig((layer.toM - layer.fromM).toStringAsFixed(2), tr('m'))}',
             style: MTypeSheet.of(context).meta.copyWith(color: p.inkSoft),
           ),
           GestureDetector(
@@ -1560,7 +1630,7 @@ class _LayerRow extends StatelessWidget {
                 children: [
                   Flexible(
                     child: Text(
-                      'مين اللي أعطى q_all: ${layer.qAllSource.labelAr}',
+                      '${tr('Who gave q_all')}: ${_qAllSourceName(layer.qAllSource)}',
                       style: MTypeSheet.of(context).meta.copyWith(
                         color: layer.qAllSource == QAllSource.report
                             ? p.pass
@@ -1589,7 +1659,7 @@ class _LayerRow extends StatelessWidget {
               TextSpan(
                 children: [
                   TextSpan(
-                    text: 'فحص معقولية: ',
+                    text: '${tr('A sanity check')}: ',
                     style: MTypeSheet.of(context).meta
                         .copyWith(color: p.muted, height: 1.5),
                   ),
@@ -1653,14 +1723,14 @@ class _PileCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    info.labelAr,
+                    _pileTypeName(info),
                     style: MTypeSheet.of(context).item.copyWith(color: p.ink),
                   ),
                   Text(
                     _fig(
                       '${info.shaftMinMm.toStringAsFixed(0)}–'
-                          '${info.shaftMaxMm.toStringAsFixed(0)}',
-                      'مم',
+                      '${info.shaftMaxMm.toStringAsFixed(0)}',
+                      tr('mm'),
                     ),
                     style: MTypeSheet.of(context).meta.copyWith(color: p.muted),
                   ),
@@ -1957,10 +2027,13 @@ class _RefusalCard extends StatelessWidget {
         children: [
           Text(
             noHoles
-                ? 'مفيش جسات — ضيف جستك'
+                ? tr('No boreholes - add yours')
                 : noFounding
-                ? 'منسوب التأسيس مش مدخل'
-                : 'الطبقات لسه عيّنة — عدّل بيانات طبقة أو ضيف جستك',
+                ? tr('The founding level is not entered')
+                : tr(
+                    'The layers are still the sample - edit a layer or add '
+                    'your borehole',
+                  ),
             style: MTypeSheet.of(context).item
                 .copyWith(color: p.review, fontWeight: FontWeight.w700),
           ),
@@ -1968,8 +2041,11 @@ class _RefusalCard extends StatelessWidget {
           Text(
             isolateRuns(
               noHoles
-                  ? 'مفيش توصية ولا سعة خازوق من غير جسة: ضيف جسة واكتب طبقاتها '
-                        'من تقرير الجسات، وساعتها بس يبدأ التصميم.'
+                  ? tr(
+                      'No recommendation and no pile capacity without a '
+                      'borehole: add one and write its layers from the soil '
+                      'report, and only then does the design start.',
+                    )
                   : noFounding
                   ? kNoFoundingRefusalAr
                   : kSampleSoilRefusalAr,
@@ -1984,7 +2060,7 @@ class _RefusalCard extends StatelessWidget {
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: _Chip(
-                text: 'امسح العيّنة',
+                text: tr('Clear the sample'),
                 selected: false,
                 onTap: onClear!,
               ),
@@ -2043,10 +2119,10 @@ class _ReasonFieldState extends State<_ReasonField> {
         decoration: InputDecoration(
           filled: true,
           fillColor: p.fill.withValues(alpha: 0.06),
-          labelText: 'سبب الخلاف',
+          labelText: tr('The reason for the disagreement'),
           // No promise of printing: the sheet does not carry the override yet,
           // and a label may only claim what the code does.
-          helperText: 'محفوظ مع المشروع',
+          helperText: tr('Kept with the project'),
           helperStyle: MTypeSheet.of(context).meta.copyWith(color: p.muted),
           labelStyle: MTypeSheet.of(context).meta.copyWith(color: p.inkSoft),
         ),

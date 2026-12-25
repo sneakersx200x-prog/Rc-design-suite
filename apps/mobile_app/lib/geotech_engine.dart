@@ -828,6 +828,7 @@ class PileTypeInfo {
   const PileTypeInfo({
     required this.type,
     required this.labelAr,
+    required this.labelEn,
     required this.shaftMinMm,
     required this.shaftMaxMm,
     required this.alpha,
@@ -840,6 +841,7 @@ class PileTypeInfo {
 
   final PileType type;
   final String labelAr;
+  final String labelEn;
 
   /// The shaft range this type is built in, mm. Practical range, not a code
   /// limit.
@@ -886,6 +888,7 @@ const Map<PileType, PileTypeInfo> pileTypes = {
   PileType.boredCastInSitu: PileTypeInfo(
     type: PileType.boredCastInSitu,
     labelAr: 'مصبوبة في المكان',
+    labelEn: 'bored cast in situ',
     shaftMinMm: 400,
     shaftMaxMm: 1500,
     alpha: 0.45,
@@ -900,6 +903,7 @@ const Map<PileType, PileTypeInfo> pileTypes = {
   PileType.drivenPrecast: PileTypeInfo(
     type: PileType.drivenPrecast,
     labelAr: 'مدقوقة سابقة الصب',
+    labelEn: 'driven precast',
     shaftMinMm: 250,
     shaftMaxMm: 600,
     alpha: 0.70,
@@ -912,6 +916,7 @@ const Map<PileType, PileTypeInfo> pileTypes = {
   PileType.underReamed: PileTypeInfo(
     type: PileType.underReamed,
     labelAr: 'مصبوبة بقاعدة موسّعة',
+    labelEn: 'under-reamed',
     shaftMinMm: 300,
     shaftMaxMm: 600,
     alpha: 0.50,
@@ -924,6 +929,7 @@ const Map<PileType, PileTypeInfo> pileTypes = {
   PileType.franki: PileTypeInfo(
     type: PileType.franki,
     labelAr: 'فرانكي',
+    labelEn: 'franki',
     shaftMinMm: 400,
     shaftMaxMm: 800,
     alpha: 0.60,
@@ -936,6 +942,7 @@ const Map<PileType, PileTypeInfo> pileTypes = {
   PileType.microPile: PileTypeInfo(
     type: PileType.microPile,
     labelAr: 'ميكرو',
+    labelEn: 'micro pile',
     shaftMinMm: 100,
     shaftMaxMm: 300,
     alpha: 0.55,
@@ -948,6 +955,7 @@ const Map<PileType, PileTypeInfo> pileTypes = {
   PileType.cfa: PileTypeInfo(
     type: PileType.cfa,
     labelAr: 'بريمة مستمرة',
+    labelEn: 'continuous flight auger',
     shaftMinMm: 400,
     shaftMaxMm: 1000,
     alpha: 0.50,
@@ -1062,6 +1070,7 @@ class PileGroupDesign {
     required this.tipDepthM,
     required this.tipLevelM,
     required this.bearingLayerAr,
+    required this.bearingLayerEn,
     required this.maxLengthM,
     required this.maxAllowableKN,
     required this.feasible,
@@ -1084,6 +1093,9 @@ class PileGroupDesign {
 
   /// The layer the tip sits in, named, so a tip resting in fill is visible.
   final String bearingLayerAr;
+
+  /// The same layer's name as the printed sheet says it.
+  final String bearingLayerEn;
 
   final double maxLengthM;
   final double maxAllowableKN;
@@ -1230,6 +1242,7 @@ PileGroupDesign pileGroup({
     tipDepthM: tipDepth,
     tipLevelM: tipLevel,
     bearingLayerAr: bearingLayerAr,
+    bearingLayerEn: designLayer?.kind.labelEn ?? '',
     maxLengthM: maxLengthM,
     maxAllowableKN: at(maxLengthM).allowableKN,
     feasible: count > 0,

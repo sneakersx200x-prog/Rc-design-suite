@@ -10,7 +10,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/design/system/tokens.dart';
+import 'package:astruct/app_state.dart';
 import 'package:astruct/geotech_screen.dart';
+import 'package:astruct/project_store.dart';
 
 Future<void> _loadFonts() async {
   for (final entry in {
@@ -30,6 +32,14 @@ void main() {
   setUpAll(_loadFonts);
 
   testWidgets('the geotech screen at 360 on the sample soil', (tester) async {
+    // The Arabic sheet: this file's own assertions read the Arabic words, and
+    // the sheet says the same thing in English now that every string is keyed.
+    AppState.instance.project = Project(
+      name: 'Site',
+      modules: {
+        'app': {'language': 'ar'},
+      },
+    );
     tester.view.physicalSize = const Size(360, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
