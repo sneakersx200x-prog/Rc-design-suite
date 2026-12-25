@@ -77,6 +77,12 @@ const Map<String, int> knownParamDefaults = {
   'lib/development_length.dart  double bendDiameterFor({required double phiMm, double fy = 400}) =>': 1,
   'lib/dxf/shop_sheets.dart  double fcu = 30,': 1,
   'lib/dxf/shop_sheets.dart  double fy = 400,': 1,
+  // The stirrup grade. The beam engine designs shear on 240 and the schedule
+  // cuts the link on `bendDiameterFor`'s 400 default, so the two halves of one
+  // beam disagree about what the link is made of. Fixing it needs the grade to
+  // be project data first, which is a decision, not a tidy-up.
+  'lib/beam_engine.dart  double fys = 240,': 1,
+  'lib/beam_interaction.dart  double fys = 240,': 1,
 };
 
 void main() {
@@ -131,8 +137,12 @@ void main() {
     // The sites in it are real and are the next modules of this job, not
     // allowed values.
     final offenders = <String, int>{};
+    // Any name carrying a grade, not the five I thought of: `fys` is the
+    // stirrup grade and it walked past the first version of this test in two
+    // files, which is the third shape the same lesson keeps taking - the check
+    // reads what it was written for, not where the defect lives.
     final pattern = RegExp(
-      r'(?<![\w.])(?:fcu|fy|fcuMpa|fyMpa|qAllow\w*|bearingKpa\w*'
+      r'(?<![\w.])(?:fcu\w*|fy\w*|\w+Fy\w*|qAllow\w*|bearingKpa\w*'
       r'|allowableBearingKpa)\s*=\s*(-?[0-9][0-9.]*)',
     );
     for (final f in Directory('lib').listSync(recursive: true)) {
