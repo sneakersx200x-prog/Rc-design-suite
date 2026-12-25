@@ -250,7 +250,7 @@ class SheetTopBar extends StatelessWidget {
     final name = tr(title);
     final eyebrow = tr(subtitle);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 10, 10, 10),
+      padding: const EdgeInsets.fromLTRB(8, 4, 10, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -292,17 +292,32 @@ class SheetTopBar extends StatelessWidget {
                     // One line, and it stays one line: the eyebrow names the sheet
                     // and the tab, and a wrapped eyebrow pushes the tabs down on
                     // one screen and not on the next.
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        eyebrow,
-                        maxLines: 1,
-                        style: MTypeSheet.of(context).eyebrow.copyWith(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['NotoSansArabic'],
+                    // The chip shares this line with the eyebrow: the name
+                    // keeps its whole line and the bar keeps its height,
+                    // because a line of its own pushed every sheet's content
+                    // down by thirty points and a screen that fitted stopped
+                    // fitting.
+                    Row(
+                      children: [
+                        Expanded(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              eyebrow,
+                              maxLines: 1,
+                              style: MTypeSheet.of(context).eyebrow.copyWith(
+                                fontFamily: 'Manrope',
+                                fontFamilyFallback: const ['NotoSansArabic'],
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
+                        if (stateWord != null && stateColor != null) ...[
+                          const SizedBox(width: 8),
+                          Flexible(child: _chip(context)),
+                        ],
+                      ],
                     ),
                   ],
                 ),
@@ -348,17 +363,11 @@ class SheetTopBar extends StatelessWidget {
   /// instead of it, so it gets its own line.
   Widget _chip(BuildContext context) {
     if (stateWord == null || stateColor == null) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: _maxStateChipWidth),
-          child: Tooltip(
-            message: stateHint == null ? '' : tr(stateHint!),
-            child: StateChip(word: stateWord!, color: stateColor!),
-          ),
-        ),
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: _maxStateChipWidth),
+      child: Tooltip(
+        message: stateHint == null ? '' : tr(stateHint!),
+        child: StateChip(word: stateWord!, color: stateColor!),
       ),
     );
   }

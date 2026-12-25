@@ -2452,6 +2452,8 @@ const Map<String, String> _ar = {
   'Not computed: the project has not set {0}.':
       'مش محسوب: المشروع مش كاتب ⁨{0}⁩.',
   'Not computed: the project has not set:': 'مش محسوب: المشروع مش كاتب:',
+  'The project holds nothing of this kind yet.':
+      'المشروع لسه مفيهوش حاجة من النوع ده.',
   'These are his building\'s own numbers, filled in below: the bays he measured, the floors and the storey height. They are a starting point, not a claim about your building. Change any of them. The design load is not typed here: it is the Loads screen\'s own result, so a new project has none until its loads are entered.': 'دي أرقام مبناه هو، مكتوبة تحت: الباكيات اللي قاسها، والأدوار، وارتفاع الدور. دي نقطة بداية، مش كلام عن مبناك انت. غيّر أي رقم منها. حمل التصميم مش مكتوب هنا: هو ناتج شاشة الأحمال نفسها، فالمشروع الجديد ملهوش حمل لحد ما تتكتب أحماله.',
   'the list could not be read: {0}': 'القايمة مقدرتش تتقرأ: ⁨{0}⁩',
   'Open a project': 'افتح مشروع',
