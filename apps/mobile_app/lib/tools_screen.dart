@@ -46,7 +46,7 @@ class ToolEntry {
     required this.glyph,
     required this.icon,
     required this.accent,
-    required this.source,
+    this.source,
     required this.open,
     this.links = const [],
   });
@@ -70,7 +70,7 @@ class ToolEntry {
   final String accent;
 
   /// Where the numbers this tool prints come from.
-  final SourceRef source;
+  final SourceRef? source;
 
   /// The screen behind the entry.
   final WidgetBuilder open;
@@ -104,6 +104,33 @@ class _Group {
   final String note;
   final List<ToolEntry> entries;
 }
+
+
+/// Where each tool's numbers come from, tool by tool.
+///
+/// The shelf used to print one line for everything that was not the analysis:
+/// "method - unit-load theorem", which is true of the influence lines and false
+/// of the reports, the sheet set and the bar schedules. A source line that is
+/// wrong on most cards is worse than none, because it looks like provenance.
+///
+/// The collecting screens say what they collect and where it came from. A tool
+/// that only gathers what the engines already worked out has no source of its
+/// own, and says so with [SourceRef.unaccounted] rather than borrowing one.
+SourceRef? _sourceOf(String id) => switch (id) {
+  'analysis' => const SourceRef.method('stiffness solution'),
+  'frame' => const SourceRef.method('stiffness solution'),
+  'frame-loads' => const SourceRef.entered('the loads entered on the loads screen'),
+  'straining-actions' => const SourceRef.method('the envelope over the live patterns'),
+  'influence' => const SourceRef.method('unit-load theorem'),
+  'charts' => const SourceRef.code('6-1 and 4-2 interaction', page: '4-31'),
+  'geotech' => const SourceRef.entered('the soil values entered for this site'),
+  'aggregate' => null, // 'collects the engines\' own results'),
+  'schedules' => null, // 'collects the engines\' own results'),
+  'bar-schedules' => null, // 'collects the engines\' own results'),
+  'autocad' => null, // 'draws the sheets the engines sized'),
+  'reports' => null, // 'prints the sheets the engines sized'),
+  _ => null,
+};
 
 /// The shelf is the catalogue's tools group, read from the catalogue.
 ///
@@ -165,9 +192,7 @@ ToolEntry _entryFrom(String id) {
       _ => Icons.calculate_outlined,
     },
     accent: 'other',
-    source: SourceRef.method(
-      tr(id == 'analysis' ? 'stiffness solution' : 'unit-load theorem'),
-    ),
+    source: _sourceOf(id),
     open: m.builder!,
     links: [for (final link in _linksOf(id)) link],
   );
@@ -293,8 +318,8 @@ class _ToolsHeader extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           tr(
-            'Everything that helps work a number out, and is not the design of '
-            'a member.',
+            'The screens that work a number out. The design of each member '
+            'is on its own module.',
           ),
           style: TextStyle(
             fontFamily: 'Manrope',
@@ -423,26 +448,31 @@ class _ToolCard extends StatelessWidget {
                         color: p.mutedDeep,
                       ),
                     ),
-                    const SizedBox(height: 2),
                     // Where the number comes from, and nothing else: one line,
                     // because the sentence above it already said what the tool
-                    // does.
-                    Text(
-                      entry.source.line,
-                      // Keyed so a test can hold the section to one source
-                      // line per entry: an entry without one is a number
-                      // asking to be trusted.
-                      key: ValueKey('tools-source-${entry.id}'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
-                        fontSize: 9.5,
-                        height: 1.25,
-                        color: entry.source.colour(p),
+                    // does. A tool that only collects what the engines worked
+                    // out has no source of its own and prints no line at all: a
+                    // NO SOURCE badge on the reports would say the reports are
+                    // unaccounted for, which is not true of them.
+                    if (entry.source != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        entry.source!.line,
+                        // Keyed so a test can hold the section to one source
+                        // line per entry: an entry without one is a number
+                        // asking to be trusted.
+                        key: ValueKey('tools-source-${entry.id}'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontSize: 9.5,
+                          height: 1.25,
+                          color: entry.source!.colour(p),
+                        ),
                       ),
-                    ),
+                    ],
                     for (final link in entry.links)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
@@ -523,8 +553,8 @@ class _ToolsFooter extends StatelessWidget {
               // The count is read off the list, not typed: it said "Two
               // tools" after the frame got its own door.
               trf(
-                '{0} tools. Every other screen in the app keeps the way in it '
-                'already had from the home page.',
+                '{0} tools. Nothing else moved: every screen is still one tap '
+                'from the home page.',
                 ['${_toolGroups().fold<int>(0, (n, g) => n + g.entries.length)}'],
               ),
               style: TextStyle(

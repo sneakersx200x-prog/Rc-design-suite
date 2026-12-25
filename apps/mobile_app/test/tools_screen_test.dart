@@ -191,21 +191,29 @@ void main() {
     );
   });
 
-  testWidgets('every entry says where its numbers come from', (tester) async {
+  testWidgets('every entry says where its numbers come from, or says nothing', (
+    tester,
+  ) async {
     await open(tester, const ToolsScreen());
-    final sources = find.byWidgetPredicate(
-      (w) =>
-          w.key is ValueKey<String> &&
-          (w.key as ValueKey<String>).value.startsWith('tools-source-'),
-    );
-    expect(
-      sources,
-      findsNWidgets(_shelf().length),
-      reason: 'an entry with no source is a number asking to be trusted',
-    );
-    // And each says which kind of source it is, in a word.
-    for (final door in _shelf().map((e) => e.id)) {
-      final line = find.byKey(ValueKey('tools-source-${door}'));
+    // The rule: a card states its source when the tool has one, and prints no
+    // line at all when it only collects what the engines worked out. What is
+    // not allowed is a card that states a source it does not have - the shelf
+    // said "unit-load theorem" on the reports and the sheet set, which looked
+    // like provenance and was not.
+    const collectors = {
+      'aggregate',
+      'schedules',
+      'bar-schedules',
+      'autocad',
+      'reports',
+    };
+    for (final entry in _shelf()) {
+      final line = find.byKey(ValueKey('tools-source-${entry.id}'));
+      if (collectors.contains(entry.id)) {
+        expect(line, findsNothing, reason: '${entry.id} states a source it has not got');
+        continue;
+      }
+      expect(line, findsOneWidget, reason: '${entry.id} states no source');
       final text = tester.widget<Text>(line).data ?? '';
       expect(
         text,
@@ -213,13 +221,12 @@ void main() {
           startsWith('● code'),
           startsWith('◇ office'),
           startsWith('◆ method'),
-          startsWith('◇ NO SOURCE'),
           startsWith('▷ entered'),
           startsWith('◐ code'),
           startsWith('▣ book'),
           startsWith('○ workbook'),
         ]),
-        reason: 'tools-$door has no source kind',
+        reason: 'tools-${entry.id} has no source kind',
       );
     }
   });
