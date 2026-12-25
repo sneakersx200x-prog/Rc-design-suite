@@ -12,6 +12,7 @@ import '../design/project_data_screen.dart' show projectDataSections;
 import '../design/system/tokens.dart';
 import '../l10n.dart';
 import '../materials/material_cost.dart';
+import '../materials/quantity_board.dart';
 import '../materials/project_cost.dart';
 import '../ownership.dart';
 import 'no_project_dialog.dart';
@@ -62,6 +63,7 @@ ProjectReportData projectReportData() {
       for (final section in projectDataSectionsForReport())
         ReportSection(section.$1, section.$2),
     ],
+    quantitiesNote: brickNote(cost.board),
     cost: material,
     costNote: unpriced.isEmpty
         ? null
@@ -71,6 +73,20 @@ ProjectReportData projectReportData() {
     ownershipAr: Ownership.copyrightAr,
     ownershipEn: Ownership.developedByEnLatin,
     productLine: Ownership.productLine,
+  );
+}
+
+/// The brick line's own sentence: the count, the wall split and what the mortar
+/// share is. The share is the takeoff's arithmetic - mortar volume over wall
+/// volume - and not a percentage anybody chose, so the page says which it is.
+String? brickNote(QuantityBoard? board) {
+  final brick = board?.tile('brick');
+  if (brick == null || !brick.computed) return null;
+  final rate = brick.rate;
+  return trf(
+    'Bricks {0}{1}. The mortar share is the takeoff\'s own: mortar volume over '
+    'wall volume, not a chosen percentage.',
+    [brick.value!.toStringAsFixed(0), rate == null ? '' : ' - $rate'],
   );
 }
 

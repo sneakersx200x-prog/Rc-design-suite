@@ -3650,6 +3650,7 @@ const Map<String, String> _statusAr = {
   'Amount': 'الإجمالي',
   'Quantity estimate - not a construction take-off':
       'تقدير كميات - ليس حصر تنفيذي',
+  "Bricks {0}{1}. The mortar share is the takeoff's own: mortar volume over wall volume, not a chosen percentage.": 'الطوب {0}{1}. نسبة المونة من حساب الكميات نفسه: حجم المونة على حجم الحوائط، مش نسبة مختارة.',
 };
 
 bool get isArabic => AppState.instance.language == 'ar';
