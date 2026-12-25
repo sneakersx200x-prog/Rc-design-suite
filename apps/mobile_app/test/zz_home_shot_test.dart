@@ -37,7 +37,9 @@ void main() {
   ) async {
     AppState.instance.project = null;
     AppState.instance.startProjectIfNone('Riverside Tower');
-    await loadModuleStates();
+    debugLoadModuleStates(
+      File('assets/module_state.json').readAsStringSync(),
+    );
     AppState.instance.setLanguage(lang);
     final ar = lang == 'ar';
     t.view.physicalSize = const Size(360, 900);
@@ -74,15 +76,15 @@ void main() {
   }
 
   testWidgets('home light en', (t) async {
-    await shoot(t, 'home_after3_light_en', Brightness.light, 'en');
+    await shoot(t, 'home_final_light_en', Brightness.light, 'en');
   });
   testWidgets('home dark en', (t) async {
-    await shoot(t, 'home_after3_dark_en', Brightness.dark, 'en');
+    await shoot(t, 'home_final_dark_en', Brightness.dark, 'en');
   });
   testWidgets('home light ar', (t) async {
-    await shoot(t, 'home_after3_light_ar', Brightness.light, 'ar');
+    await shoot(t, 'home_final_light_ar', Brightness.light, 'ar');
   });
   testWidgets('home dark ar', (t) async {
-    await shoot(t, 'home_after3_dark_ar', Brightness.dark, 'ar');
+    await shoot(t, 'home_final_dark_ar', Brightness.dark, 'ar');
   });
 }

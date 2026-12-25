@@ -362,10 +362,11 @@ class _ToolCard extends StatelessWidget {
         onTap: () => Navigator.of(context).push(appRoute<void>(entry.open)),
         child: Container(
           padding: const EdgeInsets.fromLTRB(8, 7, 4, 7),
+          // A card of the same family as a module card: its surface, no
+          // border and no shadow.
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             color: p.card,
-            border: Border.all(color: p.hairline),
           ),
           child: Row(
             children: [
