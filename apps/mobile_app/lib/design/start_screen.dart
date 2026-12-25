@@ -44,19 +44,18 @@ const Key kMarkKey = ValueKey('start-mark');
 const String kDrawingAsset = 'assets/brand/start_drawing.png';
 const Key kDrawingKey = ValueKey('start-drawing');
 
-/// The scale the drawing is shown at, so its ink is the mark's ink.
+/// The scale his monogram is drawn at inside the box, so its ink is the mark's
+/// ink.
 ///
-/// Both are drawn in the same 180 x 210 box, but the box is not the ink: the
-/// logo's file carries space around its letter and the drawing is cropped to
-/// its own lines, so at one box the drawing's ink came out 238 x 305 where the
-/// mark's was 188 x 211 on a 540-wide render - the same centre, 27 % wider and
-/// 45 % taller, and the switch jumped in size every three seconds.
-///
-/// In the 120 x 140 box the drawing is fitted by its height, 140 logical px,
-/// and its ink is 98.3 % of its file: 137.6 px. The mark's ink in the same box
-/// is 112.9 px, and 112.9 / 137.6 = 0.820, which is the scale below. The picture
-/// is not changed and not cropped - only how large it is drawn.
-const double kDrawingInkScale = 0.820;
+/// The turn ends on his own animated monogram now (11e15bc5), and the two files
+/// do not carry the same ink in the same box: drawn at BoxFit.contain in one
+/// box, the mark's ink measured 286 px and the monogram's 261 at 1080 wide - 9 %
+/// apart, where anything over 3 % reads as the picture changing size. The
+/// monogram is therefore drawn 286 / 261 larger inside its own box, which is
+/// the same measurement the constant this replaces carried (0.820, taken
+/// against the grid drawing the turn used to end on). The picture is not
+/// changed and not cropped - only how large it is drawn.
+const double kLogoInkScale = 1.096;
 
 /// The drawing's ink sits on the mark's own centre. It was 3.5 px high on a
 /// 540-wide render of the old, 20 % larger box; at the box below the two centres
@@ -104,7 +103,7 @@ const String kMarkAsset = 'assets/brand/mark.png';
 /// `assets/brand/am_logo_anim.webp` is his file exactly as he sent it.
 const String kLogoAsset = 'assets/brand/am_logo_anim_start12.webp';
 const Key kLogoKey = ValueKey('start-logo');
-const double kLogoWidth = 150;
+const double kLogoWidth = 178;
 const double kLogoHeight = kLogoWidth * 297 / 440;
 
 class StartScreen extends StatefulWidget {
@@ -714,15 +713,18 @@ class _SwitchingMarkState extends State<_SwitchingMark>
                           ? SizedBox(
                               width: kLogoWidth,
                               height: kLogoHeight,
-                              child: Image.asset(
-                                kLogoAsset,
-                                key: kLogoKey,
-                                fit: BoxFit.contain,
-                                gaplessPlayback: true,
-                                filterQuality: FilterQuality.medium,
-                                isAntiAlias: true,
-                                errorBuilder: (context, _, _) =>
-                                    const SizedBox.shrink(),
+                              child: Transform.scale(
+                                scale: kLogoInkScale,
+                                child: Image.asset(
+                                  kLogoAsset,
+                                  key: kLogoKey,
+                                  fit: BoxFit.contain,
+                                  gaplessPlayback: true,
+                                  filterQuality: FilterQuality.medium,
+                                  isAntiAlias: true,
+                                  errorBuilder: (context, _, _) =>
+                                      const SizedBox.shrink(),
+                                ),
                               ),
                             )
                           : SizedBox(
