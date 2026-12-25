@@ -427,864 +427,844 @@ class _GeotechScreenState extends State<GeotechScreen> {
     final p = SheetPalette.of(context);
     final r = _recommendation;
     final pile = _pile;
-    return Scaffold(
-      backgroundColor: p.ground,
-      appBar: AppBar(
-        backgroundColor: p.groundTop,
-        foregroundColor: p.ink,
-        elevation: 0,
-        title: Text(
-          tr('Geotech and foundations'),
-          style: MTypeSheet.of(context).screen.copyWith(color: p.ink),
-        ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          MSpace.lg,
-          MSpace.md,
-          MSpace.lg,
-          MSpace.xxl,
-        ),
-        children: [
-          Row(
-            children: [
-              _StateChip(status: _status),
-              const SizedBox(width: MSpace.sm),
-              Expanded(
-                child: Text(
-                  _noHoles
-                      ? tr('No boreholes - no recommendation')
-                      : _sample
-                      ? tr('Sample - no recommendation')
-                      : r == null
-                      ? tr('No recommendation')
-                      : _foundationName(r.kind),
-                  style: MTypeSheet.of(context).item
-                      .copyWith(color: p.ink, fontWeight: FontWeight.w700),
-                ),
+    return SheetScaffold(
+      title: tr('Geotech and foundations'),
+      subtitle: tr('GEOTECH / BOREHOLES AND FOUNDATION RECOMMENDATION'),
+      // The chip in the body is this screen's own reading of its status; the
+      // bar carries the same word so the sheet reads like every other one.
+      stateWord: _status.label(),
+      stateColor: _status.colour(context),
+      tabs: const [],
+      tabIndex: 0,
+      onTab: (_) {},
+      children: [
+        Row(
+          children: [
+            _StateChip(status: _status),
+            const SizedBox(width: MSpace.sm),
+            Expanded(
+              child: Text(
+                _noHoles
+                    ? tr('No boreholes - no recommendation')
+                    : _sample
+                    ? tr('Sample - no recommendation')
+                    : r == null
+                    ? tr('No recommendation')
+                    : _foundationName(r.kind),
+                style: MTypeSheet.of(context).item
+                    .copyWith(color: p.ink, fontWeight: FontWeight.w700),
               ),
-            ],
-          ),
-          const SizedBox(height: MSpace.sm),
-          Text(
-            isolateRuns(r?.caveat ?? _refusalCause),
-            style: MTypeSheet.of(context).meta
-                .copyWith(color: p.muted, height: 1.6),
-          ),
-          const SizedBox(height: MSpace.lg),
+            ),
+          ],
+        ),
+        const SizedBox(height: MSpace.sm),
+        Text(
+          isolateRuns(r?.caveat ?? _refusalCause),
+          style: MTypeSheet.of(context).meta
+              .copyWith(color: p.muted, height: 1.6),
+        ),
+        const SizedBox(height: MSpace.lg),
 
-          // ---- boreholes -------------------------------------------------
-          SectionLabel(tr('Boreholes'), trailing: '${_holes.length}'),
-          Wrap(
-            spacing: MSpace.sm,
-            children: [
-              for (var i = 0; i < _holes.length; i++)
-                _Chip(
-                  text: _holes[i].isSample
-                      ? '${_holes[i].id} · ${tr('Sample')}'
-                      : _holes[i].id,
-                  selected: i == _hole,
-                  onTap: () => setState(() => _hole = i),
-                ),
-              if (_sample)
-                _Chip(
-                  text: tr('Clear the sample'),
-                  selected: false,
-                  onTap: _clearSample,
-                ),
+        // ---- boreholes -------------------------------------------------
+        SectionLabel(tr('Boreholes'), trailing: '${_holes.length}'),
+        Wrap(
+          spacing: MSpace.sm,
+          children: [
+            for (var i = 0; i < _holes.length; i++)
               _Chip(
-                text: tr('+ Borehole'),
+                text: _holes[i].isSample
+                    ? '${_holes[i].id} · ${tr('Sample')}'
+                    : _holes[i].id,
+                selected: i == _hole,
+                onTap: () => setState(() => _hole = i),
+              ),
+            if (_sample)
+              _Chip(
+                text: tr('Clear the sample'),
                 selected: false,
-                onTap: () {
-                  setState(() {
-                    // His own hole replaces the sample: leaving the sample in
-                    // the list would keep the whole sheet refused.
-                    _holes.removeWhere((h) => h.isSample);
-                    _holes.add(
-                      Borehole(
-                        id: 'BH-${_holes.length + 1}',
-                        xM: 0,
-                        yM: 0,
-                        gwtDepthM: _current.gwtDepthM,
-                        layers: const [
-                          SoilLayer(
-                            fromM: 0,
-                            toM: 5,
-                            kind: SoilKind.sand,
-                            sptN: 10,
-                            phiDeg: 30,
-                            gammaKnm3: 0,
-                          ),
-                        ],
-                      ),
-                    );
-                    _hole = _holes.length - 1;
-                  });
-                  _persist();
-                },
+                onTap: _clearSample,
               ),
-            ],
-          ),
-          const SizedBox(height: MSpace.md),
-          // No hole, no fields: the empty state is a state, not a broken one.
-          if (_noHoles)
-            Container(
-              padding: const EdgeInsets.all(MSpace.md),
-              decoration: BoxDecoration(
-                color: p.fill.withValues(alpha: 0.06),
-                borderRadius: BorderRadius.circular(MRadius.md),
-                border: Border.all(color: p.review),
-              ),
-              child: Text(
-                isolateRuns(
-                  tr(
-                    'There are no boreholes on this project - add one and write its layers from the soil report. Until they are in, there is no recommendation and no design.',
-                  ),
-                ),
-                style: MTypeSheet.of(context).item
-                    .copyWith(color: p.ink, height: 1.5),
-              ),
-            ),
-          if (!_noHoles) ...[
-            _NumField(
-              key: ValueKey('gwt-${_current.id}'),
-              label: tr('Groundwater level (m)'),
-              value: _current.gwtDepthM,
-              source: tr('From the soil report'),
-              onChanged: (v) => _replaceHole(
-                Borehole(
-                  id: _current.id,
-                  xM: _current.xM,
-                  yM: _current.yM,
-                  gwtDepthM: v,
-                  layers: _current.layers,
-                ),
-              ),
-            ),
-            _NumField(
-              key: ValueKey('groundLevel-${_current.id}'),
-              label: tr('Ground level (m)'),
-              value: _current.groundLevelM,
-              source: _current.hasLevel
-                  ? tr(
-                      'From the soil report - the levels below are measured from it',
-                    )
-                  : tr(
-                      'Not entered - the levels will not be computed, and the depth alone is what is shown',
-                    ),
-              onChanged: (v) => _replaceHole(
-                Borehole(
-                  id: _current.id,
-                  xM: _current.xM,
-                  yM: _current.yM,
-                  gwtDepthM: _current.gwtDepthM,
-                  groundLevelM: v,
-                  layers: _current.layers,
-                ),
-              ),
-            ),
-            // Where the hole is on the plan. The model has carried x and y since
-            // the first version and there was no field for them, so every hole
-            // sat at the origin: a plan with one borehole on it, all of them.
-            // One under the other. Side by side at 360 each label had about
-            // seventy pixels beside a ninety-six pixel field, so «إحداثي x (م)»
-            // broke to a word a line and «من تقرير الجسات — موقع الجسة على
-            // المسقط» ran five lines down the side of the box.
-            _NumField(
-              key: ValueKey('x-${_current.id}'),
-              label: tr('Coordinate x (m)'),
-              value: _current.xM,
-              source: tr('From the soil report - the borehole on the plan'),
-              onChanged: (v) => _replaceHole(
-                Borehole(
-                  id: _current.id,
-                  xM: v,
-                  yM: _current.yM,
-                  gwtDepthM: _current.gwtDepthM,
-                  groundLevelM: _current.groundLevelM,
-                  layers: _current.layers,
-                ),
-              ),
-            ),
-            _NumField(
-              key: ValueKey('y-${_current.id}'),
-              label: tr('Coordinate y (m)'),
-              value: _current.yM,
-              source: tr('From the soil report - the borehole on the plan'),
-              onChanged: (v) => _replaceHole(
-                Borehole(
-                  id: _current.id,
-                  xM: _current.xM,
-                  yM: v,
-                  gwtDepthM: _current.gwtDepthM,
-                  groundLevelM: _current.groundLevelM,
-                  layers: _current.layers,
-                ),
-              ),
-            ),
-            for (var i = 0; i < _current.layers.length; i++) ...[
-              _LayerRow(
-                key: ValueKey('layer-${_current.id}-$i'),
-                index: i,
-                layer: _current.layers[i],
-                groundLevelM: _current.groundLevelM,
-                onKind: (k) {
-                  final layers = [..._current.layers];
-                  final l = layers[i];
-                  layers[i] = SoilLayer(
-                    fromM: l.fromM,
-                    toM: l.toM,
-                    kind: k,
-                    sptN: l.sptN,
-                    cuKpa: l.cuKpa,
-                    phiDeg: l.phiDeg,
-                    gammaKnm3: l.gammaKnm3,
-                    qAllKpa: l.qAllKpa,
-                    qAllSource: l.qAllSource,
-                  );
-                  _replaceHole(
+            _Chip(
+              text: tr('+ Borehole'),
+              selected: false,
+              onTap: () {
+                setState(() {
+                  // His own hole replaces the sample: leaving the sample in
+                  // the list would keep the whole sheet refused.
+                  _holes.removeWhere((h) => h.isSample);
+                  _holes.add(
                     Borehole(
-                      id: _current.id,
-                      xM: _current.xM,
-                      yM: _current.yM,
+                      id: 'BH-${_holes.length + 1}',
+                      xM: 0,
+                      yM: 0,
                       gwtDepthM: _current.gwtDepthM,
-                      layers: layers,
-                    ),
-                    soilEdit: true,
-                  );
-                },
-                onFrom: (v) => _editLayer(i, from: v),
-                onTo: (v) => _editLayer(i, to: v),
-                onStrength: (v) => _editLayer(i, strength: v),
-                onSpt: (v) => _editLayer(i, spt: v),
-                onQAll: (v) => _editLayer(i, qAll: v),
-                onQAllSource: (v) => _editLayer(i, qAllSource: v),
-                onGamma: (v) => _editLayer(i, gamma: v),
-                onRemove: () {
-                  final layers = [..._current.layers]..removeAt(i);
-                  _replaceHole(
-                    Borehole(
-                      id: _current.id,
-                      xM: _current.xM,
-                      yM: _current.yM,
-                      gwtDepthM: _current.gwtDepthM,
-                      layers: layers,
-                    ),
-                  );
-                },
-                p: p,
-              ),
-              const SizedBox(height: MSpace.sm),
-            ],
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: _Chip(
-                text: tr('+ Layer'),
-                selected: false,
-                onTap: () {
-                  final last = _current.layers.isEmpty
-                      ? null
-                      : _current.layers.last;
-                  final from = last?.toM ?? 0;
-                  final layers = [
-                    ..._current.layers,
-                    SoilLayer(
-                      fromM: from,
-                      toM: from + 3,
-                      kind: SoilKind.sand,
-                      phiDeg: 30,
-                      gammaKnm3: 0,
-                    ),
-                  ];
-                  _replaceHole(
-                    Borehole(
-                      id: _current.id,
-                      xM: _current.xM,
-                      yM: _current.yM,
-                      gwtDepthM: _current.gwtDepthM,
-                      layers: layers,
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
-          if (layerDisagreementNotes(_holes) case final disagreements
-              when disagreements.isNotEmpty) ...[
-            const SizedBox(height: MSpace.md),
-            Container(
-              padding: const EdgeInsets.all(MSpace.md),
-              decoration: BoxDecoration(
-                color: p.fill.withValues(alpha: 0.04),
-                borderRadius: BorderRadius.circular(MRadius.sm),
-                border: Border.all(color: p.hairline),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final note in disagreements)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Text(
-                        note,
-                        // Grey: the amber is out of the sheet's palette.
-                        style: MTypeSheet.of(context).meta
-                            .copyWith(color: p.muted, height: 1.5),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
-          const SizedBox(height: MSpace.lg),
-
-          // ---- the decision inputs ---------------------------------------
-          SectionLabel(tr("The recommendation's basis")),
-          _NumField(
-            key: const ValueKey('founding'),
-            label: tr('Founding depth (m)'),
-            value: _founding,
-            source: _founding <= 0
-                ? tr('Not entered - the recommendation waits on it')
-                : tr('Your choice, and above the water level'),
-            onChanged: (v) {
-              setState(() => _founding = v);
-              _persist();
-            },
-          ),
-          _NumField(
-            key: const ValueKey('qAll'),
-            label:
-                '${tr('Allowable bearing pressure from the report')} ${_unit('kPa')}',
-            value: _qAll,
-            source: tr(
-              'From the soil report or a load test - not computed here',
-            ),
-            onChanged: (v) {
-              setState(() => _qAll = v);
-              _persist();
-            },
-          ),
-          _NumField(
-            key: const ValueKey('load'),
-            label: '${tr('Total service load')} ${_unit('kN')}',
-            value: _load,
-            source: tr('The sum of the column loads - optional'),
-            onChanged: (v) {
-              setState(() => _load = v);
-              _persist();
-            },
-          ),
-          _NumField(
-            key: const ValueKey('plan'),
-            label: tr('Footprint (m2)'),
-            value: _plan,
-            source: tr('Optional: the area fraction is computed from it'),
-            onChanged: (v) {
-              setState(() => _plan = v);
-              _persist();
-            },
-          ),
-          _NumField(
-            key: const ValueKey('spacing'),
-            label: tr('Nearest span between two columns (m)'),
-            value: _spacing,
-            source: tr('Optional: it governs the combined footings'),
-            onChanged: (v) {
-              setState(() => _spacing = v);
-              _persist();
-            },
-          ),
-          _NumField(
-            key: const ValueKey('columns'),
-            label: tr('Column count'),
-            value: _columns.toDouble(),
-            source: tr("Optional: it governs the footing's share of the load"),
-            onChanged: (v) {
-              setState(() => _columns = v.round());
-              _persist();
-            },
-          ),
-          const SizedBox(height: MSpace.lg),
-
-          // ---- the recommendation ----------------------------------------
-          // A sample soil has no recommendation and no pile: the two sections
-          // below are the design, and there is no site to design for. The
-          // refusal is what the screen shows instead.
-          if (r == null || _noHoles) ...[
-            _RefusalCard(
-              p: p,
-              noHoles: _noHoles,
-              noFounding: !_noHoles && !_sample && _founding <= 0,
-              onClear: _sample ? _clearSample : null,
-            ),
-            const SizedBox(height: MSpace.lg),
-          ],
-          if (r != null && !_noHoles) ...[
-            SectionLabel(tr('The recommendation')),
-            Container(
-              padding: const EdgeInsets.all(MSpace.md),
-              decoration: BoxDecoration(
-                color: p.fill.withValues(alpha: 0.06),
-                borderRadius: BorderRadius.circular(MRadius.md),
-                border: Border.all(color: p.brand),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    _foundationName(r.kind),
-                    style: MTypeSheet.of(context).value
-                        .copyWith(color: p.brand),
-                  ),
-                  const SizedBox(height: 4),
-                  if (r.onAssumption)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Text(
-                        isolateRuns(r.assumptionLine),
-                        style: MTypeSheet.of(context).item
-                            .copyWith(color: p.review, height: 1.5),
-                      ),
-                    ),
-                  Text(
-                    '${tr('Design pressure')} '
-                    '${_fig(_bearing.qAllKpa.toStringAsFixed(0), 'kPa')} — '
-                    '${isolateRuns(_bearing.note)}',
-                    style: MTypeSheet.of(context).item
-                        .copyWith(color: p.inkSoft, height: 1.5),
-                  ),
-                  const SizedBox(height: MSpace.sm),
-                  for (final reason in r.reasons) ...[
-                    Text(
-                      isolateRuns(reason.text),
-                      style: MTypeSheet.of(context).item
-                          .copyWith(color: p.ink, height: 1.5),
-                    ),
-                    Text(
-                      isolateRuns(reason.source),
-                      style: MTypeSheet.of(context).meta
-                          .copyWith(color: p.muted),
-                    ),
-                    const SizedBox(height: MSpace.sm),
-                  ],
-                  if (r.requiredAreaM2 > 0)
-                    Text(
-                      '${tr('Required area')} '
-                      '${_fig(r.requiredAreaM2.toStringAsFixed(0), tr('m2'))}'
-                      '${r.areaFraction > 0 ? ' = ${_pct((r.areaFraction * 100).toStringAsFixed(0))} ${tr('of the footprint')}' : ''}',
-                      style: MTypeSheet.of(context).item
-                          .copyWith(color: p.inkSoft),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: MSpace.sm),
-            // The choice is his. The recommendation is a judgement, so it is a
-            // suggestion with its reason beside it, and a tap takes another type
-            // - with the reason for leaving the advice, because that reason is
-            // the engineering and the only part anyone can review later.
-            Wrap(
-              spacing: MSpace.sm,
-              runSpacing: MSpace.sm,
-              children: [
-                for (final k in FoundationKind.values)
-                  _Chip(
-                    key: ValueKey('pick-${k.name}'),
-                    text: k == r.kind
-                        ? '${_foundationName(k)} · ${tr('recommended')}'
-                        : _foundationName(k),
-                    selected: _shownKind == k,
-                    onTap: () {
-                      setState(() {
-                        _chosenKind = k == r.kind ? null : k;
-                        if (_chosenKind == null) _chosenReason = '';
-                      });
-                      _persist();
-                    },
-                  ),
-              ],
-            ),
-            if (_overridden) ...[
-              const SizedBox(height: MSpace.sm),
-              Container(
-                padding: const EdgeInsets.all(MSpace.md),
-                decoration: BoxDecoration(
-                  color: p.fill.withValues(alpha: 0.04),
-                  borderRadius: BorderRadius.circular(MRadius.sm),
-                  // A grey edge: the sheet's colours are the user's six, and
-                  // the amber review colour is reserved for a verdict.
-                  border: Border.all(color: p.hairline),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      trf(
-                        "You chose {0} instead of the soil's recommendation ({1}) - "
-                        'say why, because this is what is read later.',
-                        [
-                          _foundationName(_chosenKind!),
-                          _foundationName(r.kind),
-                        ],
-                      ),
-                      style: MTypeSheet.of(context).item
-                          .copyWith(color: p.ink, height: 1.5),
-                    ),
-                    _ReasonField(
-                      initial: _chosenReason,
-                      onChanged: (v) {
-                        _chosenReason = v;
-                        _persist();
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            ],
-            for (final rej in r.rejected)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Text(
-                  '• ${isolateRuns(rej.text)}',
-                  style: MTypeSheet.of(context).meta.copyWith(color: p.muted),
-                ),
-              ),
-            const SizedBox(height: MSpace.lg),
-
-            // ---- piles ------------------------------------------------------
-            SectionLabel(tr('Piles')),
-            if (!_pileTouched) ...[
-              Container(
-                padding: const EdgeInsets.all(MSpace.md),
-                margin: const EdgeInsets.only(bottom: MSpace.sm),
-                decoration: BoxDecoration(
-                  color: p.fill.withValues(alpha: 0.04),
-                  borderRadius: BorderRadius.circular(MRadius.sm),
-                  border: Border.all(color: p.hairline),
-                ),
-                child: Text(
-                  isolateRuns(
-                    tr(
-                      'No pile data is saved for this project. The diameter and the length below are defaults (600 mm / 15 m) - not from your design, and the moment you change them they are saved with the geotech.',
-                    ),
-                  ),
-                  style: MTypeSheet.of(context).meta
-                      .copyWith(color: p.ink, height: 1.5),
-                ),
-              ),
-            ],
-            Container(
-              padding: const EdgeInsets.all(MSpace.md),
-              margin: const EdgeInsets.only(bottom: MSpace.md),
-              decoration: BoxDecoration(
-                color: p.fill.withValues(alpha: 0.06),
-                borderRadius: BorderRadius.circular(MRadius.sm),
-                border: Border.all(color: p.review),
-              ),
-              child: Text(
-                isolateRuns(
-                  tr(
-                    'The pile capacity is computed from stated engineering origins, not from an Egyptian code clause - review it against the soil report.',
-                  ),
-                ),
-                style: MTypeSheet.of(context).item
-                    .copyWith(color: p.ink, height: 1.5),
-              ),
-            ),
-            _NumField(
-              key: const ValueKey('pileTotalLoad'),
-              label: '${tr('Total load on the piles')} ${_unit('kN')}',
-              value: _totalLoadKN,
-              source: tr(
-                'From the building analysis - zero means the count is not computed',
-              ),
-              onChanged: (v) {
-                setState(() => _totalLoadKN = v);
-                _persist();
-              },
-            ),
-            Text(
-              isolateRuns(
-                trf(
-                  'The layers the capacity is computed on are the layers of '
-                  'borehole {0} (the same layers above, with their levels and '
-                  'SPT), at the size you change below.',
-                  [_current.id],
-                ),
-              ),
-              style: MTypeSheet.of(context).meta
-                  .copyWith(color: p.inkSoft, height: 1.5),
-            ),
-            const SizedBox(height: MSpace.sm),
-            if (pile.review)
-              Container(
-                padding: const EdgeInsets.all(MSpace.md),
-                margin: const EdgeInsets.only(bottom: MSpace.sm),
-                decoration: BoxDecoration(
-                  color: p.fill.withValues(alpha: 0.06),
-                  borderRadius: BorderRadius.circular(MRadius.sm),
-                  border: Border.all(color: p.review),
-                ),
-                child: Text(
-                  isolateRuns(
-                    tr(
-                      'This capacity is short: a sand layer has no phi, so its skin was counted as zero. Enter phi from the report - the number is not ready to be relied on.',
-                    ),
-                  ),
-                  style: MTypeSheet.of(context).item
-                      .copyWith(color: p.review, height: 1.5),
-                ),
-              ),
-            for (final t in PileType.values) ...[
-              _PileCard(
-                info: pileTypes[t]!,
-                selected: t == _type,
-                onTap: () => _setPile(() => _type = t),
-                p: p,
-              ),
-              const SizedBox(height: MSpace.sm),
-            ],
-            const SizedBox(height: MSpace.sm),
-            _NumField(
-              key: const ValueKey('diameter'),
-              label: tr('Pile diameter (mm)'),
-              value: _diameter,
-              source: tr(
-                "From your design - the type's practical range is written above",
-              ),
-              onChanged: (v) => _setPile(() => _diameter = v),
-            ),
-            _NumField(
-              key: const ValueKey('length'),
-              label: tr('Pile length (m)'),
-              value: _length,
-              source: tr("Down from the footing's level"),
-              onChanged: (v) => _setPile(() => _length = v),
-            ),
-            _NumField(
-              key: const ValueKey('alpha'),
-              label: tr('alpha (clay) - zero means the type factor'),
-              value: _alpha,
-              source: trf(
-                'Engineering origin: {0} for the type, replaced by the '
-                "report's value",
-                [pileTypes[_type]!.alpha.toStringAsFixed(2)],
-              ),
-              onChanged: (v) => _setPile(() => _alpha = v),
-            ),
-            _NumField(
-              key: const ValueKey('k'),
-              label: tr('K (sand) - zero means the type factor'),
-              value: _k,
-              source: trf('Engineering origin: {0} for the type', [
-                pileTypes[_type]!.k.toStringAsFixed(2),
-              ]),
-              onChanged: (v) => _setPile(() => _k = v),
-            ),
-            _NumField(
-              key: const ValueKey('fs'),
-              label: tr('Factor of safety'),
-              value: _fs,
-              source: tr('Engineering origin: 2.5 by default'),
-              onChanged: (v) => _setPile(() => _fs = v),
-            ),
-            _NumField(
-              key: const ValueKey('nq'),
-              label: tr('Nq for the base in sand'),
-              value: _nq,
-              source: tr('Engineering origin: 30 by default'),
-              onChanged: (v) => _setPile(() => _nq = v),
-            ),
-            const SizedBox(height: MSpace.sm),
-            Container(
-              padding: const EdgeInsets.all(MSpace.md),
-              decoration: BoxDecoration(
-                color: p.fill.withValues(alpha: 0.04),
-                borderRadius: BorderRadius.circular(MRadius.md),
-                border: Border.all(color: p.hairline),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _kv(
-                    tr('Area A'),
-                    '${pile.baseAreaM2.toStringAsFixed(4)} ${tr('m2')}',
-                    p,
-                  ),
-                  _kv(
-                    tr('Perimeter'),
-                    '${pile.perimeterM.toStringAsFixed(3)} ${tr('m')}',
-                    p,
-                  ),
-                  _kv(
-                    tr('Unit base'),
-                    _fig(pile.baseUnitKpa.toStringAsFixed(1), 'kPa'),
-                    p,
-                  ),
-                  _kv(
-                    tr('Pile base'),
-                    '${pile.baseKN.toStringAsFixed(1)} kN',
-                    p,
-                  ),
-                  _kv(tr('Skin'), '${pile.skinKN.toStringAsFixed(1)} kN', p),
-                  _kv(
-                    tr('Ultimate'),
-                    '${pile.ultimateKN.toStringAsFixed(1)} kN',
-                    p,
-                  ),
-                  _kv(
-                    '${tr('Allowable')} (÷ ${_ltr(pile.safetyFactor.toStringAsFixed(1))})',
-                    '${pile.allowableKN.toStringAsFixed(1)} kN',
-                    p,
-                    strong: true,
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    isolateRuns(kPileBasis),
-                    style: MTypeSheet.of(context).meta
-                        .copyWith(color: p.review, height: 1.5),
-                  ),
-                  const SizedBox(height: MSpace.sm),
-                  // The basis is the line above; the engine also carries it in
-                  // its notes, and printing it twice read as two findings.
-                  for (final n in pile.notes)
-                    if (n != kPileBasis)
-                      Text(
-                        '• ${isolateRuns(n)}',
-                        style: MTypeSheet.of(context).meta
-                            .copyWith(color: p.muted, height: 1.4),
-                      ),
-                ],
-              ),
-            ),
-            Text(
-              isolateRuns(
-                trf(
-                  'A practice check: a unit base above {0} is marked review - no '
-                  'clause sets the ceiling, so the number is not capped.',
-                  [_fig(kPileBaseReviewKpa.toStringAsFixed(0), 'kPa')],
-                ),
-              ),
-              style: MTypeSheet.of(context).meta
-                  .copyWith(color: p.muted, height: 1.5),
-            ),
-            if (_totalLoadKN > 0) ...[
-              const SizedBox(height: MSpace.md),
-              Builder(
-                builder: (context) {
-                  final g = pileGroup(
-                    totalLoadKN: _totalLoadKN,
-                    base: PileInputs(
-                      type: _type,
-                      diameterMm: _diameter,
-                      lengthM: _length,
-                      layers: _current.layers,
-                      gwtDepthM: _current.gwtDepthM,
-                      alphaOverride: _alpha,
-                      kOverride: _k,
-                      safetyFactor: _fs,
-                      nq: _nq,
-                      qbCapKpa: _qbCap,
-                    ),
-                    foundingDepthM: _founding,
-                    boreholeBottomM: _current.bottomM,
-                    groundLevelM: _current.groundLevelM,
-                  );
-                  return Container(
-                    padding: const EdgeInsets.all(MSpace.md),
-                    decoration: BoxDecoration(
-                      color: p.fill.withValues(alpha: 0.04),
-                      borderRadius: BorderRadius.circular(MRadius.md),
-                      border: Border.all(
-                        color: g.feasible && g.warning.isEmpty
-                            ? p.hairline
-                            : p.review,
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          tr('From the load to the count and the length'),
-                          style: MTypeSheet.of(context).item.copyWith(
-                            color: p.ink,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          isolateRuns(g.line),
-                          style: MTypeSheet.of(context).item
-                              .copyWith(color: p.ink, height: 1.5),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          isolateRuns(
-                            g.bearingLayerAr == kNoBearingLayerAr
-                                ? '${tr('The pile tip is inside no layer')} · '
-                                      '${tr('the longest in the borehole')} '
-                                      '${_fig(g.maxLengthM.toStringAsFixed(1), tr('m'))}'
-                                : '${tr('The tip is in')} '
-                                      '${_bearingLayerName(g)} · '
-                                      '${tr('the longest in the borehole')} '
-                                      '${_fig(g.maxLengthM.toStringAsFixed(1), tr('m'))}',
-                          ),
-                          style: MTypeSheet.of(context).meta
-                              .copyWith(color: p.muted, height: 1.4),
-                        ),
-                        if (g.warning.isNotEmpty) ...[
-                          const SizedBox(height: 6),
-                          Text(
-                            isolateRuns(g.warning),
-                            style: MTypeSheet.of(context).meta
-                                .copyWith(color: p.review, height: 1.5),
-                          ),
-                        ],
-                        const SizedBox(height: 6),
-                        Text(
-                          isolateRuns(
-                            tr(
-                              'A practice estimate, not an approved design: the count and the length are computed with the same capacity equations above, and the Egyptian code 203 has no pile clause.',
-                            ),
-                          ),
-                          style: MTypeSheet.of(context).meta
-                              .copyWith(color: p.muted, height: 1.5),
+                      layers: const [
+                        SoilLayer(
+                          fromM: 0,
+                          toM: 5,
+                          kind: SoilKind.sand,
+                          sptN: 10,
+                          phiDeg: 30,
+                          gammaKnm3: 0,
                         ),
                       ],
                     ),
                   );
-                },
+                  _hole = _holes.length - 1;
+                });
+                _persist();
+              },
+            ),
+          ],
+        ),
+        const SizedBox(height: MSpace.md),
+        // No hole, no fields: the empty state is a state, not a broken one.
+        if (_noHoles)
+          Container(
+            padding: const EdgeInsets.all(MSpace.md),
+            decoration: BoxDecoration(
+              color: p.fill.withValues(alpha: 0.06),
+              borderRadius: BorderRadius.circular(MRadius.md),
+              border: Border.all(color: p.review),
+            ),
+            child: Text(
+              isolateRuns(
+                tr(
+                  'There are no boreholes on this project - add one and write its layers from the soil report. Until they are in, there is no recommendation and no design.',
+                ),
               ),
+              style: MTypeSheet.of(context).item
+                  .copyWith(color: p.ink, height: 1.5),
+            ),
+          ),
+        if (!_noHoles) ...[
+          _NumField(
+            key: ValueKey('gwt-${_current.id}'),
+            label: tr('Groundwater level (m)'),
+            value: _current.gwtDepthM,
+            source: tr('From the soil report'),
+            onChanged: (v) => _replaceHole(
+              Borehole(
+                id: _current.id,
+                xM: _current.xM,
+                yM: _current.yM,
+                gwtDepthM: v,
+                layers: _current.layers,
+              ),
+            ),
+          ),
+          _NumField(
+            key: ValueKey('groundLevel-${_current.id}'),
+            label: tr('Ground level (m)'),
+            value: _current.groundLevelM,
+            source: _current.hasLevel
+                ? tr(
+                    'From the soil report - the levels below are measured from it',
+                  )
+                : tr(
+                    'Not entered - the levels will not be computed, and the depth alone is what is shown',
+                  ),
+            onChanged: (v) => _replaceHole(
+              Borehole(
+                id: _current.id,
+                xM: _current.xM,
+                yM: _current.yM,
+                gwtDepthM: _current.gwtDepthM,
+                groundLevelM: v,
+                layers: _current.layers,
+              ),
+            ),
+          ),
+          // Where the hole is on the plan. The model has carried x and y since
+          // the first version and there was no field for them, so every hole
+          // sat at the origin: a plan with one borehole on it, all of them.
+          // One under the other. Side by side at 360 each label had about
+          // seventy pixels beside a ninety-six pixel field, so «إحداثي x (م)»
+          // broke to a word a line and «من تقرير الجسات — موقع الجسة على
+          // المسقط» ran five lines down the side of the box.
+          _NumField(
+            key: ValueKey('x-${_current.id}'),
+            label: tr('Coordinate x (m)'),
+            value: _current.xM,
+            source: tr('From the soil report - the borehole on the plan'),
+            onChanged: (v) => _replaceHole(
+              Borehole(
+                id: _current.id,
+                xM: v,
+                yM: _current.yM,
+                gwtDepthM: _current.gwtDepthM,
+                groundLevelM: _current.groundLevelM,
+                layers: _current.layers,
+              ),
+            ),
+          ),
+          _NumField(
+            key: ValueKey('y-${_current.id}'),
+            label: tr('Coordinate y (m)'),
+            value: _current.yM,
+            source: tr('From the soil report - the borehole on the plan'),
+            onChanged: (v) => _replaceHole(
+              Borehole(
+                id: _current.id,
+                xM: _current.xM,
+                yM: v,
+                gwtDepthM: _current.gwtDepthM,
+                groundLevelM: _current.groundLevelM,
+                layers: _current.layers,
+              ),
+            ),
+          ),
+          for (var i = 0; i < _current.layers.length; i++) ...[
+            _LayerRow(
+              key: ValueKey('layer-${_current.id}-$i'),
+              index: i,
+              layer: _current.layers[i],
+              groundLevelM: _current.groundLevelM,
+              onKind: (k) {
+                final layers = [..._current.layers];
+                final l = layers[i];
+                layers[i] = SoilLayer(
+                  fromM: l.fromM,
+                  toM: l.toM,
+                  kind: k,
+                  sptN: l.sptN,
+                  cuKpa: l.cuKpa,
+                  phiDeg: l.phiDeg,
+                  gammaKnm3: l.gammaKnm3,
+                  qAllKpa: l.qAllKpa,
+                  qAllSource: l.qAllSource,
+                );
+                _replaceHole(
+                  Borehole(
+                    id: _current.id,
+                    xM: _current.xM,
+                    yM: _current.yM,
+                    gwtDepthM: _current.gwtDepthM,
+                    layers: layers,
+                  ),
+                  soilEdit: true,
+                );
+              },
+              onFrom: (v) => _editLayer(i, from: v),
+              onTo: (v) => _editLayer(i, to: v),
+              onStrength: (v) => _editLayer(i, strength: v),
+              onSpt: (v) => _editLayer(i, spt: v),
+              onQAll: (v) => _editLayer(i, qAll: v),
+              onQAllSource: (v) => _editLayer(i, qAllSource: v),
+              onGamma: (v) => _editLayer(i, gamma: v),
+              onRemove: () {
+                final layers = [..._current.layers]..removeAt(i);
+                _replaceHole(
+                  Borehole(
+                    id: _current.id,
+                    xM: _current.xM,
+                    yM: _current.yM,
+                    gwtDepthM: _current.gwtDepthM,
+                    layers: layers,
+                  ),
+                );
+              },
+              p: p,
+            ),
+            const SizedBox(height: MSpace.sm),
+          ],
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: _Chip(
+              text: tr('+ Layer'),
+              selected: false,
+              onTap: () {
+                final last = _current.layers.isEmpty
+                    ? null
+                    : _current.layers.last;
+                final from = last?.toM ?? 0;
+                final layers = [
+                  ..._current.layers,
+                  SoilLayer(
+                    fromM: from,
+                    toM: from + 3,
+                    kind: SoilKind.sand,
+                    phiDeg: 30,
+                    gammaKnm3: 0,
+                  ),
+                ];
+                _replaceHole(
+                  Borehole(
+                    id: _current.id,
+                    xM: _current.xM,
+                    yM: _current.yM,
+                    gwtDepthM: _current.gwtDepthM,
+                    layers: layers,
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+        if (layerDisagreementNotes(_holes) case final disagreements
+            when disagreements.isNotEmpty) ...[
+          const SizedBox(height: MSpace.md),
+          Container(
+            padding: const EdgeInsets.all(MSpace.md),
+            decoration: BoxDecoration(
+              color: p.fill.withValues(alpha: 0.04),
+              borderRadius: BorderRadius.circular(MRadius.sm),
+              border: Border.all(color: p.hairline),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final note in disagreements)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text(
+                      note,
+                      // Grey: the amber is out of the sheet's palette.
+                      style: MTypeSheet.of(context).meta
+                          .copyWith(color: p.muted, height: 1.5),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+        const SizedBox(height: MSpace.lg),
+
+        // ---- the decision inputs ---------------------------------------
+        SectionLabel(tr("The recommendation's basis")),
+        _NumField(
+          key: const ValueKey('founding'),
+          label: tr('Founding depth (m)'),
+          value: _founding,
+          source: _founding <= 0
+              ? tr('Not entered - the recommendation waits on it')
+              : tr('Your choice, and above the water level'),
+          onChanged: (v) {
+            setState(() => _founding = v);
+            _persist();
+          },
+        ),
+        _NumField(
+          key: const ValueKey('qAll'),
+          label:
+              '${tr('Allowable bearing pressure from the report')} ${_unit('kPa')}',
+          value: _qAll,
+          source: tr('From the soil report or a load test - not computed here'),
+          onChanged: (v) {
+            setState(() => _qAll = v);
+            _persist();
+          },
+        ),
+        _NumField(
+          key: const ValueKey('load'),
+          label: '${tr('Total service load')} ${_unit('kN')}',
+          value: _load,
+          source: tr('The sum of the column loads - optional'),
+          onChanged: (v) {
+            setState(() => _load = v);
+            _persist();
+          },
+        ),
+        _NumField(
+          key: const ValueKey('plan'),
+          label: tr('Footprint (m2)'),
+          value: _plan,
+          source: tr('Optional: the area fraction is computed from it'),
+          onChanged: (v) {
+            setState(() => _plan = v);
+            _persist();
+          },
+        ),
+        _NumField(
+          key: const ValueKey('spacing'),
+          label: tr('Nearest span between two columns (m)'),
+          value: _spacing,
+          source: tr('Optional: it governs the combined footings'),
+          onChanged: (v) {
+            setState(() => _spacing = v);
+            _persist();
+          },
+        ),
+        _NumField(
+          key: const ValueKey('columns'),
+          label: tr('Column count'),
+          value: _columns.toDouble(),
+          source: tr("Optional: it governs the footing's share of the load"),
+          onChanged: (v) {
+            setState(() => _columns = v.round());
+            _persist();
+          },
+        ),
+        const SizedBox(height: MSpace.lg),
+
+        // ---- the recommendation ----------------------------------------
+        // A sample soil has no recommendation and no pile: the two sections
+        // below are the design, and there is no site to design for. The
+        // refusal is what the screen shows instead.
+        if (r == null || _noHoles) ...[
+          _RefusalCard(
+            p: p,
+            noHoles: _noHoles,
+            noFounding: !_noHoles && !_sample && _founding <= 0,
+            onClear: _sample ? _clearSample : null,
+          ),
+          const SizedBox(height: MSpace.lg),
+        ],
+        if (r != null && !_noHoles) ...[
+          SectionLabel(tr('The recommendation')),
+          Container(
+            padding: const EdgeInsets.all(MSpace.md),
+            decoration: BoxDecoration(
+              color: p.fill.withValues(alpha: 0.06),
+              borderRadius: BorderRadius.circular(MRadius.md),
+              border: Border.all(color: p.brand),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _foundationName(r.kind),
+                  style: MTypeSheet.of(context).value.copyWith(color: p.brand),
+                ),
+                const SizedBox(height: 4),
+                if (r.onAssumption)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text(
+                      isolateRuns(r.assumptionLine),
+                      style: MTypeSheet.of(context).item
+                          .copyWith(color: p.review, height: 1.5),
+                    ),
+                  ),
+                Text(
+                  '${tr('Design pressure')} '
+                  '${_fig(_bearing.qAllKpa.toStringAsFixed(0), 'kPa')} — '
+                  '${isolateRuns(_bearing.note)}',
+                  style: MTypeSheet.of(context).item
+                      .copyWith(color: p.inkSoft, height: 1.5),
+                ),
+                const SizedBox(height: MSpace.sm),
+                for (final reason in r.reasons) ...[
+                  Text(
+                    isolateRuns(reason.text),
+                    style: MTypeSheet.of(context).item
+                        .copyWith(color: p.ink, height: 1.5),
+                  ),
+                  Text(
+                    isolateRuns(reason.source),
+                    style: MTypeSheet.of(context).meta.copyWith(color: p.muted),
+                  ),
+                  const SizedBox(height: MSpace.sm),
+                ],
+                if (r.requiredAreaM2 > 0)
+                  Text(
+                    '${tr('Required area')} '
+                    '${_fig(r.requiredAreaM2.toStringAsFixed(0), tr('m2'))}'
+                    '${r.areaFraction > 0 ? ' = ${_pct((r.areaFraction * 100).toStringAsFixed(0))} ${tr('of the footprint')}' : ''}',
+                    style: MTypeSheet.of(context).item
+                        .copyWith(color: p.inkSoft),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: MSpace.sm),
+          // The choice is his. The recommendation is a judgement, so it is a
+          // suggestion with its reason beside it, and a tap takes another type
+          // - with the reason for leaving the advice, because that reason is
+          // the engineering and the only part anyone can review later.
+          Wrap(
+            spacing: MSpace.sm,
+            runSpacing: MSpace.sm,
+            children: [
+              for (final k in FoundationKind.values)
+                _Chip(
+                  key: ValueKey('pick-${k.name}'),
+                  text: k == r.kind
+                      ? '${_foundationName(k)} · ${tr('recommended')}'
+                      : _foundationName(k),
+                  selected: _shownKind == k,
+                  onTap: () {
+                    setState(() {
+                      _chosenKind = k == r.kind ? null : k;
+                      if (_chosenKind == null) _chosenReason = '';
+                    });
+                    _persist();
+                  },
+                ),
             ],
-            const SizedBox(height: MSpace.md),
+          ),
+          if (_overridden) ...[
+            const SizedBox(height: MSpace.sm),
             Container(
               padding: const EdgeInsets.all(MSpace.md),
               decoration: BoxDecoration(
                 color: p.fill.withValues(alpha: 0.04),
                 borderRadius: BorderRadius.circular(MRadius.sm),
+                // A grey edge: the sheet's colours are the user's six, and
+                // the amber review colour is reserved for a verdict.
                 border: Border.all(color: p.hairline),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    tr('The skin down the layers'),
-                    style: MTypeSheet.of(context).item.copyWith(color: p.ink),
-                  ),
-                  const SizedBox(height: 4),
-                  for (final s in pile.layers)
-                    Text(
-                      _shareLine(s),
-                      style: MTypeSheet.of(context).meta
-                          .copyWith(color: p.inkSoft),
+                    trf(
+                      "You chose {0} instead of the soil's recommendation ({1}) - "
+                      'say why, because this is what is read later.',
+                      [_foundationName(_chosenKind!), _foundationName(r.kind)],
                     ),
+                    style: MTypeSheet.of(context).item
+                        .copyWith(color: p.ink, height: 1.5),
+                  ),
+                  _ReasonField(
+                    initial: _chosenReason,
+                    onChanged: (v) {
+                      _chosenReason = v;
+                      _persist();
+                    },
+                  ),
                 ],
               ),
             ),
           ],
+          for (final rej in r.rejected)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                '• ${isolateRuns(rej.text)}',
+                style: MTypeSheet.of(context).meta.copyWith(color: p.muted),
+              ),
+            ),
+          const SizedBox(height: MSpace.lg),
+
+          // ---- piles ------------------------------------------------------
+          SectionLabel(tr('Piles')),
+          if (!_pileTouched) ...[
+            Container(
+              padding: const EdgeInsets.all(MSpace.md),
+              margin: const EdgeInsets.only(bottom: MSpace.sm),
+              decoration: BoxDecoration(
+                color: p.fill.withValues(alpha: 0.04),
+                borderRadius: BorderRadius.circular(MRadius.sm),
+                border: Border.all(color: p.hairline),
+              ),
+              child: Text(
+                isolateRuns(
+                  tr(
+                    'No pile data is saved for this project. The diameter and the length below are defaults (600 mm / 15 m) - not from your design, and the moment you change them they are saved with the geotech.',
+                  ),
+                ),
+                style: MTypeSheet.of(context).meta
+                    .copyWith(color: p.ink, height: 1.5),
+              ),
+            ),
+          ],
+          Container(
+            padding: const EdgeInsets.all(MSpace.md),
+            margin: const EdgeInsets.only(bottom: MSpace.md),
+            decoration: BoxDecoration(
+              color: p.fill.withValues(alpha: 0.06),
+              borderRadius: BorderRadius.circular(MRadius.sm),
+              border: Border.all(color: p.review),
+            ),
+            child: Text(
+              isolateRuns(
+                tr(
+                  'The pile capacity is computed from stated engineering origins, not from an Egyptian code clause - review it against the soil report.',
+                ),
+              ),
+              style: MTypeSheet.of(context).item
+                  .copyWith(color: p.ink, height: 1.5),
+            ),
+          ),
+          _NumField(
+            key: const ValueKey('pileTotalLoad'),
+            label: '${tr('Total load on the piles')} ${_unit('kN')}',
+            value: _totalLoadKN,
+            source: tr(
+              'From the building analysis - zero means the count is not computed',
+            ),
+            onChanged: (v) {
+              setState(() => _totalLoadKN = v);
+              _persist();
+            },
+          ),
+          Text(
+            isolateRuns(
+              trf(
+                'The layers the capacity is computed on are the layers of '
+                'borehole {0} (the same layers above, with their levels and '
+                'SPT), at the size you change below.',
+                [_current.id],
+              ),
+            ),
+            style: MTypeSheet.of(context).meta
+                .copyWith(color: p.inkSoft, height: 1.5),
+          ),
+          const SizedBox(height: MSpace.sm),
+          if (pile.review)
+            Container(
+              padding: const EdgeInsets.all(MSpace.md),
+              margin: const EdgeInsets.only(bottom: MSpace.sm),
+              decoration: BoxDecoration(
+                color: p.fill.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(MRadius.sm),
+                border: Border.all(color: p.review),
+              ),
+              child: Text(
+                isolateRuns(
+                  tr(
+                    'This capacity is short: a sand layer has no phi, so its skin was counted as zero. Enter phi from the report - the number is not ready to be relied on.',
+                  ),
+                ),
+                style: MTypeSheet.of(context).item
+                    .copyWith(color: p.review, height: 1.5),
+              ),
+            ),
+          for (final t in PileType.values) ...[
+            _PileCard(
+              info: pileTypes[t]!,
+              selected: t == _type,
+              onTap: () => _setPile(() => _type = t),
+              p: p,
+            ),
+            const SizedBox(height: MSpace.sm),
+          ],
+          const SizedBox(height: MSpace.sm),
+          _NumField(
+            key: const ValueKey('diameter'),
+            label: tr('Pile diameter (mm)'),
+            value: _diameter,
+            source: tr(
+              "From your design - the type's practical range is written above",
+            ),
+            onChanged: (v) => _setPile(() => _diameter = v),
+          ),
+          _NumField(
+            key: const ValueKey('length'),
+            label: tr('Pile length (m)'),
+            value: _length,
+            source: tr("Down from the footing's level"),
+            onChanged: (v) => _setPile(() => _length = v),
+          ),
+          _NumField(
+            key: const ValueKey('alpha'),
+            label: tr('alpha (clay) - zero means the type factor'),
+            value: _alpha,
+            source: trf(
+              'Engineering origin: {0} for the type, replaced by the '
+              "report's value",
+              [pileTypes[_type]!.alpha.toStringAsFixed(2)],
+            ),
+            onChanged: (v) => _setPile(() => _alpha = v),
+          ),
+          _NumField(
+            key: const ValueKey('k'),
+            label: tr('K (sand) - zero means the type factor'),
+            value: _k,
+            source: trf('Engineering origin: {0} for the type', [
+              pileTypes[_type]!.k.toStringAsFixed(2),
+            ]),
+            onChanged: (v) => _setPile(() => _k = v),
+          ),
+          _NumField(
+            key: const ValueKey('fs'),
+            label: tr('Factor of safety'),
+            value: _fs,
+            source: tr('Engineering origin: 2.5 by default'),
+            onChanged: (v) => _setPile(() => _fs = v),
+          ),
+          _NumField(
+            key: const ValueKey('nq'),
+            label: tr('Nq for the base in sand'),
+            value: _nq,
+            source: tr('Engineering origin: 30 by default'),
+            onChanged: (v) => _setPile(() => _nq = v),
+          ),
+          const SizedBox(height: MSpace.sm),
+          Container(
+            padding: const EdgeInsets.all(MSpace.md),
+            decoration: BoxDecoration(
+              color: p.fill.withValues(alpha: 0.04),
+              borderRadius: BorderRadius.circular(MRadius.md),
+              border: Border.all(color: p.hairline),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _kv(
+                  tr('Area A'),
+                  '${pile.baseAreaM2.toStringAsFixed(4)} ${tr('m2')}',
+                  p,
+                ),
+                _kv(
+                  tr('Perimeter'),
+                  '${pile.perimeterM.toStringAsFixed(3)} ${tr('m')}',
+                  p,
+                ),
+                _kv(
+                  tr('Unit base'),
+                  _fig(pile.baseUnitKpa.toStringAsFixed(1), 'kPa'),
+                  p,
+                ),
+                _kv(tr('Pile base'), '${pile.baseKN.toStringAsFixed(1)} kN', p),
+                _kv(tr('Skin'), '${pile.skinKN.toStringAsFixed(1)} kN', p),
+                _kv(
+                  tr('Ultimate'),
+                  '${pile.ultimateKN.toStringAsFixed(1)} kN',
+                  p,
+                ),
+                _kv(
+                  '${tr('Allowable')} (÷ ${_ltr(pile.safetyFactor.toStringAsFixed(1))})',
+                  '${pile.allowableKN.toStringAsFixed(1)} kN',
+                  p,
+                  strong: true,
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  isolateRuns(kPileBasis),
+                  style: MTypeSheet.of(context).meta
+                      .copyWith(color: p.review, height: 1.5),
+                ),
+                const SizedBox(height: MSpace.sm),
+                // The basis is the line above; the engine also carries it in
+                // its notes, and printing it twice read as two findings.
+                for (final n in pile.notes)
+                  if (n != kPileBasis)
+                    Text(
+                      '• ${isolateRuns(n)}',
+                      style: MTypeSheet.of(context).meta
+                          .copyWith(color: p.muted, height: 1.4),
+                    ),
+              ],
+            ),
+          ),
+          Text(
+            isolateRuns(
+              trf(
+                'A practice check: a unit base above {0} is marked review - no '
+                'clause sets the ceiling, so the number is not capped.',
+                [_fig(kPileBaseReviewKpa.toStringAsFixed(0), 'kPa')],
+              ),
+            ),
+            style: MTypeSheet.of(context).meta
+                .copyWith(color: p.muted, height: 1.5),
+          ),
+          if (_totalLoadKN > 0) ...[
+            const SizedBox(height: MSpace.md),
+            Builder(
+              builder: (context) {
+                final g = pileGroup(
+                  totalLoadKN: _totalLoadKN,
+                  base: PileInputs(
+                    type: _type,
+                    diameterMm: _diameter,
+                    lengthM: _length,
+                    layers: _current.layers,
+                    gwtDepthM: _current.gwtDepthM,
+                    alphaOverride: _alpha,
+                    kOverride: _k,
+                    safetyFactor: _fs,
+                    nq: _nq,
+                    qbCapKpa: _qbCap,
+                  ),
+                  foundingDepthM: _founding,
+                  boreholeBottomM: _current.bottomM,
+                  groundLevelM: _current.groundLevelM,
+                );
+                return Container(
+                  padding: const EdgeInsets.all(MSpace.md),
+                  decoration: BoxDecoration(
+                    color: p.fill.withValues(alpha: 0.04),
+                    borderRadius: BorderRadius.circular(MRadius.md),
+                    border: Border.all(
+                      color: g.feasible && g.warning.isEmpty
+                          ? p.hairline
+                          : p.review,
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        tr('From the load to the count and the length'),
+                        style: MTypeSheet.of(context).item.copyWith(
+                          color: p.ink,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        isolateRuns(g.line),
+                        style: MTypeSheet.of(context).item
+                            .copyWith(color: p.ink, height: 1.5),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        isolateRuns(
+                          g.bearingLayerAr == kNoBearingLayerAr
+                              ? '${tr('The pile tip is inside no layer')} · '
+                                    '${tr('the longest in the borehole')} '
+                                    '${_fig(g.maxLengthM.toStringAsFixed(1), tr('m'))}'
+                              : '${tr('The tip is in')} '
+                                    '${_bearingLayerName(g)} · '
+                                    '${tr('the longest in the borehole')} '
+                                    '${_fig(g.maxLengthM.toStringAsFixed(1), tr('m'))}',
+                        ),
+                        style: MTypeSheet.of(context).meta
+                            .copyWith(color: p.muted, height: 1.4),
+                      ),
+                      if (g.warning.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          isolateRuns(g.warning),
+                          style: MTypeSheet.of(context).meta
+                              .copyWith(color: p.review, height: 1.5),
+                        ),
+                      ],
+                      const SizedBox(height: 6),
+                      Text(
+                        isolateRuns(
+                          tr(
+                            'A practice estimate, not an approved design: the count and the length are computed with the same capacity equations above, and the Egyptian code 203 has no pile clause.',
+                          ),
+                        ),
+                        style: MTypeSheet.of(context).meta
+                            .copyWith(color: p.muted, height: 1.5),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
+          const SizedBox(height: MSpace.md),
+          Container(
+            padding: const EdgeInsets.all(MSpace.md),
+            decoration: BoxDecoration(
+              color: p.fill.withValues(alpha: 0.04),
+              borderRadius: BorderRadius.circular(MRadius.sm),
+              border: Border.all(color: p.hairline),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  tr('The skin down the layers'),
+                  style: MTypeSheet.of(context).item.copyWith(color: p.ink),
+                ),
+                const SizedBox(height: 4),
+                for (final s in pile.layers)
+                  Text(
+                    _shareLine(s),
+                    style: MTypeSheet.of(context).meta
+                        .copyWith(color: p.inkSoft),
+                  ),
+              ],
+            ),
+          ),
         ],
-      ),
+      ],
     );
   }
 

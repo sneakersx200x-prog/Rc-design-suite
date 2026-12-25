@@ -43,7 +43,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
     );
     return SheetScaffold(
       title: tr('Frame analysis'),
-      subtitle: tr('FRAME ANALYSIS / ONE PLANE FRAME PER GRID LINE'),
+      subtitle: tr('ANALYSIS / ONE FRAME PER GRID LINE'),
       // The frame is solved or it is not; this sheet has no third state to
       // report, so it claims none.
       tabs: const [],
