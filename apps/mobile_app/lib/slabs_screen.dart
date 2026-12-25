@@ -136,8 +136,9 @@ class _SlabPanelListState extends State<SlabPanelList> {
     _enteredMm = parseNumber(_thickness.text);
     final t = _enteredMm ?? 0;
     if (widget.onStatus != null && panels.isNotEmpty) {
-      final word = _panelsWord(panels, t);
-      final status = _panelsStatus(panels, t);
+      final statuses = _statusesOf(panels, t);
+      final word = _panelsWordOf(statuses);
+      final status = _panelsStatusOf(statuses);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         widget.onStatus!(word, status);
       });
@@ -542,7 +543,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
   Widget? _askingStrip(List<PanelNode> panels, double thickness) {
     final reason = _firstReason(panels, thickness);
     if (reason == null) return null;
-    final status = _panelsStatus(panels, thickness);
+    final status = _panelsStatusOf(_statusesOf(panels, thickness));
     final c = status.colour(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -639,8 +640,18 @@ class _SlabPanelListState extends State<SlabPanelList> {
   /// The state of every panel on the screen, counted: the badge says how many
   /// of how many carry a question, so a REVIEW over six panels is not read as
   /// six findings.
-  ElementStatus _panelsStatus(List<PanelNode> panels, double thickness) {
-    final all = [for (final p in panels) _panelStatus(p, thickness)];
+  /// Every panel's state, in one pass.
+  ///
+  /// The badge asked for all of them, the word asked again, and the word asked
+  /// for the badge's list a third time: three designs of the same panel on one
+  /// build, and the build ran twice (the badge reports up in a post-frame
+  /// callback, and the screen that owns it sets state). One list, read three
+  /// times, is the same answer for a third of the work - and it is still built
+  /// from the thickness on the field, so the rows answer the moment it changes.
+  List<ElementStatus> _statusesOf(List<PanelNode> panels, double thickness) =>
+      [for (final p in panels) _panelStatus(p, thickness)];
+
+  ElementStatus _panelsStatusOf(List<ElementStatus> all) {
     // A missing input outranks a review: nothing under it was computed.
     if (all.any((s) => s == ElementStatus.invalid)) {
       return ElementStatus.invalid;
@@ -651,10 +662,9 @@ class _SlabPanelListState extends State<SlabPanelList> {
     return ElementStatus.working;
   }
 
-  String _panelsWord(List<PanelNode> panels, double thickness) {
-    final all = [for (final p in panels) _panelStatus(p, thickness)];
+  String _panelsWordOf(List<ElementStatus> all) {
     final asking = all.where((s) => s != ElementStatus.working).length;
-    final word = _panelsStatus(panels, thickness).label();
+    final word = _panelsStatusOf(all).label();
     if (asking == 0) return word;
     return '$word · $asking of ${all.length}';
   }

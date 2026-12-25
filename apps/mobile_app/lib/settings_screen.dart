@@ -6,6 +6,7 @@ import 'package:engineering_core/engineering_core.dart'
 import 'aggregate_engine.dart' show kDefaultKind, kDefaultNominalMaxMm;
 import 'materials/material_inputs.dart';
 import 'app_state.dart';
+import 'error_log_screen.dart';
 import 'reports_screen.dart';
 import 'ownership.dart';
 import 'design/sheet_scaffold.dart';
@@ -115,6 +116,25 @@ class SettingsScreen extends StatelessWidget {
         const SizedBox(height: 8),
         const AggregateSettings(),
         const SizedBox(height: 24),
+        // The record of what failed. A row, not a hidden file: when he says the
+        // app broke, this is where the answer is.
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.bug_report_outlined),
+          title: Text(t('Last faults', 'آخر الأعطال'), style: Type.body(p)),
+          subtitle: Text(
+            t(
+              'What failed, where, and when. Nothing leaves the phone.',
+              'إيه اللي وقع وفين وامتى. مفيش حاجة بتطلع من الموبايل.',
+            ),
+            style: Type.caption(p),
+          ),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.of(context).push(
+            appRoute<void>((_) => const ErrorLogScreen()),
+          ),
+        ),
+        const SizedBox(height: Space.lg),
         Text(
           t('MATERIALS', 'المواد'),
           style: TextStyle(
@@ -229,16 +249,30 @@ class SettingsScreen extends StatelessWidget {
 }
 
 /// A line that appears only when notifications are switched off for this app.
-class _NotificationNotice extends StatelessWidget {
+///
+/// The question is asked once, when the line is first built, and the answer is
+/// kept. It used to be asked from `build`, so every rebuild of this screen - a
+/// language switch, a theme switch, a tap on any choice above it - opened a
+/// platform channel and started a three second timeout again, on the frame he
+/// was waiting for.
+class _NotificationNotice extends StatefulWidget {
   const _NotificationNotice({required this.t});
 
   final String Function(String, String) t;
 
   @override
+  State<_NotificationNotice> createState() => _NotificationNoticeState();
+}
+
+class _NotificationNoticeState extends State<_NotificationNotice> {
+  late final Future<bool> _enabled = notificationsEnabled();
+
+  @override
   Widget build(BuildContext context) {
     final p = Palette.of(Theme.of(context).brightness);
+    final t = widget.t;
     return FutureBuilder<bool>(
-      future: notificationsEnabled(),
+      future: _enabled,
       builder: (context, snapshot) {
         if (snapshot.data != false) return const SizedBox.shrink();
         return Padding(

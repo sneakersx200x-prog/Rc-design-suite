@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/app_state.dart';
+import 'package:astruct/beams_screen.dart';
 import 'package:astruct/design/module_nav.dart';
 
 import 'app_frame.dart';
@@ -38,8 +39,29 @@ void main() {
   ) async {
     // Real file IO, so it runs outside the fake clock the tester installs.
     await tester.runAsync(() => AppState.instance.ensureLoaded());
+    // What the app does for itself after its first frame: the heavy sheets are
+    // designed once, before he asks for them.
+    await tester.runAsync(() async {
+      final sw = Stopwatch()..start();
+      warmBeamVerdicts();
+      sw.stop();
+      _say('warm_beams_ms=${(sw.elapsedMicroseconds / 1000).toStringAsFixed(1)}');
+      final sw2 = Stopwatch()..start();
+      final hit = beamSheetFor(beamsModelOfProject());
+      sw2.stop();
+      _say(
+        'warm_again_ms=${(sw2.elapsedMicroseconds / 1000).toStringAsFixed(1)}'
+        ' lines=${hit.lines.length}',
+      );
+    });
     // ignore: avoid_print
     _say('start screens=${kNavCatalogue.length}');
+
+    // The first pump of a process pays for the engine's own first-touch work -
+    // font loading, the text shaper, the layer tree - and that cost is not the
+    // screen's. One throwaway frame here keeps it out of the numbers.
+    await tester.pumpWidget(appFrame(const SizedBox.shrink()));
+    await tester.pumpWidget(const SizedBox.shrink());
 
     for (final entry in kNavCatalogue) {
       final builder = entry.builder;
@@ -57,6 +79,16 @@ void main() {
         note = 'THREW ${e.toString().split('\n').first}';
       }
       first.stop();
+
+      // The same screen mounted again, from a cold element but a warm engine:
+      // the difference between the two is what the process paid once, not what
+      // the screen costs.
+      await tester.pumpWidget(const SizedBox.shrink());
+      final remount = Stopwatch()..start();
+      try {
+        await tester.pumpWidget(appFrame(Builder(builder: builder)));
+      } catch (_) {}
+      remount.stop();
 
       // A second frame: what a rebuild costs when a value changes.
       final second = Stopwatch()..start();
@@ -78,11 +110,16 @@ void main() {
       _say(
         'DONE ${entry.id}'
         '\tfirst_ms=${(first.elapsedMicroseconds / 1000).toStringAsFixed(1)}'
+        '\tremount_ms=${(remount.elapsedMicroseconds / 1000).toStringAsFixed(1)}'
         '\trebuild_ms=${(second.elapsedMicroseconds / 1000).toStringAsFixed(1)}'
         '${note.isEmpty ? '' : '\t$note'}',
       );
     }
     // ignore: avoid_print
+    // The measurement is done: let go of the last screen and of anything it
+    // scheduled, so the run ends clean instead of failing on a pending timer.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 30));
     _say('end');
   }, timeout: const Timeout(Duration(minutes: 20)));
 }

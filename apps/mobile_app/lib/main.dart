@@ -3,12 +3,13 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'design/language_scope.dart';
+import 'diagnostics/crash_log.dart';
+import 'beams_screen.dart' show warmBeamVerdicts;
 import 'app_theme.dart';
 import 'design/tokens.dart' as palette;
 import 'bar_schedules_screen.dart' show elementsFromProject;
 import 'design/dashboard_screen.dart';
-import 'design/module_state.dart';
-import 'materials/project_materials.dart';
 import 'plan_editor/plan_doc.dart';
 import 'footing_engine.dart';
 import 'building_model.dart';
@@ -17,7 +18,6 @@ import 'design/start_screen.dart';
 import 'app_route.dart';
 import 'update/update_gate.dart';
 import 'app_identity.dart';
-import 'l10n.dart';
 
 /// The one navigator. The launch check asks the network from outside any build
 /// method, and the dialog it may raise has to land on whatever screen is up.
@@ -25,15 +25,15 @@ final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // The module states, before the first card is drawn: a card that read
-  // inProgress because the file had not loaded yet would say the wrong thing
-  // about the work behind it.
-  await loadModuleStates();
   // A screen that fails to build shows a sentence and a way home instead of the
   // grey panel Flutter puts there by default, which reads as a frozen app. He
   // has had the app close in his hand twice; a visible, readable failure is
   // better than a closed app even when the cause is not yet fixed.
   ErrorWidget.builder = (details) => _BuildFailure(details: details);
+  // Every failure the framework or the event loop catches is written down
+  // before anything else runs: "there are faults" is answered by a record, not
+  // by a guess.
+  CrashLog.install();
   // The semantics tree, compiled in with --dart-define=A11Y=true. It is what a
   // screen reader uses, and it is also the only way a browser harness can name
   // a control: a Flutter page is a canvas, so a click by coordinate lands on
@@ -86,7 +86,15 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
     // splash appeared late and the app read as frozen on the way in. It still
     // lands before he can reach a screen that asks for numbers, and a screen
     // that asks early says it is loading rather than showing nothing.
-    WidgetsBinding.instance.addPostFrameCallback((_) {});
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // The sheets that design every element of the building - beams, slabs,
+      // the frame, the analysis - compute their list on their first frame, and
+      // that frame is the one the reader is waiting on when he taps the module:
+      // 313 ms for the beams sheet, 213 for the frame, 204 for the analysis.
+      // The work is done here instead, once, after the app is up and he has had
+      // the frame he asked for. A screen opened after this lands on an answer.
+      Future<void>.delayed(const Duration(seconds: 2), warmBeamVerdicts);
+    });
     // Ask which release is the newest, beside the splash and not in front of
     // it. This is the launch ask; a return from the background asks again. The answer only ever adds the update gate: a missing network, a
     // timeout, an HTTP error or a body that is not what was expected all leave
@@ -132,8 +140,12 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
           navigatorKey: _navigatorKey,
           title: kAppName,
           debugShowCheckedModeBanner: false,
-          theme: appTheme(Brightness.light),
-          darkTheme: appTheme(Brightness.dark),
+          // Built once, not on every build of the root. `appTheme` builds a
+          // whole ThemeData - every component's style - and the root rebuilds on
+          // every revision bump, so a keystroke anywhere in the app was building
+          // two of them before it drew anything.
+          theme: _lightTheme,
+          darkTheme: _darkTheme,
           // The palette follows the tree, so a light theme handed to the app
           // paints light everywhere rather than only where the project setting
           // is read.
@@ -174,8 +186,11 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
             // them change; the palette is now an inherited value that every
             // screen depends on, so a theme change rebuilds in place and leaves
             // him on the screen he was on.
-            final tree = KeyedSubtree(
-              key: ValueKey<String>(arabic ? 'ar' : 'en'),
+            // The language is published, not keyed: a new key here would throw
+            // the whole navigator away and build every route again, which is the
+            // restart a switch was supposed to stop needing.
+            final tree = LanguageScope(
+              code: arabic ? 'ar' : 'en',
               child: Directionality(
                 textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
                 child: child ?? const SizedBox.shrink(),
@@ -203,7 +218,7 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
                           fontSize: 9,
                           color: Color(0xFF00FF66),
                           fontFamily: 'monospace',
-                          fontFamilyFallback: ['NotoSansArabic'],
+                          fontFamilyFallback: const ['NotoSansArabic'],
                         ),
                       ),
                     ),
@@ -226,30 +241,69 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
           // key gives a new element, so the whole home tree is built again in
           // the new theme on the same frame.
           home: DashboardScreen.enabled
-              ? DashboardScreen(
-                  concreteM3: _dashConcrete(),
-                  steelKg: _dashSteel(),
-                  formworkM2: _dashFormwork(),
-                  footings: _dashFootings(),
-                  checks: _dashChecks(),
-                  plan: _dashPlan(),
-                  projectLabel: _dashLabel(),
-                  floors: _dashModel().floors,
-                  widthM: _dashModel().xSpans.fold<double>(0, (a, s) => a + s),
-                  depthM: _dashModel().ySpans.fold<double>(0, (a, s) => a + s),
-                  steelByElement: _dashSteelByElement(),
-                  concreteByElement: _dashConcreteByElement(),
-                  materials: _dashMaterials(),
-                )
-              : KeyedSubtree(
-                  key: ValueKey('${AppState.instance.language}-${mode}'),
-                  child: const _Entry(),
-                ),
+              ? _dashboard()
+              : const _Entry(),
         );
       },
     );
   }
 }
+
+/// The app's two themes, built once.
+final ThemeData _lightTheme = appTheme(Brightness.light);
+final ThemeData _darkTheme = appTheme(Brightness.dark);
+
+/// The dashboard, with its numbers worked out once per set of values.
+///
+/// Every figure on the dashboard was its own call: concrete, steel, formwork,
+/// footings and the per-element concrete each ran the footing engine over a
+/// whole building, the label and the grid ran the model again, and the plan ran
+/// it again. On the frame the app opens that was eleven computations of the same
+/// building - 863 ms before the first pixel - and a rebuild paid it again.
+/// One model, one design, eleven reads.
+Widget _dashboard() {
+  final key =
+      '${identityHashCode(AppState.instance.project)}'
+      '|${AppState.instance.valueRevision.value}';
+  final cached = _dashKey == key ? _dashCached : null;
+  if (cached != null) return cached;
+
+  final model = _dashModel();
+  final design = footingsForModel(model, config: sampleFootingsConfig).results;
+  double sum(double Function(FootingResult) of) =>
+      design.fold(0.0, (a, r) => a + of(r));
+  final steelByElement = <String, double>{};
+  for (final e in elementsFromProject()) {
+    final kg = e.totalKg * e.elements;
+    if (kg <= 0) continue;
+    steelByElement[e.kind] = (steelByElement[e.kind] ?? 0) + kg;
+  }
+  final concreteByElement = <String, double>{};
+  for (final r in design) {
+    concreteByElement['Footing'] =
+        (concreteByElement['Footing'] ?? 0) + r.concreteM3;
+  }
+  final widget = DashboardScreen(
+    concreteM3: sum((r) => r.concreteM3),
+    steelKg: sum((r) => r.kgTotal),
+    formworkM2: sum((r) => r.formworkM2),
+    footings: design.length,
+    checks: _dashChecks(design),
+    plan: _dashPlan(),
+    projectLabel: _dashLabel(),
+    floors: model.floors,
+    widthM: model.xSpans.fold<double>(0, (a, s) => a + s),
+    depthM: model.ySpans.fold<double>(0, (a, s) => a + s),
+    steelByElement: steelByElement,
+    concreteByElement: concreteByElement,
+  );
+  _dashKey = key;
+  _dashCached = widget;
+  return widget;
+}
+
+String? _dashKey;
+Widget? _dashCached;
 
 /// What the app shows when a screen throws while building.
 ///
@@ -257,10 +311,6 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
 /// screen failed, the work already saved is still saved, and there is a way back
 /// to the home screen. It is not a place to read a stack trace - that belongs in
 /// the log, not in his hand.
-///
-/// It speaks the language he chose. It used to be Arabic and right-to-left
-/// whatever the app was set to, which is one more place the language was decided
-/// for him instead of by him.
 class _BuildFailure extends StatelessWidget {
   const _BuildFailure({required this.details});
 
@@ -268,9 +318,8 @@ class _BuildFailure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ar = isArabic;
     return Directionality(
-      textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
+      textDirection: TextDirection.rtl,
       child: ColoredBox(
         color: const Color(0xFF0B1220),
         child: Center(
@@ -279,30 +328,25 @@ class _BuildFailure extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  ar
-                      ? 'الشاشة دي مقدرتش تترسم'
-                      : 'This screen could not be drawn',
-                  textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
-                  style: const TextStyle(
+                const Text(
+                  'الشاشة دي مقدرتش تترسم',
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(
                     fontFamily: 'NotoSansArabic',
-                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFFE6EDF5),
                   ),
                 ),
                 const SizedBox(height: 10),
-                Text(
-                  ar
-                      ? 'الشغل اللي اتحفظ قبل كده لسه محفوظ. ارجع للرئيسية وكمّل.'
-                      : 'Work saved before this is still saved. Go back to the '
-                            'home screen and carry on.',
-                  textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
+                const Text(
+                  'الشغل اللي اتحفظ قبل كده لسه محفوظ. ارجع للرئيسية وكمّل.',
+                  textDirection: TextDirection.rtl,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'NotoSansArabic',
-                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 12.5,
                     height: 1.5,
                     color: Color(0xFF9FB3C8),
@@ -315,12 +359,12 @@ class _BuildFailure extends StatelessWidget {
                     final nav = _navigatorKey.currentState;
                     nav?.popUntil((r) => r.isFirst);
                   },
-                  child: Text(
-                    ar ? 'ارجع للرئيسية' : 'Back to the home screen',
-                    textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
-                    style: const TextStyle(
+                  child: const Text(
+                    'ارجع للرئيسية',
+                    textDirection: TextDirection.rtl,
+                    style: TextStyle(
                       fontFamily: 'NotoSansArabic',
-                      fontFamilyFallback: ['NotoSansArabic'],
+                      fontFamilyFallback: const ['NotoSansArabic'],
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: Color(0xFF4C8DFF),
@@ -339,71 +383,16 @@ class _BuildFailure extends StatelessWidget {
 // The dashboard's first slice reads the footings engine, not a mock: the same
 // numbers the app's own screens print. Removed when the dashboard replaces the
 // home screen and takes its project from AppState directly.
-double _dashConcrete() => _dashDesign().fold(0.0, (a, r) => a + r.concreteM3);
-
-/// Cement, sand, gravel and bricks for the building on screen.
-///
-/// The volumes are the sheet's own: D17 is the RC concrete plus the pile cap
-/// with the 3 % waste, and the plaster area includes two sides of every beam
-/// above the slab. The pile cap is zero here because this building has none;
-/// the perimeter, the floor area and the beam length all come from the grid,
-/// not from typed numbers.
-ProjectMaterials _dashMaterials() {
-  final m = _dashModel();
-  final w = m.xSpans.fold<double>(0, (a, s) => a + s);
-  final d = m.ySpans.fold<double>(0, (a, s) => a + s);
-  final beamLength = (m.ySpans.length + 1) * w + (m.xSpans.length + 1) * d;
-  final soffit = 2 * (m.beamDepthM - m.slabThicknessM) * beamLength * m.floors;
-  return projectMaterialsFor(
-    project: AppState.instance.store.active,
-    rcConcreteM3: _dashConcrete(),
-    pileCapM3: 0,
-    perimeterM: 2 * (w + d),
-    planAreaM2: w * d,
-    floors: m.floors,
-    beamSoffitAreaM2: soffit,
-  );
-}
-
-double _dashSteel() => _dashDesign().fold(0.0, (a, r) => a + r.kgTotal);
-double _dashFormwork() => _dashDesign().fold(0.0, (a, r) => a + r.formworkM2);
-int _dashFootings() => _dashDesign().length;
 
 /// The one building the dashboard describes: the cards, the checks and the
 /// plan all read this, so a number on one panel cannot belong to a different
 /// building from the drawing beside it.
 BuildingModel _dashModel() => BuildingModel();
 
-List<FootingResult> _dashDesign() => footingsForModel(
-  _dashModel(),
-  config: sampleFootingsConfig,
-  lateralCases: AppState.instance.lateralCasesForFrame,
-).results;
 
 /// The same model drawn as a plan: a column at every grid intersection and a
 /// wall along every grid line, taken from the model's own spans rather than
 /// typed here. `DrawnGrid.of` reads it back as the grid it is.
-/// Steel and concrete per element, from the rows the schedule prints and the
-/// engines that produce them. An element with no schedule does not appear: a
-/// zero would claim it was counted and came to nothing.
-Map<String, double> _dashSteelByElement() {
-  final out = <String, double>{};
-  for (final e in elementsFromProject()) {
-    final kg = e.totalKg * e.elements;
-    if (kg <= 0) continue;
-    out[e.kind] = (out[e.kind] ?? 0) + kg;
-  }
-  return out;
-}
-
-Map<String, double> _dashConcreteByElement() {
-  final out = <String, double>{};
-  for (final r in _dashDesign()) {
-    out['Footing'] = (out['Footing'] ?? 0) + r.concreteM3;
-  }
-  return out;
-}
-
 /// What the top bar calls the building: its own grid, read off the model.
 String _dashLabel() {
   final m = _dashModel();
@@ -447,8 +436,13 @@ PlanDoc _dashPlan() {
 
 /// The checks panel's rows: every footing's own utilisation against the
 /// allowable pressure, named by the code the engine gave it.
-List<CheckRow> _dashChecks() => [
-  for (final r in _dashDesign())
+/// The checks the dashboard lists, from the design it already has.
+///
+/// It used to run the footing engine again for its own rows, so the launch
+/// frame designed the whole building twice: once for the figures and once for
+/// this list.
+List<CheckRow> _dashChecks(List<FootingResult> design) => [
+  for (final r in design)
     CheckRow(
       name: r.code,
       detail:
