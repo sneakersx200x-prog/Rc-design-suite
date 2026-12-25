@@ -309,16 +309,26 @@ void main() {
     // count.
     final w1 = walls.where((b) => (b.x1 - b.x0) > 14).toList();
     final w2 = walls.where((b) => (b.y1 - b.y0) > 11).toList();
-    expect(w1, hasLength(1));
-    expect(w2, hasLength(1));
+    // A wall stands on every storey, from that storey's own level to its top:
+    // the same wall, once per floor. One box per floor, not one for the whole
+    // building - a wall drawn once from the ground left the upper floors bare,
+    // which is what he saw when the walls were missing above the ground floor.
+    expect(w1, hasLength(model.floors));
+    expect(w2, hasLength(model.floors));
     expect(footings.length, 4);
     // A footing's top is the ground and its mass is below it, by its own depth.
     expect(footings.first.z1, 0);
     expect(footings.first.z0, -0.6);
     expect(footings.first.x1 - footings.first.x0, closeTo(2.2, 1e-9));
-    // A wall stands from the ground to its own height, at its own thickness.
+    // The bottom wall stands from the ground to its own height, at its own
+    // thickness; the one above it starts where it ends, and the top one reaches
+    // the top of the building.
     expect(w1.first.z0, 0);
     expect(w1.first.z1, closeTo(3.1, 1e-9));
+    expect(w1[1].z0, closeTo(3.1, 1e-9));
+    expect(w1[1].z1, closeTo(6.2, 1e-9));
+    expect(w1.last.z0, closeTo(6.2, 1e-9));
+    expect(w1.last.z1, closeTo(9.3, 1e-9));
     expect(w1.first.y1 - w1.first.y0, closeTo(0.25, 1e-9));
     expect(w2.first.x1 - w2.first.x0, closeTo(0.25, 1e-9));
 
