@@ -731,6 +731,58 @@
 6-40 | Eq [6-40], M_add = P_u . delta_av, printed p.6-49 beside Eq [6-41]. Figure 6-40 is a different object, cited on p.6-96
 6-41 | Eq [6-41], delta_av = sum(delta)/n, printed p.6-49 with Eq [6-40]
 
+4-2-5-2-4-1 | an old number, not a clause: beam_guide's own move list replaces it with 4-2-5-4-1-b, the lap splice on p.4-57
+# pending - cited in the guide screens and not read here. The page is the
+#   chapter index's: evidence that the clause exists and where it sits, not a
+#   reading of what it says. A page read moves the number to verified.
+#   beam_guide: 4-2-2-1-4 p.4-21, 4-2-2-1-5 p.4-21, 4-2-2-1-6 p.4-23,
+#   4-2-3-1 p.4-43, 4-2-5 p.4-50, 4-2-5-2 p.4-53, 4-2-5-3-2 p.4-56
+#   footing_guide: 6-7-2-2-2 p.6-70, 6-7-2-3-2 p.6-71, 6-7-2-3-3 p.6-71
+#   column_guide: 6-4-1 p.6-41, 6-10-6 p.6-103
+#   slab_guide: 6-2-5 p.6-16
+#   2-4-4-3-2-3 is the print's own grouping: chapter 2's index reverses it to
+#   2-3-4-4-2 p.2-38, and beam_guide reads the child on p.2-39 with table 2-27
+#   8-6-2-2-2-1 is quoted inside 6-8-3-6 p.6-93; the chapter 8 index is partial
+#   and carries no row for it
+4-2-2-1-4
+4-2-2-1-5
+4-2-2-1-6
+4-2-3-1
+4-2-5
+4-2-5-2
+4-2-5-3-2
+6-2-5
+6-4-1
+6-7-2-2-2
+6-7-2-3-2
+6-7-2-3-3
+6-10-6
+2-4-4-3-2-3
+8-6-2-2-2-1
+
+# not a clause - a number the text prints in clause shape that names a page, a
+#   table, an equation or a figure. The checker reports every site that cites
+#   one and does not fail it, because the number is right and the object is not
+#   a clause. A number that is merely wrong belongs in the absent group, with
+#   the clause it should be.
+4-22 | a page, not a clause: p.4-22, in the run p.4-21 -> 4-22 -> 4-23 that beam_guide prints
+4-23 | a page, not a clause: p.4-23, the same run; the clause on it is 4-2-2-1-6
+4-33 | Eq [4-33], the last equation under 4-2-2-1-4, printed p.4-21
+4-40 | Eq [4-40], the minimum shear-reinforcement ratio, printed p.4-23
+4-60 | Eq [4-60], printed p.4-45 under 4-2-3-3, with Eq [4-61]
+4-65 | Eq [4-65], printed p.4-48 with Eq [4-65-a] and Eq [4-65-b]
+6-10 | table 6-10 (6-10-a and 6-10-b), printed p.6-45; clause 6-10 is a different thing, p.6-100
+6-32 | Eq [6-32-a] and Eq [6-32-b], printed p.6-42
+6-36 | Eq [6-36], the additional moment M_add, printed p.6-45
+6-40 | Eq [6-40], M_add = P_u . delta_av, printed p.6-49 beside Eq [6-41]. Figure 6-40 is a different object, cited on p.6-96
+6-41 | Eq [6-41], delta_av = sum(delta)/n, printed p.6-49 with Eq [6-40]
+6-46 | a page, not a clause: p.6-46, where Eq [6-37-a] is printed
+6-49 | a page, not a clause: p.6-49, where Eq [6-40] and Eq [6-41] are printed
+6-67 | a page, not a clause: p.6-67, where table (6-15) is printed
+6-68 | a page, not a clause: p.6-68, the last page of clause 6-6's run from p.6-64
+6-90 | a page, not a clause: p.6-90, where 6-8-3-1 starts
+6-94 | a page, not a clause: p.6-94, the last page of chapter 6
+
 # old edition - a number from an earlier print, with the number it became.
 6-11 | 6-6-2 p.6-70 (cl 6-6-1 refers to it as clause 6-11)
 8-1-2-6 | 6-3-1-8 p.6-38 (the workbook's mirrored number for the flange width)

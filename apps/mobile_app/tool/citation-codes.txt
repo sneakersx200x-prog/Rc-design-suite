@@ -128,3 +128,8 @@ lib/dxf/shop_sheets.dart 203
 # exists, and correct the moment it does.
 lib/read_clauses.dart 203 ^
 lib/seismic_detailing.dart 203 ^6-
+lib/beam_guide.dart 203 15
+lib/column_guide.dart 203 10
+lib/footing_guide.dart 203 3
+lib/slab_guide.dart 203 5
+lib/wall_guide.dart 203 2
