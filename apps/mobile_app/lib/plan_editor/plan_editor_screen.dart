@@ -12,6 +12,9 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
+import '../building_model.dart';
+import '../design/building_3d.dart';
+import '../design/site_geometry.dart';
 import '../beams_store.dart';
 import '../columns_store.dart';
 import '../drawing_units.dart';
@@ -27,6 +30,7 @@ import 'plan_canvas.dart';
 import 'plan_doc.dart';
 import 'plan_geometry.dart';
 import 'plan_layers.dart';
+import 'plan_to_model.dart';
 import 'plan_legend.dart';
 
 class PlanEditorScreen extends StatefulWidget {
@@ -67,6 +71,13 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   final Set<PlanLayer> _hidden = <PlanLayer>{};
   final Set<PlanLayer> _locked = <PlanLayer>{};
   bool _fitted = false;
+
+  /// Whether the 3D of the drawing is on the sheet beside it.
+  ///
+  /// It reads the drawing itself, not the saved project, so it is the same
+  /// building he is drawing: every edit rebuilds it, and a wall he has just put
+  /// down is in it before the stroke is finished.
+  bool _show3d = false;
 
   /// The list of what this screen does not do yet, opened by a tap: a screen
   /// that reads out its own gaps every time it opens greets him with what is
@@ -540,11 +551,128 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               const SizedBox(height: 5),
               _layerRow(),
               _snapRow(),
-              Expanded(child: _sheet()),
+              Expanded(
+                child: _show3d
+                    ? Column(
+                        children: [
+                          Expanded(flex: 3, child: _sheet()),
+                          Expanded(flex: 2, child: _preview3d()),
+                        ],
+                      )
+                    : _sheet(),
+              ),
               _statusBar(drawing),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  /// The building the drawing makes, for the preview beside it.
+  ///
+  /// The spans come from the drawn columns when they are a grid, because that is
+  /// the grid the engines would compute from; when they are not, the bays stay
+  /// the project's and the caption says so, rather than the preview quietly
+  /// drawing a different building. Everything the sheet does not carry - the
+  /// loads, the thicknesses, the footings, the stair - is the project's own.
+  BuildingModel _previewModel() {
+    final app = AppState.instance.model;
+    final g = DrawnGrid.of(_doc);
+    final grid = g != null && g.isComplete ? g : null;
+    final storeyH = app.storeyHeightM;
+    final held = <String, double>{
+      for (final w in app.walls ?? const <WallNode>[]) w.id: w.heightM,
+    };
+    return BuildingModel(
+      xSpans: grid?.xSpans ?? app.xSpans,
+      ySpans: grid?.ySpans ?? app.ySpans,
+      loads: AppState.instance.loads,
+      floors: app.floors,
+      storeyHeightM: storeyH,
+      columnSideM: app.columnSideM,
+      beamWidthM: app.beamWidthM,
+      slabThicknessM: app.slabThicknessM,
+      footings: app.footings,
+      drawnColumns: app.drawnColumns,
+      drawnBeams: app.drawnBeams,
+      walls: [
+        for (final r in _doc.walls)
+          WallNode(
+            id: r.id,
+            x0: r.a.dx,
+            y0: r.a.dy,
+            x1: r.b.dx,
+            y1: r.b.dy,
+            thicknessM: r.thicknessM,
+            heightM: (r.storeId != null ? held[r.storeId] : null) ?? storeyH,
+          ),
+      ],
+      openings: [
+        ...app.openings,
+        for (final o in _doc.openings)
+          [
+            SitePoint(o.a.dx, o.a.dy),
+            SitePoint(o.b.dx, o.a.dy),
+            SitePoint(o.b.dx, o.b.dy),
+            SitePoint(o.a.dx, o.b.dy),
+          ],
+      ],
+    );
+  }
+
+  /// The 3D of the drawing, on the sheet beside it.
+  Widget _preview3d() {
+    final p = SheetPalette.cad;
+    final g = DrawnGrid.of(_doc);
+    final isGrid = g != null && g.isComplete;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: p.fill.withValues(alpha: 0.22)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          Expanded(
+            // Its own boundary: the preview repaints on every edit, and a test
+            // can look at the building alone without the sheet around it.
+            child: RepaintBoundary(
+              key: const ValueKey('plan-preview-3d'),
+              child: Building3D(
+                model: _previewModel(),
+                ground: p.ground,
+                soft: p.muted,
+                ink: p.ink,
+                labelStyle: const TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 2, 8, 6),
+            child: Text(
+              isGrid
+                  ? tr(
+                      'The drawing, as it stands: every wall, column, beam and hole on this sheet',
+                    )
+                  : tr(
+                      'The bays are the project\'s: these columns are not a grid, so the drawing sets the walls and not the bays',
+                    ),
+              maxLines: 2,
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 8.5,
+                height: 1.3,
+                color: isGrid ? p.muted : MColors.review,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -598,6 +726,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             icon: Icons.redo,
             tooltip: tr('Redo'),
             onTap: _history.canRedo ? _redo : null,
+          ),
+          _IconAction(
+            icon: Icons.view_in_ar_outlined,
+            tooltip: tr('3D'),
+            onTap: () => setState(() => _show3d = !_show3d),
           ),
           const SizedBox(width: 4),
           StateChip(
