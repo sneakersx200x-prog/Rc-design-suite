@@ -60,7 +60,7 @@ const List<StairGuideStep> stairGuideSteps = [
     cell: 'R و G',
     note: 'نسختان ويب متفقين على الجدول ومختلفين على رقم المادة، ومفيش صفحة جريدة. فالمصدر بيتكتب SECONDARY. المذكرة بتسمح بـ R = ١٨ و G = ٢٦ (ص.٣) والاتنين مرفوضين: ١٨ أكبر من ١٧، و٢٦ أصغر من ٢٧.',
     clauses: [
-      StairClause('كود البناء ١١٩/٢٠٠٨', 'المادة غير مؤكدة (١٠٠ ضد ١٠٣/١٠٤)'),
+      StairClause('كود البناء 119/2008', 'المادة غير مؤكدة (100 ضد 103/104)'),
     ],
     status: StairStepStatus.inApp,
   ),
@@ -83,7 +83,7 @@ const List<StairGuideStep> stairGuideSteps = [
     check: 'أقصى ١٤ درجة متوالية، وصافي الارتفاع ٢١٠٠ مم على الأقل',
     cell: 'عدد القوائم',
     note: 'صافي الارتفاع بيتقاس من خط الأنف للقلبة اللي فوق، ومعاه تشطيب الدرجة وسماكة البسطة. التلات قلبات بتتفحص على بعضها لأن القلبة التالتة بتعدي فوق الأولى.',
-    clauses: [StairClause('كود البناء ١١٩/٢٠٠٨', 'المادة غير مؤكدة')],
+    clauses: [StairClause('كود البناء 119/2008', 'المادة غير مؤكدة')],
     status: StairStepStatus.inApp,
   ),
   StairGuideStep(
@@ -94,7 +94,7 @@ const List<StairGuideStep> stairGuideSteps = [
     check: '١١٠٠ مم لو الوحدات ٤ أو أقل، و١٣٠٠ لو أكتر',
     cell: 'العرض',
     note: 'المذكرة بتقول ≥ ١٢٠٠ (ص.٤) وده مخالف فوق ٤ وحدات. عدد الوحدات بالدور مدخل، ومن غيره الشرط بيفضل REVIEW مش PASS.',
-    clauses: [StairClause('كود البناء ١١٩/٢٠٠٨', 'المادة غير مؤكدة')],
+    clauses: [StairClause('كود البناء 119/2008', 'المادة غير مؤكدة')],
     status: StairStepStatus.inApp,
   ),
   StairGuideStep(
@@ -105,7 +105,7 @@ const List<StairGuideStep> stairGuideSteps = [
     check: '٩٠٠ مم على الأقل',
     cell: '—',
     note: 'المدخل مش موجود في التطبيق. مدخل ناقص يفضل ناقص: مفيش ٩٠٠ كقيمة افتراضية، والحالة INPUT BLOCKED.',
-    clauses: [StairClause('كود البناء ١١٩/٢٠٠٨', 'المادة غير مؤكدة')],
+    clauses: [StairClause('كود البناء 119/2008', 'المادة غير مؤكدة')],
     status: StairStepStatus.missing,
   ),
   StairGuideStep(
@@ -116,7 +116,10 @@ const List<StairGuideStep> stairGuideSteps = [
     check: 'نسب الكود ٣٠ و٣٥ و٤٠ من البحر، والكابولي ١٠',
     cell: 'ts',
     note: 'الكود بيدي ٣٠/٣٥/٤٠، والمذكرة بتدي ٢٥/٣٠/٣٦ و«٢٥» مرجّح إنها نسبة بحر/عمق من جدول ٤-١٠ اتقريت كسماكة. أقل سماكة مطلقة ٨٠ مم ساكن و١٢٠ مم متحرك.',
-    clauses: [StairClause('٦-٢-١-٣-٢', '٦-٧'), StairClause('٦-٢-١-٢-١', '٦-٤')],
+    clauses: [
+      StairClause('6-2-1-3-2', 'ص.6-7'),
+      StairClause('6-2-1-2-1', 'ص.6-4'),
+    ],
     status: StairStepStatus.inApp,
   ),
   StairGuideStep(
@@ -149,7 +152,7 @@ const List<StairGuideStep> stairGuideSteps = [
     check: '١٫٤ للميت و١٫٦ للحي',
     cell: 'wu',
     note: 'معادلة ٣-١. المذكرة بتستخدم ١.٥ في المنشوري (ص.١٨٢) و١.٤/١.٤ مع حالة ٠.٩D في Spring (ص.١٣٠) — التطبيق بيمشي على معامل الكود.',
-    clauses: [StairClause('٣-٢-١-١-٣', '٣-٢')],
+    clauses: [StairClause('3-2-1-1-3', 'ص.3-2')],
     status: StairStepStatus.inApp,
   ),
   StairGuideStep(
@@ -171,7 +174,7 @@ const List<StairGuideStep> stairGuideSteps = [
     check: 'القطاع المستطيل بمعاملات الكود',
     cell: 'As',
     note: 'نفس مسار البلاطة. مفيش معادلة سلم في الطبعة.',
-    clauses: [StairClause('٤-٢-١', '٤-١')],
+    clauses: [StairClause('4-2-1', 'ص.4-1')],
     status: StairStepStatus.inApp,
   ),
   StairGuideStep(
@@ -182,7 +185,7 @@ const List<StairGuideStep> stairGuideSteps = [
     check: '٠٫٠٠١٥ من المساحة الكلية، و٠٫٠٠٢٥ لو الرتبة ٢٤٠ أو أقل',
     cell: 'As,min',
     note: 'النسبة على المساحة الكلية مش على العمق الفعّال. المذكرة بترسم 5φ8/م = ٢٥١ مم²/م، وده تحت الحد الأدنى فوق سماكة ١٦٨ مم.',
-    clauses: [StairClause('٦-٢-١-٢-٣', '٦-٦ و٦-٧')],
+    clauses: [StairClause('6-2-1-2-3', '6-6 و6-7')],
     status: StairStepStatus.inApp,
   ),
   StairGuideStep(
@@ -193,7 +196,7 @@ const List<StairGuideStep> stairGuideSteps = [
     check: 'خُمس الأساسي و٤ أسياخ في المتر، والمسافة ٢٠٠ مم على الأكثر',
     cell: 'As,dist',
     note: 'البندان ٤ و٧ من ٦-٢-١-٣.',
-    clauses: [StairClause('٦-٢-١-٣', '٦-٧')],
+    clauses: [StairClause('6-2-1-3', 'ص.6-7')],
     status: StairStepStatus.inApp,
   ),
   StairGuideStep(
@@ -205,11 +208,11 @@ const List<StairGuideStep> stairGuideSteps = [
     cell: 'L_d',
     note: 'الصف الوحيد في السلم اللي عليه CODE-VERIFIED مع صف الأنشوراج. عند f_cu ٢٥ وφ١٢: المعادلة بتدي ٦٣٩، وجدول ٤-٩ المنقول بيدي ٦٦٠، والتطبيق بياخد الأكبر. بالجنش ٠.٧٥ = ٤٩٥. γ_s و γ_c من الووركبوك مش من نص مقروء.',
     clauses: [
-      StairClause('معادلة ٤-٦٦', '٤-٥٠'),
-      StairClause('معادلة ٤-٦٧', '٤-٥٠'),
-      StairClause('بند ٤-٢-٥-١-ج', '٤-٥١'),
-      StairClause('جدول ٤-٧', '٤-٥٢'),
-      StairClause('جدول ٤-٨', '٤-٥٣'),
+      StairClause('معادلة 4-66', 'ص.4-50'),
+      StairClause('معادلة 4-67', 'ص.4-50'),
+      StairClause('بند 4-2-5-1-ج', 'ص.4-51'),
+      StairClause('جدول 4-7', 'ص.4-52'),
+      StairClause('جدول 4-8', 'ص.4-53'),
     ],
     status: StairStepStatus.inApp,
   ),
@@ -266,8 +269,8 @@ const List<StairGuideStep> stairGuideSteps = [
     cell: 'dropMm',
     note: 'الهبطة بُعد معماري في المبنى، مش رقم بيختاره البرنامج. مدخلش = «مفيش هبطة» بالنص، مش صفر بيتعدّى. ولما تتحدد، السيخ بينزل فيها وتماسكه رأسي، وبيتقاس من وش الكمرة زي البسطة بالظبط. لو عمق الهبطة أقل من المطلوب، الصف بيقول النقص والحل: هبطة أعمق بكام، أو قطر أصغر بيتثبت في اللي موجود.',
     clauses: [
-      StairClause('معادلة ٤-٦٦', '٤-٥٠'),
-      StairClause('جدول ٤-٧', '٤-٥٢'),
+      StairClause('معادلة 4-66', 'ص.4-50'),
+      StairClause('جدول 4-7', 'ص.4-52'),
     ],
     status: StairStepStatus.inApp,
   ),
