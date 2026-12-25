@@ -201,8 +201,9 @@ void main() {
         expect(result.ok, isFalse);
         expect(result.failure, DownloadFailure.size);
         expect(result.detail, contains('of ${bytes.length} bytes'));
-        // Nothing installable and nothing half-written is left behind.
-        expect(tmp.listSync(), isEmpty);
+        // Nothing installable is left; the bytes are kept as evidence.
+        expect(File('${tmp.path}/astruct-update.apk').existsSync(), isFalse);
+        expect(File('${tmp.path}/astruct-update.apk.bad').existsSync(), isTrue);
       } finally {
         await served.server.close(force: true);
       }
@@ -227,7 +228,8 @@ void main() {
         onProgress: (_, _) {},
       );
       expect(result.failure, DownloadFailure.corrupt);
-      expect(tmp.listSync(), isEmpty);
+      expect(File('${tmp.path}/astruct-update.apk').existsSync(), isFalse);
+      expect(File('${tmp.path}/astruct-update.apk.bad').existsSync(), isTrue);
     } finally {
       await served.server.close(force: true);
     }

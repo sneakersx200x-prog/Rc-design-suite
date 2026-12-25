@@ -1696,10 +1696,11 @@ const Map<String, String> _ar = {
   'The update is downloaded, but the phone did not open the install screen.':
       'التحديث اتنزّل، بس الموبايل مافتحش شاشة التثبيت.',
   'No connection.': 'مفيش اتصال بالنت.',
-  'The file did not match what was published, so it was deleted and nothing was installed.':
-      'الملف مش مطابق للنسخة المنشورة، فاتحذف ومفيش حاجة اتثبتت.',
-  'The file did not arrive whole: its size is not the size that was published, so it was deleted and nothing was installed.':
-      'الملف ما وصلش كامل: حجمه مش الحجم اللي اتنشر، فاتحذف ومفيش حاجة اتثبتت.',
+  'The file that arrived is not the published one, so it will not be installed.':
+      'الملف اللي وصل مش هو اللي اتنشر، فمش هيتثبت.',
+  'The file did not arrive whole: its size is not the size that was published, so it will not be installed.':
+      'الملف ما وصلش كامل: حجمه مش الحجم اللي اتنشر، فمش هيتثبت.',
+  'Download from the page': 'نزّل من الصفحة',
   'The release file is not there.': 'ملف الإصدار مش موجود.',
   'No room on the phone for it.': 'مفيش مساحة على الموبايل.',
   'The server answered with an error.': 'السيرفر رد بخطأ.',

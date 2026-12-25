@@ -7,7 +7,8 @@ import 'package:astruct/update/update_gate.dart';
 // How often the app is allowed to ask.
 //
 // His connection is metered, and the release list does not change every hour:
-// one question every six hours is the budget, and the alarm keeps the same one.
+// one question a day is the budget, and the alarm keeps the same one. The build
+// is handed to other people, and their data is not his to spend either.
 // The record both halves write is what makes the rule hold across a restart - a
 // launch ten minutes after the background check asks nothing.
 //
@@ -28,16 +29,16 @@ void main() {
     expect(UpdateGate.checkDue(null, now), isTrue);
   });
 
-  test('an answer five hours old is not asked again', () {
+  test('an answer twenty-three hours old is not asked again', () {
     expect(
-      UpdateGate.checkDue(_ok(now.subtract(const Duration(hours: 5))), now),
+      UpdateGate.checkDue(_ok(now.subtract(const Duration(hours: 23))), now),
       isFalse,
     );
   });
 
-  test('the six-hour mark is the next question', () {
+  test('a day is the next question', () {
     expect(
-      UpdateGate.checkDue(_ok(now.subtract(const Duration(hours: 6))), now),
+      UpdateGate.checkDue(_ok(now.subtract(const Duration(hours: 24))), now),
       isTrue,
     );
   });
@@ -48,7 +49,7 @@ void main() {
     expect(last, isNotNull);
     expect(UpdateGate.checkDue(last, now), isFalse);
     expect(
-      UpdateGate.checkDue(last, now.add(const Duration(hours: 6))),
+      UpdateGate.checkDue(last, now.add(const Duration(hours: 24))),
       isTrue,
     );
   });
@@ -63,7 +64,7 @@ void main() {
     );
   });
 
-  test('no network is retried in minutes, not in six hours', () {
+  test('no network is retried in minutes, not in a day', () {
     final tenMinutesAgo = now.subtract(const Duration(minutes: 10));
     expect(
       UpdateGate.checkDue(_failed(tenMinutesAgo, CheckFailure.noNetwork), now),

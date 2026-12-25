@@ -18,6 +18,7 @@ const ReleaseInfo _release = ReleaseInfo(
   version: '1.13.0',
   downloadUrl: 'https://example.test/ASTRUCT-v1.13.0.apk',
   sha256: 'e363c13fe3a3723a6e6927f45d0a35955c343cdaedf2ac665b76b7e27ddf314b',
+  pageUrl: 'https://example.test/releases/1.13.0',
 );
 
 /// The same release as it would be published without a usable digest.
@@ -30,6 +31,7 @@ Widget _host({
   ApkDownloader? download,
   ApkInstaller? install,
   Future<bool> Function()? openSettings,
+  PageOpener? openPage,
   ReleaseInfo release = _release,
 }) => MaterialApp(
   home: Builder(
@@ -43,6 +45,7 @@ Widget _host({
             download: download,
             install: install,
             openSettings: openSettings,
+            openPage: openPage,
           ),
         );
       });
@@ -227,13 +230,44 @@ void main() {
     // numbers are under it: a person can read both without a log.
     expect(
       find.text(
-        'The file did not arrive whole: its size is not the size that was published, so it was deleted and nothing was installed.',
+        'The file did not arrive whole: its size is not the size that was published, so it will not be installed.',
       ),
       findsOneWidget,
     );
     expect(find.textContaining('31485219'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
     expect(find.text('Later'), findsOneWidget);
+  });
+
+  testWidgets('a refused install offers the release page, and opens it', (
+    tester,
+  ) async {
+    String? opened;
+    await tester.pumpWidget(
+      _host(
+        download: (
+          url, {
+          required onProgress,
+          String expectedSha256 = '',
+          int expectedSize = 0,
+        }) async => const DownloadResult.done('/tmp/astruct-update.apk'),
+        install: (path) async => InstallOutcome.needsPermission,
+        openSettings: () async => true,
+        openPage: (url) async {
+          opened = url;
+          return true;
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Download update'));
+    await tester.pumpAndSettle();
+    expect(find.text('Open settings'), findsOneWidget);
+    // The way out that needs no permission: the same APK on the page.
+    expect(find.text('Download from the page'), findsOneWidget);
+    await tester.tap(find.text('Download from the page'));
+    await tester.pumpAndSettle();
+    expect(opened, 'https://example.test/releases/1.13.0');
   });
 
   testWidgets('the notice opens over the screen he is on and leaves it as it '

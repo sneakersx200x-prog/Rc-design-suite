@@ -76,6 +76,20 @@ void main() {
     );
   });
 
+  test('a phone a long way behind is offered the newest release', () {
+    // Someone he sent the app to can be many versions back. The comparison is
+    // on the numbers, not on how far apart they are: any newer release is
+    // offered, and the download is the whole file either way.
+    expect(
+      isNewerRelease('1.18.3', '1.9.0', latestBuild: 34, installedBuild: 5),
+      isTrue,
+    );
+    expect(
+      UpdateGate.noticeDue(ReleaseCheck.ok(_release('1.18.3', build: 34))),
+      isTrue,
+    );
+  });
+
   test('the build he is on raises no notice for its own release', () {
     final same = ReleaseCheck.ok(_release(kAppVersion, build: kAppBuild));
     expect(UpdateGate.noticeDue(same), isFalse);

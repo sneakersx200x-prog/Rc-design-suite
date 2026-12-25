@@ -53,14 +53,15 @@ class UpdateGate {
 
   /// The shortest gap between two checks on this phone, from either half of
   /// the check. His data is limited and the release list does not change every
-  /// hour: one question every six hours is the whole budget, and it is the same
-  /// six hours the alarm keeps.
+  /// hour: one question a day is the whole budget, and it is the same day the
+  /// alarm keeps. A build that is handed to other people must not spend their
+  /// data either.
   ///
   /// The one exception is an attempt that never reached the server. A phone
   /// with no signal, or one that timed out, spent nothing, so it is allowed
-  /// another try sooner rather than being silent for six hours because it was
+  /// another try sooner rather than being silent for a day because it was
   /// in a lift when the app opened.
-  static const Duration checkInterval = Duration(hours: 6);
+  static const Duration checkInterval = Duration(hours: 24);
 
   /// How soon a phone whose last attempt never reached the network may ask
   /// again. No bytes were spent on that attempt; this is only long enough that

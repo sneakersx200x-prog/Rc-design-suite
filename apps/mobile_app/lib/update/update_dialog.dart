@@ -22,6 +22,10 @@ typedef ApkDownloader = Future<DownloadResult> Function(
 
 typedef ApkInstaller = Future<InstallOutcome> Function(String path);
 
+/// Opens the release page, for the person who will not let this app install
+/// anything. A browser download is the route every phone understands.
+typedef PageOpener = Future<bool> Function(String url);
+
 enum _Phase { offer, downloading, ready, needsPermission, failed }
 
 /// The update notice, and the update itself.
@@ -42,6 +46,7 @@ class UpdateDialog extends StatefulWidget {
     this.download,
     this.install,
     this.openSettings,
+    this.openPage,
   });
 
   final ReleaseInfo release;
@@ -53,6 +58,7 @@ class UpdateDialog extends StatefulWidget {
   final ApkDownloader? download;
   final ApkInstaller? install;
   final Future<bool> Function()? openSettings;
+  final PageOpener? openPage;
 
   @override
   State<UpdateDialog> createState() => _UpdateDialogState();
@@ -81,6 +87,8 @@ class _UpdateDialogState extends State<UpdateDialog> {
 
   Future<bool> Function() get _openSettings =>
       widget.openSettings ?? openInstallPermissionSettings;
+
+  PageOpener get _openPage => widget.openPage ?? openReleasePage;
 
   @override
   void dispose() {
@@ -190,6 +198,22 @@ class _UpdateDialogState extends State<UpdateDialog> {
               overflow: TextOverflow.ellipsis,
             ),
           ],
+          // When Android is in the way, the same APK is on the release page and
+          // a browser can fetch it. This is the way out that needs no permission
+          // from anybody: he refused, so he gets the file the way every phone
+          // understands.
+          if (_pageOffered()) ...[
+            const SizedBox(height: 6),
+            TextButton(
+              onPressed: _openThePage,
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(0, 32),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: Text(tr('Download from the page'), style: _valueStyle),
+            ),
+          ],
         ],
       ),
       confirmOnly:
@@ -201,6 +225,18 @@ class _UpdateDialogState extends State<UpdateDialog> {
       onConfirm: _confirmAction(),
       cancelLabel: tr('Later'),
     );
+  }
+
+  /// True in the two states where the phone, not the download, is what stopped
+  /// the update: Android will not install from this app, or the installer would
+  /// not open.
+  bool _pageOffered() =>
+      widget.release.pageUrl.isNotEmpty &&
+      (_phase == _Phase.needsPermission ||
+          (_phase == _Phase.failed && _failedAtTheInstall()));
+
+  Future<void> _openThePage() async {
+    await _openPage(widget.release.pageUrl);
   }
 
   String _sentence() {
@@ -230,10 +266,10 @@ class _UpdateDialogState extends State<UpdateDialog> {
           'The update is downloaded, but the phone did not open the install screen.',
         ),
         DownloadFailure.corrupt => tr(
-          'The file did not match what was published, so it was deleted and nothing was installed.',
+          'The file that arrived is not the published one, so it will not be installed.',
         ),
         DownloadFailure.size => tr(
-          'The file did not arrive whole: its size is not the size that was published, so it was deleted and nothing was installed.',
+          'The file did not arrive whole: its size is not the size that was published, so it will not be installed.',
         ),
         DownloadFailure.unverified => tr(
           'This release was published without a usable hash, so it will not be downloaded or installed.',

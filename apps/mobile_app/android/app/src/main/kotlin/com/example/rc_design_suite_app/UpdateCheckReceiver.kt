@@ -55,9 +55,9 @@ class UpdateCheckReceiver : BroadcastReceiver() {
     private fun check(context: Context) {
         // The phone's data is limited and the release list does not change every
         // hour. The newest line in the log says when the last question was
-        // asked, by this half or by the app; a question asked five minutes ago
-        // is not asked again. An attempt that never reached the server spent
-        // nothing, so it may try again much sooner than six hours.
+        // asked, by this half or by the app; a question asked an hour ago is not
+        // asked again. An attempt that never reached the server spent nothing,
+        // so it may try again much sooner than a day.
         if (!checkDue(lastCheck(context), System.currentTimeMillis())) return
         val installed = installedVersion(context)
         if (installed == null) {
@@ -283,9 +283,9 @@ class UpdateCheckReceiver : BroadcastReceiver() {
         const val NOTIFICATION_ID = 4101
         const val RELEASE_URL =
             "https://api.github.com/repos/sneakersx200x-prog/Rc-design-suite/releases/latest"
-        private const val SIX_HOURS_MS = 6L * 60L * 60L * 1000L
+        private const val DAY_MS = 24L * 60L * 60L * 1000L
         private const val OFFLINE_RETRY_MS = 15L * 60L * 1000L
-        private const val INTERVAL_MS = SIX_HOURS_MS
+        private const val INTERVAL_MS = DAY_MS
         private const val TAG = "update-check"
         private const val PREFS = "update-check"
         private const val DECLINED = "declined-version"
@@ -346,14 +346,14 @@ class UpdateCheckReceiver : BroadcastReceiver() {
          * Whether a check is allowed now, given the newest line in the log.
          *
          * The app's half asks the same question in `lib/update/update_gate.dart`
-         * with the same two numbers, so the phone's data is spent once every six
-         * hours whichever half asks. An attempt that never reached the network
+         * with the same two numbers, so the phone's data is spent once a day
+         * whichever half asks. An attempt that never reached the network
          * spent nothing, so it may try again after fifteen minutes.
          */
         internal fun checkDue(
             last: LastCheck?,
             nowMs: Long,
-            intervalMs: Long = SIX_HOURS_MS,
+            intervalMs: Long = DAY_MS,
             offlineRetryMs: Long = OFFLINE_RETRY_MS,
         ): Boolean {
             if (last == null) return true
