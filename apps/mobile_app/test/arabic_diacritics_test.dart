@@ -41,6 +41,29 @@ String _printed() {
 }
 
 /// The string literals inside every `expect(` of one Dart source.
+/// The helpers that take an Arabic string as data rather than as something the
+/// interface must print: a plural checker is handed the wrong form on purpose,
+/// a spacing checker is handed a line with a doubled space, and a normaliser is
+/// handed a marked word to prove it strips the marks. A literal passed to one of
+/// these is not an interface string, and demanding the interface print it would
+/// be asking the app to print the misspelling the helper exists to reject.
+const Set<String> _dataHelpers = {'wrongPlural', 'doubleSpace', 'normalize'};
+
+/// True when the literal starting at [quote] is an argument to one of
+/// [_dataHelpers], found by walking back from the quote to the nearest call.
+bool _isHelperArgument(String source, int quote) {
+  var i = quote - 1;
+  while (i >= 0 && (source[i] == ' ' || source[i] == '(')) {
+    i--;
+  }
+  for (final h in _dataHelpers) {
+    if (i + 1 >= h.length && source.substring(i + 1 - h.length, i + 1) == h) {
+      return true;
+    }
+  }
+  return false;
+}
+
 Iterable<String> _expectedLiterals(String source) sync* {
   const word = 'expect(';
   for (var i = 0; i < source.length; i++) {
@@ -51,6 +74,16 @@ Iterable<String> _expectedLiterals(String source) sync* {
       final c = source[j];
       if (c == "'" || c == '"') {
         final start = j + 1;
+        if (_isHelperArgument(source, j)) {
+          // skip this literal: it is data for a harakat helper, not a string
+          var k2 = start;
+          while (k2 < source.length && source[k2] != c && source[k2] != '\n') {
+            if (source[k2] == r'\') k2++;
+            k2++;
+          }
+          j = k2;
+          continue;
+        }
         var k = start;
         while (k < source.length && source[k] != c && source[k] != '\n') {
           if (source[k] == r'\') k++;
