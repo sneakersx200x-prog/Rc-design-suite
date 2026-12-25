@@ -223,7 +223,7 @@ class _ClimateScreenState extends State<ClimateScreen> {
           _Chips<WindSite>(
             label: tr('Pick the printed site the site is nearest to'),
             options: WindSite.values,
-            labelOf: (v) => v.label,
+            labelOf: (v) => v.labelIn(isArabic),
             selected: _windSite,
             onPick: (v) => _set(() => _windSite = v),
           ),
@@ -231,7 +231,7 @@ class _ClimateScreenState extends State<ClimateScreen> {
           _Chips<WindSite>(
             label: trf('Which site in {0}', [g.label(isArabic)]),
             options: g.windSites,
-            labelOf: (v) => v.label,
+            labelOf: (v) => v.labelIn(isArabic),
             selected: _windSite,
             onPick: (v) => _set(() => _windSite = v),
           ),
@@ -893,7 +893,7 @@ class _GovernorateSheetState extends State<_GovernorateSheet> {
                     subtitle: Text(
                       [
                         if (g.windSites.isNotEmpty)
-                          '${tr('wind')} ${g.windSites.map((s) => s.speedMps.toStringAsFixed(0)).toSet().join(' / ')} m/s',
+                          '${tr('wind')} ${g.windSites.map((s) => s.speedMps.toStringAsFixed(0)).toSet().join(' / ')} m/s · ${g.windSites.map((s) => s.labelIn(isArabic)).join(' / ')}',
                         if (zones.isNotEmpty) '${tr('zone')} $zones',
                         if (g.windSites.isEmpty) tr('no row in table (7-1)'),
                       ].join(' · '),

@@ -17,6 +17,7 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (ب), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  'table (7-1) p.7-86 prints no row for {0}, so the app has no speed for it: set the speed yourself by picking the printed site it is nearest to (clause 7-4-2), and the row will say it was your reading': 'جدول (7-1) ص.7-86 مافيهوش سطر لـ{0}، فالتطبيق ماعندوش سرعة ليها: حدد السرعة بنفسك باختيار الموقع المطبوع اللي المكان أقرب له (بند 7-4-2)، والسطر هيقول إنها قراءتك',
   'The design temperature range, concrete': 'مدى حرارة التصميم للخرسانة',
   'A range you enter instead': 'مدى تكتبه بدله',
   'The page prints one range for the whole country and carries no map and no governorate, so this number is the same in every place: the governorate does not move it. Steel and composite structures take ±{0} K on the same item, and a concrete column ±{1} K between opposite faces.': 'الصفحة بتطبع مدى واحد للبلد كله ومفيهاش خريطة ولا محافظة، فالرقم ده واحد في كل مكان: المحافظة مابتحركهوش. المنشآت المعدنية والمركبة بتاخد ±{0} K في نفس البند، والعمود الخرساني ±{1} K بين الوشين المتقابلين.',

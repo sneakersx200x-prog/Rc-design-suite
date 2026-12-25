@@ -28,6 +28,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/app_state.dart';
+import 'package:astruct/climate_project.dart';
 import 'package:astruct/climate_screen.dart';
 import 'package:astruct/project_store.dart';
 
@@ -130,5 +131,33 @@ void main() {
     expect(find.textContaining('0.150'), findsWidgets);
 
     await _shot(tester, 'climate-cairo-reopened');
+  });
+
+  testWidgets('the place page: a governorate table (7-1) prints no row for', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 3000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final project = Project(name: 'render');
+    project.modules['app'] = {'language': 'ar', 'theme': 'dark'};
+    project.modules['climate'] = {
+      kClimateInputKey: encodeClimateInput(
+        const ClimateInput(governorate: 'المنوفية'),
+      ),
+    };
+    AppState.instance.project = project;
+
+    await tester.pumpWidget(_page());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    // The named gap, not an empty field: the table is named, the clause that
+    // covers the gap is named, and the printed rows are offered as the choice.
+    expect(find.textContaining('مفيش سطر'), findsWidgets);
+    expect(find.textContaining('7-4-2'), findsWidgets);
+
+    await _shot(tester, 'climate-no-row');
   });
 }

@@ -56,7 +56,12 @@ void main() {
       }
     }
 
-    expect(WindSite.values.length, 22, reason: 'the page prints 22 places');
+    expect(
+      WindSite.values.length,
+      22,
+      reason: 'the printed table changed; re-read page 86 before updating this '
+          'test - it prints five speeds and twenty-two places',
+    );
     for (final site in WindSite.values) {
       expect(
         counted.containsKey(site),
@@ -108,7 +113,8 @@ void main() {
         expect(
           g.windSites,
           isNotEmpty,
-          reason: '${g.arabic} holds no row and is not on the absent list',
+          reason: '${g.arabic} holds no row and is not on the absent list - the '
+              'printed table changed; re-read page 86 before updating this test',
         );
       }
     }

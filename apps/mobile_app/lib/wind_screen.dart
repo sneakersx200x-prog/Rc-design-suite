@@ -42,6 +42,11 @@ class _WindScreenState extends State<WindScreen> {
   // The ordinary building. Every one of these starts null.
   WindRoute? _route;
   WindSite? _site;
+
+  /// The governorate the place page stored, when table (7-1) prints no row in
+  /// it. Kept so the wind page can say that in words: an empty site field reads
+  /// like a bug, and a named gap reads like a table that was read.
+  String? _governorateWithNoRow;
   WindTerrain? _terrain;
   WindExposure? _exposure;
   WindDirection? _direction;
@@ -111,7 +116,10 @@ class _WindScreenState extends State<WindScreen> {
             as String?,
       );
       final g = governorateOf(climate?.governorate);
-      if (g != null) _site = soleWindSite(g);
+      if (g != null) {
+        _site = soleWindSite(g);
+        if (g.windSites.isEmpty) _governorateWithNoRow = g.arabic;
+      }
       return;
     }
     final i = page.inputs;
@@ -378,10 +386,19 @@ class _WindScreenState extends State<WindScreen> {
           selected: _route,
           onPick: (v) => _set(() => _route = v),
         ),
+        if (_governorateWithNoRow != null) ...[
+          NoticeStrip(
+            text: trf(
+              'table (7-1) p.7-86 prints no row for {0}, so the app has no speed for it: set the speed yourself by picking the printed site it is nearest to (clause 7-4-2), and the row will say it was your reading',
+              [_governorateWithNoRow!],
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
         _TablePick<WindSite>(
           label: 'Site, for the basic wind speed',
           rows: WindSite.values,
-          labelOf: (v) => v.label,
+          labelOf: (v) => v.labelIn(isArabic),
           valueOf: (v) => '${v.speedMps.toStringAsFixed(0)} m/s',
           selected: _site,
           onPick: (v) => _set(() => _site = v),
