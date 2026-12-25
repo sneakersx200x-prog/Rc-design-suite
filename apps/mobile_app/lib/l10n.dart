@@ -2496,6 +2496,15 @@ const Map<String, String> _ar = {
   'Column stirrup spacing': 'تباعد كانات العمود',
   'not asked': 'مش متسأل',
   'not computed': 'مش محسوب',
+  "not designed: the project has set no cap, so no quantity is priced for one. A cap from the engine's sample would be another building's concrete under this bill": 'مش مصمَّم: المشروع مش كاتب كاب خوازيق، فمفيش كمية متسعّرة له. كاب من عيّنة المحرّك يبقى خرسانة مبنى تاني تحت فاتورة المشروع ده',
+  'not designed: the project has set no combined footing, so no quantity is priced for one':
+      'مش مصمَّمة: المشروع مش كاتب قاعدة مشتركة، فمفيش كمية متسعّرة لها',
+  'not designed: no cap, so no steel is priced for one':
+      'مش مصمَّم: مفيش كاب خوازيق، فمفيش حديد متسعّر له',
+  'not designed: no cap, so no formwork is priced for one':
+      'مش مصمَّم: مفيش كاب خوازيق، فمفيش شدة خشبية متسعّرة له',
+  'the lines above, added; a line marked — is a member this project has not designed and adds nothing': 'السطور اللي فوق مجموعها؛ والسطر المعلَّم بـ — عضو المشروع ما صمَّمهوش، وبيضيف صفر',
+  'the lines above, added; laps and beam stirrups are in no page of this set, and a line marked — adds nothing': 'السطور اللي فوق مجموعها؛ الوصلات وكانات الكمرات مش في أي صفحة من المجموعة، والسطر المعلَّم بـ — بيضيف صفر',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

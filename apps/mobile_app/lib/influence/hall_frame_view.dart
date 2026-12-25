@@ -64,9 +64,14 @@ class _HallFrameViewState extends State<HallFrameView> {
     // تشتغل على الزوج ده — لكن بتقول على وشها إنه افتراضي للعرض، لأن رقم
     // التفصيلة ده بيقراه اللي بيفتح اللوحة قبل ما يدخل مشروع.
     final materials = materialsFromAppState();
-    final fcuMpa = materials.fcu ?? 30;
-    final fyMpa = materials.fy ?? 400;
-    final gradesAssumed = materials.fcu == null || materials.fy == null;
+    final fcuMpa = materials.fcu;
+    final fyMpa = materials.fy;
+    // The project's grades or nothing. A detail drawn on 30 and 400 is a detail
+    // for another building, and a number printed beside it would be read as
+    // this building's: the board says what it is missing instead.
+    if (fcuMpa == null || fyMpa == null) {
+      return _MissingGrades(palette: p);
+    }
     // المونوليث يفرض قاعدة مثبتة: النوع المعروض والمحسوب واحد.
     final typeUsed = _monolithic ? HallFrameType.fixed : _type;
     final g = HallFrameGeometry(
@@ -154,11 +159,7 @@ class _HallFrameViewState extends State<HallFrameView> {
     final aStProvidedMm2 = branches * math.pi * tieDiaMm * tieDiaMm / 4;
     final aStShort = aStProvidedMm2 < aSt.requiredMm2;
     final aStProposal = stirrupProposal(requiredMm2: aSt.requiredMm2);
-    final hook = hookDevelopmentLength(
-      fyMPa: fyMpa,
-      fcuMPa: fcuMpa,
-      phiMm: 16,
-    );
+    final hook = hookDevelopmentLength(fyMPa: fyMpa, fcuMPa: fcuMpa, phiMm: 16);
     // A_s عند وش العمود من محرك الكمرة نفسه (designBeam): العزم السالب عند
     // الوش بيدي حديد علوي، والعزم الموجب بيدي سفلي — والأكبر هو اللي بيدخل
     // في Q_ujh. مفيش رقم مخترع: المصدر مكتوب على اللوحة.
@@ -207,11 +208,7 @@ class _HallFrameViewState extends State<HallFrameView> {
         (qujh.qUjhKN != null && check != null && check.capacityKN > 0)
         ? qujh.qUjhKN! / check.capacityKN
         : null;
-    final ld = developmentLengthMm(
-      fcuMPa: fcuMpa,
-      fyMPa: fyMpa,
-      barDiaMm: 16,
-    );
+    final ld = developmentLengthMm(fcuMPa: fcuMpa, fyMPa: fyMpa, barDiaMm: 16);
     final continuity = ld.ldMm == null
         ? null
         : continuityCheck(ldMm: ld.ldMm!, columnDepthMm: colMm);
@@ -1118,16 +1115,14 @@ class _HallFrameViewState extends State<HallFrameView> {
               (v) => setState(() => _qucolKN = v),
             ),
             const SizedBox(height: 4),
-            // رقم التفصيلة اللي تحت: درجات المشروع لو موجودة، والزوج الافتراضي
-            // معلن على وش اللوحة لو مش موجودة.
+            // The project's own grades: the board refuses before this point
+            // when the project has not entered them, so this line can only
+            // print grades the project actually holds.
             Text(
-              gradesAssumed
-                  ? 'التفصيلة على fcu ٣٠ و fy ٤٠٠ — افتراضية للعرض: المشروع مش '
-                        'حامل درجاته، فمفيش درجة تتكتب على إنها بتاعته'
-                  : 'التفصيلة على درجات المشروع: fcu ${fcuMpa.toStringAsFixed(0)} '
-                        'و fy ${fyMpa.toStringAsFixed(0)}',
+              'التفصيلة على درجات المشروع: fcu ${fcuMpa.toStringAsFixed(0)} '
+              'و fy ${fyMpa.toStringAsFixed(0)}',
               style: TextStyle(
-                color: gradesAssumed ? p.warning : p.textSecondary,
+                color: p.textSecondary,
                 fontSize: 10.5,
                 height: 1.45,
               ),
@@ -1359,4 +1354,33 @@ class _HallFrameViewState extends State<HallFrameView> {
       children: children,
     ),
   );
+}
+
+/// What the board shows when the project has not entered its grades: the
+/// sentence, and no numbers. The detail is drawn from the project's own fcu and
+/// fy, and a board that filled them in would print another building's section.
+class _MissingGrades extends StatelessWidget {
+  const _MissingGrades({required this.palette});
+
+  final Palette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Text(
+          'التفصيلة محتاجة fcu و fy من المشروع',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 13,
+            height: 1.5,
+            color: palette.textSecondary,
+          ),
+        ),
+      ),
+    );
+  }
 }
