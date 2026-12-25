@@ -662,12 +662,18 @@ class BeamLineScreen extends StatelessWidget {
                     'requested fraction was reduced to what it permits',
               ),
           ],
+          // The moment this steel was sized for, and the one it was sized for
+          // before the redistribution, on the same rule as the two support
+          // rows above: a row that says "the elastic span moment" while
+          // carrying the redistributed one is checked against the wrong number
+          // by everyone who reads it.
           _line(
             context.palette,
             'Steel, sagging',
             '${d.asPosMm2.toStringAsFixed(0)} mm2 for M+ '
-                '${d.saggingKNm.toStringAsFixed(1)} kN.m, the elastic span moment, at d '
-                '${d.dBottomMm.toStringAsFixed(0)} mm',
+                '${d.saggingKNm.toStringAsFixed(1)} kN.m'
+                '${lineDesign.redistributionApplied ? ', against ${lineDesign.elasticSaggingKNm.toStringAsFixed(1)} kN.m before it' : ', the elastic span moment'}'
+                ', at d ${d.dBottomMm.toStringAsFixed(0)} mm',
           ),
           _line(
             context.palette,

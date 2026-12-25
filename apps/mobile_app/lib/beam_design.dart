@@ -44,6 +44,7 @@ class BeamDesignInputs {
     this.shearOverrideKN,
     this.momentOverrideKNm,
     this.hoggingOverrideKNm,
+    this.saggingOverrideKNm,
     this.torsionKNm = 0,
     this.torsionType,
     this.torsionWallMm = 0,
@@ -135,6 +136,18 @@ class BeamDesignInputs {
   /// The hogging the top steel is sized for, from the same envelope. Null means
   /// take it from [result]; the value itself is negative, as hogging is.
   final double? hoggingOverrideKNm;
+
+  /// The sagging the bottom steel is sized for, from the same envelope. Null
+  /// means take it from [result].
+  ///
+  /// This one was missing while the other three existed, and it is the half of
+  /// the design that had never seen the envelope at all: the bottom steel was
+  /// sized on the all-spans-loaded solve (79.14 on X1) while the envelope's own
+  /// worst span case, the outer spans loaded and the middle one light, is 81.97
+  /// - the alternate loading that governs the span in a continuous beam. The
+  /// redistribution raises it again, to 86.58. A moment that is understated by
+  /// the load case is an under-design in the one direction that matters.
+  final double? saggingOverrideKNm;
 
   /// The torsion this beam carries, kN.m, and which kind it is. The section is
   /// chosen with it, not designed first and checked after: a section that cannot
@@ -304,6 +317,9 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   final q =
       inp.shearOverrideKN ?? result.designShearAtFace(inp.columnWidthM);
   final asNeg = inp.hoggingOverrideKNm?.abs() ?? result.maxHogging.abs();
+  // The span moment the bottom steel is sized for: the envelope's, when the
+  // caller has one, and the plain solve's when it does not.
+  final sagging = inp.saggingOverrideKNm ?? result.maxSagging;
   // The top steel is sized for the hogging the card prints, which occurs at
   // the interior supports. The first and last entries of supportMoments are
   // the end supports, and those are pinned, so they carry no hogging at all:
@@ -441,7 +457,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
           // detailed with. Before this, the depth used the input bar (8) while
           // the design detailed a 10, and the sheet printed both.
           stirrup: bar,
-          muPos: result.maxSagging,
+          muPos: sagging,
           muNegLeft: asNegLeft.abs(),
           muNegRight: asNegRight.abs(),
           qSupport: q,
@@ -566,7 +582,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
         stirrup: inp.stirrupMm,
         seismicBeam: inp.seismicBeam,
         ductility: inp.ductility,
-        muPos: result.maxSagging,
+        muPos: sagging,
         muNegLeft: asNegLeft.abs(),
         muNegRight: asNegRight.abs(),
         qSupport: q,
@@ -638,7 +654,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       stirrupLegs: 0,
       stirrupBarMm: 0,
       headroomM: 0,
-      saggingKNm: result.maxSagging,
+      saggingKNm: sagging,
       hoggingKNm: asNeg,
       columnWidthM: inp.columnWidthM,
       shearKN: q,
@@ -722,7 +738,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     stirrupLegs: bestLegs,
     stirrupBarMm: bestBar,
     headroomM: headroom,
-    saggingKNm: result.maxSagging,
+    saggingKNm: sagging,
     hoggingKNm: asNeg,
     columnWidthM: inp.columnWidthM,
     shearKN: q,

@@ -93,6 +93,8 @@ class BeamLineDesign {
     required this.redistributedMomentKNm,
     required this.redistributedHoggingKNm,
     required this.elasticHoggingKNm,
+    required this.elasticSaggingKNm,
+    required this.redistributedSaggingKNm,
     this.redistributionNote,
     this.redistributionFraction = 0,
     this.redistributionCappedBySection = false,
@@ -108,6 +110,11 @@ class BeamLineDesign {
   /// The hogging pair, on the same rule.
   final double redistributedHoggingKNm;
   final double elasticHoggingKNm;
+
+  /// The span pair, on the same rule. The bottom steel is sized on the
+  /// redistributed value, and the elastic one is printed beside it.
+  final double elasticSaggingKNm;
+  final double redistributedSaggingKNm;
 
   /// What was applied, or null when there was nothing to redistribute.
   final String? redistributionNote;
@@ -346,6 +353,7 @@ BeamLineDesign? designBeamLineWithLoads(
       // elastic value kept on the envelope for the card to print beside it.
       momentOverrideKNm: envelope.designAbsMomentKNm,
       hoggingOverrideKNm: envelope.designHoggingKNm,
+      saggingOverrideKNm: envelope.designSaggingKNm,
     );
     d = designBeamLine(r, usedInputs);
     if (d.depthMm <= 0) break;
@@ -364,6 +372,8 @@ BeamLineDesign? designBeamLineWithLoads(
     redistributedMomentKNm: envelope.designAbsMomentKNm,
     elasticHoggingKNm: envelope.maxHoggingKNm,
     redistributedHoggingKNm: envelope.designHoggingKNm,
+    elasticSaggingKNm: envelope.maxSaggingKNm,
+    redistributedSaggingKNm: envelope.designSaggingKNm,
     redistributionNote: envelope.redistributionNote,
     redistributionFraction: envelope.redistributionFraction,
     redistributionCappedBySection: envelope.redistributionCappedBySection,

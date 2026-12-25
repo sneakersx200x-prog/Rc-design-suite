@@ -180,6 +180,8 @@ void main() {
         redistributedMomentKNm: design.muKNm,
         elasticHoggingKNm: -design.hoggingKNm,
         redistributedHoggingKNm: -design.hoggingKNm,
+        elasticSaggingKNm: design.saggingKNm,
+        redistributedSaggingKNm: design.saggingKNm,
       ),
       nominalMaxAggMm: 20,
     ).first;
@@ -279,6 +281,8 @@ void main() {
         redistributedMomentKNm: design.muKNm,
         elasticHoggingKNm: -design.hoggingKNm,
         redistributedHoggingKNm: -design.hoggingKNm,
+        elasticSaggingKNm: design.saggingKNm,
+        redistributedSaggingKNm: design.saggingKNm,
       ),
       nominalMaxAggMm: 20,
     ).first.rows.firstWhere((r) => r.mark.endsWith('-S1'));
