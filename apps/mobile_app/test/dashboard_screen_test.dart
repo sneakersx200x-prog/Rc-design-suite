@@ -51,6 +51,8 @@ void main() {
             floors: 5,
             widthM: 5,
             depthM: 6,
+            steelByElement: const {'Footing': 1875.7},
+            concreteByElement: const {'Footing': 41.3},
           ),
         ),
       ),

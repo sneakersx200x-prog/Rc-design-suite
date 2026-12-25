@@ -59,6 +59,8 @@ class DashboardScreen extends StatefulWidget {
     required this.floors,
     required this.widthM,
     required this.depthM,
+    required this.steelByElement,
+    required this.concreteByElement,
   });
 
   final double concreteM3;
@@ -76,6 +78,11 @@ class DashboardScreen extends StatefulWidget {
   final int floors;
   final double widthM;
   final double depthM;
+
+  /// Quantities per element, in each material's own unit. Empty when nothing
+  /// has been scheduled yet: the donut then says so instead of drawing a ring.
+  final Map<String, double> steelByElement;
+  final Map<String, double> concreteByElement;
 
   /// The dashboard is the app's home screen. The flag stays as an escape
   /// hatch to the old module grid - `--dart-define=DASHBOARD_ONLY=false` - and
@@ -128,6 +135,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final floors = widget.floors;
     final widthM = widget.widthM;
     final depthM = widget.depthM;
+    final steelByElement = widget.steelByElement;
+    final concreteByElement = widget.concreteByElement;
     final note = '$footings footings, from the engine';
     final cards = <Widget>[
       MaterialCard(
@@ -319,6 +328,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       _CardGrid(cards: cards),
                       const SizedBox(height: 12),
                       _LivePlanPanel(plan: plan),
+                      const SizedBox(height: 12),
+                      _QuantitiesCard(
+                        steel: steelByElement,
+                        concrete: concreteByElement,
+                      ),
                       const SizedBox(height: 12),
                       _ChecksPanel(rows: sorted),
                     ],
@@ -873,4 +887,268 @@ class _CheckCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The quantities card: two tabs, one material each, and a ring split by the
+/// element the quantity came from.
+///
+/// Steel and concrete are never in the same ring: kilograms and cubic metres do
+/// not add up, and a ring that mixed them would be a picture of nothing. Each
+/// ring is one material, one unit, and the elements that carry it.
+class _QuantitiesCard extends StatefulWidget {
+  const _QuantitiesCard({required this.steel, required this.concrete});
+
+  final Map<String, double> steel;
+  final Map<String, double> concrete;
+
+  @override
+  State<_QuantitiesCard> createState() => _QuantitiesCardState();
+}
+
+class _QuantitiesCardState extends State<_QuantitiesCard> {
+  late bool _steel = widget.steel.isNotEmpty || widget.concrete.isEmpty;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final parts = _steel ? widget.steel : widget.concrete;
+    final unit = _steel ? 'kg' : 'm³';
+    final colour = _steel ? MaterialTokens.steel : MaterialTokens.concrete;
+    final total = parts.values.fold<double>(0, (a, b) => a + b);
+    final rows = parts.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        color: p.card,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: p.hairline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                'QUANTITIES',
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 9,
+                  letterSpacing: 1.4,
+                  fontWeight: FontWeight.w700,
+                  color: p.muted,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                'by element',
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 9,
+                  color: p.mutedDeep,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Container(
+            height: 30,
+            decoration: BoxDecoration(
+              color: p.ground,
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(color: p.hairline),
+            ),
+            child: Row(
+              children: [
+                for (final isSteel in const [true, false])
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => setState(() => _steel = isSteel),
+                      child: Container(
+                        margin: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          color: _steel == isSteel ? p.card : null,
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          isSteel ? 'Steel' : 'Concrete',
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: _steel == isSteel ? p.ink : p.muted,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (total <= 0)
+            Text(
+              'nothing scheduled yet',
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontSize: 11,
+                color: p.mutedDeep,
+              ),
+            )
+          else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                SizedBox(
+                  width: 104,
+                  height: 104,
+                  child: CustomPaint(
+                    painter: _DonutPainter(
+                      values: [for (final r in rows) r.value],
+                      colour: colour,
+                      track: p.hairline,
+                    ),
+                    child: Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            total >= 100
+                                ? total.toStringAsFixed(0)
+                                : total.toStringAsFixed(1),
+                            style: TextStyle(
+                              fontFamily: 'Manrope',
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              height: 1,
+                              color: p.ink,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                          Text(
+                            unit,
+                            style: TextStyle(
+                              fontFamily: 'Manrope',
+                              fontSize: 9,
+                              color: p.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (var i = 0; i < rows.length; i++) ...[
+                        Row(
+                          children: [
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: colour.withValues(
+                                  alpha: 1.0 - (i / (rows.length * 1.8)),
+                                ),
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                rows[i].key,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontFamily: 'Manrope',
+                                  fontSize: 10.5,
+                                  color: p.muted,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              '${rows[i].value.toStringAsFixed(0)} '
+                              '${(rows[i].value / total * 100).toStringAsFixed(0)}%',
+                              style: TextStyle(
+                                fontFamily: 'Manrope',
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                                color: p.ink,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 5),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The ring: one arc per element, in the material's colour, on the hairline
+/// track. Nothing is drawn for a quantity of zero.
+class _DonutPainter extends CustomPainter {
+  _DonutPainter({
+    required this.values,
+    required this.colour,
+    required this.track,
+  });
+
+  final List<double> values;
+  final Color colour;
+  final Color track;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final centre = Offset(size.width / 2, size.height / 2);
+    final radius = size.shortestSide / 2 - 5;
+    final rect = Rect.fromCircle(center: centre, radius: radius);
+    final stroke = 12.0;
+    canvas.drawCircle(
+      centre,
+      radius,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..color = track,
+    );
+    final total = values.fold<double>(0, (a, b) => a + b);
+    if (total <= 0) return;
+    var start = -1.5707963267948966;
+    for (var i = 0; i < values.length; i++) {
+      final sweep = values[i] / total * 6.283185307179586;
+      if (sweep <= 0) continue;
+      canvas.drawArc(
+        rect,
+        start,
+        sweep - 0.02,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = stroke
+          ..strokeCap = StrokeCap.butt
+          ..color = colour.withValues(alpha: 1.0 - (i / (values.length * 1.8))),
+      );
+      start += sweep;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DonutPainter old) =>
+      old.values != values || old.colour != colour || old.track != track;
 }
