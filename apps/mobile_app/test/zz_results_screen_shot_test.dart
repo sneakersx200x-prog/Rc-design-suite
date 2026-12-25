@@ -88,7 +88,7 @@ void main() {
     );
     await t.pumpAndSettle();
     if (tab != null) {
-      await t.tap(find.text(tab).last);
+      await t.tap(find.byKey(ValueKey('qtab-$tab')));
       await t.pumpAndSettle();
     }
     await expectLater(

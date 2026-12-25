@@ -13,7 +13,11 @@ import '../building_model.dart';
 import '../family_verdict.dart';
 import '../footing_engine.dart';
 import '../l10n.dart';
+import '../materials/cost_card.dart';
+import '../bar_schedule.dart' show ElementSchedule;
 import '../materials/steel_schedule.dart';
+import '../report/export_button.dart';
+import '../report/project_report_button.dart' show buildProjectReport;
 import '../materials/building_concrete.dart';
 import '../materials/project_materials.dart';
 import '../materials/quantity_board.dart';
@@ -61,7 +65,7 @@ class ResultsData {
     required this.rings,
     this.padWidthM,
     this.padThicknessM,
-    this.costLines = const [],
+    this.steelByElement = const [],
     this.factsConcreteRate,
     this.factsSteelRate,
   });
@@ -76,9 +80,10 @@ class ResultsData {
   /// because the section shows one footing under one column.
   final double? padWidthM, padThicknessM;
 
-  /// One line per material, for the cost row: what it is and how much of it
-  /// there is. The price is not here, because the app has no price source yet.
-  final List<CostLine> costLines;
+
+  /// The steel per element kind, kg: the schedule's own families, so the chart
+  /// and the table beside it are the same numbers read two ways.
+  final List<SteelKind> steelByElement;
 
   /// The two ratios the range panel draws: concrete per square metre built and
   /// steel per cubic metre of concrete. Null when the engine cannot make them.
@@ -283,15 +288,19 @@ class ResultsData {
       padThicknessM: design.isEmpty
           ? null
           : design.map((r) => r.thicknessMm / 1000).reduce((a, b) => a > b ? a : b),
-      costLines: [
-        for (final t in board.tiles)
-          if (look[t.key] != null)
-            CostLine(
-              labelEn: look[t.key]!.$3,
-              labelAr: look[t.key]!.$4,
-              quantity: t.value == null
-                  ? null
-                  : '${_grouped(t.value!, t.key)} ${_unitEn(t.unit)}',
+      steelByElement: [
+        for (final e in <(String, String, List<ElementSchedule>)>[
+          ('Slabs', 'بلاطات', scheduleSet?.slabs ?? const <ElementSchedule>[]),
+          ('Beams', 'كمرات', scheduleSet?.beams ?? const <ElementSchedule>[]),
+          ('Columns', 'أعمدة', scheduleSet?.columns ?? const <ElementSchedule>[]),
+          ('Footings', 'قواعد', scheduleSet?.footings ?? const <ElementSchedule>[]),
+          ('Tie beams', 'شدادات', scheduleSet?.caps ?? const <ElementSchedule>[]),
+        ])
+          if (e.$3.any((x) => x.totalKg > 0))
+            SteelKind(
+              labelEn: e.$1,
+              labelAr: e.$2,
+              kg: e.$3.fold<double>(0, (a, x) => a + x.totalKg),
             ),
       ],
       factsConcreteRate:
@@ -387,19 +396,33 @@ class _ResultsScreenState extends State<ResultsScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(14, 8, 14, 22),
             children: [
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: SheetBarActions(
-                  screenTitle: (isArabic ? 'النتائج' : 'Results'),
-                  // The menu opens the module grid, which is the page that lists
-                  // every door in the app. It lost its bar slot to this page, so
-                  // it keeps a door here rather than none.
-                  onMenu: () => Navigator.of(context).push(
-                    appRoute<void>(
-                      (_) => const HomeDeck(barCurrent: 'modules'),
+              Row(
+                children: [
+                  // The report, at the far end of the header: the deck's page 4
+                  // carries it beside the language and theme controls, and the
+                  // button is the app's own, not a second one built here.
+                  SizedBox(
+                    width: 34,
+                    height: 34,
+                    child: ExportPdfButton(
+                      member: 'Results',
+                      project: AppState.instance.projectName,
+                      build: (name, isDemo) => buildProjectReport(),
                     ),
                   ),
-                ),
+                  const Spacer(),
+                  SheetBarActions(
+                    screenTitle: (isArabic ? 'النتائج' : 'Results'),
+                    // The menu opens the module grid, which is the page that
+                    // lists every door in the app. It lost its bar slot to this
+                    // page, so it keeps a door here rather than none.
+                    onMenu: () => Navigator.of(context).push(
+                      appRoute<void>(
+                        (_) => const HomeDeck(barCurrent: 'modules'),
+                      ),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 6),
               Text(
@@ -569,6 +592,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
               const SizedBox(height: 16),
               _RingPanel(
                 rings: data.rings,
+                steelByElement: data.steelByElement,
                 index: _ring,
                 bars: _bars,
                 onView: (b) => setState(() => _bars = b),
@@ -593,10 +617,13 @@ class _ResultsScreenState extends State<ResultsScreen> {
                 faint: faint,
               ),
               const SizedBox(height: 16),
+              // The cost, from the card the app already has: it reads the
+              // project's prices and says which lines have none.
+              const MaterialCostCard(),
+              const SizedBox(height: 16),
               _RangesPanel(
                 concreteRate: data.factsConcreteRate,
                 steelRate: data.factsSteelRate,
-                costLines: data.costLines,
                 surface: surface,
                 border: border,
                 ink: ink,
@@ -1229,7 +1256,6 @@ class _RangesPanel extends StatelessWidget {
   const _RangesPanel({
     required this.concreteRate,
     required this.steelRate,
-    required this.costLines,
     required this.surface,
     required this.border,
     required this.ink,
@@ -1239,7 +1265,6 @@ class _RangesPanel extends StatelessWidget {
   });
 
   final double? concreteRate, steelRate;
-  final List<CostLine> costLines;
   final Color surface, border, ink, muted, faint;
   final bool dark;
 
@@ -1283,124 +1308,12 @@ class _RangesPanel extends StatelessWidget {
             muted: muted,
             faint: faint,
           ),
-          if (costLines.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Container(height: 1, color: border),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    isArabic ? 'تكلفة المواد' : 'Material cost',
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      color: ink,
-                    ),
-                  ),
-                ),
-                // The action the deck puts on this row. There is no cost screen
-                // in this build yet, so it is drawn and not wired: a button that
-                // opens nothing is better than a button that opens a blank page,
-                // and the row's own words say where the price comes from.
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: faint.withValues(alpha: 0.5)),
-                  ),
-                  child: Text(
-                    isArabic ? 'أدخل أسعار الوحدة' : 'Enter unit prices',
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
-                      fontSize: 8.5,
-                      color: faint,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            for (final line in costLines)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        isArabic ? line.labelAr : line.labelEn,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['NotoSansArabic'],
-                          fontSize: 9,
-                          color: muted,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      line.quantity ?? '—',
-                      textDirection: TextDirection.ltr,
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontSize: 9,
-                        color: ink,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    SizedBox(
-                      width: 56,
-                      child: Text(
-                        isArabic ? 'مفيش سعر' : 'no price',
-                        textAlign: TextAlign.end,
-                        style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['NotoSansArabic'],
-                          fontSize: 8.5,
-                          color: faint,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            const SizedBox(height: 2),
-            Text(
-              isArabic
-                  ? 'مفيش سعر وحدة في المشروع، فالصف بيفضل فاضي بدل ما يحسب صفر'
-                  : 'The project has no unit price, so the row stays blank instead of counting zero',
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 8,
-                height: 1.35,
-                color: faint,
-              ),
-            ),
-          ],
         ],
       ),
     );
   }
 }
 
-/// One material in the cost row: its name and its quantity, with no price.
-class CostLine {
-  const CostLine({
-    required this.labelEn,
-    required this.labelAr,
-    required this.quantity,
-  });
-
-  final String labelEn, labelAr;
-
-  /// The quantity with its unit, or null when the board has no figure.
-  final String? quantity;
-}
 
 class _RangeRow extends StatelessWidget {
   const _RangeRow({
@@ -1679,6 +1592,7 @@ class _Layer extends StatelessWidget {
 class _RingPanel extends StatelessWidget {
   const _RingPanel({
     required this.rings,
+    required this.steelByElement,
     required this.index,
     required this.bars,
     required this.onView,
@@ -1691,6 +1605,7 @@ class _RingPanel extends StatelessWidget {
   });
 
   final List<RingData> rings;
+  final List<SteelKind> steelByElement;
   final int index;
   final bool bars;
   final ValueChanged<bool> onView;
@@ -1741,6 +1656,7 @@ class _RingPanel extends StatelessWidget {
                         ),
                         child: Text(
                           rings[i].title,
+                          key: ValueKey('qtab-${rings[i].titleEn}'),
                           style: TextStyle(
                             fontFamily: 'Manrope',
                             fontFamilyFallback: const ['NotoSansArabic'],
@@ -1957,6 +1873,15 @@ class _RingPanel extends StatelessWidget {
               ),
             ],
           ),
+          if (ring.slices.any((s) => s.value > 0) && steelByElement.isNotEmpty)
+            _SteelByElement(
+              rows: steelByElement,
+              total: steelByElement.fold<double>(0, (a, r) => a + r.kg),
+              ink: ink,
+              muted: muted,
+              faint: faint,
+              border: border,
+            ),
         ],
       ),
     );
@@ -2003,6 +1928,104 @@ class _ViewChip extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The steel per element kind, as a readout beside the chart: the element, how
+/// much of the steel it takes and its share of the building.
+class _SteelByElement extends StatelessWidget {
+  const _SteelByElement({
+    required this.rows,
+    required this.total,
+    required this.ink,
+    required this.muted,
+    required this.faint,
+    required this.border,
+  });
+
+  final List<SteelKind> rows;
+  final double total;
+  final Color ink, muted, faint, border;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 10),
+        Container(height: 1, color: border),
+        const SizedBox(height: 6),
+        Text(
+          isArabic ? 'الحديد حسب العنصر' : 'Steel by element',
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 8,
+            letterSpacing: 0.5,
+            fontWeight: FontWeight.w700,
+            color: faint,
+          ),
+        ),
+        const SizedBox(height: 4),
+        for (final r in rows)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 3),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    isArabic ? r.labelAr : r.labelEn,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 9,
+                      color: muted,
+                    ),
+                  ),
+                ),
+                Text(
+                  '${_grouped(r.kg, 'steel')} kg',
+                  textDirection: TextDirection.ltr,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontSize: 9,
+                    color: ink,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                SizedBox(
+                  width: 34,
+                  child: Text(
+                    total > 0 ? '${(r.kg / total * 100).round()}%' : '—',
+                    textAlign: TextAlign.end,
+                    textDirection: TextDirection.ltr,
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: 9,
+                      fontWeight: FontWeight.w700,
+                      color: ink,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// One element kind's steel, kg.
+class SteelKind {
+  const SteelKind({
+    required this.labelEn,
+    required this.labelAr,
+    required this.kg,
+  });
+
+  final String labelEn, labelAr;
+  final double kg;
 }
 
 /// One row of the key: the colour a bar carries, what it is, its figure and

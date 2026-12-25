@@ -244,10 +244,18 @@ class _CostLineTile extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                Text(
-                  costNumber(line.quantity, places: 2),
-                  maxLines: 1,
-                  style: _cell(p),
+                // The quantity and its unit share one column: at the phone's
+                // width a long figure with a long unit overflows it, so the
+                // figure takes what it needs and the unit gives way.
+                Flexible(
+                  child: Text(
+                    costNumber(line.quantity, places: 2),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
+                    style: _cell(p),
+                  ),
+                ),
                 ),
                 const SizedBox(width: Space.xs),
                 Text(costUnitName(line.item), style: Type.unit(p)),
