@@ -385,7 +385,11 @@ class SheetPalette {
     fill: Color(0xFFFAFAF9),
     brand: Color(0xFF2563EB),
     rebar: Color(0xFF0284C7),
-    review: Color(0xFFD97706),
+    // review is read as well as drawn: #D97706 on white is a border's
+    // contrast (3:1), and the panel screen writes a sentence in it. This is
+    // the same amber taken down until the sentence reads (6:1); the dark
+    // palette's review is already a light amber on black and does not move.
+    review: Color(0xFF9A5C00),
     fail: Color(0xFFE11D48),
     pass: Color(0xFF16A34A),
     open: Color(0xFF74747C),
