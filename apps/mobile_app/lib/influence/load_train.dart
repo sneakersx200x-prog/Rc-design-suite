@@ -31,7 +31,11 @@ trainSweep({
   final trainLength = (n - 1) * spacingM;
   final positions = <double>[];
   final values = <double>[];
-  var maxValue = 0.0, maxAt = 0.0, minValue = 0.0, minAt = 0.0;
+  // The extremes start at the first value the sweep actually computes, not at
+  // zero: a line that is negative everywhere has a negative maximum, and a
+  // zero start reported it as 0.000 - a number the line never takes.
+  var maxValue = double.negativeInfinity, maxAt = 0.0;
+  var minValue = double.infinity, minAt = 0.0;
   final last = spanM - trainLength;
   final count = last <= 0 ? 0 : steps;
   for (var k = 0; k <= count; k++) {
