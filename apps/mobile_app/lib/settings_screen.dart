@@ -56,8 +56,10 @@ class SettingsScreen extends StatelessWidget {
           options: const ['en', 'ar'],
           text: (v) => v == 'ar' ? 'العربية' : 'English',
           onChanged: (v) {
+            // No flush: a setting of the app is not an edit to his building,
+            // and writing the whole project on the frame the words or the
+            // colours change is the delay this screen was reported for.
             AppState.instance.setLanguage(v);
-            AppState.instance.flush();
           },
         ),
         const SizedBox(height: 8),
@@ -71,8 +73,10 @@ class SettingsScreen extends StatelessWidget {
           options: const ['ar', 'en'],
           text: (v) => v == 'ar' ? 'العربية' : 'English',
           onChanged: (v) {
+            // No flush: a setting of the app is not an edit to his building,
+            // and writing the whole project on the frame the words or the
+            // colours change is the delay this screen was reported for.
             AppState.instance.setDocumentLanguage(v);
-            AppState.instance.flush();
           },
         ),
         const SizedBox(height: 8),
@@ -86,8 +90,10 @@ class SettingsScreen extends StatelessWidget {
             _ => t('Dark', 'غامق'),
           },
           onChanged: (v) {
+            // No flush: a setting of the app is not an edit to his building,
+            // and writing the whole project on the frame the words or the
+            // colours change is the delay this screen was reported for.
             AppState.instance.setThemeMode(v);
-            AppState.instance.flush();
           },
         ),
         const SizedBox(height: 24),
@@ -454,14 +460,12 @@ class _AggregateSettingsState extends State<AggregateSettings> {
     if (v == null || v <= 0) return;
     AppState.instance.touch('aggregate', 'nominalMaxMm', v);
     AppState.instance.touch('aggregate', 'sizeConfirmed', 'true');
-    AppState.instance.flush();
     setState(() => _sizeConfirmed = true);
   }
 
   void _saveKind(String kind) {
     AppState.instance.touch('aggregate', 'kind', kind);
     AppState.instance.touch('aggregate', 'kindConfirmed', 'true');
-    AppState.instance.flush();
     setState(() => _kind = kind);
   }
 

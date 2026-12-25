@@ -943,7 +943,15 @@ class AppState {
     // The session field first, so the frame after the tap paints in the
     // language he picked whether or not a project is open to write it into.
     _languageOverride = code;
-    touch('app', 'language', code);
+    // The language is a setting of the app, not a number of his building, and
+    // it is written where the theme is written: the small settings file. It
+    // used to go through touch(), which encoded the whole project and queued a
+    // write of it for every tap - the same defect the theme had, and the reason
+    // a language switch was slow. Nothing of his building changes when the
+    // words do.
+    AppSettings.instance.set('language', code);
+    // One bump, not two: touch() bumped the revision as well, so the whole
+    // tree was rebuilt twice for one tap.
     _bump();
   }
 
