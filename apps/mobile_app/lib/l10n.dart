@@ -3616,6 +3616,38 @@ const Map<String, String> _statusAr = {
   // entry looks successful and silently reverts a correction.
   'this project carries no {0}, so no bar of this element can be designed from it and none is printed. Set the grade in the project, and this schedule fills itself from that one value': 'هذا المشروع لا يحمل \u2068{0}\u2069، فلا يمكن تصميم أي سيخ لهذا العنصر منه ولا يطبع شيء. اضبط الرتبة في المشروع، وهذا الجدول يمتلئ من تلك القيمة وحدها',
   'Group': 'المجموعة',
+  // Added by ui/report-cost: the material cost card, its prices screen and the
+  // project report button. Every literal those files hand to tr() is here, which
+  // is what test/l10n_keys_test.dart reads.
+  'Cement': 'أسمنت',
+  'Sand': 'رمل',
+  'Dolomite': 'دولوميت',
+  'Brick': 'طوب',
+  'm3': 'م³',
+  'ton': 'طن',
+  'bag': 'شيكارة',
+  'pcs': 'عدد',
+  'Material cost': 'تكلفة المواد',
+  '{0} of 6 priced': '{0} من 6 مسعّرة',
+  'No quantities yet': 'لا توجد كميات بعد',
+  'Not computed: {0}': 'غير محسوبة: {0}',
+  'Not in the total, no price yet: {0}': 'خارج الإجمالي، بدون سعر: {0}',
+  'Enter the prices': 'أدخل الأسعار',
+  'not priced': 'بدون سعر',
+  'Material prices': 'أسعار المواد',
+  'COST / PRICES': 'التكلفة / الأسعار',
+  "The quantities are the design's. The prices are yours, and they are saved with this project.":
+      'الكميات من التصميم، والأسعار من عندك، وتُحفظ مع هذا المشروع.',
+  'Done': 'تم',
+  'per {0}': 'لكل {0}',
+  'Project report': 'تقرير المشروع',
+  'Default model (demo)': 'الموديل الافتراضي (تجريبي)',
+  'Making the report…': 'بيتعمل التقرير…',
+  'Export the report': 'صدّر التقرير',
+  'The footings are not designed yet ({0}), so the concrete under the ground is not in these figures.': 'الأساسات لسه ما اتصممتش ({0})، فالخرسانة اللي تحت الأرض مش داخلة في الأرقام دي.',
+  'Item': 'البند',
+  'Price': 'السعر',
+  'Amount': 'الإجمالي',
 };
 
 bool get isArabic => AppState.instance.language == 'ar';

@@ -1,0 +1,116 @@
+// The project's material quantities and what they cost at his prices.
+//
+// One place, so the card, the prices screen and the report cannot disagree:
+// all three read this. The quantities are the engines' - the concrete from the
+// model's geometry plus the footings design, the steel from the bar schedules,
+// and cement, sand, dolomite and brick from `engineering_core`'s takeoff - and
+// the prices are the project's own stored values, which start empty.
+
+import '../app_state.dart';
+import '../bar_schedules_screen.dart' show elementsFromProject;
+import '../footing_engine.dart';
+import '../l10n.dart';
+import '../pile_cap_engine.dart';
+import 'building_concrete.dart';
+import 'material_cost.dart';
+import 'material_quantities.dart';
+import 'project_materials.dart';
+
+/// What the project's card shows: the quantities, or the reason there are none.
+class ProjectCost {
+  const ProjectCost({this.quantities, this.missingReason, this.note});
+
+  final MaterialQuantities? quantities;
+
+  /// The input that is missing, in words. Null when the quantities are real.
+  final String? missingReason;
+
+  /// What is not in the figures even though they are real: the footings, when
+  /// the project has no soil report to size them from. A quantity that leaves
+  /// something out says what it left out.
+  final String? note;
+
+  bool get computed => quantities != null;
+
+  MaterialCost? withPrices(MaterialPrices prices) =>
+      quantities == null ? null : MaterialCost.of(quantities!, prices);
+}
+
+/// The project's six quantities, from its own design.
+ProjectCost projectCost() {
+  final state = AppState.instance;
+  final model = state.model;
+  final footings = footingsForModel(
+    model,
+    config: footingsConfigFromAppState(),
+    lateralCases: state.lateralCasesForFrame,
+  );
+
+  final rcConcrete = buildingConcreteM3(
+    model,
+    footingsConcreteM3: footings.totalConcreteM3,
+  );
+
+  final footingNote = footings.refusal == null
+      ? null
+      : trf(
+          'The footings are not designed yet ({0}), so the concrete under the '
+          'ground is not in these figures.',
+          [footings.refusal!],
+        );
+
+  final materials = projectMaterialsFor(
+    project: state.project,
+    rcConcreteM3: rcConcrete,
+    // The cap is concrete the building takes, and the sheet's D17 carries it.
+    // A project without one adds nothing.
+    pileCapM3: PileCapProject.shared.design()?.concreteM3 ?? 0,
+    perimeterM: 2 * (model.widthM + model.depthM),
+    planAreaM2: model.planAreaM2,
+    floors: model.floors,
+    beamSoffitAreaM2: beamSoffitAreaM2(model),
+  );
+
+  final takeoff = materials.takeoff;
+  final concrete = materials.concreteVolumeM3;
+  if (takeoff == null || concrete == null) {
+    return ProjectCost(missingReason: materials.missingReason);
+  }
+
+  // The steel the schedules cut, summed the way the schedule page sums it.
+  var steelKg = 0.0;
+  for (final element in elementsFromProject()) {
+    steelKg += element.totalKg;
+  }
+
+  return ProjectCost(
+    note: footingNote,
+    quantities: quantitiesOf(
+      takeoff: takeoff,
+      concreteM3: concrete,
+      steelKg: steelKg,
+    ),
+  );
+}
+
+/// The prices the project carries, read from its own storage.
+MaterialPrices projectPrices() {
+  final p = AppState.instance.project;
+  if (p == null) return const MaterialPrices.empty();
+  return MaterialPrices.fromJson(p.modules[MaterialPrices.module]);
+}
+
+/// Writes one price into the project. A price cleared back to empty is removed,
+/// not stored as zero: zero is a price a man could mean, and "not entered" is
+/// not.
+void setProjectPrice(CostItem item, double? price) {
+  final p = AppState.instance.project;
+  if (p == null) return;
+  AppState.instance.store.setValue(
+    MaterialPrices.module,
+    item.key,
+    price == null || price <= 0 ? null : price,
+  );
+  AppState.instance.store.saveSoon(p);
+  AppState.instance.valueRevision.value++;
+}

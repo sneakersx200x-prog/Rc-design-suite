@@ -39,6 +39,8 @@ import 'sheet_scaffold.dart';
 import 'system/components.dart';
 import 'project_dashboard.dart';
 import 'system/tokens.dart';
+import '../materials/cost_card.dart';
+import '../report/project_report_button.dart';
 
 /// One line of the sheet: a name, the value the project holds for it, and the
 /// screen that owns it.
@@ -381,6 +383,10 @@ class ProjectDataScreen extends StatelessWidget {
               missing: missing.length,
               total: sections.fold<int>(0, (n, s) => n + s.lines.length),
             ),
+            const SizedBox(height: Space.md),
+            const ProjectReportButton(),
+            const SizedBox(height: Space.md),
+            const MaterialCostCard(),
             const SizedBox(height: Space.md),
             for (final s in sections) ...[
               _Section(section: s),
