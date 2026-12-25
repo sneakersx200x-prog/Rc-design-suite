@@ -19,7 +19,7 @@ import 'package:astruct/design/module_nav.dart';
 /// The 35 modules, in the drawer's order, with the screen each one builds.
 ///
 /// Read against [kNavCatalogue] by position: the catalogue is the list the
-/// drawer, the modules page and this table all draw from.
+/// drawer and this table both draw from.
 /// The rows of the catalogue, in the drawer's order, each with the screen it
 /// builds, by id.
 ///
@@ -106,8 +106,16 @@ const Map<String, List<String>> kOpenedFrom = {
 };
 
 /// The ends of the app that no tap reaches: the launch, the home screen itself,
-/// and the modules page, which the bottom bar and the drawer's header open.
-const List<String> kRoots = ['StartScreen', 'DashboardScreen', 'ModulesPage'];
+/// and the results board, which the bottom bar opens.
+///
+/// The modules page is gone: the bar's slot it held is the results board's now,
+/// and the modules are named on the drawer and on the home screen, so nothing
+/// in the app opens a page of module cards any more.
+const List<String> kRoots = [
+  'StartScreen',
+  'DashboardScreen',
+  'ResultsBoardScreen',
+];
 
 /// A class named like a screen that is not one. [ReportPage] is an A4 sheet
 /// drawn at 595 by 842 points and captured for print; it is a document.
@@ -183,7 +191,7 @@ void main() {
     }
   });
 
-  test('the drawer and the modules page show the same 37 rows', () {
+  test('the drawer shows every row the catalogue names', () {
     expect(
       kNavCatalogue.where((e) => e.built).length,
       kCatalogueScreens.length,

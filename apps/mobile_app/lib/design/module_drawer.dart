@@ -8,8 +8,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_route.dart';
 import '../l10n.dart';
+import 'guide_registry.dart';
+import 'module_guide_door.dart';
 import 'module_nav.dart';
-import 'modules_page.dart';
 import 'tokens.dart';
 
 /// A screen with the drawer over it.
@@ -52,14 +53,7 @@ class _DrawerOverlayState extends State<DrawerOverlay> {
             top: 0,
             bottom: 0,
             start: 0,
-            child: ModuleDrawerPanel(
-              onPick: _pick,
-              onOpenModules: () {
-                setState(() => _open = false);
-                Navigator.of(context)
-                    .push(appRoute<void>((_) => const ModulesPage()));
-              },
-            ),
+            child: ModuleDrawerPanel(onPick: _pick),
           ),
         ],
       ],
@@ -71,7 +65,6 @@ class ModuleDrawerPanel extends StatelessWidget {
   const ModuleDrawerPanel({
     super.key,
     required this.onPick,
-    this.onOpenModules,
     this.width = 280,
   });
 
@@ -79,10 +72,6 @@ class ModuleDrawerPanel extends StatelessWidget {
   /// itself: the shell that shows it owns the navigation and the closing.
   final ValueChanged<NavEntry> onPick;
 
-  /// The way to the modules page, or null when the panel is already on it.
-  /// A drawer that offered the page it is opened from would be a door into the
-  /// room it stands in.
-  final VoidCallback? onOpenModules;
   final double width;
 
   @override
@@ -110,10 +99,6 @@ class ModuleDrawerPanel extends StatelessWidget {
                   color: p.ink,
                 ),
               ),
-              if (onOpenModules != null) ...[
-                const SizedBox(height: 14),
-                _ModulesRow(onTap: onOpenModules!),
-              ],
               const SizedBox(height: 22),
               for (final group in NavGroup.values) ...[
                 Text(
@@ -134,52 +119,6 @@ class ModuleDrawerPanel extends StatelessWidget {
               ],
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The way from the list to the page: the drawer's own header, above the
-/// groups. The drawer is a column of names; the page is the same modules with
-/// what each one draws, and a reader who does not yet know the name they want
-/// should be able to get there from here.
-class _ModulesRow extends StatelessWidget {
-  const _ModulesRow({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    return InkWell(
-      key: const ValueKey('drawer-modules-page'),
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        height: 34,
-        padding: const EdgeInsets.symmetric(horizontal: 9),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: p.hairline),
-        ),
-        child: Row(
-          children: [
-            Icon(Icons.apps, size: 13, color: p.ink),
-            const SizedBox(width: 8),
-            Text(
-              tr('Modules'),
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: p.ink,
-              ),
-            ),
-            const Spacer(),
-            Icon(Icons.chevron_right, size: 14, color: p.mutedDeep),
-          ],
         ),
       ),
     );
@@ -232,6 +171,10 @@ class _DrawerRow extends StatelessWidget {
                 ),
               ),
             ),
+            if (guideForModule(entry.id) != null) ...[
+              const SizedBox(width: 6),
+              ModuleGuideDoor(entry: entry),
+            ],
             if (!built)
               Text(
                 tr('planned'),

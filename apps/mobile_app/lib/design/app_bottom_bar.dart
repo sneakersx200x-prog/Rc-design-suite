@@ -17,7 +17,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_route.dart';
 import '../l10n.dart';
-import 'results_screen.dart';
+// TODO(results-board): يتفعّل لما الصفحة توصل — الملف lib/design/results_board.dart
+// لسه بيتبني. ساعتها: شيل التعليق عن الاستيراد اللي تحت، وفك التعليق عن سطر الـonTap
+// في عنصر «لوحة النتائج» في الشريط.
+// import 'results_board.dart';
 import 'project_data_screen.dart';
 import '../projects_screen.dart';
 import '../settings_screen.dart';
@@ -57,16 +60,28 @@ class AppBottomBar extends StatelessWidget {
                                   Navigator.of(context)
                                       .popUntil((r) => r.isFirst),
                       ),
+                      // The results board stands where the modules page
+                      // stood: the bar is the six places the app is made of,
+                      // and the modules are named on the drawer and on the
+                      // home screen, which are the two lists built to carry
+                      // them. Same slot, same width, same size as the control
+                      // it replaced - it is an Expanded item in the same row.
+                      //
+                      // TODO(results-board): يتفعّل لما الصفحة توصل — شيل
+                      // التعليق عن الاستيراد فوق وعن سطر الـonTap تحت.
                       AppBottomBarItem(
-                        key: const ValueKey('bar-modules'),
+                        key: const ValueKey('bar-results'),
                         icon: Icons.assessment_outlined,
-                        label: isArabic ? 'النتائج' : 'Results',
+                        label: tr('Results board'),
                         active: current == 'results',
-                        onTap: current == 'results'
-                            ? null
-                            : () => Navigator.of(context).push(
-                                appRoute<void>((_) => const ResultsScreen()),
-                              ),
+                        // onTap: current == 'results'
+                        //     ? null
+                        //     : () => Navigator.of(context).push(
+                        //         appRoute<void>(
+                        //           (_) => const ResultsBoardScreen(),
+                        //         ),
+                        //       ),
+                        onTap: null,
                       ),
                       AppBottomBarItem(
                         key: const ValueKey('bar-projects'),

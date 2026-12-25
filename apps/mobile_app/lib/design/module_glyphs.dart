@@ -442,3 +442,46 @@ Color deckInkOf(String id) => switch (id) {
   'rigid-frame' => DeckLight.blue,
   _ => DeckLight.blue,
 };
+
+/// The mark a module draws, by id.
+///
+/// A table, not a fallback: the glyph is the module's subject, so a module with
+/// no mark would be a card with a stranger's picture on it. The default is the
+/// generic diagram, which is what an unlisted module is.
+GlyphKind glyphOf(String id) => switch (id) {
+  'beams' => GlyphKind.beam,
+  'slabs' => GlyphKind.slab,
+  'punching' => GlyphKind.punch,
+  'columns' => GlyphKind.column,
+  'walls' => GlyphKind.wall,
+  'footings' => GlyphKind.footing,
+  'pile-cap' => GlyphKind.pileCap,
+  'combined-footing' => GlyphKind.footing,
+  'stairs' => GlyphKind.slab,
+  'ribbed' => GlyphKind.slab,
+  'rigid-frame' => GlyphKind.frame,
+  'inputs' => GlyphKind.diagram,
+  'loads' => GlyphKind.loads,
+  'wind' => GlyphKind.wind,
+  'seismic' => GlyphKind.seismic,
+  'building' => GlyphKind.frame,
+  'plan' => GlyphKind.diagram,
+  'layout' => GlyphKind.diagram,
+  'levels' => GlyphKind.levels,
+  'load-chain' => GlyphKind.chain,
+  'analysis' => GlyphKind.analysis,
+  'frame-loads' => GlyphKind.loads,
+  'straining-actions' => GlyphKind.analysis,
+  'influence' => GlyphKind.influence,
+  'charts' => GlyphKind.chart,
+  'geotech' => GlyphKind.borehole,
+  'aggregate' => GlyphKind.aggregate,
+  'schedules' => GlyphKind.schedule,
+  'bar-schedules' => GlyphKind.schedule,
+  'reports' => GlyphKind.reports,
+  'tools' => GlyphKind.tools,
+  'projects' => GlyphKind.tools,
+  'settings' => GlyphKind.tools,
+  'about' => GlyphKind.tools,
+  _ => GlyphKind.diagram,
+};

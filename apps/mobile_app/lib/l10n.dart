@@ -820,6 +820,7 @@ const Map<String, String> _ar = {
   'Create a project': 'أنشئ مشروعا',
   'MODULES': 'الوحدات',
   'Modules': 'الوحدات',
+  'Results board': 'لوحة النتائج',
   'planned': 'مخطط',
   'Dashboard': 'اللوحة',
   'Design': 'التصميم',

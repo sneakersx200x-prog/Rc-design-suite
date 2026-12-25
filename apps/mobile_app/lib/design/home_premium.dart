@@ -19,7 +19,6 @@ import '../slab_screen.dart';
 import 'app_bottom_bar.dart';
 import 'module_done_mark.dart';
 import 'module_glyphs.dart';
-import 'modules_page.dart';
 import 'module_drawer.dart';
 import 'module_state.dart';
 import 'home_project_plan.dart';

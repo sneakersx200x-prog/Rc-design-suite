@@ -21,7 +21,6 @@ import 'module_drawer.dart';
 import 'sheet_scaffold.dart';
 import 'tokens.dart';
 import 'module_nav.dart';
-import 'modules_page.dart';
 import 'project_data_screen.dart';
 
 /// Everything the deck prints, worked out once by the caller.
@@ -299,12 +298,6 @@ class _HomeDeckState extends State<HomeDeck> {
                   setState(() => _panelOpen = false);
                   if (open == null) return;
                   Navigator.of(context).push(appRoute<void>(open));
-                },
-                onOpenModules: () {
-                  setState(() => _panelOpen = false);
-                  Navigator.of(context).push(
-                    appRoute<void>((_) => const ModulesPage()),
-                  );
                 },
               ),
             ),

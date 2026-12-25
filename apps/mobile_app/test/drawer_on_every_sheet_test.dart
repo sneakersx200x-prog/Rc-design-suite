@@ -53,9 +53,10 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(ModuleDrawerPanel), findsOneWidget);
     expect(find.byKey(const ValueKey('drawer-beams')), findsOneWidget);
-    // The page is one tap from the drawer on every sheet, not only on the
-    // dashboard.
-    expect(find.byKey(const ValueKey('drawer-modules-page')), findsOneWidget);
+    // The modules page is not behind the drawer any more: the drawer is the
+    // module list, and its rows are the doors.
+    expect(find.byKey(const ValueKey('drawer-modules-page')), findsNothing);
+    expect(find.byKey(const ValueKey('drawer-beams')), findsOneWidget);
 
     // Beside the panel, on the sheet itself.
     await t.tapAt(const Offset(340, 400));

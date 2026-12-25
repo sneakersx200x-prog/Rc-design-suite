@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/design/module_glyphs.dart';
-import 'package:astruct/design/modules_page.dart' show glyphOf;
 import 'package:astruct/design/tokens.dart';
 
 import 'app_frame.dart';

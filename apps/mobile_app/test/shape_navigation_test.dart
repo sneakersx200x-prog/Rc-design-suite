@@ -1,6 +1,5 @@
 import 'package:astruct/design/app_bottom_bar.dart';
 import 'package:astruct/design/module_drawer.dart';
-import 'package:astruct/design/modules_page.dart';
 import 'package:astruct/new_project_screen.dart';
 import 'package:astruct/plan_editor/plan_doc.dart';
 import 'package:astruct/plan_editor/plan_editor_screen.dart';
@@ -14,7 +13,6 @@ void main() {
   final pages = <Widget>[
     const ToolsScreen(),
     const NewProjectScreen(),
-    const ModulesPage(),
     PlanEditorScreen(initial: PlanDoc.empty),
   ];
   for (final page in pages) {

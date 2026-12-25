@@ -14,7 +14,6 @@ import 'app_bottom_bar.dart';
 import 'element_status.dart';
 import 'module_drawer.dart';
 import 'module_nav.dart';
-import 'modules_page.dart';
 import 'tokens.dart';
 
 class SheetScaffold extends StatelessWidget {
@@ -285,14 +284,7 @@ class _SheetChromeState extends State<_SheetChrome> {
             top: 0,
             bottom: 0,
             start: 0,
-            child: ModuleDrawerPanel(
-              onPick: _pick,
-              onOpenModules: () {
-                setState(() => _open = false);
-                Navigator.of(context)
-                    .push(appRoute<void>((_) => const ModulesPage()));
-              },
-            ),
+            child: ModuleDrawerPanel(onPick: _pick),
           ),
         ],
       ],

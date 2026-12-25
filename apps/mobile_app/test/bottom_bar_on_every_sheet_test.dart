@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/app_theme.dart';
 import 'package:astruct/design/app_bottom_bar.dart';
-import 'package:astruct/design/results_screen.dart';
 import 'package:astruct/design/project_data_screen.dart';
 import 'package:astruct/design/tokens.dart' as palette;
 import 'package:astruct/inputs_screen.dart';
@@ -42,7 +41,7 @@ void main() {
     expect(find.byType(AppBottomBar), findsOneWidget);
     expect(find.byKey(const ValueKey('sheet-drawer-button')), findsOneWidget);
     for (final key in [
-      'bar-modules',
+      'bar-results',
       'bar-projects',
       'bar-project-data',
       'bar-tools',
@@ -52,13 +51,23 @@ void main() {
     }
   });
 
-  testWidgets('the bar opens the results page from a sheet', (t) async {
+  // The results board took the modules page's slot: second in the bar, the
+  // same Expanded item the modules page had. The page itself is not a bar
+  // destination any more, so the bar has no modules control at all.
+  testWidgets('the results board holds the slot the modules page had', (
+    t,
+  ) async {
     await _pumpSheet(t);
-    await t.tap(find.byKey(const ValueKey('bar-modules')));
-    await t.pumpAndSettle();
-    // The slot that used to open the modules page opens the results page now:
-    // the user put النتائج there himself.
-    expect(find.byType(ResultsScreen), findsOneWidget);
+    final results = find.byKey(const ValueKey('bar-results'));
+    expect(results, findsOneWidget);
+    expect(find.byKey(const ValueKey('bar-modules')), findsNothing);
+    // Second of six, in the same order the bar was read in: home, the results
+    // board, then projects.
+    final home = t.getCenter(find.byIcon(Icons.home_rounded));
+    final here = t.getCenter(results);
+    final projects = t.getCenter(find.byKey(const ValueKey('bar-projects')));
+    expect(here.dx, greaterThan(home.dx));
+    expect(here.dx, lessThan(projects.dx));
   });
 
   testWidgets('Project Data is one tap away and is selected on its sheet', (

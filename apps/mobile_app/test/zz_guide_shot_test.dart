@@ -9,7 +9,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/app_theme.dart';
 import 'package:astruct/design/guide_registry.dart';
-import 'package:astruct/design/modules_page.dart';
 import 'package:astruct/design/tokens.dart' as palette;
 
 Future<void> _loadFonts() async {
@@ -41,32 +40,6 @@ void main() {
   setUp(() {
     AppState.instance.project = null;
     AppState.instance.setLanguage('en');
-  });
-
-  testWidgets('modules page with guide doors', (t) async {
-    t.view.physicalSize = const Size(360, 1500);
-    t.view.devicePixelRatio = 1.0;
-    addTearDown(t.view.reset);
-    await t.pumpWidget(_frame(const ModulesPage()));
-    await t.pump(const Duration(milliseconds: 400));
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('goldens/guide_modules.png'),
-    );
-  });
-
-  testWidgets('the hollow block chooser', (t) async {
-    t.view.physicalSize = const Size(360, 900);
-    t.view.devicePixelRatio = 1.0;
-    addTearDown(t.view.reset);
-    await t.pumpWidget(_frame(const ModulesPage()));
-    await t.pump(const Duration(milliseconds: 400));
-    await t.tap(find.byKey(const ValueKey('module-guide-ribbed')));
-    await t.pumpAndSettle();
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('goldens/guide_chooser.png'),
-    );
   });
 
   for (final entry in {

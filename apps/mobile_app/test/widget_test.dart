@@ -76,10 +76,10 @@ void main() {
     // model's own lines, and the workbook is a comparison inside a line.
     expect(find.textContaining('EVALUATOR'), findsNothing);
     // The engine word the old tiles carried is not on a drawer row any more: a
-    // row is a name, its colour and a tap. What the drawer carries instead is
-    // the way to the modules page, which is the list with what each module
-    // draws on it.
-    expect(find.byKey(const ValueKey('drawer-modules-page')), findsOneWidget);
+    // row is a name, its colour and a tap. The row that led to the modules page
+    // is gone with the page: the drawer is the module list now, and the card
+    // page that repeated it is not in the app.
+    expect(find.byKey(const ValueKey('drawer-modules-page')), findsNothing);
     // Every module in the list is built now: the steel tile that said NOT
     // AVAILABLE is gone rather than shipped without a code behind it, and the
     // Analysis and Reports tiles carry their own engines.
@@ -93,7 +93,7 @@ void main() {
     // panel is the same list now, so the same claim is read from the catalogue
     // the panel draws: the denominator is the plan's own constant and the
     // numerator is short of it, which is the whole point of the constant.
-    // One catalogue behind the drawer, the modules page and the home grid:
+    // One catalogue behind the drawer and the home grid:
     // every row in it has a screen, so the home screen's count reads 34 of 34
     // and cannot disagree with the page.
     expect(kNavCatalogue.where((e) => e.built).length, kNavCatalogue.length);

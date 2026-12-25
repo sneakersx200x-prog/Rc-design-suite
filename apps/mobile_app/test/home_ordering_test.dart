@@ -63,7 +63,7 @@ void main() {
     final bar = find.byType(AppBottomBar);
     expect(bar, findsOneWidget);
     for (final key in [
-      'bar-modules',
+      'bar-results',
       'bar-projects',
       'bar-tools',
       'bar-settings',
