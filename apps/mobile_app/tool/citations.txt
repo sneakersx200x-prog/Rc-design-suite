@@ -1310,3 +1310,21 @@
 #   load path to the foundation. It says nothing about a slab strip moment, so
 #   the mention in slab_guide is a page pointer and not a rule the clause holds.
 6-10-1
+
+# verified - read on printed p.6-3 (PDF 193) ٢٥ ديسمبر: the page prints
+#   «١-٢-٦ البلاطات المصمتة» = 6-2-1, the solid-slab section, with 6-2-1-1
+#   «عام», 6-2-1-1-1 «البحور» and 6-2-1-1-2 «الكوابيل» under it. The section
+#   carries no thickness rule of its own; the minimum thickness is 6-2-1-2-1
+#   on p.6-4. So 6-2-1 is a real clause and a section name, not a thickness rule.
+6-2-1
+
+# verified - read on printed p.2-38 (PDF 65) ٢٥ ديسمبر: the page prints
+#   «٢-٤-٤-٣-٢» - chapter 2's index reverses it to 2-3-4-4-2, the concrete-cover
+#   section - with 2-3-4-4-2-1 «البلاطات» taking the slab cover from table
+#   (٢٥-٢) and 2-3-4-4-2-2 «الكمرات» taking the beam cover from table (٢٦-٢).
+#   Both tables are printed on p.2-39, and both give cover for FIRE resistance
+#   by member width and fire duration; the page names no environment table.
+#   The workbook's 2-4-4-3-2 is the printed order, not the app's reversed form.
+2-3-4-4-2
+2-3-4-4-2-1
+2-3-4-4-2-2

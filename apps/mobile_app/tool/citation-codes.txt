@@ -133,3 +133,5 @@ lib/column_guide.dart 203 10
 lib/footing_guide.dart 203 3
 lib/slab_guide.dart 203 5
 lib/wall_guide.dart 203 2
+lib/panelled_guide.dart 203 ^[2346]-
+lib/waffle_guide.dart 203 ^[2346]-
