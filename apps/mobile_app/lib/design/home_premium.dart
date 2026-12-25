@@ -17,6 +17,7 @@ import '../geotech_screen.dart';
 import '../slab_screen.dart';
 import 'app_bottom_bar.dart';
 import 'module_done_mark.dart';
+import 'module_state.dart';
 import 'modules_page.dart';
 import 'module_glyphs.dart';
 import '../loads_screen.dart';
@@ -916,7 +917,7 @@ class _Module {
     this.glyph,
     this.engine,
     this.builder, [
-    this.state = ModuleState.built,
+    this.state = ModuleState.inProgress,
   ]);
 
   /// A name the code and the tests hold, separate from the title he reads.

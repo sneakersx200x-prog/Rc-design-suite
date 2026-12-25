@@ -12,7 +12,7 @@
 // a disc.
 import 'package:material_ui/material_ui.dart';
 
-import 'module_nav.dart';
+import 'module_state.dart';
 import 'tokens.dart';
 
 class ModuleDoneMark extends StatelessWidget {

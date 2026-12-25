@@ -47,6 +47,7 @@ import '../stairs_screen.dart';
 import '../tools_screen.dart';
 import '../walls_screen.dart';
 import '../wind_screen.dart';
+import 'module_state.dart';
 import 'tokens.dart';
 
 /// The three groups of the drawer, in the direction's order and words.
@@ -62,25 +63,6 @@ enum NavGroup {
       Localizations.localeOf(context).languageCode == 'ar' ? labelAr : labelEn;
 }
 
-/// How far a module has got.
-///
-/// Three states, because two could not say the thing the reader needs: a module
-/// with a screen and no engine behind it is not finished, and a module nobody
-/// has started is not the same as one half built.
-///
-/// The default is [notStarted]. A module whose state nobody has established is
-/// not complete: the safe reading of an unknown is "not done".
-enum ModuleState {
-  /// Nothing of it exists yet.
-  notStarted,
-
-  /// Some of it exists - a screen, an engine, or one without the other.
-  inProgress,
-
-  /// Its engine, its screen and its tests all exist.
-  built,
-}
-
 /// One row of the drawer.
 class NavEntry {
   const NavEntry(
@@ -90,12 +72,11 @@ class NavEntry {
     this.ink,
     this.builder, {
     this.blurb = '',
-    this.state = ModuleState.built,
   });
 
-  /// How far this module has got, read from the work behind it rather than
-  /// typed on its card.
-  final ModuleState state;
+  /// How far this module has got, read from assets/module_state.json rather
+  /// than typed on its card. Unknown reads inProgress.
+  ModuleState get state => moduleStateOf(id);
 
   final String id;
 
