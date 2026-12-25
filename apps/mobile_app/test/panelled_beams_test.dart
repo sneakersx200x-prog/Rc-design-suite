@@ -130,6 +130,7 @@ void main() {
   });
   _perimeterAndHangers();
   _secondExample();
+  _shakerTable();
 }
 
 void _perimeterAndHangers() {
@@ -256,6 +257,37 @@ void _secondExample() {
       // move it, which is why the diameter is part of the depth.
       expect(b1.barMm, 22);
       expect(b1.effectiveDepthMm, closeTo(615.5, 0.01));
+    });
+  });
+}
+
+void _shakerTable() {
+  group('the shares by the table', () {
+    test('a printed row is used as printed', () {
+      final t = panelledSharesTable(longSpanM: 12.0, shortSpanM: 10.0);
+      expect(t.refusal, isNull);
+      expect(t.shares!.alpha, closeTo(0.45, 1e-9));
+      expect(t.shares!.beta, closeTo(0.25, 1e-9));
+      expect(t.shares!.basis, contains('p.178'));
+      expect(t.shares!.basis, contains('do not add to one'));
+    });
+
+    test('between two rows the value is interpolated and the line says so', () {
+      // r = 12.0 / 10.5 = 1.1429, between 1.05 and 1.20: t = 0.619
+      final t = panelledSharesTable(longSpanM: 12.0, shortSpanM: 10.5);
+      expect(t.refusal, isNull);
+      expect(t.shares!.alpha, closeTo(0.4119, 1e-3));
+      expect(t.shares!.beta, closeTo(0.2881, 1e-3));
+      expect(t.shares!.basis, contains('Interpolated linearly'));
+    });
+
+    test('outside the printed rows the call is refused, not extrapolated', () {
+      final low = panelledSharesTable(longSpanM: 10.0, shortSpanM: 10.0);
+      expect(low.shares, isNull);
+      expect(low.refusal, contains('1.05'));
+      final high = panelledSharesTable(longSpanM: 15.0, shortSpanM: 10.0);
+      expect(high.shares, isNull);
+      expect(high.refusal, contains('1.37'));
     });
   });
 }

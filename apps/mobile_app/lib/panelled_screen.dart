@@ -29,6 +29,28 @@ class PanelledScreen extends StatefulWidget {
 class _PanelledScreenState extends State<PanelledScreen> {
   int _tab = 0;
 
+  /// Which reference supplies the coefficients: the table first (the code
+  /// prints none, and the engineer's order puts Dr Shaker next), Grashoff as
+  /// the other option, marked PRACTICE.
+  String get _method =>
+      AppState.instance.project?.value<String>('panelled', 'sharesMethod') ??
+      'table';
+
+  ({PanelledShares? shares, String? refusal}) _shares() {
+    final short = _in('shortSpanM');
+    final long = _in('longSpanM');
+    if (short == null || long == null) {
+      return (shares: null, refusal: null);
+    }
+    if (_method == 'grashoff') {
+      return (
+        shares: panelledShares(longSpanM: long, shortSpanM: short),
+        refusal: null,
+      );
+    }
+    return panelledSharesTable(longSpanM: long, shortSpanM: short);
+  }
+
   double? _in(String key) =>
       AppState.instance.project?.value<num>('panelled', key)?.toDouble();
 
@@ -86,7 +108,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
         fy == null) {
       return null;
     }
-    final shares = panelledShares(longSpanM: long, shortSpanM: short);
+    final shares = _shares().shares;
     if (shares == null) return null;
     return panelledBeamFor(
       wAverageKnm2: w,
@@ -159,11 +181,8 @@ class _PanelledScreenState extends State<PanelledScreen> {
   }
 
   List<Widget> _designTab(PanelledBeamDesign? b1, PanelledBeamDesign? b2) {
-    final short = _in('shortSpanM');
-    final long = _in('longSpanM');
-    final shares = (short != null && long != null)
-        ? panelledShares(longSpanM: long, shortSpanM: short)
-        : null;
+    final table = _shares();
+    final shares = table.shares;
     return [
       // The clause is qualitative, and that is the first thing the sheet says:
       // a reader who expects a coefficient from the code has to know it is not
@@ -172,11 +191,22 @@ class _PanelledScreenState extends State<PanelledScreen> {
         '6-2-4 p.6-16 asks for a rectangular, triangular or skew grid with a '
         'bay ratio between 1.0 and 1.5, an analysis by yield-line theory with '
         'equilibrium and compatibility, and the beams of 6-3-1-6. It prints '
-        'no distribution coefficients. The shares below are the lecture\'s '
-        'Grashoff formulas, marked PRACTICE on the row.',
+        'no distribution coefficients, so the coefficients below come from '
+        'the next reference: '
+        '${_method == 'grashoff' ? 'Grashoff\'s formulas (the option chosen)' : 'Dr Shaker El-Beheiry\'s table, p.178 (the default)'}'
+        ', marked PRACTICE on the row.',
       ),
+      if (table.refusal != null) ...[
+        const SizedBox(height: 8),
+        _block(table.refusal!),
+      ],
       const SizedBox(height: 10),
-      SectionLabel(tr('THE SHARES'), trailing: 'PRACTICE | slide 7'),
+      SectionLabel(
+        tr('THE SHARES'),
+        trailing: _method == 'grashoff'
+            ? 'PRACTICE | slide 7'
+            : 'PRACTICE | Shaker p.178',
+      ),
       const SizedBox(height: 4),
       SheetValue(
         label: tr('Span ratio g'),
@@ -185,17 +215,24 @@ class _PanelledScreenState extends State<PanelledScreen> {
         note: shares != null &&
                 (shares.spanRatio < 1.0 || shares.spanRatio > 1.5)
             ? tr('outside the 1.0 to 1.5 the clause asks for')
-            : '',
+            : (_method == 'grashoff'
+                  ? tr('Grashoff, the option: alpha + beta = 1')
+                  : tr('the table: alpha and beta multiply W_av, they do not '
+                      'add to one')),
       ),
       SheetValue(
         label: tr('alpha, short direction'),
         value: shares == null ? tr('not set') : shares.alpha.toStringAsFixed(4),
-        note: tr('the share of W_av the beams spanning the short way take'),
+        note: _method == 'grashoff'
+            ? tr('the share of W_av the beams spanning the short way take')
+            : tr('multiplies W_av for the beams spanning the short way'),
       ),
       SheetValue(
         label: tr('beta, long direction'),
         value: shares == null ? tr('not set') : shares.beta.toStringAsFixed(4),
-        note: tr('alpha + beta = 1 by the formula, not by the code'),
+        note: _method == 'grashoff'
+            ? tr('alpha + beta = 1 by the formula, not by the code')
+            : tr('multiplies W_av for the beams spanning the long way'),
       ),
       const SizedBox(height: 10),
       for (final entry in [
@@ -366,9 +403,11 @@ class _PanelledScreenState extends State<PanelledScreen> {
                   label: tr('Steel As'),
                   value: beam.asMm2.toStringAsFixed(0),
                   unit: 'mm²',
-                  source: '4-2-1-2-4 p.4-5: the ratio is not less than 0.1% '
-                      '(= ${beam.asMinCodeMm2.toStringAsFixed(0)} mm2). '
-                      'PRACTICE | lecture 2 slide 30: 1.1/fy b d = '
+                  source: 'PRACTICE | AS8, the app\'s beam engine: '
+                      'max(0.225 sqrt(fcu)/fy, 1.1/fy) b d = '
+                      '${beam.asMinCodeMm2.toStringAsFixed(0)} mm2 - no '
+                      'printed clause for a beam\'s minimum steel has been '
+                      'read. Lecture 2 slide 30: 1.1/fy b d = '
                       '${beam.asMinMm2.toStringAsFixed(0)} mm2.',
                   note: '${beam.bars} · '
                       '${beam.governedByMinimum ? "the minimum governs" : "the moment governs"}',
@@ -394,6 +433,38 @@ class _PanelledScreenState extends State<PanelledScreen> {
           _num('B1 spacing m', 'b1SpacingM'),
           _num('B2 spacing m', 'b2SpacingM'),
         ],
+      ),
+      const SizedBox(height: 12),
+      SectionLabel(tr('THE COEFFICIENTS'), trailing: '6-2-4 is silent'),
+      const SizedBox(height: 6),
+      Wrap(
+        spacing: 8,
+        children: [
+          for (final entry in [
+            ('table', tr('Shaker table')),
+            ('grashoff', tr('Grashoff')),
+          ])
+            ChoiceChip(
+              label: Text(entry.$2),
+              selected: _method == entry.$1,
+              onSelected: (_) {
+                AppState.instance.project?.setValue(
+                  'panelled',
+                  'sharesMethod',
+                  entry.$1,
+                );
+                setState(() {});
+              },
+            ),
+        ],
+      ),
+      const SizedBox(height: 6),
+      _block(
+        'The code prints no distribution coefficients (6-2-4 p.6-16), so the '
+        'first reference after it is Dr Shaker El-Beheiry\'s table (p.178) and '
+        'it is the default. Grashoff is the other option. The two do not give '
+        'the same numbers, and the table\'s alpha and beta are not shares: '
+        'they multiply W_av, so they do not add to one.',
       ),
       const SizedBox(height: 12),
       SectionLabel(tr('THE BEAM'), trailing: '6-3-1-6'),

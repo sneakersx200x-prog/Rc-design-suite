@@ -375,7 +375,8 @@ class PerimeterBeamDesign {
   /// 1.1 / fy * b * d, the lecture's minimum (slide 30). PRACTICE: the printed
   /// minimum is the 0.1 percent of 4-2-1-2-4 p.4-5 below, which is lower.
   final double asMinMm2;
-  /// 0.001 b d, the printed minimum of 4-2-1-2-4 p.4-5.
+  /// AS8's max(0.225 sqrt(fcu)/fy, 1.1/fy) b d, PRACTICE: no printed clause
+  /// for a beam's minimum steel has been read.
   final double asMinCodeMm2;
   final bool governedByMinimum;
   final String bars;
@@ -431,10 +432,13 @@ PerimeterBeamDesign? perimeterBeamFor({
   if (d <= 0) return null;
   final asMoment =
       flexureAs(mDesign, d, 0.67 * fcu / 1.5, fy / 1.15, b: beamWidthMm);
-  // The printed minimum of 4-2-1-2-4 p.4-5: the ratio shall not fall below
-  // 0.1 percent in any case, so 0.001 b d.
-  final asMinCode = 0.001 * beamWidthMm * d;
-  // The lecture's own minimum (slide 30), higher and marked PRACTICE.
+  // No printed clause has been read for a beam's minimum steel yet, so the
+  // rule used is the app's own AS8 (beam_engine.dart): max(0.225 sqrt(fcu)/fy,
+  // 1.1/fy) b d. It is marked PRACTICE on the sheet, not attributed to a
+  // clause, and the lecture's 1.1/fy b d (slide 30) sits beside it.
+  final asMinCode = math.max(0.225 * math.sqrt(fcu) / fy, 1.1 / fy) *
+      beamWidthMm *
+      d;
   final asMinLecture = 1.1 / fy * beamWidthMm * d;
   var as = asMoment.isFinite ? asMoment : 0.0;
   var minGoverns = false;
@@ -497,4 +501,61 @@ double barDiameterFor(
     if ((count / perLayer).ceil() <= 2) return dia;
   }
   return diameters.last;
+}
+
+/// The shares by Dr Shaker El-Beheiry's table (p.178, lecture 2 slide 45).
+///
+/// The reference order the engineer set is the code first, then Dr Shaker,
+/// then Dr Yasser: 6-2-4 p.6-16 prints no coefficients, so the table is the
+/// next reference in that order and it is the default. The three printed rows
+/// are r = 1.05, 1.20 and 1.37; between them the value is interpolated
+/// linearly and the basis says so. Outside 1.05 to 1.37 there is no value:
+/// extrapolating past the printed rows is a guess, so the call returns a
+/// refusal that names the range.
+///
+/// alpha and beta here are **not shares**: each multiplies W_av for the beams
+/// of its direction, so they do not add to one (0.45 + 0.25 at r = 1.20).
+({PanelledShares? shares, String? refusal}) panelledSharesTable({
+  required double longSpanM,
+  required double shortSpanM,
+}) {
+  if (longSpanM <= 0 || shortSpanM <= 0) {
+    return (shares: null, refusal: 'a span is missing');
+  }
+  final r = longSpanM / shortSpanM;
+  const rows = [
+    (1.05, 0.35, 0.35),
+    (1.20, 0.45, 0.25),
+    (1.37, 0.54, 0.19),
+  ];
+  if (r < rows.first.$1 || r > rows.last.$1) {
+    return (
+      shares: null,
+      refusal: 'r = ${r.toStringAsFixed(2)} is outside the table\'s range '
+          '(1.05 to 1.37): enter a ratio the table prints',
+    );
+  }
+  for (var i = 0; i < rows.length - 1; i++) {
+    final lo = rows[i];
+    final hi = rows[i + 1];
+    if (r >= lo.$1 && r <= hi.$1) {
+      final t = (r - lo.$1) / (hi.$1 - lo.$1);
+      final alpha = lo.$2 + t * (hi.$2 - lo.$2);
+      final beta = lo.$3 + t * (hi.$3 - lo.$3);
+      final exact = r == lo.$1 || r == hi.$1;
+      return (
+        shares: PanelledShares(
+          spanRatio: r,
+          alpha: alpha,
+          beta: beta,
+          basis: 'PRACTICE | Dr Shaker El-Beheiry p.178 (lecture 2 slide 45): '
+              'alpha and beta multiply W_av, they are not shares and do not '
+              'add to one. '
+              '${exact ? "The printed row r = ${r.toStringAsFixed(2)}." : "Interpolated linearly between r = ${lo.$1.toStringAsFixed(2)} and r = ${hi.$1.toStringAsFixed(2)}."}',
+        ),
+        refusal: null,
+      );
+    }
+  }
+  return (shares: null, refusal: 'r is outside the table');
 }
