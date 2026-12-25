@@ -219,7 +219,7 @@ const Map<String, String> _ar = {
   '+ Borehole': '+ جسة',
   '+ Layer': '+ طبقة',
   'A practice check: a unit base above {0} is marked review - no clause sets the ceiling, so the number is not capped.': 'فحص ممارسة: ارتكاز الوحدة فوق {0} بيتعلم مراجعة — ومفيش بند بيحدد السقف، فالرقم مش بيتسقف.',
-  'A practice estimate, not an approved design: the count and the length are computed with the same capacity equations above, and the Egyptian code 203 has no pile clause.': 'تقدير ممارسة — مش تصميم معتمد: العدد والطول بيتحسبوا بنفس معادلات السعة اللي فوق، والكود المصري 203 مالوش بند خوازيق.',
+  'A practice estimate, not an approved design: the count and the length are computed with the same capacity equations above, and the Egyptian code 203 has no pile clause.': 'تقدير ممارسة — مش تصميم معتمد: العدد والطول بيتحسبوا بنفس معادلات القدرة اللي فوق، والكود المصري 203 مالوش بند خوازيق.',
   'A sanity check': 'فحص معقولية',
   'Allowable': 'المسموح',
   'Area A': 'المساحة A',
@@ -261,7 +261,7 @@ const Map<String, String> _ar = {
   'No boreholes - no recommendation': 'مفيش جسات — مفيش توصية',
   'No pile data is saved for this project. The diameter and the length below are defaults (600 mm / 15 m) - not from your design, and the moment you change them they are saved with the geotech.': 'مفيش بيانات خوازيق محفوظة للمشروع ده. القطر والطول اللي تحت افتراضيين (600 مم / 15 م) — مش من تصميمك، وأول ما تعدلهم بيتحفظوا مع الجسات.',
   'No recommendation': 'مفيش توصية',
-  'No recommendation and no pile capacity without a borehole: add one and write its layers from the soil report, and only then does the design start.': 'مفيش توصية ولا سعة خازوق من غير جسة: ضيف جسة واكتب طبقاتها من تقرير الجسات، وساعتها بس يبدأ التصميم.',
+  'No recommendation and no pile capacity without a borehole: add one and write its layers from the soil report, and only then does the design start.': 'مفيش توصية ولا قدرة خازوق من غير جسة: ضيف جسة واكتب طبقاتها من تقرير الجسات، وساعتها بس يبدأ التصميم.',
   'Not entered - the levels will not be computed, and the depth alone is what is shown':
       'مش مدخل — المناسيب مش هتتحسب، والعمق لوحده هو اللي بيتعرض',
   'Not entered - the recommendation waits on it':
@@ -282,8 +282,8 @@ const Map<String, String> _ar = {
   'The founding level is not entered': 'منسوب التأسيس مش مدخل',
   'The layers are still the sample - edit a layer or add your borehole':
       'الطبقات لسه عينة — عدل بيانات طبقة أو ضيف جستك',
-  'The layers the capacity is computed on are the layers of borehole {0} (the same layers above, with their levels and SPT), at the size you change below.': 'الطبقات اللي السعة محسوبة عليها هي طبقات جسة {0} (نفس الطبقات فوق، بمناسيبها وSPT)، ومقاسها اللي بتعدله تحت.',
-  'The pile capacity is computed from stated engineering origins, not from an Egyptian code clause - review it against the soil report.': 'سعة الخازوق محسوبة بأصول هندسية معلنة، مش ببند كود مصري — راجعها مع تقرير الجسات.',
+  'The layers the capacity is computed on are the layers of borehole {0} (the same layers above, with their levels and SPT), at the size you change below.': 'الطبقات اللي القدرة محسوبة عليها هي طبقات جسة {0} (نفس الطبقات فوق، بمناسيبها وSPT)، ومقاسها اللي بتعدله تحت.',
+  'The pile capacity is computed from stated engineering origins, not from an Egyptian code clause - review it against the soil report.': 'قدرة الخازوق محسوبة بأصول هندسية معلنة، مش ببند كود مصري — راجعها مع تقرير الجسات.',
   'The pile tip is inside no layer': 'قاعدة الخازوق مش جوه أي طبقة',
   'The reason for the disagreement': 'سبب الخلاف',
   'The recommendation': 'التوصية',
@@ -291,7 +291,7 @@ const Map<String, String> _ar = {
   'The sum of the column loads - optional': 'مجموع أحمال الأعمدة — اختياري',
   'The tip is in': 'القاعدة جوه',
   'There are no boreholes on this project - add one and write its layers from the soil report. Until they are in, there is no recommendation and no design.': 'مفيش جسات على المشروع — ضيف جسة واكتب طبقاتها من تقرير الجسات. لحد ما تدخلها مفيش توصية ولا تصميم.',
-  'This capacity is short: a sand layer has no phi, so its skin was counted as zero. Enter phi from the report - the number is not ready to be relied on.': 'السعة دي ناقصة: فيه طبقة رملية بلا φ، فاحتكاكها اتحسب صفر. إدخل φ من التقرير — الرقم مش جاهز للاعتماد.',
+  'This capacity is short: a sand layer has no phi, so its skin was counted as zero. Enter phi from the report - the number is not ready to be relied on.': 'القدرة دي ناقصة: فيه طبقة رملية بلا φ، فاحتكاكها اتحسب صفر. إدخل φ من التقرير — الرقم مش جاهز للاعتماد.',
   'To': 'إلى',
   'Total load on the piles': 'الحمل الكلي على الخوازيق',
   'Total service load': 'الحمل الكلي للخدمة',
@@ -1172,10 +1172,10 @@ const Map<String, String> _ar = {
   'Steel minimum  As,min': 'الحديد الأدنى  As,min',
   'Section did not settle: the sizing iteration oscillated between two sizes on this group, and the larger of the two was taken. That is a guard, not a converged answer, and it is said here rather than hidden.': 'القطاع لم يستقر: تكرار التحجيم تذبذب بين مقاسين في هذه المجموعة، وأخذ الأكبر منهما. هذا تحوط لا جواب متقارب، ويقال هنا بدلا من إخفائه.',
   'Section raised to the group above: this group sized smaller on its own load and was lifted to the size of the group above it, because a column is not detailed smaller than the one over it.': 'رفع القطاع إلى المجموعة الأعلى: هذه المجموعة حجمت أصغر على حملها وحدها فرفعت إلى مقاس المجموعة التي فوقها، لأن العمود لا يفصل أصغر من الذي فوقه.',
-  'Axial is the magnified load Pd over the axial capacity, which is the ratio his sheet prints; Pd carries the slenderness amplification, so Pu over the capacity would read lower and wrong. Bending is the larger of Mx over Mcap x and My over Mcap y, not a biaxial interaction surface, and it is not presented as one.': 'المحوري هو الحمل المضخم Pd على سعة المحوري، وهو النسبة التي تطبعها شيمته؛ وPd يحمل تضخيم النحافة، فلو قسم Pu على السعة لقرأ أقل وخطأ. والانحناء هو الأكبر بين Mx على Mcap x وMy على Mcap y، وليس سطح تفاعل ثنائي المحاور، ولا يعرض كذلك.',
+  'Axial is the magnified load Pd over the axial capacity, which is the ratio his sheet prints; Pd carries the slenderness amplification, so Pu over the capacity would read lower and wrong. Bending is the larger of Mx over Mcap x and My over Mcap y, not a biaxial interaction surface, and it is not presented as one.': 'المحوري هو الحمل المضخم Pd على قدرة المحوري، وهو النسبة التي تطبعها شيمته؛ وPd يحمل تضخيم النحافة، فلو قسم Pu على القدرة لقرأ أقل وخطأ. والانحناء هو الأكبر بين Mx على Mcap x وMy على Mcap y، وليس سطح تفاعل ثنائي المحاور، ولا يعرض كذلك.',
   '{0} · group {1}': '{0} · مجموعة {1}',
   "Pu is the beam line's own support reaction at this column, the largest any load pattern puts there, times the beam's reaction correction factor. The joint moments below come from the plane frame, which is what says how the joint shares.": 'Pu هو رد فعل إسناد خط الكمرة عند هذا العمود، أكبر ما يضعه أي نمط أحمال هناك، مضروبا في معامل تصحيح رد الفعل للكمرة. وعزوم العقدة أدناه من الإطار المستوي، وهو ما يحدد كيف تقاسم العقدة.',
-  'The design moment is the larger of the minimum-eccentricity floor, max(max(0.05 b, 20) x Pd / 1000), and the joint moment plus the second-order term. The steel and the capacity checks use it, not the joint moment above.': 'عزم التصميم هو الأكبر بين حد اللامركزية الأدنى، max(max(0.05 b, 20) x Pd / 1000)، وعزم العقدة مضافا إليه حد الرتبة الثانية. والحديد وفحوص السعة تستخدمه، لا عزم العقدة أعلاه.',
+  'The design moment is the larger of the minimum-eccentricity floor, max(max(0.05 b, 20) x Pd / 1000), and the joint moment plus the second-order term. The steel and the capacity checks use it, not the joint moment above.': 'عزم التصميم هو الأكبر بين حد اللامركزية الأدنى، max(max(0.05 b, 20) x Pd / 1000)، وعزم العقدة مضافا إليه حد الرتبة الثانية. والحديد وفحوص القدرة تستخدمه، لا عزم العقدة أعلاه.',
 
   // Home and slabs words
   'Analysis': 'التحليل',
@@ -1375,7 +1375,7 @@ const Map<String, String> _ar = {
   'Frame basis: a 2-D frame in the plane of each grid line, gross EI, fixed base, envelope over ': 'أساس الإطار: إطار ثنائي الأبعاد في مستوى كل خط شبكة، بعزم قصور إجمالي، وقاعدة مثبتة، ومظروف على',
   'Published size  b × h': 'المقاس المنشور  b × h',
   'Demand at that size  Pd': 'الطلب عند هذا المقاس  Pd',
-  'Capacity at that size  P cap': 'السعة عند هذا المقاس  P cap',
+  'Capacity at that size  P cap': 'القدرة عند هذا المقاس  P cap',
   'Leave a field as it is and the engine\\\'s own value stands. Type one and it replaces the engine\\\'s for this row: the capacities, the steel and the utilisation are recomputed on yours.': 'اترك الحقل كما هو فيسري رقم المحرك. وإذا كتبت فيه حلا محله في هذا السطر: السعات والحديد والاستغلال تحسب على رقمك.',
   'STRAIN-COMPATIBILITY CROSS-CHECK  NOT VERIFIED':
       'تحقق توافق الانفعالات  غير متحقق منه',
@@ -1457,7 +1457,7 @@ const Map<String, String> _ar = {
   '{0} walls': '{0} حوائط',
   'no state': 'بلا حالة',
   'WALL {0}': 'حائط {0}',
-  'CAPACITY, EQ 6-56': 'السعة، معادلة \u20686-56\u2069',
+  'CAPACITY, EQ 6-56': 'القدرة، معادلة \u20686-56\u2069',
   'MOMENT ROUTE, 6-4-2 TO 6-4-6':
       'مسار العزم، من \u20686-4-2\u2069 إلى \u20686-4-6\u2069',
   'clears, nothing to print': 'يجتاز، فلا شيء يطبع',
@@ -1543,7 +1543,7 @@ const Map<String, String> _ar = {
   'PUNCHING AT COLUMN': 'اختراق عند العمود',
   'CLEAR SPACING': 'التباعد الصافي',
   'CRACK WIDTH': 'اتساع الشرخ',
-  'demand against capacity': 'الطلب مقابل السعة',
+  'demand against capacity': 'الطلب مقابل القدرة',
   'beam end moment': 'عزم نهاية الكمرة',
   'Six storeys': 'ستة أدوار',
   'PASS': 'ناجح',
@@ -1593,7 +1593,7 @@ const Map<String, String> _ar = {
   'used': 'مستخدم',
   'probe': 'قراءة',
   'the section carries': 'المقطع بيشيل',
-  'above the axial capacity': 'فوق سعة المحوري',
+  'above the axial capacity': 'فوق قدرة المحوري',
   'on the curve': 'على المنحنى',
   'tap the diagram to read it, long-press to clear':
       'المس الرسمة تقراها، واضغط مطول تمسحها',
@@ -1614,13 +1614,13 @@ const Map<String, String> _ar = {
   ', {0} layers': ', {0} طبقة',
   'REVIEW: enter Pu, M2 and M1': 'مراجعة: أدخل Pu و M2 و M1',
   'REVIEW: enter ρ %': 'مراجعة: أدخل ρ %',
-  'REVIEW: capacity undefined': 'مراجعة: السعة غير محددة',
+  'REVIEW: capacity undefined': 'مراجعة: القدرة غير محددة',
 
   'cl 4-2-5-3-1: 1.00 x (Mu/Qu) + la = {0} mm against ld + 0.30d = {1} mm, {2}; the third-of-steel rule and the 150 mm minimum are not checkable from a cut length': 'بند \u20684-2-5-3-1\u2069: \u20681.00\u2069 × (Mu/Qu) + la = {0} مم مقابل ld + \u20680.30d\u2069 = {1} مم، {2}؛ وقاعدة ثلث الحديد وحد \u2068150\u2069 مم لا يمكن فحصهما من طول قص',
   'met': 'مستوفى',
   'his ladder': 'سلمه',
   'below': 'أقل',
-  'capacity': 'السعة',
+  'capacity': 'القدرة',
 
   'This device did not give the app a folder it can write to, so nothing you type now will be kept when the app closes. You can carry on working; the numbers are still computed.': 'هذا الجهاز لم يعط التطبيق مجلدا يكتب فيه، فلن يحفظ ما تكتبه الآن بعد إغلاق التطبيق. ويمكنك أن تعمل؛ فالأرقام تحسب كما هي.',
   'What exactly failed': 'ما الذي فشل بالضبط',
@@ -3311,7 +3311,7 @@ const Map<String, String> _ar = {
   'Effective connection width': 'عرض الوصلة الفعال',
   'Connection depth': 'عمق الوصلة',
   'Q_beam (the elastic frame shear)': 'Q_beam (قص الإطار المرن)',
-  'Shear capacity': 'سعة القص',
+  'Shear capacity': 'قدرة القص',
   'Utilisation on Q_beam': 'استغلال على Q_beam',
   'Q_ujh (the connection steel)': 'Q_ujh (حديد الوصلة)',
   'A_s at the face (provided)': 'A_s عند الوش (provided)',
@@ -3362,7 +3362,7 @@ const Map<String, String> _ar = {
   'the connection does not pass: the column has to be enlarged or the beam steel reduced':
       'الوصلة ما تجتازش: لازم تكبير العمود أو تقليل حديد الكمرة',
   'On the elastic shear: Q_beam {0} is more than {1} kN - the column has to be enlarged or the moment reduced, and the connection is not accepted ({2})': 'على القص المرن: Q_beam {0} أكبر من {1} kN — لازم تكبير العمود أو تقليل العزم، والوصلة لا تعتمد ({2})',
-  'The elastic shear (Q_beam): {0} of a capacity of {1} kN (utilisation {2}) - this is an indicator of the elastic shear, not the code check - the check that counts above is Q_ujh against Q_ujmax ({3})': 'القص المرن (Q_beam): {0} من سعة {1} kN (استغلال {2}) — ده مؤشر على القص المرن مش فحص الكود — الفحص المعتمد فوق هو Q_ujh مقابل Q_ujmax ({3})',
+  'The elastic shear (Q_beam): {0} of a capacity of {1} kN (utilisation {2}) - this is an indicator of the elastic shear, not the code check - the check that counts above is Q_ujh against Q_ujmax ({3})': 'القص المرن (Q_beam): {0} من قدرة {1} kN (استغلال {2}) — ده مؤشر على القص المرن مش فحص الكود — الفحص المعتمد فوق هو Q_ujh مقابل Q_ujmax ({3})',
   'On the elastic shear: Q_beam {0} ≤ {1} kN at a utilisation of {2} ({3})':
       'على القص المرن: Q_beam {0} ≤ {1} kN باستغلال {2} ({3})',
   'Qucol (the column shear)': 'Qucol (قص العمود)',
