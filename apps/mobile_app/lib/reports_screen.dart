@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'design/sheet_body_scaffold.dart';
 import 'design/system/tokens.dart';
 import 'report/report_action.dart';
 import 'report/report_files.dart';
@@ -107,30 +108,21 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final p = Palette.of(Theme.of(context).brightness);
     final ar = AppState.instance.language == 'ar';
     String t(String en, String arText) => ar ? arText : en;
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.background,
-        elevation: 0,
-        title: Text(
-          t('Reports you have made', 'التقارير اللي عملتها'),
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-            color: p.textPrimary,
-          ),
-        ),
-        actions: [
-          IconButton(
-            tooltip: t('Refresh', 'تحديث'),
-            icon: Icon(Icons.refresh, size: 20, color: p.textSecondary),
-            onPressed: () =>
-                setState(() => _files = ReportFiles.list(root: widget.root)),
-          ),
-        ],
+    return SheetBodyScaffold(
+      title: t('Reports you have made', 'التقارير اللي عملتها'),
+      subtitle: t(
+        'REPORTS / WHAT THIS PROJECT HAS EXPORTED',
+        'التقارير / اللي المشروع ده صدّره',
       ),
+      // The list says what was exported; it grades nothing.
+      actions: [
+        IconButton(
+          tooltip: t('Refresh', 'تحديث'),
+          icon: const Icon(Icons.refresh, size: 20),
+          onPressed: () =>
+              setState(() => _files = ReportFiles.list(root: widget.root)),
+        ),
+      ],
       body: Column(
         children: [
           Padding(

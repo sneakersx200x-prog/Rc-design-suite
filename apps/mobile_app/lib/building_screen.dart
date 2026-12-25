@@ -17,6 +17,7 @@ import 'design/building_3d.dart';
 import 'design/column_sections.dart';
 import 'design/tokens.dart';
 import 'design/system/tokens.dart';
+import 'design/sheet_body_scaffold.dart';
 import 'app_state.dart';
 import 'l10n.dart';
 import 'report/report_action.dart';
@@ -39,22 +40,11 @@ class BuildingScreen extends StatelessWidget {
   final BuildingModel? model;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      backgroundColor: context.palette.asPalette.surface,
-      foregroundColor: context.palette.asPalette.textPrimary,
-      elevation: 0,
-      title: Text(
-        tr('The building in 3D'),
-        style: const TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: ['NotoSansArabic'],
-          fontSize: 16,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-      actions: [_SetReportButton(model: model)],
-    ),
+  Widget build(BuildContext context) => SheetBodyScaffold(
+    title: tr('The building in 3D'),
+    subtitle: tr('BUILDING / THE MODEL IN THREE DIMENSIONS'),
+    // The model is drawn, not graded: the bar carries no verdict.
+    actions: [_SetReportButton(model: model)],
     // The model is read from the project on every call, so a wall drawn on the
     // plan sheet is in it the moment its row is written. This screen did not
     // listen for that: it built once and showed the building as it stood when

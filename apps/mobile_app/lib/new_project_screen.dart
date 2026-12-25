@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'design/sheet_body_scaffold.dart';
 import 'design/system/tokens.dart';
 import 'project_store.dart';
 import 'l10n.dart';
@@ -115,18 +116,10 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(Theme.of(context).brightness);
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.surface,
-        foregroundColor: p.textPrimary,
-        elevation: 0,
-        title: Text(tr('New project')),
-      ),
-      // The button is pinned under the list, not the last item in it: with the
-      // keyboard up and the font large the form is taller than the screen, and
-      // a create button at the end of the scroll is a button he never sees. "I
-      // cannot add a project" is what that reads as.
+    return SheetBodyScaffold(
+      title: tr('New project'),
+      subtitle: tr('NEW PROJECT / A NAME AND A PLACE'),
+      // Nothing here is computed: the form is the whole screen.
       body: Column(
         children: [
           Expanded(

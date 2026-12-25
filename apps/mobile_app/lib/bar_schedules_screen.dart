@@ -9,6 +9,7 @@
 // simply absent reads as an oversight; one that says why reads as the truth.
 import 'package:material_ui/material_ui.dart';
 
+import 'design/sheet_body_scaffold.dart';
 import 'app_state.dart';
 import 'bar_schedule.dart';
 import 'bar_schedules.dart';
@@ -155,23 +156,11 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
   @override
   Widget build(BuildContext context) {
     final set = _set;
-    return Scaffold(
-      backgroundColor: context.palette.ground,
-      appBar: AppBar(
-        backgroundColor: context.palette.ground,
-        elevation: 0,
-        toolbarHeight: 60,
-        foregroundColor: context.palette.ink,
-        title: Text(
-          tr('Bar schedules'),
-          style: const TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
+    return SheetBodyScaffold(
+      title: tr('Bar schedules'),
+      subtitle: tr('SCHEDULES / BARS'),
+      // The table counts bars; it grades nothing, and while it counts there is
+      // no number to put a word on.
       body: set == null
           ? Center(
               child: Text(

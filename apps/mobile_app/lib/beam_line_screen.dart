@@ -22,6 +22,7 @@ import 'design/tokens.dart';
 import 'torsion_engine.dart';
 import 'torsion_input.dart';
 import 'torsion_screen.dart';
+import 'design/sheet_body_scaffold.dart';
 import 'app_state.dart';
 import 'l10n.dart';
 import 'dxf/beam_dxf.dart';
@@ -360,14 +361,13 @@ class BeamLineScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (_lineDesign == null) {
-      return Scaffold(
-        backgroundColor: context.palette.ground,
-        appBar: AppBar(
-          backgroundColor: context.palette.ground,
-          elevation: 0,
-          foregroundColor: context.palette.ink,
-          title: Text('Beam ${line.name}'),
-        ),
+      return SheetBodyScaffold(
+        title: 'Beam ${line.name}',
+        subtitle: 'BEAM LINE / NOT DESIGNED',
+        // The chip in the body is this screen's own refusal; the bar carries
+        // the same word.
+        stateWord: ElementStatus.invalid.label(),
+        stateColor: ElementStatus.invalid.colour(context),
         body: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -395,23 +395,11 @@ class BeamLineScreen extends StatelessWidget {
     final d = design;
     final review = reviewLine;
     final spans = line.beams.map((b) => b.spanM.toStringAsFixed(1)).join(' + ');
-    return Scaffold(
-      backgroundColor: context.palette.ground,
-      appBar: AppBar(
-        backgroundColor: context.palette.ground,
-        elevation: 0,
-        toolbarHeight: 60,
-        foregroundColor: context.palette.ink,
-        title: Text(
-          'Beam ${line.name}',
-          style: const TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
+    return SheetBodyScaffold(
+      title: 'Beam ${line.name}',
+      subtitle: 'BEAM LINE / $spans m',
+      // The body's own list keeps its padding: this screen's rows are drawn to
+      // its own measure, and the bar is the only thing that changes here.
       body: ListView(
         padding: const EdgeInsets.fromLTRB(12, 6, 12, 28),
         children: [
