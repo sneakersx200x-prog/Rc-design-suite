@@ -22,6 +22,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/app_state.dart';
+import 'package:astruct/bar_schedules_screen.dart';
 import 'package:astruct/beams_screen.dart';
 import 'package:astruct/column_screen.dart';
 
@@ -91,9 +92,28 @@ void main() {
     AppState.instance.project = p;
   });
 
+  /// The lines still English on a screen that is otherwise Arabic, by the
+  /// screen's name and a fragment of the line. They are recorded rather than
+  /// ignored so the debt is visible and cannot grow: a new English line fails
+  /// the test, and a fragment removed from this list has to be translated.
+  ///
+  /// The bar schedule's element names and gap words are set in the engine and
+  /// printed from there; they need the dictionary entry at the print site, which
+  /// is the next pass.
+  const knownEnglish = <String, List<String>>{
+    'bar schedules': [
+      'Not entered: the nominal maximum aggregate size',
+      'the project carries no design load',
+      'Stair، لكل سلم',
+      'البلاطات Slabs',
+      'Engineering Formula Library',
+    ],
+  };
+
   final screens = <String, Widget>{
     'columns': const ColumnScreen(),
     'beams': const BeamsScreen(),
+    'bar schedules': const BarSchedulesScreen(),
   };
 
   for (final e in screens.entries) {
@@ -105,11 +125,25 @@ void main() {
       await tester.pumpWidget(appFrame(e.value));
       await tester.pumpAndSettle();
 
+      final known = knownEnglish[e.key] ?? const <String>[];
       final problems = <String>[];
+      final seenKnown = <String>{};
       for (final s in rendered(tester)) {
         final words = latinWords(s);
-        if (words.isNotEmpty) {
-          problems.add('a Latin word survives: ${words.join(", ")} in: $s');
+        if (words.isEmpty) continue;
+        final hit = known.where(s.contains).toList();
+        if (hit.isNotEmpty) {
+          seenKnown.addAll(hit);
+          continue;
+        }
+        problems.add('a Latin word survives: ${words.join(", ")} in: $s');
+      }
+      // A recorded line that no longer prints is a line that was translated:
+      // the list has to shrink with it.
+      for (final k in known) {
+        if (!seenKnown.contains(k)) {
+          problems.add('the recorded English line no longer prints, so it is '
+              'translated and its entry is stale: $k');
         }
       }
       expect(

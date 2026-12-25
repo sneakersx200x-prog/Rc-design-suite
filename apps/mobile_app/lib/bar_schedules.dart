@@ -118,7 +118,7 @@ ElementSchedule noAggregateSchedule(
   String basis,
 ) => ElementSchedule(
   code: code,
-  kind: kind,
+  kind: tr(kind),
   basis: basis,
   gap: GapKind.noProjectInput,
   rows: [
@@ -297,7 +297,7 @@ ElementSchedule slabElementSchedule(
   );
   return ElementSchedule(
     code: id.isEmpty ? 'S' : id,
-    kind: 'Slab',
+    kind: tr('Slab'),
     basis: trf('per panel, {0} × {1} m, {2} mm thick', [
       sym(d.shortSpan.toStringAsFixed(2)),
       sym(d.longSpan.toStringAsFixed(2)),
@@ -634,7 +634,7 @@ List<ElementSchedule> beamElementSchedules(
     out.add(
       ElementSchedule(
         code: code,
-        kind: 'Beam',
+        kind: tr('Beam'),
         basis: trf('per span, {0} m, on line {1}', [
           sym(span.toStringAsFixed(2)),
           line.name,
@@ -757,7 +757,7 @@ ElementSchedule _columnSchedule(
   double? fy,
 }) => ElementSchedule(
   code: g.code,
-  kind: 'Column',
+  kind: tr('Column'),
   basis: trf('per column, {0} × {1} mm, {2} m of height', [
     sym(g.bMm.toStringAsFixed(0)),
     sym(g.hMm.toStringAsFixed(0)),
@@ -1043,7 +1043,7 @@ ElementSchedule _footingSchedule(FootingsConfig c, FootingResult f) {
   }
   return ElementSchedule(
     code: f.code,
-    kind: 'Footing',
+    kind: tr('Footing'),
     basis: trf('per footing, {0} × {1} × {2} m, punching {3}', [
       sym(f.sizeBM.toStringAsFixed(2)),
       sym(f.sizeLM.toStringAsFixed(2)),
@@ -1201,7 +1201,7 @@ ElementSchedule _footingSchedule(FootingsConfig c, FootingResult f) {
 /// of numbers that belongs to no building.
 ElementSchedule noFootingsInModelSchedule() => ElementSchedule(
   code: 'F—0',
-  kind: 'Footing',
+  kind: tr('Footing'),
   basis: tr('per footing'),
   rows: [
     BarScheduleRow.uncounted(
@@ -1235,7 +1235,7 @@ ElementSchedule footingsRefusedSchedule(
   ];
   return ElementSchedule(
     code: 'F—0',
-    kind: 'Footing',
+    kind: tr('Footing'),
     gap: GapKind.noProjectInput,
     basis: tr('per footing'),
     rows: [
@@ -1266,7 +1266,7 @@ ElementSchedule footingsRefusedSchedule(
 /// other concrete. The row names the missing input instead.
 ElementSchedule noPileCapGradesSchedule(PileCapInput i) => ElementSchedule(
   code: 'PC—0',
-  kind: 'Pile cap',
+  kind: tr('Pile cap'),
   gap: GapKind.noProjectInput,
   basis: tr('per cap'),
   rows: [
@@ -1298,7 +1298,7 @@ ElementSchedule noCombinedFootingValuesSchedule(
   CombinedFootingInput i,
 ) => ElementSchedule(
   code: 'CF—0',
-  kind: 'Combined footing',
+  kind: tr('Combined footing'),
   gap: GapKind.noProjectInput,
   basis: tr('per footing'),
   rows: [
@@ -1328,7 +1328,7 @@ ElementSchedule noCombinedFootingValuesSchedule(
 /// starter cap as if the engineer had designed it.
 ElementSchedule noPileCapInProjectSchedule() => ElementSchedule(
   code: 'PC—0',
-  kind: 'Pile cap',
+  kind: tr('Pile cap'),
   basis: tr('per cap'),
   rows: [
     BarScheduleRow.uncounted(
@@ -1343,7 +1343,7 @@ ElementSchedule noPileCapInProjectSchedule() => ElementSchedule(
 /// The same for a project with no combined footing of its own.
 ElementSchedule noCombinedFootingInProjectSchedule() => ElementSchedule(
   code: 'CF—0',
-  kind: 'Combined footing',
+  kind: tr('Combined footing'),
   basis: tr('per footing'),
   rows: [
     BarScheduleRow.uncounted(
@@ -1360,7 +1360,7 @@ ElementSchedule noCombinedFootingInProjectSchedule() => ElementSchedule(
 /// walls screen has something to open on; they are not a project's walls.
 ElementSchedule noWallsInProjectSchedule() => ElementSchedule(
   code: 'W—0',
-  kind: 'Wall',
+  kind: tr('Wall'),
   basis: tr('per wall'),
   rows: [
     BarScheduleRow.uncounted(
@@ -1383,7 +1383,7 @@ ElementSchedule pileCapElementSchedule(
   PileCapResult r,
 ) => ElementSchedule(
   code: 'PC1',
-  kind: 'Pile cap',
+  kind: tr('Pile cap'),
   gap: GapKind.sampleInput,
   basis: trf('per cap, {0} × {1} × {2} m, {3} piles', [
     sym((i.b / 1000).toStringAsFixed(2)),
@@ -1558,7 +1558,7 @@ ElementSchedule mergeIdentical(List<ElementSchedule> group) {
 /// the allowance and what it would be, and the elements stay as they are.
 ElementSchedule wasteAllowanceSchedule(double steelKg) => ElementSchedule(
   code: 'WASTE',
-  kind: 'Waste allowance',
+  kind: tr('Waste allowance'),
   basis: tr('the waste allowance, as a row of its own'),
   rows: [
     BarScheduleRow.uncounted(
@@ -1660,7 +1660,7 @@ ElementSchedule oneWayPanelSchedule(
 
   return ElementSchedule(
     code: id.isEmpty ? 'S' : id,
-    kind: 'Slab',
+    kind: tr('Slab'),
     basis: trf('per panel, {0} × {1} m', [
       sym(shortSpan.toStringAsFixed(2)),
       sym(longSpan.toStringAsFixed(2)),
@@ -1692,7 +1692,7 @@ ElementSchedule combinedFootingElementSchedule(
   final cut = d.lengthMm - 2 * i.coverMm;
   return ElementSchedule(
     code: 'CF1',
-    kind: 'Combined footing',
+    kind: tr('Combined footing'),
     gap: fromCells == null ? GapKind.sampleInput : null,
     basis: trf('per footing, {0} × {1} × {2} m', [
       sym((i.widthMm / 1000).toStringAsFixed(2)),
@@ -1773,7 +1773,7 @@ ElementSchedule wallElementSchedule(WallDesign w) {
   final id = i.id.isEmpty ? 'W' : i.id;
   return ElementSchedule(
     code: id,
-    kind: 'Wall',
+    kind: tr('Wall'),
     basis: trf('per wall, {0} mm thick, {1} m long, {2} m high', [
       sym((i.t ?? 0).toStringAsFixed(0)),
       sym(((i.length ?? 0) / 1000).toStringAsFixed(2)),
@@ -1896,7 +1896,7 @@ ElementSchedule notDesignedElementSchedule(
   GapKind gap = GapKind.notBuiltYet,
 }) => ElementSchedule(
   code: code,
-  kind: kind,
+  kind: tr(kind),
   gap: gap,
   basis: tr('per element'),
   rows: [
@@ -1957,7 +1957,7 @@ ElementSchedule stairScheduleForBuilding({
   if (!solved.fits) {
     return ElementSchedule(
       code: 'ST1',
-      kind: 'Stair',
+      kind: tr('Stair'),
       gap: GapKind.notBuiltYet,
       basis: trf('per stair, {0} m floor to floor', [
         sym((floorHeightMm / 1000).toStringAsFixed(2)),
@@ -2033,7 +2033,7 @@ ElementSchedule stairElementSchedule(
   final failing = d.checks.where((c) => !c.passes).toList();
   return ElementSchedule(
     code: code,
-    kind: 'Stair',
+    kind: tr('Stair'),
     basis: trf(
       'per stair, {0} flights, {1} m floor to floor, {2} mm riser and {3} mm going',
       [
@@ -2098,7 +2098,7 @@ ElementSchedule stairElementSchedule(
 /// module needs before a schedule of its bars can exist at all.
 ElementSchedule stairGapSchedule() => ElementSchedule(
   code: 'ST1',
-  kind: 'Stair',
+  kind: tr('Stair'),
   gap: GapKind.notBuiltYet,
   basis: tr('per element'),
   rows: [
