@@ -37,6 +37,7 @@ import '../seismic_screen.dart';
 import '../wind_screen.dart';
 import 'sheet_scaffold.dart';
 import 'system/components.dart';
+import 'project_dashboard.dart';
 import 'system/tokens.dart';
 
 /// One line of the sheet: a name, the value the project holds for it, and the
@@ -373,6 +374,8 @@ class ProjectDataScreen extends StatelessWidget {
           tabIndex: 0,
           onTab: (_) {},
           children: [
+            ProjectDashboard(facts: DashboardFacts.of()),
+            const SizedBox(height: Space.lg),
             _Header(
               name: AppState.instance.project?.name ?? tr('no project open'),
               missing: missing.length,

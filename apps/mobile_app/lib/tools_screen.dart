@@ -293,7 +293,7 @@ class _ToolsHeader extends StatelessWidget {
             ),
             // This screen builds its own bar, so it carries the sheet's three
             // controls itself; the other sheets get them from their scaffold.
-            const SheetBarActions(),
+            SheetBarActions(onMenu: onMenu, screenTitle: tr('Tools')),
           ],
         ),
         const SizedBox(height: 4),

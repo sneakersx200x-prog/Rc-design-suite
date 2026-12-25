@@ -8,6 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import '../app_route.dart';
 import '../app_state.dart';
 import '../l10n.dart';
+import '../assistant/assistant_action.dart';
+import '../feedback/feedback_action.dart';
 import 'app_bottom_bar.dart';
 import 'element_status.dart';
 import 'module_drawer.dart';
@@ -165,7 +167,10 @@ class SheetScaffold extends StatelessWidget {
                                     'Not computed: the project has not set {0}.',
                                     [unsetInputs.join(', ')],
                                   )),
-                      actions: [...?actions, const SheetBarActions()],
+                      actions: [
+                        ...?actions,
+                        SheetBarActions(onMenu: openMenu, screenTitle: title),
+                      ],
                     ),
                     SheetTabs(tabs: tabs, index: tabIndex, onTap: onTab),
                     if (AppState.instance.startedOnOpen) const _StartedOnOpen(),
@@ -1478,7 +1483,19 @@ class _UnsetInputsState extends State<_UnsetInputs> {
 /// no screen repeats them. The count is passed in - zero on a screen with
 /// nothing to count, and the bell then draws no number.
 class SheetBarActions extends StatelessWidget {
-  const SheetBarActions({super.key, this.attention = 0});
+  const SheetBarActions({
+    super.key,
+    this.attention = 0,
+    this.onMenu,
+    this.screenTitle = '',
+  });
+
+  /// The sheet the controls sit in, so the assistant answers about this
+  /// element and the report says which screen it came from.
+  final String screenTitle;
+
+  /// Opens the drawer. Null on a bar that has no drawer to open.
+  final VoidCallback? onMenu;
 
   /// How many things want the reader's attention: a failing check, a project
   /// line with no value. Zero draws no badge and the sheet says so.
@@ -1494,30 +1511,21 @@ class SheetBarActions extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        action(
-          GestureDetector(
-            onTap: () => AppState.instance.setLanguage(isArabic ? 'en' : 'ar'),
-            behavior: HitTestBehavior.opaque,
-            child: Container(
-              height: 30,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: p.hairline),
-              ),
-              child: Text(
-                isArabic ? 'EN' : 'عربي',
-                style: const TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+        // The menu is the group's first child, and the first child is the right
+        // edge in Arabic: the drawer sits where the thumb looks for it and the
+        // language sits at the group's other end.
+        if (onMenu != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 2),
+            child: IconButton(
+              key: const ValueKey('sheet-drawer-button'),
+              onPressed: onMenu,
+              icon: Icon(Icons.menu, size: 18, color: p.ink),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+              tooltip: tr('Modules'),
             ),
           ),
-        ),
         action(
           IconButton(
             onPressed: () => AppState.instance.setThemeMode(
@@ -1535,6 +1543,10 @@ class SheetBarActions extends StatelessWidget {
             tooltip: tr('Theme'),
           ),
         ),
+        action(
+          FeedbackAction(screen: screenTitle, subtitle: tr('OWN ENGINE')),
+        ),
+        action(AssistantAction(screenTitle: screenTitle)),
         action(
           IconButton(
             onPressed: () => _attention(context),
@@ -1572,6 +1584,30 @@ class SheetBarActions extends StatelessWidget {
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
             tooltip: tr('Needs attention'),
+          ),
+        ),
+        action(
+          GestureDetector(
+            onTap: () => AppState.instance.setLanguage(isArabic ? 'en' : 'ar'),
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              height: 30,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: p.hairline),
+              ),
+              child: Text(
+                isArabic ? 'EN' : 'عربي',
+                style: const TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
           ),
         ),
       ],
