@@ -1717,6 +1717,35 @@ class _RangeRow extends StatelessWidget {
                 style: TextStyle(fontFamily: 'Manrope', fontSize: 8.5, color: faint),
               ),
             ),
+            if (v != null) ...[
+              const SizedBox(width: 6),
+              // The deck's verdict word: where the figure sits against the
+              // band under it. It is our reading of the band we draw, not a
+              // second rule.
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                decoration: BoxDecoration(
+                  color: (v > hi || v < lo)
+                      ? accent.withValues(alpha: 0.14)
+                      : accent.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  v > hi
+                      ? (isArabic ? 'أعلى من النطاق' : 'Above range')
+                      : (v < lo
+                            ? (isArabic ? 'أقل من النطاق' : 'Below range')
+                            : (isArabic ? 'داخل النطاق' : 'Within range')),
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 8,
+                    fontWeight: FontWeight.w600,
+                    color: ink,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
         const SizedBox(height: 5),
@@ -2079,7 +2108,9 @@ class _RingPanel extends StatelessWidget {
       title: (isArabic ? 'تفصيل الكميات' : 'Quantities breakdown'),
       subtitle: switch (index) {
         0 => isArabic ? 'حسب العنصر الإنشائي' : 'By structural element',
-        1 => isArabic ? 'حسب قطر السيخ' : 'By bar diameter',
+        1 => isArabic
+            ? 'حسب قطر السيخ · بعد الهدر'
+            : 'By bar diameter · after waste',
         _ => isArabic ? 'حسب الاستخدام' : 'By use',
       },
       ink: ink,
