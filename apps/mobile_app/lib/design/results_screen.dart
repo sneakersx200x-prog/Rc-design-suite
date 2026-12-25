@@ -15,6 +15,7 @@ import '../footing_engine.dart';
 import '../l10n.dart';
 import '../materials/cost_card.dart';
 import '../bar_schedule.dart' show ElementSchedule;
+import '../materials/project_cost.dart';
 import '../materials/steel_schedule.dart';
 import '../report/export_button.dart';
 import '../report/project_report_button.dart' show buildProjectReport;
@@ -114,23 +115,18 @@ class ResultsData {
   static ResultsData fromEngine() {
     final m = BuildingModel();
     final design = footingsForModel(m, config: sampleFootingsConfig).results;
-    final concrete = design.fold<double>(0, (a, r) => a + r.concreteM3);
     final w = m.xSpans.fold<double>(0, (a, s) => a + s);
     final d = m.ySpans.fold<double>(0, (a, s) => a + s);
     final area = w * d;
-    // The concrete the building takes, from its own geometry - not the
-    // footings' volume alone, which is the concrete under the ground and
-    // nothing above it.
-    final rc = buildingConcreteM3(m, footingsConcreteM3: concrete);
-    final mats = projectMaterialsFor(
-      project: AppState.instance.store.active,
-      rcConcreteM3: rc,
-      pileCapM3: 0,
-      perimeterM: 2 * (w + d),
-      planAreaM2: area,
-      floors: m.floors,
-      beamSoffitAreaM2: beamSoffitAreaM2(m),
-    );
+    // One board for the whole page: the cost card's own, so the tiles and the
+    // card cannot print two answers for one material. It is built by
+    // projectCost(), which reads the open project, the model and the schedules
+    // exactly the way the rest of the app does.
+    final cost = projectCost();
+    final board = cost?.board;
+    // The concrete under the ground, as the footings design gives it: the ring
+    // splits the board's total against this.
+    final concrete = design.fold<double>(0, (a, r) => a + r.concreteM3);
     // The bar schedules' own set, from the engine's walk: the steel the project
     // actually details, and the bars it details it with. The page refuses a set
     // it would not print, so a refused set counts nothing here either.
@@ -158,13 +154,7 @@ class ResultsData {
     // One concrete figure for the whole page: the board's own total, which is
     // what the tile shows. The ring's centre and the ratio use it too, so the
     // page never shows two different totals for the same volume.
-    final concM3 = mats.concreteVolumeM3 ?? rc;
-    final board = QuantityBoard.of(
-      materials: mats,
-      concreteM3: mats.concreteVolumeM3 ?? 0,
-      steelKg: steelScheduleKg,
-      builtAreaM2: area * m.floors,
-    );
+    final concM3 = board?.concreteM3 ?? 0;
 
     final checks = <BoardCheck>[];
     for (final r in design) {
@@ -191,7 +181,7 @@ class ResultsData {
       'brick': (DeckDark.rose, Icons.grid_view_outlined, 'Bricks', 'طوب'),
     };
     final kpis = <Kpi>[
-      for (final t in board.tiles)
+      for (final t in board?.tiles ?? const <QuantityTile>[])
         if (look[t.key] != null)
           Kpi(
             label: isArabic ? look[t.key]!.$4 : look[t.key]!.$3,
@@ -256,14 +246,14 @@ class ResultsData {
       RingData(
         titleEn: 'Cement',
         titleAr: 'أسمنت',
-        centre: board.cementByUse.isEmpty
+        centre: (board?.cementByUse ?? const {}).isEmpty
             ? '—'
-            : board.cementByUse.values
+            : board!.cementByUse.values
                   .fold<double>(0, (a, v) => a + v)
                   .toStringAsFixed(1),
         unit: 't',
         slices: [
-          for (final e in board.cementByUse.entries)
+          for (final e in board!.cementByUse.entries)
             RingSlice(
               labelEn: _useEn(e.key),
               labelAr: _useAr(e.key),
@@ -1873,10 +1863,15 @@ class _RingPanel extends StatelessWidget {
               ),
             ],
           ),
-          if (ring.slices.any((s) => s.value > 0) && steelByElement.isNotEmpty)
-            _SteelByElement(
-              rows: steelByElement,
-              total: steelByElement.fold<double>(0, (a, r) => a + r.kg),
+          if (ring.slices.any((s) => s.value > 0))
+            _QuantitiesTable(
+              slices: ring.slices.where((s) => s.value > 0).toList(),
+              unit: ring.unit,
+              title: switch (index) {
+                0 => isArabic ? 'خرسانة حسب العنصر' : 'Concrete by element',
+                1 => isArabic ? 'حديد حسب القطر' : 'Steel by diameter',
+                _ => isArabic ? 'أسمنت حسب الاستخدام' : 'Cement by use',
+              },
               ink: ink,
               muted: muted,
               faint: faint,
@@ -1932,19 +1927,22 @@ class _ViewChip extends StatelessWidget {
 
 /// The steel per element kind, as a readout beside the chart: the element, how
 /// much of the steel it takes and its share of the building.
-class _SteelByElement extends StatelessWidget {
-  const _SteelByElement({
-    required this.rows,
-    required this.total,
+class _QuantitiesTable extends StatelessWidget {
+  const _QuantitiesTable({
+    required this.slices,
+    required this.unit,
+    required this.title,
     required this.ink,
     required this.muted,
     required this.faint,
     required this.border,
   });
 
-  final List<SteelKind> rows;
-  final double total;
+  final List<RingSlice> slices;
+  final String unit, title;
   final Color ink, muted, faint, border;
+
+  double get share => slices.fold<double>(0, (a, r) => a + r.value);
 
   @override
   Widget build(BuildContext context) {
@@ -1955,7 +1953,7 @@ class _SteelByElement extends StatelessWidget {
         Container(height: 1, color: border),
         const SizedBox(height: 6),
         Text(
-          isArabic ? 'الحديد حسب العنصر' : 'Steel by element',
+          title,
           style: TextStyle(
             fontFamily: 'Manrope',
             fontFamilyFallback: const ['NotoSansArabic'],
@@ -1966,14 +1964,14 @@ class _SteelByElement extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 4),
-        for (final r in rows)
+        for (final r in slices)
           Padding(
             padding: const EdgeInsets.only(bottom: 3),
             child: Row(
               children: [
                 Expanded(
                   child: Text(
-                    isArabic ? r.labelAr : r.labelEn,
+                    r.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -1985,7 +1983,7 @@ class _SteelByElement extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${_grouped(r.kg, 'steel')} kg',
+                  _grouped(r.value, 'x'),
                   textDirection: TextDirection.ltr,
                   style: TextStyle(
                     fontFamily: 'Manrope',
@@ -1993,11 +1991,24 @@ class _SteelByElement extends StatelessWidget {
                     color: ink,
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 3),
+                SizedBox(
+                  width: 26,
+                  child: Text(
+                    unit,
+                    textDirection: TextDirection.ltr,
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: 8,
+                      color: faint,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
                 SizedBox(
                   width: 34,
                   child: Text(
-                    total > 0 ? '${(r.kg / total * 100).round()}%' : '—',
+                    share > 0 ? '${(r.value / share * 100).round()}%' : '—',
                     textAlign: TextAlign.end,
                     textDirection: TextDirection.ltr,
                     style: TextStyle(

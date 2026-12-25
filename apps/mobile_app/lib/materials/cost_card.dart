@@ -118,7 +118,10 @@ class MaterialCostCard extends StatelessWidget {
                         Divider(height: 1, color: p.border),
                     ],
                     Divider(height: 1, color: p.textPrimary),
-                    _TotalRow(total: material.total),
+                    _TotalRow(
+                      total: material.total,
+                      anythingPriced: material.pricedLines.isNotEmpty,
+                    ),
                     if (unpriced.isNotEmpty) ...[
                       const SizedBox(height: Space.sm),
                       Text(
@@ -287,11 +290,15 @@ class _CostLineTile extends StatelessWidget {
 }
 
 class _TotalRow extends StatelessWidget {
-  const _TotalRow({required this.total});
+  const _TotalRow({required this.total, required this.anythingPriced});
 
   /// Null when nothing is priced: there is nothing to add up, and a printed
   /// zero would read as a building that costs nothing.
   final double? total;
+
+  /// False when not one line has a price: the total then says it has nothing to
+  /// total, because a printed 0 is a cost, and no cost has been entered.
+  final bool anythingPriced;
 
   @override
   Widget build(BuildContext context) {

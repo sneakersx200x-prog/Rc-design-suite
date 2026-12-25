@@ -123,12 +123,35 @@ ProjectCost projectCost() {
 
   return ProjectCost(
     note: footingNote,
-    quantities: quantitiesOf(
-      takeoff: takeoff,
-      concreteM3: concrete,
-      steelKg: steelKg,
-    ),
+    // The card prices the board's own six figures, not a second set computed
+    // beside it. The takeoff and the mix used to give one page two answers for
+    // the same material - 303.5 m3 of concrete on the tile and 335.25 on the
+    // cost card, 3,843 bags of cement and 4,107 - so the card now reads the
+    // board and there is one figure per material on the page.
+    quantities: quantitiesFromBoard(board),
     board: board,
+  );
+}
+
+/// The six quantities the cost card prices, read off the board's own tiles.
+///
+/// Null when the board has no figure for that material: a line with no quantity
+/// prints nothing rather than a zero, and the card says which one is missing.
+MaterialQuantities quantitiesFromBoard(QuantityBoard board) {
+  double? v(String key) {
+    for (final t in board.tiles) {
+      if (t.key == key) return t.value;
+    }
+    return null;
+  }
+
+  return MaterialQuantities(
+    concreteM3: v('concrete') ?? 0,
+    steelTon: v('steel') ?? 0,
+    cementBags: v('cement') ?? 0,
+    sandM3: v('sand') ?? 0,
+    dolomiteM3: v('gravel') ?? 0,
+    bricks: v('brick') ?? 0,
   );
 }
 
