@@ -31,11 +31,66 @@ import 'full_project_fixture.dart';
 /// The engineering symbols the app prints inside Arabic prose: the code's own
 /// name for a quantity or a unit. A symbol is not a word.
 const _symbols = <String>{
-  'fy', 'fcu', 'wu', 'kN', 'MPa', 'kPa', 'kg', 'mm', 'cm', 'L', 't', 'd', 'b',
-  'h', 'c', 's', 'r', 'e', 'p', 'Q', 'N', 'M', 'V', 'T', 'R', 'E', 'I', 'K',
-  'A', 'S', 'Mx', 'My', 'Md', 'Nd', 'Pu', 'Pd', 'Mu', 'Vu', 'Tu', 'Mc', 'As',
-  'Ag', 'Ac', 'Ic', 'Es', 'Ec', 'Ld', 'ld', 'Lt', 'lt', 'bp', 'bj', 'c2', 'sc',
-  'cap', 'min', 'max', 'lim', 'deg', 'ECP',
+  'fy',
+  'fcu',
+  'wu',
+  'kN',
+  'MPa',
+  'kPa',
+  'kg',
+  'mm',
+  'cm',
+  'L',
+  't',
+  'd',
+  'b',
+  'h',
+  'c',
+  's',
+  'r',
+  'e',
+  'p',
+  'Q',
+  'N',
+  'M',
+  'V',
+  'T',
+  'R',
+  'E',
+  'I',
+  'K',
+  'A',
+  'S',
+  'Mx',
+  'My',
+  'Md',
+  'Nd',
+  'Pu',
+  'Pd',
+  'Mu',
+  'Vu',
+  'Tu',
+  'Mc',
+  'As',
+  'Ag',
+  'Ac',
+  'Ic',
+  'Es',
+  'Ec',
+  'Ld',
+  'ld',
+  'Lt',
+  'lt',
+  'bp',
+  'bj',
+  'c2',
+  'sc',
+  'cap',
+  'min',
+  'max',
+  'lim',
+  'deg',
+  'ECP',
 };
 
 String outsideIsolation(String s) => s
@@ -46,10 +101,8 @@ String outsideIsolation(String s) => s
 
 List<String> latinWords(String s) => RegExp(r'[A-Za-z]{2,}')
     .allMatches(
-      outsideIsolation(s).replaceAll(
-        RegExp(r'[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+'),
-        ' ',
-      ),
+      outsideIsolation(s)
+          .replaceAll(RegExp(r'[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+'), ' '),
     )
     .map((m) => m.group(0)!)
     .where((w) => !_symbols.contains(w))
@@ -110,7 +163,8 @@ void main() {
       expect(
         problems,
         isEmpty,
-        reason: '${problems.length} lines are not Arabic:\n'
+        reason:
+            '${problems.length} lines are not Arabic:\n'
             '${problems.join("\n")}',
       );
     });
