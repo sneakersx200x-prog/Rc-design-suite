@@ -158,7 +158,10 @@ class SchedulePdfReport {
             border: pw.Border.all(color: ReportShell.rule, width: 0.6),
             borderRadius: pw.BorderRadius.circular(2),
           ),
-          child: pw.Text(schedule.note, style: f.t(7.4)),
+          child: pw.Text(
+            ReportShell.say(lang, schedule.note),
+            style: f.t(7.4),
+          ),
         ),
       ],
       // All table, nothing to draw.
@@ -214,29 +217,31 @@ class SchedulePdfReport {
   /// it as his own sheet's test.
   /// The ld line, printed once under the table when every row shares it.
   ///
-  /// Set as one sentence the Arabic sheet lays it out with its parentheses
-  /// mirrored and its numbers out of order; that is still open, and it is one
-  /// line per sheet now instead of one per row. The direction work belongs to a
-  /// render of its own.
-  pw.Widget _ldLine(ReportFonts f, ScheduleRow r) => pw.Padding(
-    padding: const pw.EdgeInsets.only(left: 34, bottom: 2),
-    child: pw.Text(
-      ReportShell.sayf(
-        lang,
-        'ld (cl 4-2-5-1) {0} mm · needs ld + 0.30d = {1} mm · has '
-        '1.00(Mu/Qu) + la = {2} mm · {3} · his ladder {4} / {5} mm',
-        [
-          r.ldCodeMm.toStringAsFixed(0),
-          r.ldRequiredMm.toStringAsFixed(0),
-          r.ldLeftMm.toStringAsFixed(0),
-          ReportShell.say(lang, r.ldRequiredMm <= r.ldLeftMm ? 'met' : 'below'),
-          r.ldBottomMm.toStringAsFixed(0),
-          r.ldTopMm.toStringAsFixed(0),
-        ],
+  /// A formula, not a sentence. Set as a sentence with formulas inside it, bidi
+  /// had no good answer and the Arabic sheet printed its parentheses mirrored
+  /// and its numbers out of order; `textDirection: rtl` did not help, because
+  /// the problem is not the paragraph's direction but that the line mixes a
+  /// sentence with equations. Symbols and numbers only, all Latin, in a box that
+  /// is left to right: a line with no Arabic in it cannot be reversed, and a
+  /// reader takes the comparison faster than he reads it. What the line means is
+  /// said once in the note, in the sheet's language.
+  pw.Widget _ldLine(ReportFonts f, ScheduleRow r) {
+    final verdict = r.ldRequiredMm <= r.ldLeftMm ? 'met' : 'below';
+    return pw.Padding(
+      padding: const pw.EdgeInsets.only(left: 34, bottom: 2),
+      child: pw.Directionality(
+        textDirection: pw.TextDirection.ltr,
+        child: pw.Text(
+          ReportShell.say(lang, 'ld (cl 4-2-5-1) = ${r.ldCodeMm.toStringAsFixed(0)} mm  ·  '
+          '0.30d + la = ${r.ldRequiredMm.toStringAsFixed(0)} mm  ·  '
+          '(Mu/Qu) = 1.00  ·  la = ${r.ldLeftMm.toStringAsFixed(0)} mm  ·  '
+          'his ladder ${r.ldBottomMm.toStringAsFixed(0)} / '
+          '${r.ldTopMm.toStringAsFixed(0)} mm  ·  $verdict'),
+          style: f.t(6.4),
+        ),
       ),
-      style: f.t(6.4),
-    ),
-  );
+    );
+  }
 
   /// The slab marks on their own sheet: twenty-four marks and seven beam lines
   /// do not fit on one page without losing the note that says what the sheet
