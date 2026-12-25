@@ -1564,6 +1564,7 @@ const Map<String, String> _ar = {
 
   'cl 4-2-5-3-1: 1.00 x (Mu/Qu) + la = {0} mm against ld + 0.30d = {1} mm, {2}; the third-of-steel rule and the 150 mm minimum are not checkable from a cut length': 'بند \u20684-2-5-3-1\u2069: \u20681.00\u2069 × (Mu/Qu) + la = {0} مم مقابل ld + \u20680.30d\u2069 = {1} مم، {2}؛ وقاعدة ثلث الحديد وحد \u2068150\u2069 مم لا يمكن فحصهما من طول قص',
   'met': 'مستوفى',
+  'his ladder': 'سلمه',
   'below': 'أقل',
   'capacity': 'السعة',
 
