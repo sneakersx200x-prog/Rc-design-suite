@@ -70,8 +70,9 @@ void main() {
       'S-00', 'S-01', 'S-02', 'S-03', 'S-04', 'S-05', 'S-06', 'S-07',
       'S-08', 'S-09', 'S-10',
       // The continuation sheets: four footing sizes at two a sheet, and one
-      // column sheet per floor.
-      'S-03a', 'S-05a', 'S-05b', 'S-05c', 'S-05d', 'S-11',
+      // column sheet per design group - the demo building's five floors are two
+      // groups, so S-05 and S-05a.
+      'S-03a', 'S-05a', 'S-11',
     ]) {
       expect(numbers, contains(n), reason: '$n is in the set');
     }

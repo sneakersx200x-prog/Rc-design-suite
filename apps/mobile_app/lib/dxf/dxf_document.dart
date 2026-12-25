@@ -305,7 +305,22 @@ class DxfDimension extends DxfEntity {
 /// Build it, then ask for [toDxf]. The same drawing can be written more than
 /// once; nothing is consumed.
 class DxfDocument {
-  DxfDocument({this.title = ''});
+  DxfDocument({
+    this.title = '',
+    this.paperWidthMm = 420,
+    this.paperHeightMm = 297,
+    this.plotScale = 100,
+  });
+
+  /// The paper the sheet plots on, in millimetres. Written into the file's
+  /// Layout, so Plot in AutoCAD opens on the right paper instead of asking.
+  final double paperWidthMm;
+  final double paperHeightMm;
+
+  /// 1:[plotScale] - the scale the sheet is drawn at. The Layout's viewport is
+  /// opened at this scale, so a 1:100 sheet prints as a 1:100 sheet on the
+  /// first Plot and not after a man has set the scale by hand.
+  final double plotScale;
 
   /// Written into the drawing's comment header, so a man who opens the file
   /// knows what made it and what it is.
@@ -441,6 +456,73 @@ class DxfDocument {
       textOutside: textOutside,
     ),
   );
+
+  /// Every word the drawing carries at one height: the height most of them are
+  /// already written at.
+  ///
+  /// A drawing is authored with one text size - the size a man set on the
+  /// board - but these drawings were built view by view, and the column's
+  /// notes ended up at 140 units while its dimension numbers were at 50. A
+  /// sheet that fits such a drawing on its smallest word prints the notes at
+  /// 2.8 times the sheet's own text: a note three times the size of the note
+  /// beside it does not read as emphasis, it reads as a mistake. Unifying first
+  /// makes the fit mean one thing.
+  ///
+  /// The height kept is the one the most words are written at, so the words
+  /// that move are the few, not the many.
+  void unifyText() {
+    final counts = <double, int>{};
+    for (final e in entities) {
+      final h = switch (e) {
+        DxfText(:final heightMm) => heightMm,
+        DxfDimension(:final textHeightMm) => textHeightMm,
+        _ => 0.0,
+      };
+      if (h <= 0) continue;
+      counts[h] = (counts[h] ?? 0) + 1;
+    }
+    if (counts.length < 2) return;
+    var best = counts.keys.first;
+    var bestCount = -1;
+    for (final en in counts.entries) {
+      if (en.value > bestCount) {
+        bestCount = en.value;
+        best = en.key;
+      }
+    }
+    for (var i = 0; i < entities.length; i++) {
+      final e = entities[i];
+      if (e is DxfText) {
+        if ((e.heightMm - best).abs() < 1e-9) continue;
+        entities[i] = DxfText(
+          e.text,
+          at: e.at,
+          heightMm: best,
+          layer: e.layer,
+          rotationDeg: e.rotationDeg,
+          align: e.align,
+          lineType: e.lineType,
+        );
+      } else if (e is DxfDimension) {
+        if ((e.textHeightMm - best).abs() < 1e-9) continue;
+        final k = best / e.textHeightMm;
+        entities[i] = DxfDimension(
+          a: e.a,
+          b: e.b,
+          axis: e.axis,
+          lineAtMm: e.lineAtMm,
+          layer: e.layer,
+          lineType: e.lineType,
+          textHeightMm: best,
+          // The arrowhead follows its number, or a 2.5 mm number sits at the
+          // head of a 7 mm arrow.
+          arrowMm: e.arrowMm * k,
+          textOverride: e.textOverride,
+          textOutside: e.textOutside,
+        );
+      }
+    }
+  }
 
   /// Grows every text and every dimension's own text by [k], leaving the
   /// geometry where it is. A detail drawn at 1:1 and then placed on a sheet at
@@ -595,12 +677,18 @@ class DxfDocument {
   /// The whole file as text. Callers write it as UTF-8 bytes: every non-ASCII
   /// character in this drawing is meant to be stored as itself.
   String toDxf() {
-    final b = _DxfBuilder(title);
-    b.header(layers: layers, extent: _extent());
+    final extent = _extent();
+    final b = _DxfBuilder(
+      title,
+      paperWidthMm: paperWidthMm,
+      paperHeightMm: paperHeightMm,
+      plotScale: plotScale,
+    );
+    b.header(layers: layers, extent: extent);
     b.classes();
     b.tables(layers: layers, dimensionBlocks: _dimensionBlocks());
     b.blocks(_dimensionBlocks());
-    b.entities(entities, _dimensionBlocks());
+    b.entities(entities, _dimensionBlocks(), extent: extent);
     b.objects();
     return b.finish();
   }
@@ -723,9 +811,19 @@ class DxfDocument {
 /// Writes the sections. Kept apart from the drawing so the drawing has no
 /// group codes in it and the group codes are all in one place.
 class _DxfBuilder {
-  _DxfBuilder(this.title);
+  _DxfBuilder(
+    this.title, {
+    this.paperWidthMm = 420,
+    this.paperHeightMm = 297,
+    this.plotScale = 100,
+  });
 
   final String title;
+
+  /// The paper the Layout is set to, and the scale its viewport opens at.
+  final double paperWidthMm;
+  final double paperHeightMm;
+  final double plotScale;
   final StringBuffer _out = StringBuffer();
 
   /// Handles are unique inside the file. They start above the small fixed
@@ -1367,7 +1465,11 @@ class _DxfBuilder {
     return out;
   }
 
-  void entities(List<DxfEntity> list, List<DxfDimension> dims) {
+  void entities(
+    List<DxfEntity> list,
+    List<DxfDimension> dims, {
+    required ({double minX, double minY, double maxX, double maxY}) extent,
+  }) {
     _g(0, 'SECTION');
     _g(2, 'ENTITIES');
     var dimIndex = 0;
@@ -1379,7 +1481,65 @@ class _DxfBuilder {
         _entity(e, owner: _modelSpaceRecord);
       }
     }
+    _paperViewport(extent);
     _g(0, 'ENDSEC');
+  }
+
+  /// The viewport on the paper: the window through which the Layout shows the
+  /// drawing, opened at the sheet's own scale.
+  ///
+  /// A Layout with no viewport is a blank sheet, and that is what these files
+  /// were: a man opened the DXF, switched to Layout1 to print, and got white
+  /// paper. The viewport covers the whole paper and looks at the drawing's own
+  /// centre, at 1:[plotScale], so the paper is the sheet and Plot needs no
+  /// setting up.
+  void _paperViewport(
+    ({double minX, double minY, double maxX, double maxY}) extent,
+  ) {
+    final cx = paperWidthMm / 2, cy = paperHeightMm / 2;
+    final dx = (extent.minX + extent.maxX) / 2;
+    final dy = (extent.minY + extent.maxY) / 2;
+    // The window is the paper's own height at the sheet's scale, unless the
+    // drawing is taller than that (a whole set stacked in one file), in which
+    // case it opens on the whole thing rather than on its middle.
+    final drawnH = extent.maxY - extent.minY;
+    final viewH = math.max(paperHeightMm * plotScale, drawnH);
+    _g(0, 'VIEWPORT');
+    _g(5, _h());
+    _g(330, _paperSpaceRecord);
+    _g(100, 'AcDbEntity');
+    _g(67, 1);
+    _g(8, '0');
+    _g(100, 'AcDbViewport');
+    _p(10, cx, cy);
+    _d(40, paperWidthMm);
+    _d(41, paperHeightMm);
+    _g(68, 2);
+    _g(69, 3);
+    _p(12, dx, dy);
+    _p(13, 0, 0);
+    _p(14, 10, 10);
+    _p(15, 10, 10);
+    _p(16, 0, 0, 1);
+    _p(17, 0, 0);
+    _d(42, 50);
+    _d(43, 0);
+    _d(44, 0);
+    _d(45, viewH);
+    _d(50, 0);
+    _d(51, 0);
+    _g(72, 100);
+    _g(90, 0);
+    _g(1, '');
+    _g(281, 0);
+    _g(71, 0);
+    _g(74, 0);
+    _p(110, 0, 0);
+    _p(111, 1, 0);
+    _p(112, 0, 1);
+    _g(79, 0);
+    _d(146, 0);
+    _g(282, 0);
   }
 
   void _dimensionEntity(int i, DxfDimension dim) {
@@ -1607,19 +1767,22 @@ class _DxfBuilder {
   }
 
   void _layout(String handle, String name, int tabOrder, String blockRecord) {
+    final paperName = paperWidthMm > 500
+        ? 'A2'
+        : (paperWidthMm > 400 ? 'A3' : 'A4');
     _g(0, 'LAYOUT');
     _g(5, handle);
     _g(330, _layoutDictionary);
     _g(100, 'AcDbPlotSettings');
     _g(1, '');
-    _g(4, 'A3');
+    _g(4, paperName);
     _g(6, '');
     _d(40, 7.5);
     _d(41, 20);
     _d(42, 7.5);
     _d(43, 20);
-    _d(44, 420);
-    _d(45, 297);
+    _d(44, paperWidthMm);
+    _d(45, paperHeightMm);
     _d(46, 0);
     _d(47, 0);
     _d(48, 0);
@@ -1645,7 +1808,7 @@ class _DxfBuilder {
     _g(70, 1);
     _g(71, tabOrder);
     _p(10, 0, 0);
-    _p(11, 420, 297);
+    _p(11, paperWidthMm, paperHeightMm);
     _p(12, 0, 0);
     _d(32, 0);
     _d(14, 1e20);
@@ -1658,7 +1821,11 @@ class _DxfBuilder {
     _p(13, 0, 0);
     _p(16, 1, 0, 1);
     _p(17, 0, 1);
-    _g(76, 0);
+    // One viewport on the paper, and it is the sheet: without it the Layout
+    // opens as a blank page and Plot prints white. The model tab carries a
+    // viewport as well - AutoCAD's own files always have one there - so the
+    // count is one for either layout.
+    _g(76, 1);
     _g(330, blockRecord);
   }
 
