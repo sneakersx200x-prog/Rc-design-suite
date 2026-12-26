@@ -188,3 +188,16 @@ engine.wall_interaction	engine	wall interaction	lib/wall_interaction.dart	test/e
 engine.wind_gates	engine	wind gates	lib/wind_gates.dart	test/wind_test.dart::the sign rule of p. 7-84: 0.1 on the windward face, 1.2 leeward	proven
 engine.wind_special	engine	wind special	lib/wind_special.dart	test/wind_test.dart::the sign rule of p. 7-84: 0.1 on the windward face, 1.2 leeward	proven
 engine.wind_tables	engine	wind tables	lib/wind_tables.dart	test/climate_tables_test.dart::the twenty-seven governorates are all named, and the eleven the wind table does not print are the eleven this list says	proven
+tool.conflict-guard	tool	no committed file carries a merge-conflict marker	tool/conflict_guard.py	tool/conflict_guard.py	proven
+tool.read-clauses	tool	the readings record matches what it was generated from	tool/gen_read_clauses.py	tool/gen_read_clauses.py	proven
+tool.citation-status	tool	the citation status matches tool/citations.txt	tool/gen_citation_status.py	tool/gen_citation_status.py	proven
+tool.add-literals	tool	the ledger rows a table in the script supplies	tool/add_literals.py	-	gap
+tool.check-sheet-cells	tool	the cells a drawn PDF sheet carries	tool/check_sheet_cells.py	-	gap
+tool.gate-state	tool	the gate verdict on the head that ships	tool/gate_state.sh	-	gap
+tool.app-commit	tool	the commit the binary was built from	tool/gen_app_commit.py	-	gap
+tool.citation-codes	tool	the code each file's citations belong to	tool/gen_citation_codes.py	-	gap
+tool.guide-labels	tool	the guide JSON clause slots that name a sheet rule	tool/guide_labels.py	-	gap
+tool.known-reds	tool	every red test has a name and an owner	tool/known_reds.py	-	gap
+tool.layout-reason-keys	tool	every reason sentence is a key in the Arabic dictionary	tool/layout_reason_keys.py	-	gap
+tool.preflight	tool	the local run mirrors the CI steps	tool/preflight.sh	-	gap
+tool.scan-tryfrom	tool	every tryFrom( call site	tool/scan_tryfrom.py	-	gap
