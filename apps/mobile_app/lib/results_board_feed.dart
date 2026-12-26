@@ -12,7 +12,9 @@
 // board must print as a row that says so, never as a silent gap.
 
 import 'aggregate_engine.dart';
+import 'clear_spacing.dart';
 import 'design/results_board.dart';
+import 'pile_cap_engine.dart';
 
 /// One aggregate check, as a board row.
 ///
@@ -47,4 +49,72 @@ BoardCheck boardRowFromAggregate(AggregateCheck check) {
 /// The aggregate family's rows, in the engine's own order.
 List<BoardCheck> boardRowsFromAggregate(Iterable<AggregateCheck> checks) => [
   for (final c in checks) boardRowFromAggregate(c),
+];
+
+/// One pile-cap check, as a board row.
+///
+/// The cap engine already carries the four verdicts a board row needs, so this
+/// is a rename and nothing else. `notApplicable` keeps its own state: a check
+/// the element does not need is not a check that failed to compute, and the
+/// screen must not send him looking for a number that was never wanted.
+BoardCheck boardRowFromCap(CapCheck check) {
+  final state = switch (check.verdict) {
+    CapVerdict.withinLimit => BoardState.ok,
+    CapVerdict.overLimit => BoardState.fail,
+    CapVerdict.notComputed => BoardState.notComputed,
+    CapVerdict.notApplicable => BoardState.notApplicable,
+  };
+  final demand = check.demand;
+  final capacity = check.capacity;
+  return BoardCheck(
+    label: check.name,
+    value: demand == null ? null : '${demand.toStringAsFixed(1)} ${check.unit}',
+    minLimit: capacity == null
+        ? null
+        : '${capacity.toStringAsFixed(1)} ${check.unit}',
+    utilisation: check.ratio,
+    rule: BoardRule.floor,
+    providedValue: demand,
+    requiredValue: capacity,
+    state: state,
+    // A row with no verdict says why, whether the reason is a missing input or
+    // an element this check does not apply to.
+    reason: state == BoardState.ok ? null : check.note,
+  );
+}
+
+List<BoardCheck> boardRowsFromCap(Iterable<CapCheck> checks) => [
+  for (final c in checks) boardRowFromCap(c),
+];
+
+/// One clear-spacing row, as a board row.
+///
+/// The spacing rule is a floor: the gap must reach the required distance. A
+/// requirement still under review has no required distance to reach, so the row
+/// is notComputed with the engine's own note rather than a pass on a limit
+/// nobody computed.
+BoardCheck boardRowFromClearSpacing(ClearSpacingCheck check, {String? label}) {
+  final req = check.requirement;
+  return BoardCheck(
+    label: label ?? 'clear spacing',
+    value: '${mmText(check.clearMm)} mm',
+    minLimit: req.review ? null : '${mmText(req.requiredMm)} mm',
+    utilisation: req.review || req.requiredMm <= 0
+        ? null
+        : req.requiredMm / check.clearMm,
+    rule: BoardRule.floor,
+    providedValue: check.clearMm,
+    requiredValue: req.review ? null : req.requiredMm,
+    state: req.review
+        ? BoardState.notComputed
+        : (check.pass ? BoardState.ok : BoardState.fail),
+    reason: req.review ? req.note : null,
+  );
+}
+
+List<BoardCheck> boardRowsFromClearSpacing(
+  Iterable<ClearSpacingCheck> checks, {
+  String Function(ClearSpacingCheck)? label,
+}) => [
+  for (final c in checks) boardRowFromClearSpacing(c, label: label?.call(c)),
 ];

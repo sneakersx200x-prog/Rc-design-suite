@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/aggregate_engine.dart';
+import 'package:astruct/clear_spacing.dart';
+import 'package:astruct/pile_cap_engine.dart';
 import 'package:astruct/design/results_board.dart';
 import 'package:astruct/results_board_feed.dart';
 
@@ -57,5 +59,43 @@ void main() {
     ]);
     expect(rows.length, 2);
     expect(rows.map((r) => r.state), [BoardState.ok, BoardState.fail]);
+  });
+
+  test('a cap check keeps its four verdicts, and not-applicable is not a gap', () {
+    BoardCheck row(CapVerdict v) => boardRowFromCap(
+      CapCheck(
+        name: 'punching shear',
+        verdict: v,
+        demand: 1200,
+        capacity: 1500,
+        unit: 'kN',
+        note: v == CapVerdict.notComputed ? 'the pile load is not computed' : null,
+      ),
+    );
+    expect(row(CapVerdict.withinLimit).state, BoardState.ok);
+    expect(row(CapVerdict.overLimit).state, BoardState.fail);
+    // A check the element does not need is not a check that failed to compute.
+    expect(row(CapVerdict.notApplicable).state, BoardState.notApplicable);
+    expect(row(CapVerdict.notComputed).state, BoardState.notComputed);
+    expect(row(CapVerdict.notComputed).reason, contains('pile load'));
+    // A capacity is a floor: the demand has to reach it, and the bar is the
+    // share of it the demand takes.
+    expect(row(CapVerdict.withinLimit).rule, BoardRule.floor);
+    expect(row(CapVerdict.withinLimit).utilisation, closeTo(0.8, 1e-9));
+  });
+
+  test('clear spacing is a floor, and a reviewed requirement is not computed', () {
+    const ok = ClearSpacingCheck(clearMm: 30, barMm: 16, aggregateMm: 20);
+    final row = boardRowFromClearSpacing(ok, label: 'top bars');
+    expect(row.label, 'top bars');
+    expect(row.rule, BoardRule.floor);
+    expect(row.state, ok.pass ? BoardState.ok : BoardState.fail);
+    // The bar is the required gap over the one the steel leaves.
+    if (!ok.requirement.review) {
+      expect(
+        row.utilisation,
+        closeTo(ok.requirement.requiredMm / 30, 1e-9),
+      );
+    }
   });
 }
