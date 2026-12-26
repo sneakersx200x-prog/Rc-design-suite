@@ -159,7 +159,7 @@ class _PlanMembersPanelState extends State<PlanMembersPanel> {
     return Container(
       margin: const EdgeInsets.fromLTRB(10, 4, 10, 0),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(MRadius.sm),
         color: p.fill.withValues(alpha: 0.035),
         border: Border.all(color: p.fill.withValues(alpha: 0.12)),
       ),
@@ -247,7 +247,7 @@ class _PlanMembersPanelState extends State<PlanMembersPanel> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(3),
+              borderRadius: BorderRadius.circular(MRadius.sm),
               color: on ? MColors.review : Colors.transparent,
               border: Border.all(
                 color: on ? MColors.review : p.fill.withValues(alpha: 0.18),
@@ -286,7 +286,7 @@ class _PlanMembersPanelState extends State<PlanMembersPanel> {
         margin: const EdgeInsets.only(bottom: 1),
         padding: const EdgeInsets.symmetric(horizontal: 6),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(5),
+          borderRadius: BorderRadius.circular(MRadius.sm),
           color: on ? MColors.review.withValues(alpha: 0.16) : null,
           border: Border(
             left: BorderSide(
@@ -317,7 +317,13 @@ class _PlanMembersPanelState extends State<PlanMembersPanel> {
               style: _meta(
                 p,
                 on ? MColors.review : p.inkSoft,
-              ).copyWith(fontWeight: FontWeight.w600),
+              ).copyWith(
+                fontWeight: FontWeight.w600,
+                // The app's numbers are set in tabular figures so the digits
+                // line up down a column: a list of lengths read as a column of
+                // numbers, not as a ragged right edge.
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ],
         ),
@@ -375,13 +381,13 @@ class _PlanMembersPanelState extends State<PlanMembersPanel> {
                   filled: true,
                   fillColor: p.ground,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(5),
+                    borderRadius: BorderRadius.circular(MRadius.sm),
                     borderSide: BorderSide(
                       color: p.fill.withValues(alpha: 0.18),
                     ),
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(5),
+                    borderRadius: BorderRadius.circular(MRadius.sm),
                     borderSide: BorderSide(
                       color: p.fill.withValues(alpha: 0.18),
                     ),
@@ -424,7 +430,7 @@ class _PlanMembersPanelState extends State<PlanMembersPanel> {
           height: 26,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(5),
+            borderRadius: BorderRadius.circular(MRadius.sm),
             color: p.fill.withValues(alpha: 0.07),
             border: Border.all(color: p.fill.withValues(alpha: 0.16)),
           ),
