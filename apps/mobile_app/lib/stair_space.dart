@@ -777,11 +777,14 @@ class StairSpaceSolver {
     required StairSpaceInput input,
     required List<StairRefusal> refusals,
   }) {
-    final stair = trf('{0} risers of {1} with a {2} going, 2R + T = {3}', [
+    // The formula and its result are one run that cannot be broken: with
+    // ordinary spaces the line broke between «2R + T =» and «630 mm» and the
+    // number ended up on the far side of the sentence, attached to nothing.
+    final stair = trf('{0} risers of {1} with a {2} going, {3}', [
       _totalRisers(totalRisers),
       _mm(riserMm),
       _mm(treadMm),
-      _mm(comfortMm),
+      expr('2R + T = ${_mm(comfortMm)}'.replaceAll(' ', '\u00A0')),
     ]);
     if (fits) {
       final shape = switch (layout) {
@@ -799,13 +802,13 @@ class StairSpaceSolver {
                 ]),
         StairLayout.unsupported => tr('an arrangement this app does not model'),
       };
-      return trf('Fits: {0}, {1}, inside {2} × {3} of the {4} × {5} opening.', [
+      // Each pair is one run: "2.60 × 3.60" reversed prints an opening the
+      // building does not have, and a lone «m» on the next line is not a unit.
+      return trf('Fits: {0}, {1}, inside {2} of the {3} opening.', [
         stair,
         shape,
-        _m(requiredLengthMm),
-        _m(requiredWidthMm),
-        _m(input.openingLengthMm),
-        _m(input.openingWidthMm),
+        sizePair(_m(requiredLengthMm), _m(requiredWidthMm)),
+        sizePair(_m(input.openingLengthMm), _m(input.openingWidthMm)),
       ]);
     }
     final first = refusals.isEmpty ? null : refusals.first;

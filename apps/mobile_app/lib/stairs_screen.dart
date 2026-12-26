@@ -350,7 +350,9 @@ class _StairsScreenState extends State<StairsScreen> {
         value: '${l.totalRisers}',
         source: l.risersPerFlight.isEmpty
             ? 'not arranged'
-            : 'flight by flight: ${l.risersPerFlight.join(' + ')}',
+            : trf('flight by flight: {0}', [
+                l.risersPerFlight.join(' + '),
+              ]),
       ),
       SheetValue(
         label: 'Slope',
@@ -504,7 +506,7 @@ class _StairsScreenState extends State<StairsScreen> {
                 ),
                 Text(
                   isBuildingCode
-                      ? '${rule.citation} · ${tr('building code')}'
+                      ? '${tr(rule.citation)} · ${tr('building code')}'
                       : '${tr(rule.citation)} · '
                             '${isCode ? tr('code') : tr('practice')}',
                   style: TextStyle(
