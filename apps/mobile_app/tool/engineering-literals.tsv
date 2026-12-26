@@ -609,3 +609,4 @@ assistant/online/online_client.dart	200	1	unresolved:the start of the HTTP succe
 assistant/online/online_client.dart	300	1	unresolved:the end of the HTTP success range
 feedback/feedback_capture.dart	220	1	unresolved:how many lines of the screen a report carries
 feedback/feedback_capture.dart	1.0	1	unresolved:the pixel ratio a report's picture is taken at
+stiffness_note_text.dart	9	2	unit: the exponent of 1e-9, a float tolerance on comparing this project's stiffness with the clause's, so 0.70 against 0.7000000001 is not read as a declared difference
