@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/design/slab_drawings.dart';
+import 'package:astruct/app_theme.dart';
+import 'package:astruct/design/tokens.dart';
 import 'package:astruct/report/report_page.dart';
 import 'package:astruct/report/slab_report.dart';
 import 'package:astruct/slab_engine.dart';
@@ -54,6 +56,16 @@ void main() {
     await t.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,
+        // The app's own theme: the sheet's styles take their family from it now,
+        // and a bare MaterialApp hands them Roboto, which is a different width.
+        theme: appTheme(Brightness.light),
+        // The sheet reads its palette from a SheetScope, not from the Material
+        // theme: without one it falls back to the dark palette and a light page
+        // comes out white on white.
+        builder: (context, child) => SheetScope(
+          palette: SheetPalette.light,
+          child: child ?? const SizedBox.shrink(),
+        ),
         home: Center(
           child: RepaintBoundary(
             child: ReportPage(

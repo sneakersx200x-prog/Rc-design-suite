@@ -123,33 +123,41 @@ class ReportPage extends StatelessWidget {
   Widget _titleBlock() => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(kAppName, style: _t(17, weight: FontWeight.w800)),
-          const SizedBox(height: 1),
-          Text(
-            'Integrated RC Design & Quantity Takeoff',
-            style: _t(7.6, color: _muted),
-          ),
-        ],
+      // Both columns take a share of the width and wrap inside it: a title that
+      // ran past its share used to push the row 128 points off the page instead
+      // of wrapping.
+      Flexible(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(kAppName, style: _t(17, weight: FontWeight.w800)),
+            const SizedBox(height: 1),
+            Text(
+              'Integrated RC Design & Quantity Takeoff',
+              style: _t(7.6, color: _muted),
+            ),
+          ],
+        ),
       ),
-      const Spacer(),
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Text(
-            docTrSentence(lang, doc.title),
-            style: _t(11.5, weight: FontWeight.w700),
-          ),
-          const SizedBox(height: 1),
-          Text(
-            docTrSentence(lang, doc.subtitle),
-            style: _t(7.8, color: _muted),
-          ),
-          const SizedBox(height: 1),
-          Text(doc.projectName, style: _t(7.8, color: _muted)),
-        ],
+      const SizedBox(width: 12),
+      Flexible(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              docTrSentence(lang, doc.title),
+              textAlign: TextAlign.right,
+              style: _t(11.5, weight: FontWeight.w700),
+            ),
+            const SizedBox(height: 1),
+            Text(
+              docTrSentence(lang, doc.subtitle),
+              style: _t(7.8, color: _muted),
+            ),
+            const SizedBox(height: 1),
+            Text(doc.projectName, style: _t(7.8, color: _muted)),
+          ],
+        ),
       ),
     ],
   );
