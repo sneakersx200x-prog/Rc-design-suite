@@ -516,7 +516,12 @@ its sub-clause «٦-٢-١-٣-٢ السمك الأدنى»:
 
 > ◆ يحدد السمك الأدنى للبلاطات بحيث لا يتجاوز حد الترخيم طبقاً للاشتراطات الواردة فى
 > البند (٣-٤)، كما يجوز الاستغناء عن حساب الترخيم إذا كان سمك البلاطة فى المبانى
-> العادية لا يقل عن القيم المعطاة بالمعادلة ٤-٨٠.
+> العادية لا يقل عن القيم المعطاة بالمعادلة ٤-٨٢.
+
+**Correction, 26 Dec 2026:** this quote read «٤-٨٠» and the page prints **٤-٨٢** —
+read on p.6-7 at 600 dpi, where the line prints «المعادلة ٤-٨٢» (the digit is a ٢, not a
+٠, and it is the same [4-82] the exemption in 4-3-1-3-2 on p.4-66 points to). The number
+in the heading above was checked on the same pass and stands: 6-2-1-3-2, p.6-7 and p.6-8.
 > ◆ يشترط ألا يقل سمك البلاطات بأية حال عن الآتى:
 > للبلاطات بسيطة الارتكاز: t_min = a/35   Eq. [6-6a]
 > (p.6-8) للبلاطات المستمرة من ناحية واحدة: t_min = a/40   Eq. [6-6b]

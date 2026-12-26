@@ -49,7 +49,7 @@ void main() {
       // The verdict, its limit and the clause.
       expect(line, contains('Thickness check: PASS'));
       expect(line, contains(required.toStringAsFixed(0)));
-      expect(line, contains('6-2-1-3-2'));
+      expect(line, contains('6-2-1-2-1'));
     },
   );
 
@@ -65,7 +65,7 @@ void main() {
       line,
       contains('t = 60 < ${required.toStringAsFixed(0)} mm required'),
     );
-    expect(line, contains('6-2-1-3-2'));
+    expect(line, contains('6-2-1-2-1'));
   });
 
   test('every flight on the sheet gets its own waist in the line', () {

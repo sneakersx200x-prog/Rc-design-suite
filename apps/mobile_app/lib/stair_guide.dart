@@ -117,7 +117,6 @@ const List<StairGuideStep> stairGuideSteps = [
     cell: 'ts',
     note: 'الكود بيدي 30/35/40، والمذكرة بتدي 25/30/36 و«25» مرجّح إنها نسبة بحر/عمق من جدول 4-10 اتقريت كسماكة. أقل سماكة مطلقة 80 مم ساكن و120 مم متحرك.',
     clauses: [
-      StairClause('6-2-1-3-2', 'ص.6-7'),
       StairClause('6-2-1-2-1', 'ص.6-4'),
     ],
     status: StairStepStatus.inApp,
