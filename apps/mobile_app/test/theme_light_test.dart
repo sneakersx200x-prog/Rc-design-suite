@@ -28,6 +28,10 @@ SheetPalette _paletteAt(WidgetTester t, Finder f) =>
     SheetPalette.of(t.element(f));
 
 void main() {
+  // The screen designs only with its inputs: a test that asserts a figure
+  // on a project with no loads is asserting the refusal.
+  setUp(enterDesignInputs);
+
   // setThemeMode saves the project, and the store debounces the write: the
   // timer outlives the test and the framework fails the run for it. The store
   // is a temporary one here, so the write lands nowhere and is disposed with

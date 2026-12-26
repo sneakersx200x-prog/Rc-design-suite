@@ -7,6 +7,8 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/project_store.dart';
 import 'package:astruct/slab_screen.dart';
 
+import 'app_frame.dart';
+
 // The thickness can be changed on two screens. He changed it on one, came back
 // to the other, and saw the old number, which reads as "the edit reverted".
 // A change made anywhere must reach the screen that is already open.
@@ -15,6 +17,10 @@ import 'package:astruct/slab_screen.dart';
 // the one setter the two screens call. The key it lands in moved; what this file
 // holds is the notifier, not the key.
 void main() {
+  // The screen designs only with its inputs: a test that asserts a figure
+  // on a project with no loads is asserting the refusal.
+  setUp(enterDesignInputs);
+
   late Directory tmp;
 
   setUp(() async {

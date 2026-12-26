@@ -196,3 +196,22 @@ void enterFootingInputs({
     ..setMaterials(fcu: fcu, fy: fy)
     ..setServiceRatio(ServiceRatio(ratio: ratio, raw: ratio, capped: false));
 }
+
+/// The whole of what a screen that designs needs, in one call.
+///
+/// A screen with no project, no survey, no loads or no cover does not design:
+/// it names what is missing. A test that asserts a figure, or records a
+/// picture, on a screen opened without these is measuring its own gap - which
+/// is how three slab masters and the hall frame master turned out to be
+/// pictures of refusals.
+void enterDesignInputs({String project = 'design'}) {
+  AppState.instance.startProjectIfNone(project);
+  enterSurvey();
+  enterCover();
+  enterLoads();
+  enterFootingInputs();
+  // The two strengths and the bar: enterCover() enters the covers, not these.
+  AppState.instance.touch('slab', 'fcu', 30.0);
+  AppState.instance.touch('slab', 'fy', 400.0);
+  AppState.instance.touch('slab', 'barDia', 10.0);
+}

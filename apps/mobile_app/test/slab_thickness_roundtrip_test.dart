@@ -9,6 +9,8 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/project_store.dart';
 import 'package:astruct/slab_screen.dart';
 
+import 'app_frame.dart';
+
 Finder _field(String text) => find.byWidgetPredicate(
   (w) =>
       w is TextField &&
@@ -22,6 +24,10 @@ Future<void> _pump(WidgetTester t, Widget home) async {
 }
 
 void main() {
+  // The screen designs only with its inputs: a test that asserts a figure
+  // on a project with no loads is asserting the refusal.
+  setUp(enterDesignInputs);
+
   testWidgets('a thickness typed in Arabic-Indic digits is still there on '
       'return', (t) async {
     AppState.instance.project = Project(name: 'T');

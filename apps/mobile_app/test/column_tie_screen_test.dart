@@ -24,6 +24,8 @@ import 'package:astruct/l10n.dart';
 
 import 'schedule_materials_fixture.dart';
 
+import 'app_frame.dart';
+
 Future<void> _loadManrope() async {
   final file = File('assets/fonts/Manrope.ttf');
   if (!file.existsSync()) return;
@@ -72,6 +74,10 @@ Future<void> _openDetail(WidgetTester tester) async {
 }
 
 void main() {
+  // The screen designs only with its inputs: a test that asserts a figure
+  // on a project with no loads is asserting the refusal.
+  setUp(enterDesignInputs);
+
   setUpAll(_loadManrope);
   // The screen designs the columns from the project's two grades: with none it
   // prints a refusal and there is no tie row to read.

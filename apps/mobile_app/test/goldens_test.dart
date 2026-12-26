@@ -104,6 +104,7 @@ Future<void> pumpHome(WidgetTester tester) async {
   }
 }
 
+
 /// The home opens on the project now, and the modules are a tab at the foot of
 /// it, not a grid on the first page. A test that wants a module taps through
 /// this first; a test that wants the home itself does not.
@@ -115,25 +116,6 @@ Future<void> openModules(WidgetTester tester) async {
   }
 }
 
-/// The inputs a screen that designs needs. A screen with no loads or no cover
-/// is a screen of refusals, and a golden of it is a picture of this test's own
-/// gap - which is what three of these masters turned out to be.
-void enterDesignInputs() {
-  // A project first: every helper below writes through AppState.touch, and
-  // with no project open there is nothing to write to - which is why the first
-  // attempt at this changed nothing on the screen.
-  AppState.instance.startProjectIfNone('goldens');
-  enterSurvey();
-  enterCover();
-  enterLoads();
-  enterFootingInputs();
-  // The two strengths and the bar: enterCover() enters the covers, not these,
-  // and the slab refuses without them (f_cu not set, f_y not set, bar not set)
-  // rather than design on the app's own numbers.
-  AppState.instance.touch('slab', 'fcu', 30.0);
-  AppState.instance.touch('slab', 'fy', 400.0);
-  AppState.instance.touch('slab', 'barDia', 10.0);
-}
 
 void main() {
   // The store holds a debounce timer: a test that ends with one

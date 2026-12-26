@@ -77,6 +77,10 @@ void _nothingAbove(WidgetTester tester, double level) {
 }
 
 void main() {
+  // The screen designs only with its inputs: a test that asserts a figure
+  // on a project with no loads is asserting the refusal.
+  setUp(enterDesignInputs);
+
   testWidgets('with nothing hidden the screen prints no line', (tester) async {
     await _pump(tester);
     expect(_hidden(tester), isNull);
