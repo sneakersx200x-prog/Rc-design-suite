@@ -197,6 +197,30 @@ void enterFootingInputs({
     ..setServiceRatio(ServiceRatio(ratio: ratio, raw: ratio, capped: false));
 }
 
+/// The footings screen's rows, designed on the load the chain gives them now.
+///
+/// A project opened through [AppState.startProjectIfNone] seeds its footings at
+/// the moment it opens, and the loads are entered after that, so every row is
+/// designed on nothing and Pu prints 0 - a design that is a number but not this
+/// building's. Re-seeding after the loads is what puts the chain's load on the
+/// row; the soil is then written into the fresh object, which seeding replaces.
+void enterFootingsFromModel({
+  double qAllow = 250,
+  double fcu = 30,
+  double fy = 400,
+}) {
+  // Twice, and not once: the load a column carries includes its own weight,
+  // which is its length, which is the footing's thickness, which is the design
+  // the soil gives. Seeding before the soil is set designs on no thickness and
+  // the rows come back light. The second pass is the design on the thickness
+  // the first one found.
+  for (var pass = 0; pass < 2; pass++) {
+    enterFootingInputs(qAllow: qAllow, fcu: fcu, fy: fy);
+    AppState.instance.reseedFootingsFromChain();
+  }
+  enterFootingInputs(qAllow: qAllow, fcu: fcu, fy: fy);
+}
+
 /// The whole of what a screen that designs needs, in one call.
 ///
 /// A screen with no project, no survey, no loads or no cover does not design:
