@@ -3074,6 +3074,32 @@ const Map<String, String> _ar = {
       'النقطة اللي بعدها، أو «تم» لإنهاء الحيطة.',
   'Tap once for the start of a wall and once for its end. A column is one tap. The grid, the wall ends and the right angle catch the point for you.': 'اضغط مرة لبداية الحيطة ومرة لنهايتها. والعمود ضغطة واحدة. والشبكة وأطراف الحيطان والزاوية القائمة بيمسكوا النقطة بدالك.',
   'DRAW THE PLAN': 'ارسم المسقط',
+
+  // The plan editor's own words: the tools, the layers, the panel and the
+  // refusals a sheet with no project open prints.
+  'HOLE': 'فتحة',
+  'SLABS': 'بلاطات',
+  'OPENINGS': 'فتحات',
+  'DIMENSIONS': 'أبعاد',
+  'DRAWING SHEET': 'لوح الرسم',
+  'FLOOR': 'الدور',
+  'MEMBERS': 'العناصر',
+  'Members': 'العناصر',
+  'LENGTH': 'الطول',
+  'ENDPOINT': 'نقطة النهاية',
+  'Make a project': 'اعمل مشروع',
+  'Pick a member': 'اختر عنصر',
+  'Nothing on the sheet yet': 'مفيش حاجة على الشيت لسه',
+  'Try again': 'حاول تاني',
+  'closed outline': 'محيط مقفول',
+  'no project open: the wall is not saved yet':
+      'مفيش مشروع مفتوح: الحيطة مش محفوظة',
+  'no project open: the column is not saved yet':
+      'مفيش مشروع مفتوح: العمود مش محفوظ',
+  'no project open: the member is not saved yet':
+      'مفيش مشروع مفتوح: العنصر مش محفوظ',
+  "THE BUILDING'S WALLS · project and sheet":
+      'حيطان المبنى · من المشروع والشيت',
   'walls': 'حيطة',
   'columns': 'عمود',
   'USE THE DRAWN COLUMNS': 'استخدم أعمدة الرسم',
