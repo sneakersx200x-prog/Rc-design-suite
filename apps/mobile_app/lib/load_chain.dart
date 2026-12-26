@@ -293,6 +293,26 @@ class LoadChain {
   ];
 
   /// Every route from a panel to a column, optionally narrowed.
+  /// What one floor's load at this column is made of, so a screen can print an
+  /// equation that produces the number beside it.
+  ///
+  /// The column's floor load is the slab the panels hand it plus the beams' own
+  /// weight and the wall that arrive on the same routes. Printing "area x the
+  /// areal load" against the total was an equation that gave 96.40 kN for a
+  /// number of 237.89: true of the slab's share and of nothing else.
+  ({double areaM2, double panelShareKN, double arrivingKN, double gapKN})
+  floorSplitFor(String columnId) {
+    final area = pathsTo(columnId).fold(0.0, (a, p) => a + p.areaM2);
+    final arriving = arrivingAt(columnId).fold(0.0, (a, l) => a + l.loadKN);
+    final panel = arealKNm2 == null ? 0.0 : area * arealKNm2!;
+    return (
+      areaM2: area,
+      panelShareKN: panel,
+      arrivingKN: arriving,
+      gapKN: arriving - panel,
+    );
+  }
+
   List<ChainPath> pathsTo(String columnId) => [
     for (final p in paths)
       if (p.columnId == columnId) p,
