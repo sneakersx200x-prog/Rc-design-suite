@@ -301,6 +301,17 @@ double table49Factor({required BarSurface surface, required BarEnd end}) {
 // read; a length that comes from the table is the printed number times the
 // diameter.
 
+
+/// The stirrup steel grade, in N/mm2. A link is cut to a bend diameter that
+/// depends on its grade, and the beam half that designs shear and the half that
+/// cuts the link have to agree on it: one beam was designed on 240 and had its
+/// links cut for 400, which is 6 phi instead of the table's 4 phi - 25 to 38 mm
+/// long on every link, and a link cut long does not close inside the cover.
+///
+/// Named here so the two halves agree today, and so the day the stirrup grade
+/// becomes project data this constant is the one place that changes.
+const double kStirrupFyMpa = 240;
+
 /// The printed page of the lap table.
 const String kLapTablePage = '4-53';
 

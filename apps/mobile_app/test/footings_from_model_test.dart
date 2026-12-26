@@ -31,7 +31,10 @@ void main() {
       floors: 5,
     );
     final chain = BuildingChain.build(model);
-    final project = FootingsProject.fromModel(model, BuildingChain.build(model));
+    final project = FootingsProject.fromModel(
+      model,
+      BuildingChain.build(model),
+    );
 
     expect(project.seededFromModel, isTrue);
     expect(project.columns.length, model.columns.length); // 12
