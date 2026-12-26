@@ -105,3 +105,16 @@ Two consequences:
   finders are converted: measured, it turns `beam_page_render_test` from green
   to red, because that test searches for an English string the app no longer
   prints. Same commit as the finders, or after them.
+
+## An empty list is a row, not a gap
+
+A screen that builds its rows from an engine's checks has one more state than
+its loop shows: the engine produced none. A `for` over an empty list draws
+nothing, and a section that draws nothing reads as "this element has no checks"
+- which is the one thing it does not say. It is the same failure as a chip that
+disappears: the reader cannot tell a clean element from an unfed screen.
+
+So every feed returns rows, and an empty feed is the board's own row that says
+so, with the reason. The board's `BoardState` already has the words for it:
+`notComputed` with its reason, and `notApplicable` for a check the element does
+not need. Neither is a silent gap, and neither is a zero.
