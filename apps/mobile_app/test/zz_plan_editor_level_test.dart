@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/app_state.dart';
+import 'package:astruct/building_model.dart';
 import 'package:astruct/design/building_3d.dart';
 import 'package:astruct/load_chain.dart';
 import 'package:astruct/plan_editor/plan_canvas.dart';
@@ -132,6 +133,18 @@ void main() {
         .widgetList<Building3D>(find.byType(Building3D))
         .first;
     expect(building.onlyFloor, 1, reason: 'the second storey is the one shown');
+
+    // The picture is the building, not the sheet: both walls are in it, each on
+    // its own storey, and only the one on the storey shown is drawn.
+    final walls = building.model.walls ?? const <WallNode>[];
+    expect({for (final w in walls) w.id: w.floor}, {'W1': 0, 'W2': 1});
+    expect(
+      buildBuildingBoxes(building.model, onlyFloor: 1)
+          .where((b) => b.kind == 'wall')
+          .length,
+      1,
+      reason: 'the storey above shows its own wall and not the one below',
+    );
 
     // The list groups the building by storey.
     await tester.tap(find.byIcon(Icons.view_list_outlined));

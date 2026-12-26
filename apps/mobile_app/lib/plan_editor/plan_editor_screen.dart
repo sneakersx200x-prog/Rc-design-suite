@@ -1012,10 +1012,17 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       footings: app.footings,
       drawnColumns: app.drawnColumns,
       drawnBeams: app.drawnBeams,
+      // The building's walls, not only this sheet's: the project's own placed
+      // walls are in the picture on their storeys, and a wall he is drawing now
+      // is in it before the row is written. The sheet's run is the fresher of
+      // the two - it is what he is looking at - so it wins where both exist, and
+      // the export and the picture read the same walls.
       walls: [
+        for (final w in app.walls ?? const <WallNode>[])
+          if (!_doc.walls.any((r) => r.storeId == w.id)) w,
         for (final r in _doc.walls)
           WallNode(
-            id: r.id,
+            id: r.storeId ?? r.id,
             x0: r.a.dx,
             y0: r.a.dy,
             x1: r.b.dx,
@@ -1161,7 +1168,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       border: Border.all(color: p.fill.withValues(alpha: 0.14)),
     ),
     child: Text(
-      tr('CLOSED MASS · the walls are on the sheet'),
+      tr("THE BUILDING'S WALLS · project and sheet"),
       maxLines: 2,
       style: TextStyle(
         fontFamily: 'Manrope',
