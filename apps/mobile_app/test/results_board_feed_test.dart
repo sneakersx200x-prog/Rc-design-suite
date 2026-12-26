@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/aggregate_engine.dart';
 import 'package:astruct/clear_spacing.dart';
+import 'package:astruct/frame_joint_checks.dart';
 import 'package:astruct/levels.dart';
+import 'package:astruct/ribbed_slab.dart';
+import 'package:astruct/seismic_engine.dart';
 import 'package:astruct/load_chain.dart';
 import 'package:astruct/pile_cap_engine.dart';
 import 'package:astruct/slab_deflection.dart';
@@ -187,5 +190,104 @@ void main() {
       ),
     );
     expect(na.state, BoardState.notApplicable);
+  });
+
+  test('the joint keeps five outcomes apart, and advisory is not a failure', () {
+    BoardCheck row(FrameJointCheckState st) => boardRowFromFrameJoint(
+      FrameJointCheck(
+        key: 'j1',
+        item: 'a',
+        text: 'the hoop spacing',
+        state: st,
+        note: 'the column bar diameter is not entered',
+        value: 100,
+        limit: 150,
+        unit: 'mm',
+        atMost: true,
+      ),
+    );
+    expect(row(FrameJointCheckState.passed).state, BoardState.ok);
+    expect(row(FrameJointCheckState.failed).state, BoardState.fail);
+    // The clause prefers it. A recommendation not met is not a failed design.
+    expect(row(FrameJointCheckState.advisory).state, BoardState.review);
+    // Not asked of this member is not a pass.
+    expect(row(FrameJointCheckState.notAsked).state, BoardState.notApplicable);
+    final nc = row(FrameJointCheckState.notComputed);
+    expect(nc.state, BoardState.notComputed);
+    expect(nc.reason, contains('bar diameter'));
+    // A spacing is a ceiling.
+    expect(row(FrameJointCheckState.passed).rule, BoardRule.ceiling);
+  });
+
+  test('a ribbed span that cannot be built fails, and says why', () {
+    final bad = boardRowFromRibbedSpan(
+      const RibbedSpanCheck(
+        clearSpanM: 6.2,
+        ccSpanM: 6.0,
+        effectiveSpanM: 6.0,
+        governedBy: 'cl 6-2-1-1-1',
+        impossible: true,
+        inconsistent: false,
+      ),
+    );
+    expect(bad.state, BoardState.fail);
+    expect(bad.reason, contains('cannot be built'));
+    final ok = boardRowFromRibbedSpan(
+      const RibbedSpanCheck(
+        clearSpanM: 5.0,
+        ccSpanM: 5.25,
+        effectiveSpanM: 5.13,
+        governedBy: 'clear span plus bearing',
+        impossible: false,
+        inconsistent: false,
+      ),
+    );
+    expect(ok.state, BoardState.ok);
+  });
+
+  test('a seismic factor is a floor and a drift is a ceiling', () {
+    const factor = SeismicCheck(
+      key: 'k1',
+      text: 'overturning factor',
+      clause: '8-8-2-4',
+      page: 'p.151',
+      value: 1.62,
+      limit: 1.50,
+      atLeast: true,
+    );
+    final f = boardRowFromSeismic(factor);
+    expect(f.rule, BoardRule.floor);
+    expect(f.state, BoardState.ok);
+    expect(f.utilisation, closeTo(1.50 / 1.62, 1e-9));
+    const drift = SeismicCheck(
+      key: 'k2',
+      text: 'drift',
+      clause: '8-8-2-4',
+      page: 'p.151',
+      value: 0.012,
+      limit: 0.010,
+    );
+    final d = boardRowFromSeismic(drift);
+    expect(d.rule, BoardRule.ceiling);
+    expect(d.state, BoardState.fail);
+  });
+
+  test('a stability factor with no required value is not computed', () {
+    final rows = boardRowsFromStability(
+      const StabilityCheck(
+        overturningKNm: 1200,
+        resistingKNm: 2000,
+        overturningFactor: 1.667,
+        requiredOverturning: null,
+        slidingKN: 400,
+        frictionKN: 900,
+        slidingFactor: 2.25,
+        requiredSliding: 1.5,
+      ),
+    );
+    expect(rows.length, 2);
+    expect(rows[0].state, BoardState.notComputed);
+    expect(rows[0].reason, contains('required'));
+    expect(rows[1].state, BoardState.ok);
   });
 }
