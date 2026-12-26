@@ -1,3 +1,8 @@
+// PARKED. The numbers below are from the OLD kTable42 (0.31 and 0.146 at
+// fy 400), and p.4-4 is being read again for the correct limit (0.217248).
+// They move with the compression-steel engine, not before it: a parked file
+// that pins a wrong constant is a trap for whoever runs it next.
+//
 import 'package:flutter_test/flutter_test.dart';
 import 'package:monsha/beam_engine.dart';
 

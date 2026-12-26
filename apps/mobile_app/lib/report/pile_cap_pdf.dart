@@ -650,8 +650,10 @@ class PileCapPdfReport {
             'w_k / w_kmax',
             _f(d.crackRatio, 3),
             '',
-            'against Table 4-12, exposure class ${_f(d.i.exposureWmaxMm, 2)} mm',
-            d.crackOk ? 'WITHIN' : 'OVER',
+            'against Table 4-12, ${d.i.exposureWmaxMm == null ? 'no exposure section set, so no limit' : 'limit ${_f(d.i.exposureWmaxMm!, 2)} mm'}',
+            d.crackLine.isEmpty
+                ? (d.crackOk ? 'WITHIN' : 'OVER')
+                : (d.crackLine.startsWith('PASS') ? 'WITHIN' : 'NOT CHECKED'),
           ),
         ]),
         ReportShell.section(f, lang, 'DIAMETER LOOP', [
@@ -676,7 +678,7 @@ class PileCapPdfReport {
       drawing: (height) => pw.SizedBox(height: height),
       note:
           'The crack check is the tightest number on this sheet and it is what decides the bar size: '
-          'w_k ${_f(d.wk, 3)} mm against a ${_f(d.i.exposureWmaxMm, 2)} mm limit, a ratio of '
+          'w_k ${_f(d.wk, 3)} mm against a ${d.i.exposureWmaxMm == null ? 'limit that is not set' : '${_f(d.i.exposureWmaxMm!, 2)} mm limit'}, a ratio of '
           '${_f(d.crackRatio, 3)}. The loop above is the path to that number, not only its result: every '
           'diameter in the bar library, what the crack check and the flexure check ask of each, the bars and '
           'the spacing it lands on, its w_k, and whether it clears the clear-spacing floor and the '
