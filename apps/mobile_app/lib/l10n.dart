@@ -2224,6 +2224,7 @@ const Map<String, String> _ar = {
       'كل بنود المطاولة دي مطبقة في النسخة دي.',
   '{0} of {1} items are still open.': '{0} من {1} بند لسه مفتوح.',
   'Adequate': 'كافية',
+  '{0} N/mm² is not a grade the code prints: its steel rows are 240, 360, 400, 420 and 500, and the joint hoop row is printed at 420 and at 500 and nowhere between. Change the grade in the project\'s materials.': '{0} N/mm² مش درجة يطبعها الكود: صفوف الحديد فيه 240 و360 و400 و420 و500، وصف كانات الوصلة مطبوع عند 420 وعند 500 ومفيش صف بينهم. غيّر الدرجة من مواد المشروع.',
   'Set it above, 6-8-2-1: Ductility.': 'تحدده من المدخلات فوق، بند 6-8-2-1: درجة المطاولة.',
   'Limited': 'محدودة',
   'Below the limited rules': 'أقل من المحدودة',

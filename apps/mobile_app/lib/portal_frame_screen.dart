@@ -130,6 +130,14 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
   }
 
   /// A number the frame can be built from: present, and greater than zero.
+  /// True when the steel grade the project holds is not one the code prints.
+  static const _steelGrades = <double>[240, 360, 400, 420, 500];
+
+  static bool _offGrade(String raw) {
+    final v = parseNumber(raw);
+    return v != null && v > 0 && !_steelGrades.contains(v);
+  }
+
   static bool _ok(String raw) {
     final v = parseNumber(raw);
     return v != null && v > 0;
@@ -232,7 +240,11 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
       _choice<DuctilityLevel?>(
         tr('Ductility, 6-8-2-1'),
         _grade,
-        const [null, DuctilityLevel.limited, DuctilityLevel.adequate],
+        // «Not stated» is the state the screen opens in, not a button a man
+        // can press to turn every joint check off again.
+        _grade == null
+            ? const [null, DuctilityLevel.limited, DuctilityLevel.adequate]
+            : const [DuctilityLevel.limited, DuctilityLevel.adequate],
         (v) => switch (v) {
           DuctilityLevel.adequate => tr('Adequate'),
           DuctilityLevel.limited => tr('Limited'),
@@ -335,6 +347,20 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         enabled: false,
         onChanged: (_) {},
       ),
+      if (_offGrade(_fy.text))
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: _note(
+            trf(
+              '{0} N/mm² is not a grade the code prints: its steel rows are '
+              '240, 360, 400, 420 and 500, and the joint hoop row is printed '
+              'at 420 and at 500 and nowhere between. Change the grade in the '
+              "project's materials.",
+              [_n(_fy.text, 0).toStringAsFixed(0)],
+            ),
+            context.palette.review,
+          ),
+        ),
       ValueRow.field(
         label: tr('Cover'),
         controller: _cover,
