@@ -559,9 +559,17 @@ class AppState {
   int lastReseedPasses = 0;
   bool lastReseedSettled = false;
 
+  /// Whether two passes agree: the size, the thickness **and the load**.
+  ///
+  /// The load is in here because the loop is chain and design together, not the
+  /// chain alone. A pass can settle the sizes while the loads are still one
+  /// step behind them - the thickness is the column's length is its weight is
+  /// the load - and then the press after the press moves it again. Settled
+  /// means all four numbers agree, which is the only state where pressing again
+  /// changes nothing.
   static bool _sameSizes(
-    Map<String, (double, double, double)> a,
-    Map<String, (double, double, double)> b,
+    Map<String, (double, double, double, double)> a,
+    Map<String, (double, double, double, double)> b,
   ) {
     if (a.length != b.length) return false;
     for (final e in a.entries) {
@@ -570,6 +578,7 @@ class AppState {
       if ((e.value.$1 - other.$1).abs() > 1e-9) return false;
       if ((e.value.$2 - other.$2).abs() > 1e-9) return false;
       if ((e.value.$3 - other.$3).abs() > 1e-9) return false;
+      if ((e.value.$4 - other.$4).abs() > 0.005) return false;
     }
     return true;
   }
@@ -620,7 +629,7 @@ class AppState {
     // this button exists to close. It is iterated until the sizes stop moving,
     // and the loop is capped: a design that will not settle is a disagreement
     // the screen still prints, not a loop that never returns.
-    var previous = <String, (double, double, double)>{};
+    var previous = <String, (double, double, double, double)>{};
     var settled = false;
     var passes = 0;
     for (var pass = 0; pass < 6; pass++) {
@@ -646,9 +655,9 @@ class AppState {
       // always done this; this loop did not.
       syncFootingsConfig();
       passes = pass + 1;
-      final now = <String, (double, double, double)>{
+      final now = <String, (double, double, double, double)>{
         for (final r in fresh.design().results)
-          r.code: (r.sizeBM, r.sizeLM, r.thicknessMm),
+          r.code: (r.sizeBM, r.sizeLM, r.thicknessMm, r.puKN),
       };
       if (previous.isNotEmpty && _sameSizes(previous, now)) {
         settled = true;
