@@ -25,6 +25,7 @@ import 'wall_editor.dart';
 import 'walls_store.dart';
 import 'wall_guide_screen.dart';
 import 'walls_engine.dart' as guide;
+import 'verdict_order.dart';
 
 class WallsScreen extends StatefulWidget {
   const WallsScreen({super.key, this.walls, this.config});
@@ -155,26 +156,32 @@ class _WallsScreenState extends State<WallsScreen> {
   }
 
   /// What one wall claims, in the sheet's own two routes.
-  String _statusOf(WallDesign w) {
-    if (w.capacityCheck.startsWith('FAIL')) return statusText(w.capacityCheck);
-    if (w.momentCheck.startsWith('FAIL')) return statusText(w.momentCheck);
-    // The seismic minimum is the third way a wall fails, and it is the one this
-    // clause exists for: a wall can clear 6-5 on both routes and still be under
-    // the 0.25 % of 6-8-3-3-1, because Table 6-14's own row goes down to
-    // 0.15 % with high-strength steel. A PASS that ignores it is the trap the
-    // clause was read to close.
-    if (w.seismicVerticalCheck.startsWith('FAIL')) {
-      return statusText(w.seismicVerticalCheck);
-    }
-    if (w.capacityCheck.startsWith('REVIEW') ||
-        w.momentCheck.startsWith('REVIEW') ||
-        w.seismicVerticalCheck.startsWith('REVIEW')) {
-      if (w.capacityCheck.startsWith('REVIEW')) return w.capacityCheck;
-      if (w.momentCheck.startsWith('REVIEW')) return w.momentCheck;
-      return w.seismicVerticalCheck;
-    }
-    return tr('PASS on both routes; wall code/model not otherwise verified');
-  }
+  ///
+  /// This is the copy the engineer actually reads, and it was the same three
+  /// checks out of the wall's eight with a pass for everything else: a wall
+  /// whose steel was over the maximum, or whose bar spacing was wrong, read as
+  /// 'PASS on both routes' because that check was never looked at. It now goes
+  /// through the same reducer the report uses, over every check the wall
+  /// carries.
+  String _statusOf(WallDesign w) => statusText(
+        worstVerdict(
+          <String>[
+            w.capacityCheck,
+            w.momentCheck,
+            w.seismicVerticalCheck,
+            w.steelMaxCheck,
+            w.steelSpacingCheck,
+            w.seismicVerticalBarCheck,
+            w.seismicHorizontalCheck,
+            w.slendernessCheck,
+          ],
+          passLine:
+              'PASS on both routes; wall code/model not otherwise verified',
+          emptyLine: 'REVIEW: a check on this wall has no verdict at all, so '
+              'the wall is not closed',
+        ),
+      );
+
 
   /// The guide's engine takes its own input type. This maps the project's wall
   /// onto it: the repo's wall engine knows a laterally braced flag (1 braced,
