@@ -1640,6 +1640,11 @@ const Map<String, String> _ar = {
   // and none of them had a dictionary entry: the row's evidence column read
   // CODE / CALCULATION / LABORATORY in English on the Arabic sheet.
   'CODE': 'كود',
+  // The schedule page prints its notes as values, so a note is a key like
+  // any other: the slab panel's refusal was the one sentence the Arabic
+  // page could still print in English.
+  'REVIEW | slab panel: crack width not checked. Exposure section is not set (Table 4-11 of cl. 4-3-2-2); the mildest section is not assumed':
+      'مراجعة | بلاطة: عرض الشرخ مش متحقق. قطاع التعرض مش متحدد (جدول ٤-١١ من بند ٤-٣-٢-٢)؛ وأخف قطاع مش مفترض.',
   'CALCULATION': 'حساب',
   'LABORATORY': 'معمل',
   'SCHEDULES / BARS': 'الجداول / الأسياخ',
