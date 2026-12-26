@@ -532,7 +532,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
       // it gives. The row there names this field; the field says what it feeds.
       _note(
         tr(
-          'This number is what 6-8-2-2-3 (أ) compares, and what the schedule '
+          'This number is what 6-8-2-2-3 (a) compares, and what the schedule '
           'counts the column stirrups from: leave it empty and that row has no '
           'number.',
         ),

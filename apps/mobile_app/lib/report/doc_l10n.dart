@@ -1148,7 +1148,7 @@ const Map<String, String> docAr = {
   'ECP {} · depth {} and {}, dowel anchorage {}-ج':
       'الكود المصري {} · عمق {} و{}، تثبيت الdowels {}-ج',
 
-  'Not checked against seismic actions: no seismic combination reaches this calculation yet, because the ECP 201 chapter 8 module is built and not connected to it.': 'مش متحقق من أحمال الزلازل: مفيش تركيبة زلزالية وصلت للحساب ده لسه، لأن موديول الباب الثامن من الكود المصري 201 مبني ومش موصل بيه.',
+  'Not checked against seismic actions: no seismic case reaches this calculation. This design carries gravity and the other loads alone; carry the seismic case in yourself until the two are joined.': 'مش متحقق من أحمال الزلازل: مفيش تركيبة زلزالية وصلت للحساب ده لسه، مفيش حالة زلزالية وصلت للحساب ده.',
   'This design carries gravity and the other loads alone; carry the seismic case in yourself until the two are joined.': 'التصميم ده شايل الجاذبية وباقي الأحمال لوحدها؛ وحمل حالة الزلازل بنفسك لحد ما الاتنين يتوصلوا.',
 
   'Sheet {} of {}': 'ورقة {} من {}',
