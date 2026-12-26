@@ -748,6 +748,36 @@ class AppState {
   }
 
   LoadChain get loadChain {
+    final first = _buildChain();
+    // The footings' load is written here, at the one point every reader passes:
+    // a screen build must not write, and a founding depth or a grade that moves
+    // the column's length has to reach the footing without a button.
+    if (!syncFootingsLoads(first)) return first;
+    // A row moved, so the chain the design runs on is no longer the chain that
+    // was just built: the thickness of a footing is the length of a column and
+    // the weight of that column is the load. Built once more, so what this
+    // returns is the settled number and not the one before the write.
+    return _buildChain();
+  }
+
+  /// Writes the chain's own base load into every row that came from the model.
+  ///
+  /// A row he typed a load into is his: `loadFromChain` is false and the screen
+  /// prints his number beside the chain's. Returns whether anything moved.
+  bool syncFootingsLoads(LoadChain chain) {
+    var moved = false;
+    for (final row in FootingsProject.shared.columns) {
+      if (!row.loadFromChain) continue;
+      final base = chain.baseLoadOf(row.code);
+      if (base <= 0) continue;
+      if ((base - row.puKN).abs() <= 0.005) continue;
+      row.puKN = base;
+      moved = true;
+    }
+    return moved;
+  }
+
+  LoadChain _buildChain() {
     // No design load: no footing is designed. A footing sized on a load the
     // project does not have is a footing for another building, and the chain
     // says the load is missing instead of starting from one.

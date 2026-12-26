@@ -32,6 +32,7 @@ class FootingColumn {
     this.frameMxKNm,
     this.frameMyKNm,
     this.momentsFromFrame = false,
+    this.loadFromChain = false,
   });
 
   final String code;
@@ -40,6 +41,18 @@ class FootingColumn {
   double columnBMm, columnHMm;
   double mxKNm, myKNm;
   int dowelCount;
+
+  /// Whether the load in this row is the chain's, or his.
+  ///
+  /// A row the model seeded says `true` and is rewritten from the chain every
+  /// time the chain is read: the load is the building's, and a founding depth
+  /// or a grade that moves the column's length moves it. A row he typed a load
+  /// into says `false`, and stays his - the screen prints his number beside the
+  /// chain's and lets him defend it.
+  ///
+  /// Absent in a stored project means `false`: a row that came back from the
+  /// file is his, and a number he typed is never overwritten in silence.
+  bool loadFromChain;
 
   /// Whether the two moments are his numbers. A row the app made from the
   /// model's own columns carries the chain's axial load and no moment, and it
@@ -154,14 +167,6 @@ class FootingsProject {
       // Summing every link and multiplying by the floors counts the column five
       // times: C1 came out at 1189.46 where the chain says 766.09, and every
       // footing was designed on a load a third larger than the column carries.
-      final perFloor = chain
-          .arrivingAt(c.id)
-          .where((l) => l.from != LoadChain.kSelfWeight)
-          .fold(0.0, (a, l) => a + l.loadKN);
-      final own = chain
-          .arrivingAt(c.id)
-          .where((l) => l.from == LoadChain.kSelfWeight)
-          .fold(0.0, (a, l) => a + l.loadKN);
       final group = columnDesign == null
           ? null
           : _bottomGroup(columnDesign, '${c.id}-G1');
@@ -176,7 +181,7 @@ class FootingsProject {
             'edge' => FootingType.edge,
             _ => FootingType.interior,
           },
-          puKN: perFloor * model.floors + own,
+          puKN: chain.baseLoadOf(c.id),
           columnBMm: section,
           columnHMm: group == null || group.hMm <= 0
               ? model.columnSideM * 1000
@@ -187,6 +192,7 @@ class FootingsProject {
           myKNm: group == null ? 0 : group.myBaseKNm,
           momentsEntered: false,
           momentsFromFrame: group != null,
+          loadFromChain: true,
           // The frame's own number for the same joint, kept beside the one
           // in use so the row can say when his is below it. It comes from
           // the same settled design: one design, one moment, two uses.
