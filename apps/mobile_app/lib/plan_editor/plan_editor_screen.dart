@@ -112,6 +112,12 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// is one of them, the way a drawing of a building is a stack of plans.
   int _level = 0;
 
+  /// The storey strip's own scroll, and the chip that is lit in it. A building
+  /// of sixty storeys cannot fit in a phone's top bar, so the strip scrolls and
+  /// the lit chip is scrolled to the middle when the storey changes.
+  final ScrollController _levelScroll = ScrollController();
+  final GlobalKey _levelCurrentKey = GlobalKey();
+
   /// The camera of the 3D: his hand turns the building, and the drawing under
   /// it does not move because the building was turned.
   double _camYaw = -20 * math.pi / 180;
@@ -166,8 +172,18 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   }
 
   @override
+  void dispose() {
+    _levelScroll.dispose();
+    super.dispose();
+  }
+
+  @override
   void initState() {
     super.initState();
+    // The strip starts at the storey the sheet opens on, whichever that is: a
+    // sheet that opens on storey 9 of a twelve-storey building has to show the
+    // chip that is lit, or the reader is on a storey the bar does not name.
+    _showTheLevel();
     if (widget.initial.isEmpty) {
       // A new drawing opens on a 12 x 8 m sheet, so the first wall has somewhere
       // to go and the grid is visible before anything is drawn.
@@ -1298,10 +1314,22 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
 
   /// The storeys: one chip per floor of the project, and the sheet shows the
   /// one that is lit. A drawing of a building is a drawing of one storey at a
-  /// time; without this strip the sheet was a plan of no floor in particular.
+  /// time; without this strip the sheet was a plan of no floor in particular,
+  /// the way a stack of plans is a stack.
+  ///
+  /// The strip scrolls and it is `Flexible`, because it is a child of the top
+  /// bar: a fixed `Row` of one chip per storey took the width it wanted, the
+  /// title beside it shrank to nothing, and at five storeys the bar already
+  /// overflowed by 22 pixels. A tap still jumps to that storey - that is the
+  /// strip's whole job - and the lit chip is scrolled into the middle so the
+  /// storey you are on is on the glass without dragging.
   Widget _levelStrip(SheetPalette p) {
     final floors = AppState.instance.model.floors.clamp(1, 60);
-    return Row(
+    return Flexible(
+      child: SingleChildScrollView(
+        controller: _levelScroll,
+        scrollDirection: Axis.horizontal,
+        child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         for (var i = 0; i < floors; i++)
@@ -1309,12 +1337,16 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             padding: const EdgeInsets.only(left: 3),
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: () => setState(() {
-                _level = i;
-                _selectedId = null;
-                _anchor = null;
-              }),
+              onTap: () {
+                setState(() {
+                  _level = i;
+                  _selectedId = null;
+                  _anchor = null;
+                });
+                _showTheLevel();
+              },
               child: Container(
+                key: i == _level ? _levelCurrentKey : null,
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(5),
@@ -1341,7 +1373,22 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             ),
           ),
       ],
+        ),
+      ),
     );
+  }
+
+  /// Brings the lit storey chip into view, in the middle of the strip.
+  void _showTheLevel() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _levelCurrentKey.currentContext;
+      if (ctx == null) return;
+      Scrollable.ensureVisible(
+        ctx,
+        alignment: 0.5,
+        duration: const Duration(milliseconds: 180),
+      );
+    });
   }
 
   /// The layers: a tap with something selected moves it there, a tap with
@@ -1566,7 +1613,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         child: Row(
           children: [
             chip(
-              'GRID',
+              tr('GRID'),
               on: _snap.grid,
               onTap: () => setState(() {
                 _snap = _snap.copyWith(grid: !_snap.grid);
@@ -1583,28 +1630,28 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               }),
             ),
             chip(
-              'END',
+              tr('END'),
               on: _snap.endpoint,
               onTap: () => setState(() {
                 _snap = _snap.copyWith(endpoint: !_snap.endpoint);
               }),
             ),
             chip(
-              'MID',
+              tr('MID'),
               on: _snap.midpoint,
               onTap: () => setState(() {
                 _snap = _snap.copyWith(midpoint: !_snap.midpoint);
               }),
             ),
             chip(
-              'PERP',
+              tr('PERP'),
               on: _snap.perpendicular,
               onTap: () => setState(() {
                 _snap = _snap.copyWith(perpendicular: !_snap.perpendicular);
               }),
             ),
             chip(
-              'ORTHO',
+              tr('ORTHO'),
               on: _snap.ortho,
               onTap: () => setState(() {
                 _snap = _snap.copyWith(ortho: !_snap.ortho);
@@ -1969,8 +2016,13 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                       'ALL DIMENSIONS IN mm · tap for what this screen does not '
                       'do yet',
                     ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              // One line says «اضغط…»; the list it opens is a sentence with
+              // five parts, and a cut sentence hides the capability it is
+              // written to name.
+              maxLines: _showMissing ? 3 : 1,
+              overflow: _showMissing
+                  ? TextOverflow.clip
+                  : TextOverflow.ellipsis,
               style: MTypeSheet.of(context).meta.copyWith(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: const ['NotoSansArabic'],

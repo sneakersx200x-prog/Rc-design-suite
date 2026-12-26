@@ -269,9 +269,14 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
               label: 'Slab self weight',
               value: chain.loads!.slabSelfKnm2?.toStringAsFixed(3) ?? '-',
               unit: 'kN/m2',
-              source:
-                  'thickness ${(chain.loads!.slabThicknessM * 1000).toStringAsFixed(0)} mm '
-                  'x ${chain.loads!.concreteKnm3.toStringAsFixed(0)} kN/m3',
+              // One left-to-right run per pair: inside an Arabic sentence the
+              // two numbers would otherwise be reversed against each other.
+              source: trf('thickness {0}', [
+                sizePair(
+                  '${(chain.loads!.slabThicknessM * 1000).toStringAsFixed(0)} mm',
+                  '${chain.loads!.concreteKnm3.toStringAsFixed(0)} kN/m3',
+                ),
+              ]),
             ),
             SheetValue(
               label: 'Finishes, partitions, plaster',
@@ -298,8 +303,16 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
             unit: 'kN/m2',
             source: chain.arealKNm2 == null
                 ? 'the Loads screen has a box empty, so there is no design load'
-                : '1.4 x ${chain.loads!.totalDeadKnm2!.toStringAsFixed(3)} dead '
-                      '+ 1.6 x ${chain.loads!.liveKnm2!.toStringAsFixed(3)} live',
+                : trf('{0} dead + {1} live', [
+                    sizePair(
+                      '1.4',
+                      chain.loads!.totalDeadKnm2!.toStringAsFixed(3),
+                    ),
+                    sizePair(
+                      '1.6',
+                      chain.loads!.liveKnm2!.toStringAsFixed(3),
+                    ),
+                  ]),
           ),
           SheetValue(
             label: 'Area of holes in the floors',
@@ -308,7 +321,9 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
             source: 'taken out of the panels, not carried',
           ),
           SheetValue(
-            label: 'Columns\' own weight, ${columns.length} columns',
+            label: trf('Columns\' own weight, {0} columns', [
+              '${columns.length}',
+            ]),
             value: chain.selfWeightKN.toStringAsFixed(2),
             unit: 'kN',
             source:
@@ -333,7 +348,7 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
             label: 'Into the soil, all floors',
             value: chain.soilTotalKN.toStringAsFixed(2),
             unit: 'kN',
-            source: 'every footing, ${chain.floors} floors',
+            source: trf('every footing, {0} floors', ['${chain.floors}']),
           ),
           SheetValue(
             label: 'Columns with no footing under them',
@@ -354,9 +369,11 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
                 ? 'BALANCED'
                 : 'LEAK',
             stateColor: tone,
-            source:
-                'slabs over ${chain.floors} floors + columns\' weight, less '
-                'what the soil and the columns with no footing take',
+            source: trf(
+              'slabs over {0} floors + columns\' weight, less what the soil and '
+              'the columns with no footing take',
+              ['${chain.floors}'],
+            ),
           ),
           const SizedBox(height: 8),
           const SectionLabel(
@@ -677,10 +694,11 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
           unit: 'kN',
           state: 'NO LOAD AT ALL',
           stateColor: context.palette.review,
-          source:
-              'the chain gives ${base.toStringAsFixed(2)} kN; the footings '
-              'screen shows no load for this column, so the two cannot be '
-              'compared',
+          source: trf(
+            'the chain gives {0} kN; the footings screen shows no load for this '
+            'column, so the two cannot be compared',
+            [base.toStringAsFixed(2)],
+          ),
         ),
       );
     } else {
@@ -698,9 +716,11 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
           // a number the footings screen holds - the app's starting value until
           // he edits it - and it is not the chain's. Printing only the smaller
           // of the two would hide the difference that matters.
-          source:
-              'the chain gives ${base.toStringAsFixed(2)} kN; the footings '
-              "screen's own figure differs by ${gap.toStringAsFixed(2)} kN",
+          source: trf(
+            "the chain gives {0} kN; the footings screen's own figure differs "
+            'by {1} kN',
+            [base.toStringAsFixed(2), gap.toStringAsFixed(2)],
+          ),
         ),
       );
     }
@@ -709,7 +729,7 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
     for (final p in paths) {
       out.add(
         SheetValue(
-          label: '${p.panelId} via ${p.beamId}',
+          label: trf('{0} via {1}', [p.panelId, p.beamId]),
           value: p.areaM2.toStringAsFixed(3),
           unit: 'm2',
           // The area is geometric; the load the column takes is the
@@ -739,7 +759,9 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
         unit: 'kN',
         source: chain.arealKNm2 == null
             ? 'no design load'
-            : 'area x ${chain.arealKNm2!.toStringAsFixed(3)} kN/m2',
+            : trf('area x {0} kN/m2', [
+                chain.arealKNm2!.toStringAsFixed(3),
+              ]),
       ),
       const SizedBox(height: 6),
       const SectionLabel('Which beams take it', trailing: 'EDGES'),

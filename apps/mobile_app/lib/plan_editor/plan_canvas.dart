@@ -1002,9 +1002,30 @@ class PlanPainter extends CustomPainter {
             letterSpacing: planTracking(0.2),
           ),
         ),
-        textDirection: TextDirection.ltr,
+        // The key is a sentence in the reader's language. Laid out LTR, an
+        // Arabic label reorders its own punctuation: «إنت رسمتها: شاشة الكمرات»
+        // came out «إ:ت رسمتها؛ شاشة الكمرات», which reads as two strings run
+        // together and is not a sentence in any language.
+        textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       )..layout();
-      if (tp.width > widest) widest = tp.width;
+      var row = tp.width;
+      if (e.note != null) {
+        final nt = TextPainter(
+          text: TextSpan(
+            text: tr(e.note!),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 7,
+              fontWeight: FontWeight.w500,
+              letterSpacing: planTracking(0.2),
+            ),
+          ),
+          textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+        )..layout();
+        row += 6 + nt.width;
+      }
+      if (row > widest) widest = row;
     }
     final panel = Rect.fromLTWH(
       x0 - 6,
@@ -1101,9 +1122,31 @@ class PlanPainter extends CustomPainter {
             color: ink,
           ),
         ),
-        textDirection: TextDirection.ltr,
+        // The same direction the measurement used, or the panel is sized for
+        // one layout and filled with another.
+        textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       )..layout();
       tp.paint(canvas, Offset(right + 6, mid - tp.height / 2));
+      if (e.note != null) {
+        final nt = TextPainter(
+          text: TextSpan(
+            text: tr(e.note!),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 7,
+              fontWeight: FontWeight.w500,
+              letterSpacing: planTracking(0.2),
+              color: ink.withValues(alpha: 0.65),
+            ),
+          ),
+          textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+        )..layout();
+        nt.paint(
+          canvas,
+          Offset(right + 6 + tp.width + 6, mid - nt.height / 2),
+        );
+      }
       y += rowH;
     }
   }

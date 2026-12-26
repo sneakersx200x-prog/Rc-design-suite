@@ -15,12 +15,19 @@ import 'plan_doc.dart';
 enum PlanLegendSymbol { slab, wall, column, beam, opening }
 
 class PlanLegendEntry {
-  const PlanLegendEntry(this.symbol, this.label);
+  const PlanLegendEntry(this.symbol, this.label, {this.note});
   final PlanLegendSymbol symbol;
 
   /// The word printed beside the symbol. It is a drawing word, not a sentence:
   /// a key is read at a glance.
   final String label;
+
+  /// A sentence the line needs after the word, in smaller ink: which engine
+  /// designs this member, say. It is a field of its own and not a tail glued
+  /// onto [label], because a label that carries a sentence stops being a word
+  /// read at a glance, and a glued pair reorders itself in a right-to-left
+  /// layout: «BEAM above slab · you drew it: …» printed as «إ:ت رسمتها؛ …».
+  final String? note;
 }
 
 /// The key for this drawing, in the order the elements were built: the walls,
@@ -44,7 +51,8 @@ List<PlanLegendEntry> planLegend(PlanDoc doc, {bool hasSlab = false}) => [
     // not on this sheet.
     const PlanLegendEntry(
       PlanLegendSymbol.beam,
-      'BEAM above slab · you drew it: the Beams screen designs it',
+      'BEAM above slab',
+      note: 'you drew it: the Beams screen designs it',
     ),
   if (doc.openings.isNotEmpty)
     const PlanLegendEntry(PlanLegendSymbol.opening, 'OPENING'),
