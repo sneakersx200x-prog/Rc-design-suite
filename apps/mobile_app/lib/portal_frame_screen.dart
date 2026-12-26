@@ -223,6 +223,23 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     final p = context.palette;
     final inputs = <Widget>[
       SectionLabel('THE FRAME', trailing: 'OWN ENGINE'),
+      // 6-8-2-1 first, above the geometry: the grade the frame claims decides
+      // which joint clause it is judged on, and without it the whole checks
+      // card has nothing to say. An input that disables every check does not
+      // live below the fold.
+      // 6-8-2-1: the grade the frame claims decides which joint clause it is
+      // judged on, and «not stated» is a state the page says out loud.
+      _choice<DuctilityLevel?>(
+        tr('Ductility, 6-8-2-1'),
+        _grade,
+        const [null, DuctilityLevel.limited, DuctilityLevel.adequate],
+        (v) => switch (v) {
+          DuctilityLevel.adequate => tr('Adequate'),
+          DuctilityLevel.limited => tr('Limited'),
+          _ => tr('Not stated'),
+        },
+        (v) => setState(() => _grade = v),
+      ),
       ValueRow.field(
         label: tr('Bay L'),
         controller: _span,
@@ -366,19 +383,6 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         const [true, false],
         (v) => v ? tr('Continuous') : tr('Top storey'),
         (v) => setState(() => _continuous = v),
-      ),
-      // 6-8-2-1: the grade the frame claims decides which joint clause it is
-      // judged on, and «not stated» is a state the page says out loud.
-      _choice<DuctilityLevel?>(
-        tr('Ductility, 6-8-2-1'),
-        _grade,
-        const [null, DuctilityLevel.limited, DuctilityLevel.adequate],
-        (v) => switch (v) {
-          DuctilityLevel.adequate => tr('Adequate'),
-          DuctilityLevel.limited => tr('Limited'),
-          _ => tr('Not stated'),
-        },
-        (v) => setState(() => _grade = v),
       ),
       ValueRow.field(
         label: tr('Beam top bar'),
@@ -571,8 +575,15 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     return SheetScaffold(
       title: tr('Standalone rigid frame'),
       subtitle: tr('ONE BAY / ONE STOREY / MONOLITHIC JOINT'),
-      stateWord: tr(d.verdict),
-      stateColor: stateColour,
+      // Nothing under the joint clause was computed while the frame has not
+      // declared its grade, and «مراجعة» would say the checks ran and some
+      // want a look. They did not run.
+      stateWord: _grade == null
+          ? ElementStatus.invalid.label()
+          : tr(d.verdict),
+      stateColor: _grade == null
+          ? ElementStatus.invalid.colour(context)
+          : stateColour,
       tabs: [tr('FRAME')],
       tabIndex: 0,
       onTab: (_) {},
@@ -805,8 +816,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
                 // The row's name is short because the board's label column
                 // is short; the clause's own sentence, which is long, goes in
                 // the note under it where it can wrap and still be read.
-                label: '(${isArabic ? c.item : _latinItem(c.item)}) '
-                    '${_checkName(c.key)}',
+                label: _checkName(c.key),
                 note: [
                   c.textIn(arabic: isArabic),
                   if (_sharedCheckNote(d.jointChecks) == null &&
@@ -1349,17 +1359,6 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     'soRest' => pickText('تباعد باقي الكانات', 'stirrup spacing'),
     'faces' => pickText('الأوجه المحيطة', 'confined faces'),
     _ => key,
-  };
-
-  /// The clause's letter in Latin letters: an English screen does not print
-  /// 'أ' any more than an Arabic one prints 'a'.
-  static String _latinItem(String item) => switch (item) {
-    'أ' => 'a',
-    'ب' => 'b',
-    'ج' => 'c',
-    'د' => 'd',
-    'ه' => 'e',
-    _ => item,
   };
 
   static TextStyle _style(double size, Color colour) => TextStyle(

@@ -1165,7 +1165,9 @@ class _StartedOnOpen extends StatelessWidget {
   /// here, one tap away, and the strip is gone.
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 2, 14, 0),
+    // 6 px under it, not 0: at 0 the icon sat on the same line as the first
+    // row of the sheet and read as covering it.
+    padding: const EdgeInsets.fromLTRB(20, 2, 14, 6),
     child: Align(
       alignment: AlignmentDirectional.centerStart,
       child: InkWell(
