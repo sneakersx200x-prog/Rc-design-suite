@@ -11,6 +11,7 @@ import 'column_biaxial_check.dart';
 import 'column_convergence.dart';
 import 'column_brace_checklist.dart';
 import 'column_engine.dart';
+import 'stiffness_note_text.dart';
 import 'column_reference.dart';
 import 'column_seismic_checklist.dart';
 import 'column_seismic_detail.dart';
@@ -1314,8 +1315,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
         child: Text(
           tr(
             'Pu is the beam line\'s own support reaction at this column, the largest any load pattern '
-            'puts there, times the beam\'s reaction correction factor. The joint moments below come from '
-            'the plane frame, which is what says how the joint shares.',
+            'puts there, times the beam\'s reaction correction factor. The joint moments below are the '
+            '3D frame\'s - one space frame for the whole building - and it is what says how each joint '
+            'shares.',
           ),
           style: TextStyle(
             fontFamily: 'Manrope',
@@ -1357,6 +1359,34 @@ class _ColumnScreenState extends State<ColumnScreen> {
               fontSize: 10.5,
               height: 1.35,
               color: context.palette.ink,
+            ),
+          ),
+        ),
+      // What the moments above were solved on. Under the rows, because it
+      // describes the numbers and not the card: a moment from a frame of one
+      // stiffness is not a moment from a frame of another, and the reader is
+      // owed the difference rather than a tooltip.
+      if (g.mxByStoreyKNm.isNotEmpty || g.myByStoreyKNm.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Text(
+            pickText(
+              stiffnessCardLine(
+                design.config.columnStiffnessFactor,
+                design.config.beamStiffnessFactor,
+                arabic: true,
+              ),
+              stiffnessCardLine(
+                design.config.columnStiffnessFactor,
+                design.config.beamStiffnessFactor,
+              ),
+            ),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9.5,
+              height: 1.35,
+              color: context.palette.muted,
             ),
           ),
         ),
@@ -1833,6 +1863,22 @@ class _ColumnScreenState extends State<ColumnScreen> {
           ),
         ),
         const SizedBox(height: 2),
+        // What is computed and what is transcribed, said on the card: the check
+        // above is the live one for this row, and the sheet's own numbers exist
+        // for a handful of rows. A count is how a gap stops being invisible.
+        Text(
+          trf(
+            'computed for this row · the sheet\'s own numbers cover {0} of {1} rows',
+            ['${design.sheetStrainSites}', '${design.groups.length}'],
+          ),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['NotoSansArabic'],
+            fontSize: 8.5,
+            height: 1.35,
+            color: context.palette.muted,
+          ),
+        ),
         SheetValue(
           label: 'M cap sc x',
           value: r.mCapXKNm.toStringAsFixed(1),

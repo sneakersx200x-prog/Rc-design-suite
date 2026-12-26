@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/beam_loads.dart';
 import 'package:astruct/building_model.dart';
@@ -48,12 +50,29 @@ void main() {
     // the per-storey moments at that joint, not one storey's value.
     // The design takes the envelope over the storeys, so it is the largest of
     // the space frame's moments at that column, not one storey's value.
+    // The design reads the group's own storeys, not the building's maximum. A
+    // group of three storeys built with one section carries the worst moment in
+    // its own three, and the worst moment in the building belongs to whichever
+    // group holds that storey.
     final byStorey = [
       for (final m in space.moments)
         if (m.columnId == 'C8') m.momentXKNm.abs(),
     ];
     expect(byStorey, isNotEmpty, reason: 'the space frame has no C8');
-    expect(c8.mxKNm, closeTo(byStorey.reduce((a, b) => a > b ? a : b), 1e-6));
+    const fpg = 3; // ColumnsConfig.floorsPerGroup
+    final storeys = design.config.nFloors;
+    final to = math.min(fpg, storeys);
+    final own = [
+      for (final m in space.moments)
+        if (m.columnId == 'C8' && m.storey <= to) m.momentXKNm.abs(),
+    ];
+    expect(own, isNotEmpty, reason: 'the space frame has no C8 in group 1');
+    expect(c8.mxKNm, closeTo(own.reduce((a, b) => a > b ? a : b), 1e-6));
+    expect(
+      own.reduce((a, b) => a > b ? a : b),
+      lessThanOrEqualTo(byStorey.reduce((a, b) => a > b ? a : b)),
+      reason: 'a group cannot carry more than the building',
+    );
     // And the plane frame's share is still the larger of the two, which is why
     // the space frame is the analysis: 13.62 against 7.53 here.
     final planeByStorey = [
