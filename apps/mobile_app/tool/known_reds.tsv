@@ -2,9 +2,9 @@
 # The five below appeared on 26 Dec 2026 when the harness started entering the
 # inputs a designing screen needs (commit 000018d8). None is a regression: each
 # was green on a screen with no project and no loads, so what it held was the
-# refusal. The owner column is a placeholder until main assigns the todo.
-column_convergence_cycle_test.dart	a light building settles too, and holds nothing short	With the project's inputs entered, two columns come back needing another convergence pass: C5-G2 and C8-G2 at 300 mm where 350 is needed. The test expected none.	todo-unassigned
-footing_assumptions_test.dart	the three rows are on the INPUTS tab, in English	The row 'Assumed thickness for soil pressure' is expected on the INPUTS tab and is not on the screen.	todo-unassigned
-combined_footing_result_first_test.dart	the strip is above the first section, and names the worst ratio	Fails once the combined footing designs: the strip is not above the first section, or the worst ratio is not named.	todo-unassigned
-arabic_screens_test.dart	the beams screen prints Arabic	Latin words with no translation are on the beams screen: Beams, BEAMS, BY, LINE, PASS.	todo-unassigned
-arabic_screens_test.dart	the columns screen prints Arabic	Latin words with no translation are on the columns screen: Columns, COLUMNS, STOREY, GROUPS, REVIEW.	todo-unassigned
+# refusal. Each owner below is the todo that carries it.
+column_convergence_cycle_test.dart	a light building settles too, and holds nothing short	With the project's inputs entered, two columns come back needing another convergence pass: C5-G2 and C8-G2 at 300 mm where 350 is needed. The test expected none.	todo-01MA9SJ2BAZD7DEBF8G9BQF4WD
+footing_assumptions_test.dart	the three rows are on the INPUTS tab, in English	The row 'Assumed thickness for soil pressure' is expected on the INPUTS tab and is not on the screen.	todo-01MA9S45QYVPNGFHJ0JT2A7ER1
+combined_footing_result_first_test.dart	the strip is above the first section, and names the worst ratio	Fails once the combined footing designs: the strip is not above the first section, or the worst ratio is not named.	todo-01MA9S45QYVPNGFHJ0JT2A7ER1
+arabic_screens_test.dart	the beams screen prints Arabic	Latin words with no translation are on the beams screen: Beams, BEAMS, BY, LINE, PASS.	todo-01MAPB61CJ8G3F361C7MADW6QJ
+arabic_screens_test.dart	the columns screen prints Arabic	Latin words with no translation are on the columns screen: Columns, COLUMNS, STOREY, GROUPS, REVIEW.	todo-01MAPB61CJ8G3F361C7MADW6QJ
