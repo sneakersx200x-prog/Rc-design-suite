@@ -122,11 +122,19 @@ HallFrameResult analyzeHallFrame(
   }
 
   // غير محدد: بيتحل بمحرك الإطار، بنفس الأعضاء والقواعد
+  // A sloping frame has a crown: the two rafters meet at (L/2, h + rise), and
+  // the model is built with that node. It used to be built level whatever the
+  // geometry said - `inclined` and `riseM` were never read here - so a sloping
+  // two-hinged or fixed frame was solved as a flat one and its numbers printed
+  // under the sloping name.
+  final sloping = g.inclined && g.riseM > 0;
+  final apexY = g.heightM + g.riseM;
   final nodes = <FrameNode>[
     const FrameNode(0, 0),
     FrameNode(g.spanM, 0),
     FrameNode(0, g.heightM),
     FrameNode(g.spanM, g.heightM),
+    if (sloping) FrameNode(g.spanM / 2, apexY),
   ];
   final members = <FrameMember>[
     const FrameMember(
@@ -143,14 +151,38 @@ HallFrameResult analyzeHallFrame(
       ea: 0.25,
       ei: 0.25 * 0.25 * 0.25 / 12,
     ),
-    FrameMember(
-      2,
-      3,
-      label: 'كمرة',
-      ea: 0.25,
-      ei: 0.25 * 0.25 * 0.25 / 12,
-      loads: [MemberLoad.uniform(-loadKNm)],
-    ),
+    if (!sloping)
+      FrameMember(
+        2,
+        3,
+        label: 'كمرة',
+        ea: 0.25,
+        ei: 0.25 * 0.25 * 0.25 / 12,
+        loads: [MemberLoad.uniform(-loadKNm)],
+      )
+    else ...[
+      // Two rafters carrying the same load per horizontal metre the flat beam
+      // carries: the solver's uniform load is per metre of horizontal
+      // projection, which is what the total w·L has to come to. Applying it
+      // per member length instead puts w·cos θ on the frame and loses the rest
+      // - measured, before this: ΣV 984.88 against a load of 1028.24.
+      FrameMember(
+        2,
+        4,
+        label: 'ضلع يسار',
+        ea: 0.25,
+        ei: 0.25 * 0.25 * 0.25 / 12,
+        loads: [MemberLoad.uniform(-loadKNm)],
+      ),
+      FrameMember(
+        4,
+        3,
+        label: 'ضلع يمين',
+        ea: 0.25,
+        ei: 0.25 * 0.25 * 0.25 / 12,
+        loads: [MemberLoad.uniform(-loadKNm)],
+      ),
+    ],
   ];
   final base = g.type == HallFrameType.fixed
       ? FrameSupport.fixed
@@ -177,11 +209,15 @@ HallFrameResult analyzeHallFrame(
   final vLeft = s.reactions[0]!.$2;
   final hLeft = s.reactions[0]!.$1;
   final mBase = s.reactions[0]!.$3;
-  final beamLen = g.spanM;
   var mBeamMax = 0.0;
-  for (var k = 0; k <= samples; k++) {
-    final m = s.at(2, beamLen * k / samples).m;
-    if (m.abs() > mBeamMax.abs()) mBeamMax = m;
+  // Every member between the two eaves, whichever shape the frame is: the beam
+  // when it is level, the two rafters when it slopes.
+  for (final mi in sloping ? const [2, 3] : const [2]) {
+    final len = model.memberLength(model.members[mi]);
+    for (var k = 0; k <= samples; k++) {
+      final m = s.at(mi, len * k / samples).m;
+      if (m.abs() > mBeamMax.abs()) mBeamMax = m;
+    }
   }
   final memberForces =
       <({String label, double nMax, double qMax, double mMax})>[];
@@ -206,7 +242,11 @@ HallFrameResult analyzeHallFrame(
     vKN: vLeft,
     hKN: hLeft.abs(),
     mEaveKNm: s.at(0, g.heightM).m,
-    mCrownKNm: s.at(2, beamLen / 2).m,
+    // The crown is the middle of the beam when the frame is level, and the
+    // apex node when it slopes - the point where the two rafters meet.
+    mCrownKNm: sloping
+        ? s.at(2, model.memberLength(model.members[2])).m
+        : s.at(2, g.spanM / 2).m,
     mBeamMaxKNm: mBeamMax,
     mBaseKNm: mBase,
     method: 'حل إطار غير محدد بمحرك الإطار',
@@ -217,3 +257,6 @@ HallFrameResult analyzeHallFrame(
     members: memberForces,
   );
 }
+
+/// The angle a rafter makes with the horizontal: rise over half the span.
+double _slope(HallFrameGeometry g) => math.atan2(g.riseM, g.spanM / 2);

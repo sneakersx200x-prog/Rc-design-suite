@@ -119,4 +119,70 @@ void main() {
       expect(r.vKN, closeTo(w * spanM / 2, 0.01));
     },
   );
+
+  test('a sloping frame is solved sloping, whatever its type', () {
+    // The defect this guards: `inclined` and `riseM` were never read by the
+    // indeterminate model, so a sloping two-hinged or fixed frame was solved as
+    // a flat one and its numbers printed under the sloping name. The guard is
+    // that every sloping type must differ from the flat one - a frame that
+    // returns the flat numbers is a frame that was not solved.
+    HallFrameGeometry sloping(HallFrameType t) => HallFrameGeometry(
+      type: t,
+      spanM: spanM,
+      heightM: heightM,
+      inclined: true,
+      riseM: 3,
+    );
+    HallFrameGeometry flat(HallFrameType t) => HallFrameGeometry(
+      type: t,
+      spanM: spanM,
+      heightM: heightM,
+      inclined: false,
+      riseM: 0,
+    );
+
+    for (final t in HallFrameType.values) {
+      final r = analyzeHallFrame(sloping(t), w);
+      final f = analyzeHallFrame(flat(t), w);
+
+      // Equilibrium first: without it nothing else means anything.
+      expect(r.residual.abs(), lessThan(1e-6), reason: '${t.name} residual');
+      expect(r.vKN * 2, closeTo(w * spanM, 0.01), reason: '${t.name} ΣV = wL');
+
+      // And it was solved sloping, not flat.
+      expect(
+        r.hKN,
+        isNot(closeTo(f.hKN, 0.01)),
+        reason:
+            '${t.name}: the sloping frame returned the flat thrust, so it '
+            'was solved as a flat frame',
+      );
+    }
+  });
+
+  test('a sloping three-hinged frame closes on its crown hinge', () {
+    const riseM = 3.0;
+    final g = HallFrameGeometry(
+      type: HallFrameType.threeHinged,
+      spanM: spanM,
+      heightM: heightM,
+      inclined: true,
+      riseM: riseM,
+    );
+    final r = analyzeHallFrame(g, w);
+    // H = w L² / (8 · apex), apex = column height + rise.
+    final apex = heightM + riseM;
+    expect(
+      r.hKN,
+      closeTo(w * spanM * spanM / (8 * apex), 0.01),
+      reason: 'H = wL²/(8·apex)',
+    );
+    // The hinge carries no moment. Exact, not near: this is a closed form.
+    expect(r.mCrownKNm, 0.0, reason: 'a hinge carries no moment');
+    // The eave moment is the thrust times the column height, not the apex.
+    expect(r.mEaveKNm.abs(), closeTo(r.hKN * heightM, 0.01));
+    // And the beam's largest moment is the eave moment, where the rafter meets
+    // the column: it falls to zero at the hinge.
+    expect(r.mBeamMaxKNm.abs(), closeTo(r.mEaveKNm.abs(), 0.01));
+  });
 }
