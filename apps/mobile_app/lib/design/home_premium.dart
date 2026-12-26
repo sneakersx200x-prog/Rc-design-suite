@@ -1139,7 +1139,7 @@ class _Legend extends StatelessWidget {
               ),
               TextSpan(
                 text: meaning,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 9.5,

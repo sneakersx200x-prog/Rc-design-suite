@@ -14,7 +14,7 @@ import '../l10n.dart';
 import 'tokens.dart';
 import '../app_identity.dart';
 
-const _display = TextStyle(
+final _display = TextStyle(
   fontFamily: 'Manrope',
   fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
   fontSize: 40,
@@ -24,7 +24,7 @@ const _display = TextStyle(
   color: Colors.white,
 );
 
-const _micro = TextStyle(
+final _micro = TextStyle(
   fontFamily: 'Manrope',
   fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
   fontSize: 11,
@@ -99,7 +99,7 @@ class _SplashPremiumState extends State<SplashPremium>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(kAppName, style: _micro),
+                  Text(kAppName, style: _micro),
                   const Spacer(),
                   FadeTransition(
                     opacity: settle,
@@ -179,7 +179,7 @@ class _GlassLockup extends StatelessWidget {
                           height: 88,
                         ),
                         const SizedBox(width: 16),
-                        const Expanded(
+                        Expanded(
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
@@ -258,7 +258,7 @@ class _PrimaryActionState extends State<_PrimaryAction> {
                   children: [
                     Text(
                       tr('Get started'),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Manrope',
                         fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 17,

@@ -657,7 +657,7 @@ class MTypeSheet {
   /// For a widget that builds its children from a [SheetPalette] rather than
   /// from a context - a painter's panel, a table cell builder - so it still
   /// reads the one scale instead of writing 9 and 0.3 of its own.
-  const MTypeSheet.forPalette(this.p);
+  const MTypeSheet.forPalette(this.p, {this.arabic = false});
 
   final SheetPalette p;
   final bool arabic;

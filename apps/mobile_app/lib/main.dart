@@ -383,7 +383,7 @@ class _BuildFailure extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
-                const Text(
+                Text(
                   'الشغل اللي اتحفظ قبل كده لسه محفوظ. ارجع للرئيسية وكمّل.',
                   textDirection: TextDirection.rtl,
                   textAlign: TextAlign.center,
@@ -391,7 +391,7 @@ class _BuildFailure extends StatelessWidget {
                     fontFamily: 'NotoSansArabic',
                     fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 12.5,
-                    height: lineHeight(1.5),
+                    height: palette.lineHeight(1.5),
                     color: Color(0xFF9FB3C8),
                   ),
                 ),
