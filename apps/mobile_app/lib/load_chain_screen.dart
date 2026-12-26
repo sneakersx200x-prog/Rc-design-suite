@@ -502,9 +502,12 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
         label: 'Load, one floor',
         value: perFloor.toStringAsFixed(2),
         unit: 'kN',
-        source: chain.arealKNm2 == null
-            ? 'no design load'
-            : 'area x ${chain.arealKNm2!.toStringAsFixed(3)} kN/m2',
+        // What the number is, not a formula it does not satisfy. The area above
+        // is the panel area the column stands under; the load is what the beam
+        // ends arrive with, their shares added. The two are not one
+        // multiplication - at C1 the panel area times the areal load is 96.40 kN
+        // against an arriving 89.18 - so the line does not claim to be one.
+        source: 'the beam ends arriving here, their shares added',
       ),
       SheetValue(
         label: 'Load at the base',
