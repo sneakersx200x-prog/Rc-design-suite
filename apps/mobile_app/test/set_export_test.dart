@@ -371,6 +371,10 @@ void _foundationExports() {
 /// The inputs and loads pages, and the rule they exist for: what they print is
 /// what the designs used.
 void _inputsAndLoads() {
+  // An explicit timeout: this test designs the whole set and renders the PDF,
+  // and on a single-core runner that is minutes rather than seconds. A "did not
+  // complete" says nothing; a timeout says which test and how long it was
+  // given, which is the difference between a defect and a slow machine.
   test('the inputs page prints the values the designs were built with', () async {
     final model = BuildingModel();
     final set = _set(model);
@@ -422,5 +426,5 @@ void _inputsAndLoads() {
           'which is $printed kN/m',
     );
     tmp.deleteSync(recursive: true);
-  });
+  }, timeout: const Timeout(Duration(minutes: 3)));
 }
