@@ -13,6 +13,19 @@ import 'package:material_ui/material_ui.dart';
 
 import 'system/tokens.dart';
 
+/// Two palettes in one class, and that is the thing to know about it.
+///
+/// Everything down to [line] is the CONTENT palette - a pale page and a white
+/// card - and everything from [black] to [mutedSheet] is the SHEET palette,
+/// the black drawing ground. Neither is theme-aware: a value here is the same
+/// colour in both themes. They sit together while the screens are moved over
+/// one at a time, and nothing new should read a colour from here.
+///
+/// The theme-aware surface is `Palette.of(brightness)` in `system/tokens.dart`
+/// (`Palette.light` / `Palette.dark`), which is what `appTheme(b)` builds from,
+/// and `SheetPalette.dark|light|cad` for a drawing ground. A widget that needs
+/// to look right in both themes asks one of those, never this class - a card
+/// that painted [card] here was white in the dark theme.
 class MColors {
   const MColors._();
 
