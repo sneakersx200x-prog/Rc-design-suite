@@ -1458,5 +1458,5 @@ String beamCrackRow(BeamDesign d, BeamDesignInputs inp) {
   );
   return '${crackLine(r)}  ·  on ${count} T${inp.bottomBarMm.toStringAsFixed(0)} '
       'read back from As ${d.asPosMm2.toStringAsFixed(0)} mm2, at the service '
-      'moment above';
+      'moment above  ·  ${ec.ecSourceLine(overridden: inp.concreteModulusMpa != null)}';
 }

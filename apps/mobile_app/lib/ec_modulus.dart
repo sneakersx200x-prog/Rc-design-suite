@@ -27,3 +27,15 @@ double ecMpa(double fcu) => 4400 * math.sqrt(fcu);
 const String kEcSourceLine =
     'E_c = 4400 sqrt(f_cu), N/mm2: ECP 203-2025 cl. 2-3-2-3-1, Eq [2-1], '
     'p.2-23, with f_cu the cube strength of cl. 2-3-2-1';
+
+/// The source line for an E_c, in two states and never both.
+///
+/// A project may override the value - measured strength, lightweight concrete -
+/// and then the number is not this clause's, and a line that printed the clause
+/// beside it would be a citation for a number the clause did not produce. So
+/// the line says which one it is, and it is never "ECP 203-2025" and "the
+/// project's own" in the same sentence.
+String ecSourceLine({required bool overridden}) => overridden
+    ? 'E_c is the project\'s own value: it overrides cl. 2-3-2-3-1 and is not '
+          'that clause\'s number'
+    : kEcSourceLine;
