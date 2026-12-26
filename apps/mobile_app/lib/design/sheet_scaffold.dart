@@ -166,18 +166,28 @@ class SheetScaffold extends StatelessWidget {
                                     'Not computed: the project has not set {0}.',
                                     [unsetInputs.join(', ')],
                                   )),
-                      // The two doors every sheet carries: the assistant,
-                      // which answers from the guides, and the flag, which
-                      // makes a report of the screen it is standing on. In the
-                      // chrome rather than on thirty screens, so a screen that
-                      // forgets them cannot exist.
                       actions: [
+                        SheetBarActions(onMenu: openMenu, screenTitle: title),
                         ...?actions,
-                        AssistantAction(screenTitle: title),
-                        FeedbackAction(screen: title, subtitle: subtitle),
                       ],
                     ),
                     SheetTabs(tabs: tabs, index: tabIndex, onTap: onTab),
+                    if (stateWord != null && stateColor != null)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          20,
+                          10,
+                          20,
+                          0,
+                        ),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: StateChip(
+                            word: stateWord!,
+                            color: stateColor!,
+                          ),
+                        ),
+                      ),
                     if (AppState.instance.startedOnOpen) const _StartedOnOpen(),
                     Expanded(
                       child: Builder(
@@ -293,14 +303,6 @@ class _SheetChromeState extends State<_SheetChrome> {
 }
 
 class SheetTopBar extends StatelessWidget {
-  /// The widest the state chip is allowed to draw, padding included. Measured
-  /// on 'INVALID INPUT', the longest word the vocabulary has, with three
-  /// actions in the bar: 117.3 px at 1.5 text and 150.8 at 2.0, the two sizes
-  /// a phone offers. 172 clears the 2.0 word and its 18 px of padding, so both
-  /// of those draw exactly as they did; past 2.5 the word scales down inside
-  /// this box instead of the row running 20 px off the edge.
-  static const double _maxStateChipWidth = 172;
-
   const SheetTopBar({
     super.key,
     required this.title,
@@ -320,10 +322,6 @@ class SheetTopBar extends StatelessWidget {
   /// Opens the drawer. Null on a bar that has no drawer to open.
   final VoidCallback? onMenu;
 
-  /// The width the drawer's button takes out of the bar, and so out of the
-  /// state chip beside it - never out of the name.
-  static const double _menuWidth = 34;
-
   @override
   Widget build(BuildContext context) {
     // The screen's own title and eyebrow go through the dictionary here, so a
@@ -338,20 +336,67 @@ class SheetTopBar extends StatelessWidget {
         children: [
           Row(
             children: [
-              IconButton(
-                onPressed: () => Navigator.of(context).maybePop(),
-                icon: Icon(
-                  Icons.arrow_back_ios_new,
-                  size: 16,
-                  color: context.palette.muted,
+              // The controls sit at the row's start, which is the right edge in
+              // Arabic and the right edge in English: the reader's thumb finds
+              // the menu in the same place on every sheet, and the back arrow
+              // and the name follow it.
+              // The actions take the room their icons need and not the room a
+              // thumb target wants: this bar is one row of a sheet, and every
+              // pixel an empty margin takes is a pixel the screen's name loses.
+              if (actions != null && actions!.isNotEmpty)
+                // The actions scale down rather than run off the bar: the
+                // sheet's three controls plus a screen's own two put four icons
+                // and a chip on a 360 dp row, and the row overflowed. A bar that
+                // keeps every door and shrinks it a few percent is better than
+                // a bar that loses one.
+                IconButtonTheme(
+                  data: IconButtonThemeData(
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(28, 34),
+                      padding: EdgeInsets.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      iconSize: 16,
+                      // An action reads as an action. At the default
+                      // onSurface variant these two sat at a third of the
+                      // title's contrast and read as disabled buttons
+                      // rather than exports.
+                      foregroundColor: context.palette.ink.withValues(
+                        alpha: 0.82,
+                      ),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      actions!.first,
+                      if (actions!.length > 1)
+                        PopupMenuButton<int>(
+                          tooltip: tr('More'),
+                          padding: EdgeInsets.zero,
+                          icon: Icon(
+                            Icons.more_vert,
+                            size: 16,
+                            color: context.palette.ink,
+                          ),
+                          itemBuilder: (context) => [
+                            PopupMenuItem<int>(
+                              enabled: false,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: actions!.sublist(1),
+                              ),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
                 ),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 28, minHeight: 34),
-              ),
-              const SizedBox(width: 4),
-              Expanded(
+              // The chip keeps its own slot in the bar, and the name keeps
+              // its whole word: the name is bounded and the chip takes the
+              // width it needs, so neither paints over the other.
+              Flexible(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     // The name is the first thing read on a screen and it is
                     // never cut. A screen that adds a fourth action has to take
@@ -360,13 +405,14 @@ class SheetTopBar extends StatelessWidget {
                     // percent it needs instead of turning 'Footings' into 'Footi…'.
                     FittedBox(
                       fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
+                      alignment: AlignmentDirectional.centerEnd,
                       child: Text(
                         name,
                         maxLines: 1,
                         style: MTypeSheet.of(context).screen.copyWith(
                           fontFamily: 'Manrope',
                           fontFamilyFallback: const ['NotoSansArabic'],
+                          fontSize: 26,
                         ),
                       ),
                     ),
@@ -384,7 +430,7 @@ class SheetTopBar extends StatelessWidget {
                         Expanded(
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
+                            alignment: AlignmentDirectional.centerEnd,
                             child: Text(
                               eyebrow,
                               maxLines: 1,
@@ -400,71 +446,20 @@ class SheetTopBar extends StatelessWidget {
                   ],
                 ),
               ),
-              // The actions take the room their icons need and not the room a
-              // thumb target wants: this bar is one row of a sheet, and every
-              // pixel an empty margin takes is a pixel the screen's name loses.
-              if (actions != null)
-                // The actions scale down rather than run off the bar: with the
-                // assistant and the flag in the chrome, a screen that passes two
-                // of its own put four icons and a chip on a 360 dp row and the
-                // row overflowed by 29 px. A bar that keeps every door and
-                // shrinks it a few percent is better than a bar that loses one.
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: IconButtonTheme(
-                      data: IconButtonThemeData(
-                        style: IconButton.styleFrom(
-                          minimumSize: const Size(34, 34),
-                          padding: EdgeInsets.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          iconSize: 18,
-                          // An action reads as an action. At the default onSurface
-                          // variant these two sat at a third of the title's contrast
-                          // and read as disabled buttons rather than exports.
-                          foregroundColor: context.palette.ink.withValues(
-                            alpha: 0.82,
-                          ),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: actions!,
-                      ),
-                    ),
+              IconButton(
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Icon(
+                    Icons.chevron_left,
+                    size: 18,
+                    color: context.palette.muted,
                   ),
                 ),
-              // The drawer's button sits beside the chip, not beside the name:
-              // the room it needs is taken from the chip's ceiling, which is
-              // the only part of this bar that has any to spare. The name is
-              // the first thing read on the sheet and it keeps its whole word.
-              if (onMenu != null)
-                IconButtonTheme(
-                  data: IconButtonThemeData(
-                    style: IconButton.styleFrom(
-                      minimumSize: const Size(_menuWidth, 34),
-                      padding: EdgeInsets.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      iconSize: 18,
-                      foregroundColor: context.palette.ink.withValues(
-                        alpha: 0.82,
-                      ),
-                    ),
-                  ),
-                  child: IconButton(
-                    key: const ValueKey('sheet-drawer-button'),
-                    onPressed: onMenu,
-                    icon: const Icon(Icons.menu),
-                  ),
-                ),
-              // The chip keeps its own slot in the bar, and the name keeps
-              // its whole word: the name is bounded and the chip takes the
-              // width it needs, so neither paints over the other.
-              // Always in the bar: see _chip. A screen that has not computed
-              // its state says so rather than leaving the slot empty.
-              const SizedBox(width: 6),
-              _chip(context),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 28, minHeight: 34),
+              ),
+              const SizedBox(width: 4),
             ],
           ),
         ],
@@ -478,27 +473,6 @@ class SheetTopBar extends StatelessWidget {
   /// same line: on a phone the title lost its last letters under the chip -
   /// "Beams" read as "Beam" with the red box on top of the s - and at a large
   /// text size the bar ran off its edge. A status is read after the name, not
-  /// instead of it, so it gets its own line.
-  Widget _chip(BuildContext context) {
-    // A screen with no word still has a state, and the state it has is "not
-    // known". Hiding the chip left the page showing a design with no verdict on
-    // it at all, which is the one thing a status chip exists to prevent: a
-    // reader cannot tell "not checked" from "checked and fine" when neither is
-    // printed. So the chip is always there; a missing word reads as such.
-    final word = stateWord ?? tr('not computed');
-    final colour = stateColor ?? context.palette.muted;
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxWidth: onMenu == null
-            ? _maxStateChipWidth
-            : _maxStateChipWidth - _menuWidth,
-      ),
-      child: Tooltip(
-        message: stateHint == null ? '' : tr(stateHint!),
-        child: StateChip(word: word, color: colour),
-      ),
-    );
-  }
 }
 
 class StateChip extends StatelessWidget {
@@ -1491,6 +1465,185 @@ class _UnsetInputsState extends State<_UnsetInputs> {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// The three controls every sheet carries, in one place.
+///
+/// Copied from the dashboard's own bar (the deck's phone bar): the language
+/// pill, the theme toggle and the bell that counts what needs attention. They
+/// were written for that one screen and passed in its own `actions`; they live
+/// in the chrome now, so every sheet draws the same three at the same sizes and
+/// no screen repeats them. The count is passed in - zero on a screen with
+/// nothing to count, and the bell then draws no number.
+class SheetBarActions extends StatelessWidget {
+  const SheetBarActions({
+    super.key,
+    this.attention = 0,
+    this.onMenu,
+    this.screenTitle = '',
+  });
+
+  /// The sheet the controls sit in, so the assistant answers about this
+  /// element and the report says which screen it came from.
+  final String screenTitle;
+
+  /// Opens the drawer. Null on a bar that has no drawer to open.
+  final VoidCallback? onMenu;
+
+  /// How many things want the reader's attention: a failing check, a project
+  /// line with no value. Zero draws no badge and the sheet says so.
+  final int attention;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    Widget action(Widget child) => Padding(
+      padding: const EdgeInsetsDirectional.only(start: 2),
+      child: child,
+    );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // The menu is the group's first child, and the first child is the right
+        // edge in Arabic: the drawer sits where the thumb looks for it and the
+        // language sits at the group's other end.
+        if (onMenu != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 2),
+            child: IconButton(
+              key: const ValueKey('sheet-drawer-button'),
+              onPressed: onMenu,
+              icon: Icon(Icons.menu, size: 16, color: p.ink),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 30, minHeight: 34),
+              tooltip: tr('Modules'),
+            ),
+          ),
+        action(FeedbackAction(screen: screenTitle, subtitle: tr('OWN ENGINE'))),
+        action(AssistantAction(screenTitle: screenTitle)),
+        action(
+          IconButton(
+            onPressed: () => _attention(context),
+            icon: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Icon(Icons.notifications_none_rounded, size: 16, color: p.ink),
+                if (attention > 0)
+                  Positioned(
+                    right: -3,
+                    top: -3,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      constraints: const BoxConstraints(minWidth: 13),
+                      decoration: BoxDecoration(
+                        color: p.review,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        '$attention',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontSize: 8.5,
+                          fontWeight: FontWeight.w700,
+                          height: 1.4,
+                          color: p.ground,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+            tooltip: tr('Needs attention'),
+          ),
+        ),
+        action(
+          IconButton(
+            onPressed: () => AppState.instance.setThemeMode(
+              AppState.instance.themeMode == 'dark' ? 'light' : 'dark',
+            ),
+            icon: Icon(
+              AppState.instance.themeMode == 'dark'
+                  ? Icons.light_mode_outlined
+                  : Icons.dark_mode_outlined,
+              size: 16,
+              color: p.ink,
+            ),
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 30, minHeight: 32),
+            tooltip: tr('Theme'),
+          ),
+        ),
+        action(
+          GestureDetector(
+            onTap: () => AppState.instance.setLanguage(isArabic ? 'en' : 'ar'),
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              height: 28,
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: p.hairline),
+              ),
+              child: Text(
+                isArabic ? 'EN' : 'عربي',
+                style: const TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _attention(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (context) {
+        final p = context.palette;
+        return AlertDialog(
+          backgroundColor: p.card,
+          title: Text(
+            tr('Needs attention'),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: p.ink,
+            ),
+          ),
+          content: Text(
+            attention == 0
+                ? tr('nothing on this screen needs attention')
+                : trf('{0} checks over their limit', ['$attention']),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 12,
+              height: 1.4,
+              color: p.muted,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(tr('Close')),
+            ),
+          ],
+        );
+      },
     );
   }
 }

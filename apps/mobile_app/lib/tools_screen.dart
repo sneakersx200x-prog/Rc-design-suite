@@ -22,6 +22,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'design/sheet_scaffold.dart';
 import 'free_line_screen.dart';
 import 'force_line_screen.dart';
 
@@ -284,7 +285,13 @@ class _ToolsHeader extends StatelessWidget {
       children: [
         Row(
           children: [
-            BackButton(color: p.ink),
+            IconButton(
+              onPressed: () => Navigator.of(context).maybePop(),
+              icon: Icon(Icons.chevron_left, size: 18, color: p.ink),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 28, minHeight: 34),
+              tooltip: tr('Back'),
+            ),
             const SizedBox(width: 2),
             Expanded(
               child: Text(
@@ -301,16 +308,9 @@ class _ToolsHeader extends StatelessWidget {
                 ),
               ),
             ),
-            Container(
-              width: 32,
-              height: 32,
-              padding: const EdgeInsets.all(3),
-              decoration: BoxDecoration(
-                color: MColors.blue500.withValues(alpha: 0.13),
-                borderRadius: BorderRadius.circular(9),
-              ),
-              child: const ModuleGlyph(GlyphKind.tools, size: 26),
-            ),
+            // This screen builds its own bar, so it carries the sheet's three
+            // controls itself; the other sheets get them from their scaffold.
+            SheetBarActions(screenTitle: tr('Tools')),
           ],
         ),
         const SizedBox(height: 4),

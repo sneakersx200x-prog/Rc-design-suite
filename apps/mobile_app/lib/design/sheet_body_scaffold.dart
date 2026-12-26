@@ -63,7 +63,10 @@ class SheetBodyScaffold extends StatelessWidget {
                     stateWord: stateWord,
                     stateColor: stateColor,
                     stateHint: stateHint,
-                    actions: actions,
+                    actions: [
+                      SheetBarActions(screenTitle: title),
+                      ...?actions,
+                    ],
                   ),
                   Expanded(child: body),
                 ],

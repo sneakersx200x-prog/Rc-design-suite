@@ -857,6 +857,13 @@ const Map<String, String> _ar = {
 
   // Settings
   'LANGUAGE AND THEME': 'اللغة والمظهر',
+  'What needs attention': 'اللي محتاج انتباه',
+  'Nothing needs attention.': 'مفيش حاجة محتاجة انتباه.',
+  '{0} things need attention.': '{0} حاجة محتاجة انتباه.',
+  'Needs attention': 'محتاج انتباه',
+  '{0} checks over their limit': '{0} فحص فوق الحد',
+  'nothing on this screen needs attention':
+      'مفيش حاجة على الشاشة دي محتاجة انتباه',
   'Language': 'اللغة',
   'Theme': 'المظهر',
   'Dark': 'غامق',
