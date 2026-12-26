@@ -348,13 +348,11 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
           const SizedBox(height: 8),
           const SectionLabel('Columns reaching no soil', trailing: 'NAMED'),
           if (unfounded)
-            _AddFootings(
-              count: [
-                for (final e in columns)
-                  if (chain.leavingFrom(e.id).isEmpty) e,
-              ].length,
-              onAdd: () => _addMissingFootings(chain),
-            ),
+            if (_columnsWithoutFooting(chain).isNotEmpty)
+              _AddFootings(
+                count: _columnsWithoutFooting(chain).length,
+                onAdd: () => _addMissingFootings(chain),
+              ),
           for (final e in columns)
             if (chain.leavingFrom(e.id).isEmpty)
               SheetValue(
@@ -371,6 +369,22 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
     );
   }
 
+  /// The columns the footings screen has no row for.
+  ///
+  /// The chain lists only the footings it could design, so a row that exists
+  /// but has no design - no grades, no soil - is missing from `chain.footings`
+  /// while the screen already holds it. What is asked here is whether the
+  /// screen has the column, not whether the chain could size it: planting a
+  /// second row under a column that already has one is the duplication this
+  /// set exists to prevent, and it doubled every column when the design
+  /// refused.
+  List<ChainElement> _columnsWithoutFooting(LoadChain chain) => [
+    for (final e in chain.elements)
+      if (e.kind == ChainKind.column &&
+          !FootingsProject.shared.columns.any((f) => f.code == e.id))
+        e,
+  ];
+
   /// Adds a footing row for every column the chain has none under, carrying
   /// the load the chain computes for that column.
   ///
@@ -380,10 +394,9 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
   void _addMissingFootings(LoadChain chain) {
     final model = AppState.instance.model;
     final byId = {for (final c in model.columns) c.id: c};
-    final have = {for (final f in chain.footings) f.columnId};
     var added = 0;
-    for (final e in chain.elements) {
-      if (e.kind != ChainKind.column || have.contains(e.id)) continue;
+    final addedCodes = <String>[];
+    for (final e in _columnsWithoutFooting(chain)) {
       final node = byId[e.id];
       // The floors' share once per floor, and the column's own weight once:
       // summing every edge and multiplying by the floors would count the
@@ -413,6 +426,39 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
         ),
       );
       added++;
+      addedCodes.add(e.id);
+    }
+    // The row exists now, so the footings screen has a thickness, so the levels
+    // have a column length, so the chain has the column's own weight. The
+    // number the row was planted with was the chain's before it knew the
+    // length - the row would have carried a base load missing the column, and
+    // the footings screen would have designed on it while the chain showed the
+    // difference. So the chain is read again and the added rows are written
+    // what it says now, until it stops moving: a bigger footing is a shorter
+    // column, and a shorter column is a smaller load.
+    for (var pass = 0; pass < 4; pass++) {
+      final now = AppState.instance.loadChain;
+      var moved = 0.0;
+      for (final code in addedCodes) {
+        final links = now.arrivingAt(code);
+        if (links.isEmpty) continue;
+        // The floors' share once per floor and the column's own weight once:
+        // summing the links alone is one floor plus the column, which is the
+        // number the row is planted with and not the base load.
+        final perFloor = links
+            .where((l) => l.from != LoadChain.kSelfWeight)
+            .fold(0.0, (a, l) => a + l.loadKN);
+        final own = links
+            .where((l) => l.from == LoadChain.kSelfWeight)
+            .fold(0.0, (a, l) => a + l.loadKN);
+        final base = perFloor * now.floors + own;
+        for (final row in FootingsProject.shared.columns) {
+          if (row.code != code) continue;
+          if ((base - row.puKN).abs() > moved) moved = (base - row.puKN).abs();
+          row.puKN = base;
+        }
+      }
+      if (moved <= 0.05) break;
     }
     if (!mounted) return;
     setState(() {});
