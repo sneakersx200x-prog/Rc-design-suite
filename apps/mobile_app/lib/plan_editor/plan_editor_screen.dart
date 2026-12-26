@@ -2083,9 +2083,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 child: Text(
                   hint,
                   maxLines: 2,
-                  style: MTypeSheet.of(context).meta.copyWith(
+                  // The hint is a sentence ("Two taps draw a wall"), so it is
+                  // set at the reading size: at 8.5 the Arabic read as a smear
+                  // under the row above it, and this guard is what found it.
+                  style: MTypeSheet.of(context).unit.copyWith(
                     letterSpacing: planTracking(0.3),
-                    height: 1.35,
                     color: _note == null ? p.mutedDeep : p.review,
                   ),
                 ),
