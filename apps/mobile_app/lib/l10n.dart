@@ -3409,6 +3409,10 @@ const Map<String, String> _ar = {
   // A symbol beside an Arabic word: the symbol is isolated so the line
   // does not push it into the middle of the sentence.
   'Qup from the chain': 'الـ\u2068Qup\u2069 من السلسلة',
+  // The source column beside a row: the member and the floor its force is
+  // counted on.
+  '{0}, a floor': '{0}، الدور',
+  '{0} carries {1} a floor': '{0} شايل {1}',
   'Qup is below the chain': 'الـ\u2068Qup\u2069 أقل من السلسلة',
   'Column stirrup spacing': 'تباعد كانات العمود',
   'not asked': 'مش متسأل',

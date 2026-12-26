@@ -344,7 +344,14 @@ class _PunchingScreenState extends State<PunchingScreen> {
       _field('d', _d, 'mm', 'C273'),
       _field('Qup', _qup, 'kN', 'C274'),
       if (_chainQup case final c?) ...[
-        _kv(tr('Qup from the chain'), _f(c.kn, 1), 'kN', '${c.code}, a floor'),
+        // The source column is a display parameter and prints as written: it
+        // was `C2, a floor` on the Arabic sheet beside two Arabic rows.
+        _kv(
+          tr('Qup from the chain'),
+          _f(c.kn, 1),
+          'kN',
+          trf('{0}, a floor', [c.code]),
+        ),
         // The one direction that is unsafe: a number below what the building
         // carries checks a force the slab does not see. Above it is his call.
         if ((_num(_qup) ?? 0) > 0 && _num(_qup)! < c.kn - 0.05)
@@ -352,7 +359,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
             tr('Qup is below the chain'),
             _f(_num(_qup)!, 1),
             'kN',
-            '${c.code} carries ${_f(c.kn, 1)} a floor',
+            trf('{0} carries {1} a floor', [c.code, _f(c.kn, 1)]),
           ),
       ],
       const SizedBox(height: 10),
