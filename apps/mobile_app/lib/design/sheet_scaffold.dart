@@ -682,10 +682,15 @@ class SectionLabel extends StatelessWidget {
         trailing != null && trailing!.toUpperCase().contains('OWN ENGINE');
     final name = tr(text);
     final note = trailing == null ? null : tr(trailing!);
-    final nameStyle = MTypeSheet.of(context).section.copyWith(
+    var nameStyle = MTypeSheet.of(context).section.copyWith(
       fontFamily: 'Manrope',
       fontFamilyFallback: const ['NotoSansArabic'],
     );
+    // The 2.0 spacing that makes a Latin eyebrow breathe splits a clause
+    // number: «6-6» printed as «6 - 6», which is not the clause's number. Arabic
+    // is a joined script and asks for no letter spacing anyway, so the whole
+    // section name goes tight when the sheet is in Arabic.
+    if (isArabic) nameStyle = nameStyle.copyWith(letterSpacing: 0);
     final trailStyle = MTypeSheet.of(context).meta.copyWith(
       fontFamily: 'Manrope',
       fontFamilyFallback: const ['NotoSansArabic'],
@@ -1215,7 +1220,9 @@ class _StartedOnOpen extends StatelessWidget {
   /// here, one tap away, and the strip is gone.
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 2, 14, 0),
+    // 6 px under it, not 0: at 0 the icon sat on the same line as the first
+    // row of the sheet and read as covering it.
+    padding: const EdgeInsets.fromLTRB(20, 2, 14, 6),
     child: Align(
       alignment: AlignmentDirectional.centerStart,
       child: InkWell(
