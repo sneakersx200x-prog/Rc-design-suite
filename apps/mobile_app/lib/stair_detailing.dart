@@ -450,7 +450,10 @@ class StairDetailer {
           'This stair is not detailed: {0} is not entered. The grade is the '
           'project\'s and the cover is the cover module\'s, so the stair waits '
           'for them rather than designing on a number of its own.',
-          [base.missing.join(' and ')],
+          // The names come from the engines that hold them, in English: a
+          // slot is not translated after the fact, so each name goes through
+          // the dictionary before it is joined, and the join is the reader's.
+          [base.missing.map(tr).join(isArabic ? ' و ' : ' and ')],
         ),
       );
     }

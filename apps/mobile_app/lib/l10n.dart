@@ -3094,7 +3094,7 @@ const Map<String, String> _ar = {
   'FROM THE SPACE': 'من الفراغ',
   'WHAT IT IS': 'إيه هو',
   'WITH SOURCES': 'بمصادره',
-  'THE LIMITS IT WAS JUDGED BY': 'الحدود اللي اتحكم بيها',
+  'THE LIMITS IT WAS JUDGED BY': 'الحدود الحاكمة',
   'ONE-WAY SLAB': 'بلاطة اتجاه واحد',
   'ONE COMPUTED STAIR': 'سلم واحد محسوب',
   'IN BAND': 'داخل المدى',
