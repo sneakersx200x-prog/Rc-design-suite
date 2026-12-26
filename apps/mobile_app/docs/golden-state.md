@@ -10,9 +10,26 @@ Rule: a golden is re-recorded only after someone has looked at the new image and
 said what changed on it. A re-record without that is a suite that has been
 taught to agree.
 
-Measured on `steel-max` at `79e0e66a` unless a line says otherwise. CI runs
-`flutter test --exclude-tags golden`, so none of these gate a merge; they are
-the standing debt the golden re-cut works through.
+Measured on `steel-max` at `79e0e66a` unless a line says otherwise.
+
+**The tag no longer hides them.** CI used to run `flutter test --exclude-tags
+golden`, so none of this gated a merge - and with `tool/known_reds.tsv` empty
+and nothing in the docs, 346 golden tests ran nowhere: 48 passed, 298 were red
+in 93 files, and nobody was counting. Measured on `build38-assemble` at
+`4c36821`, 2026-12-26.
+
+The machine list is now `tool/known_golden_reds.tsv`, one line per red golden
+with the number it reported, and `tool/known_reds.py` runs the goldens and
+fails on any red that is not on it. It is shrink-only like the other list: a
+line whose golden passes now fails the check, so the debt can only go down.
+
+Of the 298, 269 are stale photographs, 8 ask for a golden that was never
+recorded (`missing`), one has a master and a render that are not even the same
+size, and **21 are not goldens at all**: they are logical tests that happen to
+live in a tagged file, and the tag stopped them running. Those 21 are real
+defects - mostly tests that tap "Get started" on the home screen and find no
+such widget - and they need fixing, not a re-record. They are not on either
+list, so the gate is red until someone owns them.
 
 ## The slab screen renders, three of them
 

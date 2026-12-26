@@ -60,6 +60,15 @@ void main() {
     AppState.instance.touch('cover', 'slabThickness', 140.0);
     AppState.instance.touch('slab', 'fcu', 30.0);
     AppState.instance.touch('slab', 'fy', 400.0);
+    // The areal loads: without them the chain is not drawn at all - the screen
+    // says so in words - so every area below it reads zero and the test that
+    // held C1's area to the engine was comparing against a chain that never
+    // existed. The tag kept it from running, so nobody saw it.
+    enterLoads();
+    // And the footing inputs: without q_all and the founding depth the footings
+    // screen designs nothing and prints no rows, so the row this test holds up
+    // did not exist to be found.
+    enterFootingInputs();
     AppState.instance.touch('footings', 'haunchSingle', 400.0);
     AppState.instance.touch('footings', 'haunchCombined', 300.0);
     // And the loads. The chain screen refuses without them - "the project has no
@@ -205,12 +214,13 @@ void main() {
     await tester.pumpWidget(appFrame(const FootingScreen()));
     await tester.pumpAndSettle();
 
+    // The row list is the INPUTS tab, so the row is looked for on the tab it
+    // lives on: the assert used to run before the tap and could never find it.
+    await tester.tap(find.text('INPUTS').last);
+    await tester.pumpAndSettle();
     // The first row is C1, on the load the chain gives it, and it says its
     // moment has not been entered rather than printing a zero.
     expect(find.text('C1'), findsWidgets);
-    // The row list is the INPUTS tab.
-    await tester.tap(find.text('INPUTS').last);
-    await tester.pumpAndSettle();
 
     final dir = _shots();
     await expectLater(

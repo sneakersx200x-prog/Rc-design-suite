@@ -1,0 +1,319 @@
+# The goldens that are red, one line each, with the number that was measured.
+#
+# A percentage is not a diagnosis. Chrome alone - the top rail, the bottom bar -
+# moves every pixel, so a screen that is otherwise unchanged reports 100.00%.
+# The class comes from looking at the image, never from the number: 100% can be
+# a master without chrome or a master of another screen, and only the picture
+# says which.
+#
+# class is a judgement and measure is the number: the same measurement can be a
+# stale master or a master without the chrome, and only a look at the image says
+# which. The vocabulary is the golden owner's: setup-gap, master-without-chrome,
+# number-moved, refusal-master, stale-master, missing-master, size-changed.
+# "unclassified" means nobody has looked at that image yet.
+# The suite run in tool/known_reds.py no longer excludes the golden tag, so a
+# red golden is a red test. This is the list that lets a build go out while the
+# golden re-cut works through them: every line is a golden that is red today,
+# with the diff it reported and the date it was measured.
+#
+# Shrink-only, like tool/known_reds.tsv: a line whose golden passes now fails
+# the check, so the list cannot quietly keep reds that were fixed and forgotten,
+# and it cannot grow to hide a new one. The measurement column carries three
+# kinds, and they are not the same debt: "12.34% 45678px" is a stale photograph,
+# "missing" is a test asking for a photograph that was never taken, and
+# "size 320x759 vs 320x760" is a master and a render that are not even the same
+# shape - which the percentage never gets to report.
+#
+# file	test	class	measure	measured
+aggregate_shots_test.dart	a column, with its own least dimension	unclassified	5.70% 15262px	2026-12-26
+aggregate_shots_test.dart	empty, bottom	unclassified	36.84% 98664px	2026-12-26
+aggregate_shots_test.dart	empty, middle	unclassified	28.96% 77570px	2026-12-26
+aggregate_shots_test.dart	empty, top	unclassified	33.69% 90222px	2026-12-26
+aggregate_shots_test.dart	filled, bottom	unclassified	20.21% 54135px	2026-12-26
+aggregate_shots_test.dart	filled, middle	unclassified	30.69% 82213px	2026-12-26
+aggregate_shots_test.dart	filled, results	unclassified	35.40% 94820px	2026-12-26
+aggregate_shots_test.dart	filled, top	unclassified	31.74% 85024px	2026-12-26
+aggregate_shots_test.dart	the chooser, open	unclassified	47.51% 1145330px	2026-12-26
+aggregate_shots_test.dart	the same screen on paper	unclassified	64.17% 171864px	2026-12-26
+building_frame_golden_test.dart	building frame tab: X axis, real sections	unclassified	100.00% 1404000px	2026-12-26
+building_frame_golden_test.dart	building frame tab: Y axis, pinned base	unclassified	100.00% 1404000px	2026-12-26
+column_card_render_test.dart	the column card, with the size check on it	unclassified	100.00% 288000px	2026-12-26
+column_fire_golden_test.dart	the columns card including the fire block	unclassified	100.00% 1079953px	2026-12-26
+column_grade_render_test.dart	the column sheet at 360 on the project's own 35/460	unclassified	100.00% 288000px	2026-12-26
+column_grade_render_test.dart	the column sheet at 360 with the project holding no grade	unclassified	100.00% 288000px	2026-12-26
+combined_footing_wiring_render_test.dart	combined footing, designed here	unclassified	100.00% 503999px	2026-12-26
+combined_footing_wiring_render_test.dart	combined footing, the inputs	unclassified	100.00% 503999px	2026-12-26
+design_system_golden_test.dart	the component set in the dark theme	unclassified	100.00% 1943931px	2026-12-26
+design_system_golden_test.dart	the component set in the light theme	unclassified	59.63% 1159286px	2026-12-26
+eq_render_demo_test.dart	beams guide, the qcu step: a two-level fraction	unclassified	29.13% 167767px	2026-12-26
+eq_render_demo_test.dart	the report page carries the same two laws	unclassified	0.01% 51px	2026-12-26
+eq_render_demo_test.dart	walls guide, the k step: three levels inside a denominator	unclassified	12.12% 69800px	2026-12-26
+footing_haunch_render_test.dart	with no inputs entered the screen refuses, and names them	unclassified	100.00% 280795px	2026-12-26
+footing_sizing_table_test.dart	the nine b498 footings, before and after the iteration	unclassified	99.46% 2792771px	2026-12-26
+footings_family_render_test.dart	the footings list with its family verdict	unclassified	100.00% 288000px	2026-12-26
+force_line_screen_test.dart	a continuous three-span beam, drawn after a real solve	unclassified	28.25% 1601901px	2026-12-26
+force_line_screen_test.dart	the influence-line tab, on a continuous beam	unclassified	16.25% 921355px	2026-12-26
+geotech_sample_render_test.dart	the geotech screen at 360 on the sample soil	unclassified	100.00% 323992px	2026-12-26
+goldens_test.dart	beam screen reached from home	unclassified	100.00% 10368000px	2026-12-26
+goldens_test.dart	building screen	unclassified	100.00% 287997px	2026-12-26
+goldens_test.dart	column tab DETAIL	unclassified	100.00% 312120px	2026-12-26
+goldens_test.dart	column tab GROUPS	unclassified	100.00% 312120px	2026-12-26
+goldens_test.dart	columns screen reached from home	unclassified	100.00% 10368000px	2026-12-26
+goldens_test.dart	columns screen, phone viewport	unclassified	100.00% 2592000px	2026-12-26
+goldens_test.dart	footings screen reached from home	unclassified	100.00% 9072000px	2026-12-26
+goldens_test.dart	footings screen, phone viewport	unclassified	100.00% 2592000px	2026-12-26
+goldens_test.dart	home premium	unclassified	100.00% 432000px	2026-12-26
+goldens_test.dart	home screen, full page	unclassified	100.00% 4968000px	2026-12-26
+goldens_test.dart	home screen, phone viewport	unclassified	100.00% 2592000px	2026-12-26
+goldens_test.dart	panel table reached from the slab screen	unclassified	97.48% 5474514px	2026-12-26
+goldens_test.dart	pile cap screen, full page	unclassified	100.00% 5616000px	2026-12-26
+goldens_test.dart	pile cap screen, phone viewport	unclassified	100.00% 2592000px	2026-12-26
+goldens_test.dart	projects empty state	unclassified	100.00% 240120px	2026-12-26
+goldens_test.dart	projects tab PROJECTS	unclassified	100.00% 288000px	2026-12-26
+goldens_test.dart	projects tab WHAT SAVED	unclassified	100.00% 288000px	2026-12-26
+goldens_test.dart	slab screen reached from home	unclassified	100.00% 4967982px	2026-12-26
+goldens_test.dart	slab tab GEOMETRY	unclassified	100.00% 288000px	2026-12-26
+goldens_test.dart	slab tab MATERIALS	unclassified	100.00% 288000px	2026-12-26
+goldens_test.dart	slab tab RESULTS	unclassified	99.99% 287981px	2026-12-26
+goldens_test.dart	splash vector photo	unclassified	100.00% 288000px	2026-12-26
+goldens_test.dart	splash vector pure	unclassified	100.00% 288000px	2026-12-26
+guide_render_test.dart	footings guide top	unclassified	21.23% 733815px	2026-12-26
+guide_render_test.dart	pile cap guide top	unclassified	15.06% 520330px	2026-12-26
+guide_render_test.dart	the gaps, in the real screen	unclassified	30.83% 1065606px	2026-12-26
+guide_render_test.dart	the moved citations, in the real screen	unclassified	5.08% 175418px	2026-12-26
+hall_frame_golden_test.dart	hall frame tab: two hinged, no soil data	unclassified	33.95% 247485px	2026-12-26
+inputs_screen_golden_test.dart	the defaults, untouched: his four numbers and no plaster	unclassified	71.90% 465905px	2026-12-26
+inputs_screen_golden_test.dart	the two routes: one passing plain, one only through plaster	unclassified	71.90% 465900px	2026-12-26
+layout_screen_golden_test.dart	12 x 18 m plot, 1% fall, residential: the suggestion	unclassified	17.95% 73299px	2026-12-26
+layout_screen_golden_test.dart	an L-shaped plot	unclassified	18.91% 77215px	2026-12-26
+layout_screen_golden_test.dart	fy 400: the multiplier is applied and the screen says REVIEW	unclassified	24.59% 100368px	2026-12-26
+layout_screen_golden_test.dart	fy 420: the table as printed, no correction	unclassified	23.80% 97143px	2026-12-26
+layout_screen_golden_test.dart	same plot, 3% fall and a 5 kN/m2 live load	unclassified	17.95% 73299px	2026-12-26
+layout_screen_golden_test.dart	the columns, with one picked	unclassified	19.90% 81228px	2026-12-26
+layout_screen_golden_test.dart	the plot and the inputs	unclassified	19.37% 79065px	2026-12-26
+layout_screen_golden_test.dart	the same screen in Arabic	unclassified	17.70% 72248px	2026-12-26
+layout_screen_golden_test.dart	the screen opens on the plot the project already holds	unclassified	19.51% 79654px	2026-12-26
+layout_screen_golden_test.dart	the suggested grid drawn on the plot	unclassified	19.07% 77846px	2026-12-26
+layout_screen_golden_test.dart	why the 12 x 18 grid stops at the 6 m the clause covers	unclassified	24.59% 100368px	2026-12-26
+layout_screen_golden_test.dart	why this grid	unclassified	24.51% 100062px	2026-12-26
+layout_transfer_test.dart	a triangular plot transfers too	unclassified	96.88% 395496px	2026-12-26
+layout_transfer_test.dart	an L-shaped plot transfers as its own columns, and the model draws it	unclassified	91.10% 371918px	2026-12-26
+layout_transfer_test.dart	an empty model takes the 20 columns, their spans and their levels	unclassified	92.39% 377155px	2026-12-26
+levels_load_chain_render_test.dart	the levels screen prints the levels the engine computed	unclassified	100.00% 288000px	2026-12-26
+levels_load_chain_render_test.dart	the load chain screen shows the edges the chain built	unclassified	100.00% 288000px	2026-12-26
+materials_cards_shot_test.dart	the material cards show the sheet's figures	unclassified	1.94% 11411px	2026-12-26
+model_3d_camera_test.dart	the building from every side, on the real screen	unclassified	100.00% 288000px	2026-12-26
+model_3d_camera_test.dart	the default picture is the one the app already drew	unclassified	100.00% 215998px	2026-12-26
+model_3d_camera_test.dart	walls and footings are drawn when the model holds them	unclassified	100.00% 215998px	2026-12-26
+pile_cap_wiring_render_test.dart	pile cap, designed here	unclassified	100.00% 280794px	2026-12-26
+pile_cap_wiring_render_test.dart	pile cap, the cap itself	unclassified	100.00% 280799px	2026-12-26
+pile_cap_wiring_render_test.dart	pile cap, the inputs the design came from	unclassified	99.94% 280632px	2026-12-26
+plan_drawn_3d_shot_test.dart	the drawing is a building	unclassified	100.00% 129600px	2026-12-26
+plan_editor_golden_test.dart	a plan drawn with walls, columns and dimensions	unclassified	45.66% 128201px	2026-12-26
+plan_editor_golden_test.dart	a plan with a beam and a hole in the floor	unclassified	47.24% 132648px	2026-12-26
+plan_editor_golden_test.dart	a wall being drawn, with its dimension on the sheet	unclassified	46.22% 129777px	2026-12-26
+plan_editor_golden_test.dart	mirrored for a right-to-left layout, the drawing stays left to right	unclassified	45.71% 128356px	2026-12-26
+plan_editor_golden_test.dart	the drawing sheet, empty	unclassified	37.09% 104155px	2026-12-26
+project_data_screen_test.dart	the sheet at 360 wide	unclassified	74.22% 213750px	2026-12-26
+project_data_screen_test.dart	the sheet on paper, at 360 wide	unclassified	24.96% 71896px	2026-12-26
+refusal_page_render_test.dart	the refusal page renders, and the golden matches	unclassified	99.76% 2068585px	2026-12-26
+ribbed_screen_test.dart	a set panel designs, and the caveats sit above the numbers	unclassified	100.00% 360000px	2026-12-26
+set_button_render_test.dart	the whole-floor button on the building screen	unclassified	100.00% 288000px	2026-12-26
+shot_combined_footing_test.dart	the combined footing, from the engine numbers	unclassified	99.96% 107953px	2026-12-26
+shot_drawings_test.dart	the beam page carries the section and the cage	unclassified	100.00% 287999px	2026-12-26
+shot_drawings_test.dart	the beam section and its cage, from the design	unclassified	99.99% 239987px	2026-12-26
+shot_drawings_test.dart	the building, in three dimensions, from the model	unclassified	100.00% 225000px	2026-12-26
+shot_drawings_test.dart	the column section, drawn from the design	unclassified	99.98% 86387px	2026-12-26
+shot_drawings_test.dart	the footing, plan and section, from the design	unclassified	99.99% 359948px	2026-12-26
+shot_painters_test.dart	the beam section in the app ink	unclassified	84.76% 63397px	2026-12-26
+shot_painters_test.dart	the column section in the app ink	unclassified	70.25% 52545px	2026-12-26
+shot_pile_cap_section_test.dart	the pile cap in section, from the engine numbers	unclassified	99.92% 82731px	2026-12-26
+shot_pile_cap_test.dart	the pile cap, from the engine numbers	unclassified	99.97% 107970px	2026-12-26
+shot_single_footing_test.dart	the single footing, plan and section	unclassified	99.98% 165560px	2026-12-26
+shot_slab_plan_test.dart	the slab plan, from the engine numbers	unclassified	99.99% 107988px	2026-12-26
+shot_stair_test.dart	the stair section, from the sheet model	unclassified	99.87% 165382px	2026-12-26
+shot_wall_test.dart	the wall, from the engine numbers	unclassified	99.89% 71921px	2026-12-26
+shots_project_values_test.dart	the bar schedule element rows, tall	unclassified	10.43% 97642px	2026-12-26
+shots_project_values_test.dart	the bar schedule with no soil report	unclassified	27.47% 77122px	2026-12-26
+shots_project_values_test.dart	the walls screen with no grades	unclassified	36.73% 103145px	2026-12-26
+stairs_screen_render_test.dart	stairs dark	unclassified	100.00% 280792px	2026-12-26
+stairs_screen_render_test.dart	stairs light	unclassified	100.00% 280800px	2026-12-26
+start_screen_render_test.dart	the opening no longer plays: the first frame is that screen	unclassified	99.96% 287881px	2026-12-26
+start_screen_render_test.dart	the start screen at rest	unclassified	99.96% 287881px	2026-12-26
+start_screen_render_test.dart	the start screen at rest, in Arabic	unclassified	99.96% 287881px	2026-12-26
+tie_render_test.dart	the tie block, en dark	unclassified	18.50% 54039px	2026-12-26
+tie_render_test.dart	the tie drawing alone	unclassified	15.54% 10834px	2026-12-26
+tools_shots_test.dart	entry: analysis	unclassified	9.70% 68448px	2026-12-26
+tools_shots_test.dart	entry: charts	unclassified	3.42% 24124px	2026-12-26
+tools_shots_test.dart	entry: influence lines	unclassified	80.41% 567380px	2026-12-26
+tools_shots_test.dart	entry: punching	unclassified	23.25% 164074px	2026-12-26
+tools_shots_test.dart	entry: wind	unclassified	33.20% 234240px	2026-12-26
+tools_shots_test.dart	the section, in Arabic	unclassified	11.61% 81911px	2026-12-26
+tools_shots_test.dart	the section, on navy	unclassified	11.18% 78890px	2026-12-26
+tools_shots_test.dart	the section, on paper	unclassified	19.48% 137485px	2026-12-26
+truss_free_golden_test.dart	free truss: editable joints and members, determinate	unclassified	87.37% 990777px	2026-12-26
+truss_free_golden_test.dart	free truss: mechanism is refused with a reason	unclassified	67.80% 768796px	2026-12-26
+walls_detail_render_test.dart	the walls screen with its drawing	unclassified	100.00% 504000px	2026-12-26
+wind_ar_shots_test.dart	the wind screen in Arabic	unclassified	35.82% 95944px	2026-12-26
+zz_add_project_render_test.dart	the add form, the list, and the project reopened	unclassified	100.00% 2592000px	2026-12-26
+zz_all_screens_shot_test.dart	every screen, dark	unclassified	41.28% 115902px	2026-12-26
+zz_all_screens_shot_test.dart	every screen, light	unclassified	59.96% 168375px	2026-12-26
+zz_analysis_render_test.dart	the analysis module	unclassified	94.21% 2441905px	2026-12-26
+zz_bar_schedule_render_test.dart	one element: a beam line	unclassified	100.00% 576000px	2026-12-26
+zz_bar_schedule_render_test.dart	one element: a column group	unclassified	100.00% 408240px	2026-12-26
+zz_bar_schedule_render_test.dart	one element: the combined footing	unclassified	99.99% 503969px	2026-12-26
+zz_bar_schedule_render_test.dart	one element: the pile cap schedule	unclassified	99.99% 312090px	2026-12-26
+zz_bar_schedule_render_test.dart	the combined page, Arabic	unclassified	100.00% 519997px	2026-12-26
+zz_bar_schedule_render_test.dart	the combined page, bottom	unclassified	100.00% 519997px	2026-12-26
+zz_bar_schedule_render_test.dart	the combined page, top	unclassified	99.99% 519956px	2026-12-26
+zz_bar_schedule_render_test.dart	the footings section of the set page	unclassified	100.00% 1199995px	2026-12-26
+zz_bar_schedule_render_test.dart	the stair row, on the set page	unclassified	100.00% 519996px	2026-12-26
+zz_beam_ductility_shots_test.dart	adequate ductility: the table at 150	unclassified	100.00% 9719983px	2026-12-26
+zz_beam_ductility_shots_test.dart	limited ductility: the table at 200	unclassified	100.00% 9719983px	2026-12-26
+zz_beam_grade_shot_test.dart	beam with the project grades	unclassified	100.00% 280800px	2026-12-26
+zz_beam_grade_shot_test.dart	beam without the project grades	unclassified	100.00% 280800px	2026-12-26
+zz_beam_grade_shot_test.dart	the beams list without the project grades	unclassified	100.00% 280800px	2026-12-26
+zz_beam_themes_test.dart	beam dark	unclassified	100.00% 432000px	2026-12-26
+zz_beam_themes_test.dart	beam light	unclassified	100.00% 431999px	2026-12-26
+zz_brand_render_test.dart	about dark	missing-master	missing	2026-12-26
+zz_brand_render_test.dart	about light	missing-master	missing	2026-12-26
+zz_brand_render_test.dart	home	missing-master	missing	2026-12-26
+zz_c4_shot_test.dart	C4 on gravity	unclassified	16.66% 47986px	2026-12-26
+zz_c4_shot_test.dart	C4 with the seismic case	unclassified	16.84% 48501px	2026-12-26
+zz_card_themes_test.dart	card in dark	unclassified	100.00% 288000px	2026-12-26
+zz_card_themes_test.dart	card in light	unclassified	100.00% 288000px	2026-12-26
+zz_columns_ar_test.dart	columns ar light	unclassified	100.00% 312120px	2026-12-26
+zz_columns_ar_test.dart	columns en dark	unclassified	100.00% 312120px	2026-12-26
+zz_columns_ar_test.dart	columns en light	unclassified	100.00% 312120px	2026-12-26
+zz_combined_values_shots_test.dart	combined footing: no soil report, no grades	unclassified	100.00% 280800px	2026-12-26
+zz_combined_values_shots_test.dart	combined footing: the inputs card says whose numbers they are	unclassified	99.94% 431756px	2026-12-26
+zz_combined_values_shots_test.dart	combined footing: the soil report and the grades	unclassified	100.00% 280800px	2026-12-26
+zz_cycle_render_test.dart	the card that names a cycle	unclassified	100.00% 2592000px	2026-12-26
+zz_deflection_render_test.dart	the checks panel with the deflection row	unclassified	100.00% 431994px	2026-12-26
+zz_diag_home_test.dart	home, dark, the same frame as the browser run	unclassified	100.00% 2375996px	2026-12-26
+zz_drawer_everywhere_test.dart	fields, drawer open, dark	unclassified	20.71% 58165px	2026-12-26
+zz_drawer_everywhere_test.dart	fields, drawer open, light	unclassified	14.13% 39689px	2026-12-26
+zz_drawer_everywhere_test.dart	longest title, drawer closed, dark	unclassified	78.81% 221297px	2026-12-26
+zz_drawer_everywhere_test.dart	longest title, drawer closed, light	unclassified	51.49% 144595px	2026-12-26
+zz_drawer_shot_test.dart	drawer dark	unclassified	5.92% 19168px	2026-12-26
+zz_drawer_shot_test.dart	drawer light	unclassified	5.97% 19353px	2026-12-26
+zz_geo_fix_shot_test.dart	geotech layers, nothing entered	unclassified	100.00% 280799px	2026-12-26
+zz_geo_founding_shot_test.dart	geotech: soil without a founding level	unclassified	100.00% 280799px	2026-12-26
+zz_geotech_render_test.dart	a layer with no phi: the capacity is short an input	unclassified	100.00% 267837px	2026-12-26
+zz_geotech_render_test.dart	his own numbers in it	unclassified	100.00% 267837px	2026-12-26
+zz_geotech_render_test.dart	nothing entered yet	unclassified	100.00% 267836px	2026-12-26
+zz_geotech_render_test.dart	the same screen in the light theme	unclassified	100.00% 267840px	2026-12-26
+zz_geotech_render_test.dart	three boreholes and their layers	unclassified	100.00% 267837px	2026-12-26
+zz_guide_shot_test.dart	loads usage guide	unclassified	88.07% 285331px	2026-12-26
+zz_guide_shot_test.dart	panelled guide	unclassified	53.14% 172188px	2026-12-26
+zz_guide_shot_test.dart	panelled guide in Arabic	unclassified	53.06% 171900px	2026-12-26
+zz_guide_shot_test.dart	ribbed guide	unclassified	45.71% 148108px	2026-12-26
+zz_guide_shot_test.dart	slabs guide	unclassified	40.35% 130744px	2026-12-26
+zz_guide_shot_test.dart	waffle guide	unclassified	47.27% 153147px	2026-12-26
+zz_guide_shot_test.dart	walls guide	unclassified	55.65% 180307px	2026-12-26
+zz_home_deck_shot_test.dart	home deck, dark arabic	unclassified	0.07% 641px	2026-12-26
+zz_home_deck_shot_test.dart	home deck, dark arabic, one check incomplete	unclassified	0.07% 641px	2026-12-26
+zz_home_deck_shot_test.dart	home deck, light arabic	unclassified	0.08% 650px	2026-12-26
+zz_home_deck_shot_test.dart	home deck, light english	unclassified	0.08% 697px	2026-12-26
+zz_home_shot_test.dart	home dark ar	unclassified	40.25% 130426px	2026-12-26
+zz_home_shot_test.dart	home dark en	unclassified	42.35% 137226px	2026-12-26
+zz_home_shot_test.dart	home light ar	unclassified	65.56% 212406px	2026-12-26
+zz_home_shot_test.dart	home light en	unclassified	66.17% 214383px	2026-12-26
+zz_home_themes_test.dart	home dark	unclassified	100.00% 359997px	2026-12-26
+zz_home_themes_test.dart	home light	unclassified	63.30% 227887px	2026-12-26
+zz_ld_grade_shot_test.dart	the bar schedule with the project grades	unclassified	100.00% 280800px	2026-12-26
+zz_ld_grade_shot_test.dart	the bar schedule without the project grades	unclassified	100.00% 280800px	2026-12-26
+zz_panel_themes_test.dart	panel dark	unclassified	95.02% 273666px	2026-12-26
+zz_panel_themes_test.dart	panel light	unclassified	46.18% 132993px	2026-12-26
+zz_pilecap_grade_shots_test.dart	pile cap: no grades	unclassified	100.00% 280800px	2026-12-26
+zz_pilecap_grade_shots_test.dart	pile cap: the project grades	unclassified	100.00% 280799px	2026-12-26
+zz_plan_themes_test.dart	plan dark	unclassified	100.00% 288000px	2026-12-26
+zz_plan_themes_test.dart	plan light	unclassified	75.68% 217971px	2026-12-26
+zz_portal_grade_shot_test.dart	portal frame with project grades	unclassified	99.94% 2590405px	2026-12-26
+zz_portal_grade_shot_test.dart	portal frame without project grades	unclassified	100.00% 2591995px	2026-12-26
+zz_punch_grade_shots_test.dart	punching: no grade in the project	unclassified	100.00% 280800px	2026-12-26
+zz_punch_grade_shots_test.dart	punching: the project grade is on the block	unclassified	100.00% 280800px	2026-12-26
+zz_punch_render_test.dart	the exact block on an interior column with a moment	unclassified	100.00% 288000px	2026-12-26
+zz_punch_render_test.dart	the punching screen, his own state	unclassified	100.00% 288000px	2026-12-26
+zz_refusal_shots_test.dart	footings: no soil report, no pad	unclassified	100.00% 280800px	2026-12-26
+zz_refusal_shots_test.dart	stairs: no grade, no flight	unclassified	100.00% 4320000px	2026-12-26
+zz_release_render_test.dart	home carries the version	unclassified	66.56% 1725114px	2026-12-26
+zz_release_render_test.dart	the Loads screen opens on his loads	unclassified	100.00% 2591997px	2026-12-26
+zz_release_render_test.dart	the Model screen opens on his grid	unclassified	75.37% 1953670px	2026-12-26
+zz_render_walls_guide_test.dart	walls guide ar light	unclassified	72.56% 1985173px	2026-12-26
+zz_render_walls_guide_test.dart	walls guide-empty ar light	unclassified	73.37% 2007533px	2026-12-26
+zz_render_walls_guide_test.dart	walls walls ar light	unclassified	95.93% 276273px	2026-12-26
+zz_schedule_ld_render_test.dart	the schedule rows with their Ld line	unclassified	100.00% 288000px	2026-12-26
+zz_sheet_header_shot_test.dart	about	unclassified	50.48% 141757px	2026-12-26
+zz_sheet_header_shot_test.dart	aggregate	unclassified	50.50% 141794px	2026-12-26
+zz_sheet_header_shot_test.dart	analysis	unclassified	49.12% 137942px	2026-12-26
+zz_sheet_header_shot_test.dart	bar schedules	unclassified	38.58% 108336px	2026-12-26
+zz_sheet_header_shot_test.dart	building	unclassified	42.91% 120498px	2026-12-26
+zz_sheet_header_shot_test.dart	charts	unclassified	51.84% 145565px	2026-12-26
+zz_sheet_header_shot_test.dart	geotech	unclassified	59.25% 166365px	2026-12-26
+zz_sheet_header_shot_test.dart	influence	unclassified	81.83% 229782px	2026-12-26
+zz_sheet_header_shot_test.dart	influence, the building frame tab	unclassified	85.19% 239202px	2026-12-26
+zz_sheet_header_shot_test.dart	inputs	unclassified	80.46% 225927px	2026-12-26
+zz_sheet_header_shot_test.dart	new project	unclassified	53.20% 149398px	2026-12-26
+zz_sheet_header_shot_test.dart	reports	unclassified	41.18% 115627px	2026-12-26
+zz_sheet_header_shot_test.dart	settings	unclassified	45.52% 127829px	2026-12-26
+zz_sheet_header_shot_test.dart	the sheet in the light theme	unclassified	63.77% 179074px	2026-12-26
+zz_shots_test.dart	beam with the support strip, dark	unclassified	81.40% 996360px	2026-12-26
+zz_shots_test.dart	beam with the support strip, light	unclassified	32.05% 392270px	2026-12-26
+zz_shots_test.dart	the force screen header	unclassified	25.97% 224341px	2026-12-26
+zz_shots_test.dart	the frame tab, Arabic	unclassified	31.95% 299016px	2026-12-26
+zz_shots_test.dart	the frame tab, English	unclassified	35.55% 332711px	2026-12-26
+zz_shots_test.dart	the tools section with the frame door	unclassified	7.24% 52155px	2026-12-26
+zz_slab_render_test.dart	slab arabic	unclassified	100.00% 720000px	2026-12-26
+zz_slab_render_test.dart	slab dark	unclassified	100.00% 720000px	2026-12-26
+zz_slab_render_test.dart	slab light	unclassified	100.00% 720000px	2026-12-26
+zz_steel_golden_test.dart	guide tab: the stair rules	unclassified	47.73% 274946px	2026-12-26
+zz_steel_golden_test.dart	steel tab: the landing anchorage at a 250 mm beam	unclassified	100.00% 864000px	2026-12-26
+zz_theme_pairs_test.dart	the main screens in both themes	unclassified	66.67% 1727990px	2026-12-26
+zz_theme_pairs_test.dart	the tie block, ar light	size-changed	size 320x759 vs 320x760	2026-12-26
+zz_tools_shot_test.dart	tools dark en	unclassified	24.35% 78890px	2026-12-26
+zz_tools_shot_test.dart	tools light ar	unclassified	41.29% 133787px	2026-12-26
+zz_update_shots_test.dart	1 the offer	missing-master	missing	2026-12-26
+zz_update_shots_test.dart	2 downloading, with the bar	missing-master	missing	2026-12-26
+zz_update_shots_test.dart	3 downloaded, install screen opened	missing-master	missing	2026-12-26
+zz_update_shots_test.dart	4 Android asks for its permission, with the page as the way out	missing-master	missing	2026-12-26
+zz_update_shots_test.dart	5 the file was not the published one	missing-master	missing	2026-12-26
+zz_wall_editor_render_test.dart	the wall editor, empty	unclassified	29.11% 83836px	2026-12-26
+zz_wall_editor_render_test.dart	the walls list, dragged to its add button	unclassified	100.00% 288000px	2026-12-26
+zz_wall_guide_shot_test.dart	walls guide, dark	unclassified	22.90% 64316px	2026-12-26
+zz_wall_guide_shot_test.dart	walls guide, light	unclassified	25.11% 70497px	2026-12-26
+zzz_model3d_theme_test.dart	model 3D tab dark	unclassified	100.00% 280799px	2026-12-26
+zzz_model3d_theme_test.dart	model 3D tab light	unclassified	74.29% 208619px	2026-12-26
+zzz_theme_sweep_test.dart	beams dark	unclassified	100.00% 280799px	2026-12-26
+zzz_theme_sweep_test.dart	beams light	unclassified	100.00% 280800px	2026-12-26
+zzz_theme_sweep_test.dart	building dark	unclassified	99.98% 280737px	2026-12-26
+zzz_theme_sweep_test.dart	building light	unclassified	67.01% 188166px	2026-12-26
+zzz_theme_sweep_test.dart	cap dark	unclassified	100.00% 280793px	2026-12-26
+zzz_theme_sweep_test.dart	cap light	unclassified	100.00% 280800px	2026-12-26
+zzz_theme_sweep_test.dart	columns dark	unclassified	100.00% 280797px	2026-12-26
+zzz_theme_sweep_test.dart	columns light	unclassified	100.00% 280800px	2026-12-26
+zzz_theme_sweep_test.dart	combined dark	unclassified	100.00% 280795px	2026-12-26
+zzz_theme_sweep_test.dart	combined light	unclassified	100.00% 280800px	2026-12-26
+zzz_theme_sweep_test.dart	footings dark	unclassified	100.00% 280792px	2026-12-26
+zzz_theme_sweep_test.dart	footings light	unclassified	100.00% 280800px	2026-12-26
+zzz_theme_sweep_test.dart	home dark	unclassified	100.00% 280797px	2026-12-26
+zzz_theme_sweep_test.dart	home light	unclassified	67.04% 188236px	2026-12-26
+zzz_theme_sweep_test.dart	plan dark	unclassified	100.00% 280800px	2026-12-26
+zzz_theme_sweep_test.dart	plan light	unclassified	75.06% 210771px	2026-12-26
+zzz_theme_sweep_test.dart	projects dark	unclassified	100.00% 280798px	2026-12-26
+zzz_theme_sweep_test.dart	projects light	unclassified	100.00% 280800px	2026-12-26
+zzz_theme_sweep_test.dart	slabs dark	unclassified	100.00% 280796px	2026-12-26
+zzz_theme_sweep_test.dart	slabs light	unclassified	98.14% 275569px	2026-12-26
+zzz_theme_sweep_test.dart	walls dark	unclassified	100.00% 280796px	2026-12-26
+zzz_theme_sweep_test.dart	walls light	unclassified	100.00% 280800px	2026-12-26
+zzz_theme_toggle_test.dart	beams follows the theme toggle	unclassified	100.00% 280799px	2026-12-26
+zzz_theme_toggle_test.dart	building follows the theme toggle	unclassified	99.98% 280737px	2026-12-26
+zzz_theme_toggle_test.dart	cap follows the theme toggle	unclassified	100.00% 280793px	2026-12-26
+zzz_theme_toggle_test.dart	columns follows the theme toggle	unclassified	100.00% 280797px	2026-12-26
+zzz_theme_toggle_test.dart	combined follows the theme toggle	unclassified	100.00% 280795px	2026-12-26
+zzz_theme_toggle_test.dart	footings follows the theme toggle	unclassified	100.00% 280792px	2026-12-26
+zzz_theme_toggle_test.dart	home follows the theme toggle	unclassified	100.00% 280797px	2026-12-26
+zzz_theme_toggle_test.dart	plan follows the theme toggle	unclassified	100.00% 280800px	2026-12-26
+zzz_theme_toggle_test.dart	projects follows the theme toggle	unclassified	100.00% 280797px	2026-12-26
+zzz_theme_toggle_test.dart	slabs follows the theme toggle	unclassified	100.00% 280796px	2026-12-26
+zzz_theme_toggle_test.dart	walls follows the theme toggle	unclassified	100.00% 280796px	2026-12-26

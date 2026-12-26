@@ -86,8 +86,10 @@ Future<void> _loadFonts() async {
   }
 }
 
-/// The app opens on the splash; every screen test starts from the home behind
-/// its one action.
+/// The app opens on the dashboard: it is the home screen now
+/// (`DashboardScreen.enabled`, default on), and the splash's one action is
+/// gone. The tests used to tap "Get started" and stopped at the first frame -
+/// the tag kept them from ever running, so nobody saw it.
 Future<void> pumpHome(WidgetTester tester) async {
   await tester.pumpWidget(const RcDesignSuiteApp());
   await tester.pumpAndSettle();
