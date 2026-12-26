@@ -52,3 +52,20 @@ The same rule for files: take the author's own files from their branch, and
 every other file from the integration branch. A rebase that reports zero
 conflicts can still carry a hundred files the author never touched, and those
 files put other people's work back by a day.
+
+## "The commit is not on any branch" is usually a stale fetch
+
+`git branch -a --contains <sha>` only searches the branches you have, locally
+and as remote-tracking refs. A commit pushed to a branch this clone never
+fetched, or fetched before the push, comes back from that command with nothing
+at all - which reads as "the fix was lost", and sends whoever asked looking for
+a bug that does not exist. On 26 Dec 2026 exactly that happened: `98deb384` (the
+bottom bar's five equal items) was reported as being on no branch, because the
+clone had `origin/train-preview-ci39` from before the push.
+
+    git fetch origin <branch>
+    git log --oneline FETCH_HEAD --grep="<the commit's subject>"
+
+Fetch first, then say it is missing. And when the answer matters to somebody
+else, say which command gave it: "not an ancestor of my HEAD" is a fact about
+your clone, not about the branch.
