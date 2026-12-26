@@ -26,6 +26,11 @@ concurrency:
 jobs:
   analyze:
     runs-on: ubuntu-latest
+    # A hanging test does not fail, it waits: one run sat in the suite for 52
+    # minutes with no log line and the job's own limit was six hours. The
+    # per-test timeout below names the test; this ends the job if that fails
+    # too, so a hang costs half an hour at worst instead of the night.
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: apps/mobile_app
@@ -189,7 +194,11 @@ jobs:
         run: flutter analyze --no-fatal-infos
 
       - name: Tests
-        run: flutter test --exclude-tags "golden,live"
+        # --timeout is the difference between a red that names the test and a
+        # job that holds the runner until someone notices. bar_schedule_sample
+        # hangs its harness: on a slow box it dies at 55 s, on a runner it was
+        # still going at 52 minutes.
+        run: flutter test --timeout 90s --exclude-tags "golden,live"
 
       # A test that is green in the suite and red on its own is a test leaning
       # on another one's state. One was exactly that on 24 Dec. Each test file
