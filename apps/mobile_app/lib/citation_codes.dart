@@ -41,6 +41,7 @@ const Map<String, String> kCitationCodes = {
   'lib/dxf/pile_cap_dxf.dart': '203',
   'lib/dxf/shop_sheets.dart': '203',
   'lib/dxf/stair_dxf.dart': '203',
+  'lib/ec_modulus.dart': '203',
   'lib/equation_rows.dart': '203',
   'lib/family_verdict.dart': '203',
   'lib/flange_width.dart': '203',
