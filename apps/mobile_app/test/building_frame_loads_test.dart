@@ -47,15 +47,24 @@ void main() {
     final line = m.beamLines.firstWhere((l) => l.name == 'X1');
     final frameLoad = bf.perFloorKN / bf.spanTotal;
 
-    // The frame's own number is Q, the share the model carries.
+    // The frame carries the beam design's own line load, not the slab share
+    // alone: his Q plus the factored wall and self weight. Pinned as the
+    // relation, built from the design's own numbers, so it holds at whatever
+    // depth the beam settles on instead of freezing tonight's figure.
+    final design = designBeamLineWithLoads(m, line)!;
+    final expected =
+        line.beams.first.lineLoadKNm! +
+        m.deadFactor * (design.wallKNm + design.selfWeightKNm);
     expect(
       frameLoad,
-      closeTo(line.beams.first.lineLoadKNm!, 1e-6),
-      reason: 'the frame is built on Q',
+      closeTo(expected, 1e-9),
+      reason: 'the frame carries Q plus factored wall and self weight',
     );
-    // The design's is the beam engine's own line load, P plus factored wall
-    // and self weight - read from the engine, not recomputed here.
-    final design = designBeamLineWithLoads(m, line)!;
+    expect(
+      frameLoad,
+      closeTo(design.frameLoadKNm, 1e-9),
+      reason: 'and that is the design engine\'s own frameLoadKNm',
+    );
     expect(bf.designLoadKNm, isNotNull);
     expect(
       bf.designLoadKNm!,

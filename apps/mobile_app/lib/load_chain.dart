@@ -293,6 +293,26 @@ class LoadChain {
   ];
 
   /// Every route from a panel to a column, optionally narrowed.
+  /// What one floor's load at this column is made of, so a screen can print an
+  /// equation that produces the number beside it.
+  ///
+  /// The column's floor load is the slab the panels hand it plus the beams' own
+  /// weight and the wall that arrive on the same routes. Printing "area x the
+  /// areal load" against the total was an equation that gave 96.40 kN for a
+  /// number of 237.89: true of the slab's share and of nothing else.
+  ({double areaM2, double panelShareKN, double arrivingKN, double gapKN})
+  floorSplitFor(String columnId) {
+    final area = pathsTo(columnId).fold(0.0, (a, p) => a + p.areaM2);
+    final arriving = arrivingAt(columnId).fold(0.0, (a, l) => a + l.loadKN);
+    final panel = arealKNm2 == null ? 0.0 : area * arealKNm2!;
+    return (
+      areaM2: area,
+      panelShareKN: panel,
+      arrivingKN: arriving,
+      gapKN: arriving - panel,
+    );
+  }
+
   List<ChainPath> pathsTo(String columnId) => [
     for (final p in paths)
       if (p.columnId == columnId) p,
@@ -847,9 +867,7 @@ class LoadChain {
     // The depth is the net depth below the slab. The slab's own weight is
     // already in the areal load, and the part of the beam that sits inside the
     // slab is slab: taking the full depth would put that concrete in twice.
-    final depthPerLine = <String, double>{
-      for (final e in model.beamDepthPerLine.entries) e.key: e.value / 1000,
-    };
+    final depthPerLine = model.beamDepthPerLineM;
     var beamWeightTotal = 0.0;
     var wallTotal = 0.0;
 
@@ -859,11 +877,13 @@ class LoadChain {
       double spanM, {
       required bool exterior,
     }) {
-      final depth = depthPerLine[lineName] ?? model.beamDepthM;
-      final net = math.max(depth - model.slabThicknessM, 0.0);
-      final own = includeBeamWeight
-          ? model.beamWidthM * net * concreteKnm3 * spanM
+      // One law for a beam's own weight, shared with the frame: the line's own
+      // depth, the slab deducted. This used to be written out here as well.
+      final knm = includeBeamWeight
+          ? model.beamSelfWeightKnm(lineName, depthPerLineM: depthPerLine)
           : 0.0;
+      final own = knm * spanM;
+      final net = model.beamNetDepthM(lineName, depthPerLineM: depthPerLine);
       if (own > 0) {
         beamWeightTotal += own;
         links.add(
@@ -878,7 +898,23 @@ class LoadChain {
           ),
         );
       }
-      if (wallKnm2 > 0 && wallHeightM > 0 && exterior) {
+      if (exterior && (wallKnm2 <= 0 || wallHeightM <= 0)) {
+        // An exterior line with no wall in it is a fact the chain states, not a
+        // row it drops: a missing row reads as "there is no wall here" when what
+        // is true is "the wall's weight or its height is not entered". The row
+        // stays and carries the reason, with a load of zero and no claim.
+        links.add(
+          ChainLink(
+            from: kWalls,
+            to: beamId,
+            areaM2: 0,
+            loadKN: 0,
+            basis: wallKnm2 <= 0
+                ? 'not counted: the wall weighs ${_f(wallKnm2)} kN/m2'
+                : 'not counted: the wall is ${_f(wallHeightM)} m high',
+          ),
+        );
+      } else if (exterior) {
         final load = wallKnm2 * wallHeightM * spanM;
         wallTotal += load;
         links.add(

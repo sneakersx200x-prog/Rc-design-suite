@@ -240,7 +240,21 @@ BuildingFrame buildBuildingFrame(
   var perFloor = 0.0;
   for (var f = 1; f <= floors; f++) {
     for (var i = 0; i < xs.length - 1; i++) {
-      final w = i < line.beams.length ? line.beams[i].lineLoadKNm : null;
+      final slabShare = i < line.beams.length
+          ? line.beams[i].lineLoadKNm
+          : null;
+      // The load this bay carries is the whole line load the beam design sizes
+      // on, not the slab's shear share alone: his Q plus the factored wall and
+      // self weight, built bay by bay from that bay's own share. One number for
+      // the line would put the first bay's share on every bay, and the frame,
+      // the chain and the beam would then be solving three different buildings.
+      final w = slabShare == null
+          ? null
+          : (lineDesign == null
+                ? slabShare
+                : slabShare +
+                      building.deadFactor *
+                          (lineDesign.wallKNm + lineDesign.selfWeightKNm));
       // A missing line load used to become a zero here, which is a beam that
       // carries nothing in a frame that still solves and still reports
       // moments. Zero is a load somebody chose; null is a load nobody
