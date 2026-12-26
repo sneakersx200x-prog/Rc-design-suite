@@ -34,3 +34,21 @@ Eight masters, re-recorded from clean runs of their own files:
 - `x_footings_refusal` - a refusal master. The refusal is the screen and it is
   in both pictures; what moved is the shell and the NOT VERIFIED line becoming a
   bordered banner. The name says refusal, so the refusal stays.
+
+## Two masters that were photographs of a leftover project, 26 December 2026
+
+`building_screen` and `home_premium` were fresh and red: the master was newer
+than the last change to the screen, so nothing about the screen had moved. What
+moved was the state the test ran on. Both tests pumped their screen with no
+project behind it, and were green only while the run before them had left one.
+
+The tests now create what they photograph:
+
+- `building screen` enters the design inputs and the footings, so the model has
+  the pads it is drawn on. Without them the building stood on nothing.
+- `home premium` creates the project the screen names, with a fixed date
+  (created 2026-12-18, last edited 2026-12-20) - the picture said "Last edited
+  2026-12-26" and would have failed again tomorrow.
+
+Both recorded after the fix, and both pictures checked by eye before recording:
+the pads are under the columns, and the card reads CURRENT PROJECT design.

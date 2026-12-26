@@ -196,6 +196,15 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
+    // The building draws the footings it is given. With no project there are
+    // none, and the picture is a frame standing on nothing - which is what the
+    // master showed only because the run before it had left a project behind.
+    AppState.instance.startProjectIfNone('design');
+    enterDesignInputs();
+    enterFootingsFromModel();
+    // The store saves on a debounce: pumped here so the timer is spent inside
+    // the test instead of being reported as pending after it.
+    await tester.pump(const Duration(seconds: 1));
     await tester.pumpWidget(appFrame(const BuildingScreen()));
     await tester.pumpAndSettle();
     await expectLater(
@@ -264,6 +273,17 @@ void main() {
     tester.view.physicalSize = const Size(1080, 3600);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
+    // The screen names the project it is showing. With none, it says "No
+    // project yet" - a real state, but not the one this master is of: it was
+    // taken while the run before it had left a project open. Created here, with
+    // a fixed date, so the picture does not change when the clock does.
+    final project = AppState.instance.startProjectIfNone('design');
+    project
+      ..created = DateTime(2026, 12, 18, 9, 10)
+      ..modified = DateTime(2026, 12, 20, 7, 42);
+    // The store saves on a debounce: pumped here so the timer is spent inside
+    // the test instead of being reported as pending after it.
+    await tester.pump(const Duration(seconds: 1));
     // Pumped first: precacheImage hangs the load on an element, and before the
     // first pump there is no Container in the tree to hang it on.
     await tester.pumpWidget(appFrame(const HomePremium()));
