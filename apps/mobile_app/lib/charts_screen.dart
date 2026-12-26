@@ -19,6 +19,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'project_reads.dart';
 import 'beam_interaction.dart';
 import 'beam_loads.dart';
 import 'building_model.dart';
@@ -58,15 +59,25 @@ class _ChartsScreenState extends State<ChartsScreen> {
 
   /// The project's beam lines and their designs, computed once when the room
   /// opens: the same pass the beams screen runs, so a point here is that beam.
-  late final BuildingModel _beamModel = widget.model ?? AppState.instance.model;
-  late final List<BeamLine> _beamLines = _beamModel.beamLines;
+  final _beamModelRead = ProjectRead<BuildingModel>(
+    () => widget.model ?? AppState.instance.model,
+  );
+  BuildingModel get _beamModel => _beamModelRead();
+
+  final _beamLinesRead = ProjectRead<List<BeamLine>>(
+    () => _beamModel.beamLines,
+  );
+  List<BeamLine> get _beamLines => _beamLinesRead();
 
   /// A line with no design load is absent, and the chart says why instead of
   /// plotting a curve for a beam nobody designed.
-  late final List<BeamLineDesign> _beamDesigns = [
-    for (final l in _beamLines)
-      if (designBeamLineWithLoads(_beamModel, l) case final d?) d,
-  ];
+  final _beamDesignsRead = ProjectRead<List<BeamLineDesign>>(
+    () => [
+      for (final l in _beamLines)
+        if (designBeamLineWithLoads(_beamModel, l) case final d?) d,
+    ],
+  );
+  List<BeamLineDesign> get _beamDesigns => _beamDesignsRead();
   int _beamRow = 0;
 
   /// The axial the Mx–My contours are drawn at, as a fraction of the section's
@@ -81,10 +92,14 @@ class _ChartsScreenState extends State<ChartsScreen> {
   bool _beamTop = false;
 
   /// The project's walls, the same list the walls screen designs.
-  late final List<WallInput> _walls = projectWalls() ?? const <WallInput>[];
+  final _wallsRead = ProjectRead<List<WallInput>>(
+    () => projectWalls() ?? const <WallInput>[],
+  );
+  List<WallInput> get _walls => _wallsRead();
 
   /// The wall constants the walls screen designs with.
-  late final WallConfig? _wallConfig = wallConfigFromAppState();
+  final _wallConfigRead = ProjectRead<WallConfig?>(wallConfigFromAppState);
+  WallConfig? get _wallConfig => _wallConfigRead();
   int _wallRow = 0;
   ColumnConvergence get convergence => _convergence ??= _converge();
 
