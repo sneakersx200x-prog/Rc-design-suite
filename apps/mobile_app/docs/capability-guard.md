@@ -91,3 +91,37 @@ head in the same sentence as the verdict:
 
 It prints `gate state on origin/train (c00a4c32): green` or `RED`, after running
 the gate, its selftest, the tree regression and the test-state check.
+
+## The rule this guard earned on ci39
+
+**A guard that reads code or text needs a test on the reader, on edge cases, not
+only on its rules.** On 26 Dec the number reader split `1e-9` into a 1 and a 9,
+so a tolerance in a record comparison came back as three deciding numbers, and
+the gate stopped the tree for three hours. Every rule test was green the whole
+time: the rules were right, the reader was wrong. A reader that misreads says
+"all clear" or "everything is lost", and both are worse than no guard.
+
+The reader is tested by `python3 tool/number_guard.py --selftest`: six cases,
+each one a line of Dart that broke it or would have.
+
+| case | what it holds |
+| --- | --- |
+| `(a - b).abs() > 1e-9` | a tolerance is one number, and it decides nothing |
+| `// 6-31-a carries the note` above a limit | a clause number in the comment is a source |
+| a note written over two lines | its text is text, not eight numbers |
+| `capped < 50 ? 50 : capped` | a bare limit that decides is still found |
+| `for (var r = 0; r < 6; r++)` | a loop bound is the shape of the code |
+| `SizedBox(width: 12.0)` | a widget gap is not engineering |
+
+It runs in `preflight.sh` and in both workflows, beside the gate's own selftest.
+Apply the same rule to any guard added later that parses code, text, TSV or YAML.
+
+## The floor is the count, not a round number
+
+`tool/capability-floor.txt` carries `literals=227` and the ledger carries 227
+rows whose source is `bare`. They are equal on purpose: a floor above the count
+is slack, a floor below it is a gate that is already red. Equality means the very
+next bare number fails the build. Check it in one line each:
+
+    grep -c 'bare$' tool/engineering-literals.tsv
+    grep -o 'literals=[0-9]*' tool/capability-floor.txt

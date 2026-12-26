@@ -249,6 +249,11 @@ jobs:
       - name: the capability gate, checked against its own failures
         run: python3 tool/capability_gate.py --selftest
 
+      # The reader that finds the numbers, checked against the lines that broke
+      # it. Every rule test stayed green while 1e-9 was read as a 1 and a 9.
+      - name: the number reader, checked against its own failures
+        run: python3 tool/number_guard.py --selftest
+
       - name: nothing under tool/ is behind train
         run: |
           git fetch --no-tags origin +refs/heads/train:refs/remotes/origin/train || {
