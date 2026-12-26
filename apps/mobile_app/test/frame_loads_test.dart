@@ -5,12 +5,65 @@ import 'package:astruct/building_model.dart';
 import 'package:astruct/frame_loads_screen.dart';
 import 'package:astruct/frame_loads.dart';
 import 'package:astruct/load_model.dart';
+import 'package:astruct/project_store.dart';
 
 import 'loads_fixture.dart';
 import 'app_frame.dart';
 
 void main() {
   _oneHomeTests();
+
+  // The project's grades, so the lines are actually sized. Without them the
+  // engine refuses and every line falls back to the model's section - which is
+  // how a test can pass on code that weighs every line on the deepest one.
+  //
+  // Measured against the rule this replaces (`model.beamWidthM x
+  // model.beamDepthM` for every line, on this same fixture): a line designed
+  // at 250 x 450 weighed 4.375 kN/m where its own section gives 2.8125, 55.6%
+  // more than the beam the screen draws beside it.
+  group('a sized model, where the lines do not share one section', () {
+    setUp(() {
+      AppState.instance.project = Project(
+        name: 'grades',
+        modules: <String, Map<String, dynamic>>{
+          'slab': <String, dynamic>{'fcu': 30, 'fy': 420},
+        },
+      );
+    });
+    tearDown(() => AppState.instance.project = null);
+
+    test('every line is weighed on its own section, never the deepest', () {
+      final model = BuildingModel();
+      final inputs = FrameLoadInputs.ofLoads(hisLoads())!;
+      final r = computeFrameLoads(model, inputs);
+      final depths = model.beamDepthPerLine;
+      final widths = model.beamWidthMmPerLine;
+      expect(depths, isNotEmpty, reason: 'the grades let the engine size');
+      expect(
+        depths.values.toSet().length,
+        greaterThan(1),
+        reason: 'the plan has 5 m and 6 m lines, so they do not share a depth',
+      );
+      final deepest = model.beamDepthM;
+      final widest = model.beamWidthM;
+      var thinner = 0;
+      for (final l in r.lines) {
+        final lineName = l.name.split('-').first;
+        final w = (widths[lineName] ?? widest * 1000) / 1000;
+        final d = (depths[lineName] ?? deepest * 1000) / 1000;
+        expect(l.selfWeightKnm, closeTo(w * d * 25.0, 1e-9), reason: l.name);
+        if (d < deepest - 1e-9) {
+          thinner++;
+          expect(
+            l.selfWeightKnm,
+            lessThan(widest * deepest * 25.0 - 1e-9),
+            reason: l.name,
+          );
+        }
+      }
+      expect(thinner, greaterThan(0), reason: 'at least one line is shallower');
+    });
+  });
   final model = BuildingModel();
   final inputs = FrameLoadInputs.ofLoads(hisLoads())!;
 
