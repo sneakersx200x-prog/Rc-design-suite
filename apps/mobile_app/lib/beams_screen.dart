@@ -131,7 +131,17 @@ class _BeamsScreenState extends State<BeamsScreen> {
   /// The areal load is not typed here any more: it is derived from the
   /// project's one load model, the same dead and live the frame is loaded
   /// from, so the two screens cannot disagree about the load on a slab.
-  late LoadModel loads = AppState.instance.loads;
+  /// Read against the project's value revision, not once at construction. It
+  /// was a `late` field, so a thickness or a live load he changed after the
+  /// sheet opened left the sheet printing the number it opened on - the value
+  /// existed and the screen had a copy of it from before.
+  int? _readRevision;
+  LoadModel? _loadsRead;
+
+  LoadModel get loads {
+    _readIfStale();
+    return _loadsRead!;
+  }
 
   /// The project's design load, or null while a load is missing: the screen
   /// says which box is empty instead of designing on the app's own number.
@@ -139,7 +149,28 @@ class _BeamsScreenState extends State<BeamsScreen> {
 
   /// The heights the project actually holds, one per storey: the single
   /// height is only what a project with equal storeys opens on.
-  late BuildingModel model = beamsModelOfProject();
+  /// The same rule for the building: a bay or a storey he changes is read on
+  /// the next read rather than kept from the frame the sheet opened on.
+  ///
+  /// Held against the revision rather than rebuilt on every access, because
+  /// `beamLines` is computed and a getter that built a model per call would
+  /// rebuild the grid several times in one frame.
+  BuildingModel? _modelRead;
+
+  BuildingModel get model {
+    _readIfStale();
+    return _modelRead!;
+  }
+
+  /// Re-reads the project when its values have changed since the last read.
+  void _readIfStale() {
+    final rev = AppState.instance.valueRevision.value;
+    if (_readRevision == rev && _loadsRead != null && _modelRead != null)
+      return;
+    _readRevision = rev;
+    _loadsRead = AppState.instance.loads;
+    _modelRead = beamsModelOfProject();
+  }
 
   /// Every line designed, once.
   ///

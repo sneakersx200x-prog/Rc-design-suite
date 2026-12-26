@@ -14,11 +14,18 @@
 // Pure Dart: no Flutter, no file.
 
 import 'loads_engine.dart';
+import 'slab_self_weight.dart';
 
 class LoadModel {
   const LoadModel({
     required this.slabThicknessM,
     required this.concreteKnm3,
+    this.slabKind = SlabKind.solid,
+    this.toppingMm,
+    this.ribWidthMm,
+    this.ribSpacingMm,
+    this.depthMm,
+    this.blockKnm3,
     required this.sdlKnm2,
     required this.liveKnm2,
     required this.deadFactor,
@@ -38,6 +45,12 @@ class LoadModel {
     required double slabThicknessM,
     required double wallKnm2,
     required double wallHeightM,
+    SlabKind slabKind = SlabKind.solid,
+    double? toppingMm,
+    double? ribWidthMm,
+    double? ribSpacingMm,
+    double? depthMm,
+    double? blockKnm3,
   }) {
     final f = i.finishes;
     final p = i.plaster;
@@ -49,6 +62,12 @@ class LoadModel {
     return LoadModel(
       slabThicknessM: slabThicknessM,
       concreteKnm3: i.gConc,
+      slabKind: slabKind,
+      toppingMm: toppingMm,
+      ribWidthMm: ribWidthMm,
+      ribSpacingMm: ribSpacingMm,
+      depthMm: depthMm,
+      blockKnm3: blockKnm3,
       sdlKnm2: sdl,
       liveKnm2: i.live,
       deadFactor: kGammaDead,
@@ -80,8 +99,39 @@ class LoadModel {
   /// kN/m3, his Inputs C30, from the Loads screen.
   final double concreteKnm3;
 
-  /// The slab's own weight: thickness x density.
-  double get slabSelfKnm2 => slabThicknessM * concreteKnm3;
+  /// Which floor this building has. A solid slab weighs its thickness; a
+  /// hollow-block floor weighs its topping, its ribs and its blocks.
+  final SlabKind slabKind;
+
+  /// The hollow-block floor's geometry, from the ribbed panel's own inputs, and
+  /// the block's density, which is his to enter. Not read on a solid slab.
+  final double? toppingMm;
+  final double? ribWidthMm;
+  final double? ribSpacingMm;
+  final double? depthMm;
+  final double? blockKnm3;
+
+  /// What the self weight is computed from, in one place.
+  SlabSelfInputs get slabSelfInputs => SlabSelfInputs(
+    kind: slabKind,
+    thicknessM: slabThicknessM,
+    concreteKnm3: concreteKnm3,
+    toppingMm: toppingMm,
+    ribWidthMm: ribWidthMm,
+    ribSpacingMm: ribSpacingMm,
+    depthMm: depthMm,
+    blockKnm3: blockKnm3,
+  );
+
+  /// The slab's own weight: thickness x density on a solid slab, the topping
+  /// plus the ribs plus the blocks on a hollow-block one. Null while an input
+  /// it needs is missing, so a floor that has not been described is not weighed
+  /// with a figure nobody gave.
+  double? get slabSelfKnm2 => slabSelfWeight(slabSelfInputs).knm2;
+
+  /// The inputs the self weight is missing, and the arithmetic it is made of.
+  List<String> get slabSelfMissing => slabSelfWeight(slabSelfInputs).missing;
+  String get slabSelfWorking => slabSelfWeight(slabSelfInputs).working;
 
   /// His Loads C25: flooring, soffit plaster, partitions and extra, added.
   /// Null until all four are entered.
@@ -106,7 +156,8 @@ class LoadModel {
   /// The total dead load, kN/m2: the slab's own weight and the four inputs.
   double? get totalDeadKnm2 {
     final sdl = sdlKnm2;
-    return sdl == null ? null : slabSelfKnm2 + sdl;
+    final self = slabSelfKnm2;
+    return (sdl == null || self == null) ? null : self + sdl;
   }
 
   /// His Loads C32: the factored areal design load, kN/m2. 1.4 x 6.895 +
@@ -124,6 +175,7 @@ class LoadModel {
 
   /// The inputs this model is still missing, in the screen's own words.
   List<String> get missing => [
+    ...slabSelfMissing,
     if (sdlKnm2 == null) 'the dead load (finishes, plaster, partitions, extra)',
     if (liveKnm2 == null) 'the live load',
   ];
@@ -132,6 +184,12 @@ class LoadModel {
 
   LoadModel copyWith({
     double? slabThicknessM,
+    SlabKind? slabKind,
+    double? toppingMm,
+    double? ribWidthMm,
+    double? ribSpacingMm,
+    double? depthMm,
+    double? blockKnm3,
     double? concreteKnm3,
     double? sdlKnm2,
     double? liveKnm2,
@@ -141,6 +199,12 @@ class LoadModel {
     double? wallHeightM,
   }) => LoadModel(
     slabThicknessM: slabThicknessM ?? this.slabThicknessM,
+    slabKind: slabKind ?? this.slabKind,
+    toppingMm: toppingMm ?? this.toppingMm,
+    ribWidthMm: ribWidthMm ?? this.ribWidthMm,
+    ribSpacingMm: ribSpacingMm ?? this.ribSpacingMm,
+    depthMm: depthMm ?? this.depthMm,
+    blockKnm3: blockKnm3 ?? this.blockKnm3,
     concreteKnm3: concreteKnm3 ?? this.concreteKnm3,
     sdlKnm2: sdlKnm2 ?? this.sdlKnm2,
     liveKnm2: liveKnm2 ?? this.liveKnm2,

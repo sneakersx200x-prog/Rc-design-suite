@@ -12,7 +12,9 @@ import 'building_model.dart';
 import 'frame3_for_model.dart';
 import 'lateral_cases_for_project.dart';
 import 'column_engine.dart';
+import 'column_convergence.dart';
 import 'footing_engine.dart';
+import 'slab_self_weight.dart';
 import 'footings_project.dart';
 import 'seismic_project.dart';
 import 'seismic_engine.dart';
@@ -429,6 +431,28 @@ class AppState {
     slabThicknessM: number('model', 'slabThicknessM', 0.14),
     wallKnm2: number('loads', 'wallKnm2', 11.024 / 2.96),
     wallHeightM: number('loads', 'wallHeight', 2.96),
+    // The floor this building has, and - on a hollow-block one - the geometry
+    // the ribbed panel already holds and the block density he entered there.
+    // One home per number: this reads the panel's own keys, it does not keep a
+    // second copy of them.
+    slabKind: text('ribbed', 'floorKind', 'solid') == 'hollowBlock'
+        ? SlabKind.hollowBlock
+        : SlabKind.solid,
+    toppingMm: hasInput('ribbed', 'toppingMm')
+        ? number('ribbed', 'toppingMm', 0)
+        : null,
+    ribWidthMm: hasInput('ribbed', 'ribWidthMm')
+        ? number('ribbed', 'ribWidthMm', 0)
+        : null,
+    ribSpacingMm: hasInput('ribbed', 'ribSpacingMm')
+        ? number('ribbed', 'ribSpacingMm', 0)
+        : null,
+    depthMm: hasInput('ribbed', 'depthMm')
+        ? number('ribbed', 'depthMm', 0)
+        : null,
+    blockKnm3: hasInput('ribbed', 'blockKnm3')
+        ? number('ribbed', 'blockKnm3', 0)
+        : null,
   );
 
   void setLoad(String key, double v) => touch('loads', key, v);
@@ -552,7 +576,7 @@ class AppState {
     final fresh = FootingsProject.fromModel(
       m,
       loadChain,
-      frameMoments: frameBaseMomentsFromDesign(modelColumnDesign(m)),
+      columnDesign: settledColumns,
     );
     for (final row in fresh.columns) {
       for (final was in old.columns) {
@@ -590,7 +614,7 @@ class AppState {
     FootingsProject.shared = FootingsProject.fromModel(
       m,
       LoadChain.build(m),
-      frameMoments: frameBaseMomentsFromDesign(modelColumnDesign(m)),
+      columnDesign: settledColumns,
     );
   }
 
@@ -819,6 +843,25 @@ class AppState {
       if (v is num && v > 0) out[e.key] = v.toDouble();
     }
     return out;
+  }
+
+  /// The columns' design, as the columns screen and the report print it, or
+  /// null when it did not settle.
+  ///
+  /// The footings take their section and their moments from this. A design that
+  /// has not settled is not handed over: its moments come from sections it no
+  /// longer adopts, which is the defect this round is about, so the footing
+  /// rows keep saying the moments are missing instead of carrying a number from
+  /// a column that does not exist.
+  ColumnsDesign? get settledColumns {
+    final m = model;
+    if (m.columns.isEmpty) return null;
+    final c = convergeColumns(
+      m,
+      overrides: columnOverrides,
+      config: columnsConfigFromAppState(),
+    );
+    return c.converged ? c.design : null;
   }
 
   /// Renames a project, in the store and in the state that screens read.
