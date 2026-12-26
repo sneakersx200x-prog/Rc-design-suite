@@ -211,6 +211,9 @@ class ReportShell {
     showDrawing: showDrawing,
     sheetNumber: sheetNumber,
     sheetCount: sheetCount,
+    // The writer's floor travels with the page: without this line the shell
+    // took its own default and every writer's number was ignored.
+    minDrawingHeight: minDrawingHeight,
   );
 
   static pw.Page _fixedPage({

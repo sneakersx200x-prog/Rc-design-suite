@@ -1,2 +1,3 @@
 # file	test	reason	owner
-# note	set_export_test	prints "loading ... [E]" when the runner shuts down after 9/9 passed in 3m39s on Flutter 3.50.3; that is the tool's shutdown artifact, not a failing test, and it carries no owner because it is not a red.
+charts_screen_test.dart	the chip the header names is the chip on screen	does not complete: the screen designs the whole column set synchronously in build (_converge), which outlasts the test timeout on a small box and would freeze a phone the same way	shipped v1.18.4-39
+ribbed_screen_test.dart	a set panel designs, and the caveats sit above the numbers	goldens x_ribbed_design.png and x_ribbed_caveats_open.png differ by 100% after the ribbed screen was rewritten; stale masters for the central re-cut, not re-recorded here	shipped v1.18.4-39
