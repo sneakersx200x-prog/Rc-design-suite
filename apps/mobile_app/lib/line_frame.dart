@@ -29,10 +29,20 @@ class LineFrameResult {
     required this.momentByStoreyKNm,
     required this.axialByStoreyKN,
     required this.beamEndMomentsByStoreyKNm,
+    this.baseByStoreyKNm = const [],
   });
 
   /// The number of storeys the frame was solved with.
   final int storeys;
+
+  /// The column base moment at each storey, bottom first.
+  ///
+  /// [columnBaseMomentsKNm] is this list's first row. The list exists because
+  /// the base has to be enveloped over the load cases the way the tops are: a
+  /// footing designed on the last case solved is designed on one case's base
+  /// moment, and the last case is every span loaded - the one case that puts
+  /// the least at an interior support.
+  final List<List<double>> baseByStoreyKNm;
 
   /// The largest column top moment over every storey, which is the number a
   /// joint envelope is, as against [columnTopMomentsKNm] which is the bottom
@@ -449,6 +459,7 @@ LineFrameResult? solveLineFrame(
     momentByStoreyKNm: momentByStorey,
     axialByStoreyKN: axialByStorey,
     beamEndMomentsByStoreyKNm: beamByStorey,
+    baseByStoreyKNm: baseByStorey,
   );
 }
 
@@ -514,6 +525,11 @@ LineFrameResult? solveLineFrameEnveloped(
 
   LineFrameResult? full;
   final momentEnv = <List<double>>[];
+  // The bases get the same treatment as the tops. Taking them from the last
+  // case was taking them from every-span-loaded, which is the one case an
+  // interior support balances to nothing - so a footing read one case's base
+  // moment, not the largest any case puts there.
+  final baseEnv = <List<double>>[];
   for (final w in cases) {
     final r = solveLineFrame(
       model,
@@ -533,6 +549,14 @@ LineFrameResult? solveLineFrameEnveloped(
         if (v > momentEnv[l][i]) momentEnv[l][i] = v;
       }
     }
+    for (var l = 0; l < r.baseByStoreyKNm.length; l++) {
+      final row = r.baseByStoreyKNm[l];
+      if (l >= baseEnv.length) baseEnv.add([for (final v in row) v.abs()]);
+      for (var i = 0; i < row.length && i < baseEnv[l].length; i++) {
+        final v = row[i].abs();
+        if (v > baseEnv[l][i]) baseEnv[l][i] = v;
+      }
+    }
   }
 
   final f = full!;
@@ -540,7 +564,9 @@ LineFrameResult? solveLineFrameEnveloped(
     columnTopMomentsKNm: momentEnv.isEmpty
         ? f.columnTopMomentsKNm
         : momentEnv.first,
-    columnBaseMomentsKNm: f.columnBaseMomentsKNm,
+    columnBaseMomentsKNm: baseEnv.isEmpty
+        ? f.columnBaseMomentsKNm
+        : baseEnv.first,
     columnAxialKN: f.columnAxialKN,
     beamEndMomentsKNm: f.beamEndMomentsKNm,
     totalLoadKN: f.totalLoadKN,
@@ -549,6 +575,7 @@ LineFrameResult? solveLineFrameEnveloped(
     momentByStoreyKNm: momentEnv.isEmpty ? f.momentByStoreyKNm : momentEnv,
     axialByStoreyKN: f.axialByStoreyKN,
     beamEndMomentsByStoreyKNm: f.beamEndMomentsByStoreyKNm,
+    baseByStoreyKNm: baseEnv.isEmpty ? f.baseByStoreyKNm : baseEnv,
   );
   cache?[key] = result;
   return result;

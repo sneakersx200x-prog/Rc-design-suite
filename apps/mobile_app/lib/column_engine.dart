@@ -469,8 +469,6 @@ class ColumnLocation {
     required this.id,
     required this.type,
     required this.reactionKN,
-    required this.mxKNm,
-    required this.myKNm,
     this.mxByStoreyKNm = const [],
     this.myByStoreyKNm = const [],
     this.sourceCells = '',
@@ -479,8 +477,6 @@ class ColumnLocation {
   final int id;
   final ColumnType type;
   final double reactionKN;
-  final double mxKNm;
-  final double myKNm;
 
   /// The joint moment at each storey, bottom first, from the plane frame. The
   /// card prints these so a column group that covers several floors shows what
@@ -759,8 +755,8 @@ class ColumnsDesign {
     this.locations, {
     this.overrides = const {},
     this.heldMm = const {},
-    this.unanalysed = const [],
-  }) {
+    List<String> unanalysed = const [],
+  }) : unanalysed = List<String>.of(unanalysed) {
     // A project that does not hold the column's grades gets no design at all,
     // not a design on a default. The refusal sentence is spoken by
     // [convergeColumns] and by the screen; here the design stays empty so a
@@ -820,6 +816,10 @@ class ColumnsDesign {
   void _run() {
     for (final loc in locations) {
       final rows = _designLocation(loc);
+      // A column with no row is a column refused, and it is named here so the
+      // screen can say which one and why: a column that simply disappears is
+      // the silent version of the same defect.
+      if (rows.isEmpty) unanalysed.add('C${loc.id}');
       byLocation.add(rows);
       groups.addAll(rows);
     }
@@ -921,13 +921,46 @@ class ColumnsDesign {
       return (b, h);
     }
 
+    // The moment a group is designed on: the largest over the storeys the group
+    // covers, and not the largest in the building.
+    //
+    // This used to be one number per column, the maximum over every storey, and
+    // every group was designed on it. A group of three storeys built with one
+    // section must carry the worst moment in its own three - that part is
+    // right - but the worst moment in the building belongs to whichever group
+    // holds that storey, and a two-storey building hides the difference
+    // entirely because one group covers both storeys.
+    //
+    // Null when the group covers a storey the analysis did not reach: a group
+    // with no moment of its own is refused by name, never designed on another
+    // group's number.
+    ({double mx, double my})? groupMoment(int i) {
+      final from = i * c.floorsPerGroup; // 0-based first storey
+      final to = math.min((i + 1) * c.floorsPerGroup, c.nFloors); // exclusive
+      if (from >= to) return null;
+      if (loc.mxByStoreyKNm.length < to || loc.myByStoreyKNm.length < to) {
+        return null;
+      }
+      var mx = 0.0;
+      var my = 0.0;
+      for (var s = from; s < to; s++) {
+        mx = math.max(mx, loc.mxByStoreyKNm[s].abs());
+        my = math.max(my, loc.myByStoreyKNm[s].abs());
+      }
+      return (mx: mx, my: my);
+    }
+
     for (var i = 0; i < ng; i++) {
       final factor = c.momentFactor(loc.type);
       final share = i + 1 == ng ? 1.0 : 0.5;
+      final own = groupMoment(i);
+      if (own == null) return const [];
+      final mx = own.mx;
+      final my = own.my;
       final t = puBase[i];
       final lam = c.effectiveLengthFactor * clear[i] * 1000;
-      final ex = t > 0 ? share * loc.mxKNm * 1000 / t : 0.0;
-      final ey = t > 0 ? share * loc.myKNm * 1000 / t : 0.0;
+      final ex = t > 0 ? share * mx * 1000 / t : 0.0;
+      final ey = t > 0 ? share * my * 1000 / t : 0.0;
       final z = t * factor * 1000 / c.sizingDenominator;
       zReq[i] = z;
       final b0 = math.max(c.minDimMm, _ceilTo(math.sqrt(z / c.areaRatio), 50));
@@ -1015,8 +1048,12 @@ class ColumnsDesign {
         final factor = c.momentFactor(loc.type);
         final share = i + 1 == ng ? 1.0 : 0.5;
         final lam = c.effectiveLengthFactor * clear[i] * 1000;
-        final exi = share * loc.mxKNm * 1000 / t;
-        final eyi = share * loc.myKNm * 1000 / t;
+        final own = groupMoment(i);
+        if (own == null) continue;
+        final mx = own.mx;
+        final my = own.my;
+        final exi = share * mx * 1000 / t;
+        final eyi = share * my * 1000 / t;
         var up = sizeFrom(t, factor, ap[i], aq[i], exi, eyi, lam);
         var guard = 0;
         while ((up.$1 > ap[i] + 1e-9 || up.$2 > aq[i] + 1e-9) && guard < 8) {
@@ -1078,6 +1115,10 @@ class ColumnsDesign {
     for (var i = 0; i < ng; i++) {
       final factor = c.momentFactor(loc.type);
       final share = i + 1 == ng ? 1.0 : 0.5;
+      final own = groupMoment(i);
+      if (own == null) return const [];
+      final mx = own.mx;
+      final my = own.my;
       final b = ap[i];
       final h = aq[i];
       final area = b * h;
@@ -1086,14 +1127,8 @@ class ColumnsDesign {
       final slender = lambda > lambdaLimit;
       final secondX = slender ? lamMm * lamMm / (2000 * b) : 0.0;
       final secondY = slender ? lamMm * lamMm / (2000 * h) : 0.0;
-      final ex = math.max(
-        0,
-        share * loc.mxKNm * 1000 / pu[i] + secondX - 0.05 * b,
-      );
-      final ey = math.max(
-        0,
-        share * loc.myKNm * 1000 / pu[i] + secondY - 0.05 * h,
-      );
+      final ex = math.max(0, share * mx * 1000 / pu[i] + secondX - 0.05 * b);
+      final ey = math.max(0, share * my * 1000 / pu[i] + secondY - 0.05 * h);
       final pd = math.max(
         pu[i] * factor,
         pu[i] * (1 + 6 * ex / b + 6 * ey / h),
@@ -1142,11 +1177,11 @@ class ColumnsDesign {
       );
       final mdX = math.max(
         math.max(0.05 * b, 20) * pu[i] / 1000,
-        share * loc.mxKNm + (slender ? pu[i] * secondX / 1000 : 0),
+        share * mx + (slender ? pu[i] * secondX / 1000 : 0),
       );
       final mdY = math.max(
         math.max(0.05 * h, 20) * pu[i] / 1000,
-        share * loc.myKNm + (slender ? pu[i] * secondY / 1000 : 0),
+        share * my + (slender ? pu[i] * secondY / 1000 : 0),
       );
       final majorX = mdX / depthX > mdY / depthY;
       final mEqX = majorX ? mdX + beta * depthX / depthY * mdY : mdX;
@@ -1210,8 +1245,8 @@ class ColumnsDesign {
         factor,
         b,
         h,
-        pu[i] > 0 ? share * loc.mxKNm * 1000 / pu[i] : 0.0,
-        pu[i] > 0 ? share * loc.myKNm * 1000 / pu[i] : 0.0,
+        pu[i] > 0 ? share * mx * 1000 / pu[i] : 0.0,
+        pu[i] > 0 ? share * my * 1000 / pu[i] : 0.0,
         lamMm,
       );
       final p0Actual = (c.fcd * area + (c.fyd - c.fcd) * asProv) / 1000;
@@ -1325,14 +1360,14 @@ class ColumnsDesign {
           reactionKN: loc.reactionKN,
           storeyLoadKN: storeyLoad[i],
           momentFactor: factor,
-          mxKNm: loc.mxKNm,
+          mxKNm: mx,
           mxByStoreyKNm: loc.mxByStoreyKNm,
           myByStoreyKNm: loc.myByStoreyKNm,
           mdXKNm: mdX,
           mdYKNm: mdY,
           mEqXKNm: mEqX,
           mEqYKNm: mEqY,
-          myKNm: loc.myKNm,
+          myKNm: my,
           puKN: pu[i],
           lambda: lambda,
           requiredAreaMm2: zReq[i],
@@ -1436,105 +1471,111 @@ const Map<String, (double, double)> _strainCheck = {
 /// The rule that follows for anything copied from the workbook: either read the
 /// cell, or store the value with the cell it came from and a test that fails
 /// when the two disagree. A bare constant is a claim nobody is checking.
-ColumnsDesign workbookDesign([ColumnsConfig config = const ColumnsConfig()]) =>
-    ColumnsDesign(config, [
-      ColumnLocation(
-        id: 1,
-        type: ColumnType.of(3),
-        reactionKN: 190.040735711,
-        mxKNm: 62.508229167,
-        myKNm: 100.328672917,
-        sourceCells: 'Calc!B51+Calc!B401',
-      ),
-      ColumnLocation(
-        id: 2,
-        type: ColumnType.of(2),
-        reactionKN: 363.047676201,
-        mxKNm: 72.548177083,
-        myKNm: 0.000000000,
-        sourceCells: 'Calc!B101+Calc!C401',
-      ),
-      ColumnLocation(
-        id: 3,
-        type: ColumnType.of(3),
-        reactionKN: 190.040735711,
-        mxKNm: 62.508229167,
-        myKNm: 100.328672917,
-        sourceCells: 'Calc!B151+Calc!D401',
-      ),
-      ColumnLocation(
-        id: 8,
-        type: ColumnType.of(2),
-        reactionKN: 313.924827064,
-        mxKNm: 0.000000000,
-        myKNm: 122.149895833,
-        sourceCells: 'Calc!C51+Calc!B451',
-      ),
-      ColumnLocation(
-        id: 9,
-        type: ColumnType.of(1),
-        reactionKN: 516.679165632,
-        mxKNm: 0.000000000,
-        myKNm: 0.000000000,
-        sourceCells: 'Calc!C101+Calc!C451',
-      ),
-      ColumnLocation(
-        id: 10,
-        type: ColumnType.of(2),
-        reactionKN: 313.924827064,
-        mxKNm: 0.000000000,
-        myKNm: 122.149895833,
-        sourceCells: 'Calc!C151+Calc!D451',
-      ),
-      ColumnLocation(
-        id: 15,
-        type: ColumnType.of(2),
-        reactionKN: 313.924827064,
-        mxKNm: 0.000000000,
-        myKNm: 122.149895833,
-        sourceCells: 'Calc!D51+Calc!B501',
-      ),
-      ColumnLocation(
-        id: 16,
-        type: ColumnType.of(1),
-        reactionKN: 516.679165632,
-        mxKNm: 0.000000000,
-        myKNm: 0.000000000,
-        sourceCells: 'Calc!D101+Calc!C501',
-      ),
-      ColumnLocation(
-        id: 17,
-        type: ColumnType.of(2),
-        reactionKN: 313.924827064,
-        mxKNm: 0.000000000,
-        myKNm: 122.149895833,
-        sourceCells: 'Calc!D151+Calc!D501',
-      ),
-      ColumnLocation(
-        id: 22,
-        type: ColumnType.of(3),
-        reactionKN: 190.040735711,
-        mxKNm: 62.508229167,
-        myKNm: 100.328672917,
-        sourceCells: 'Calc!E51+Calc!B551',
-      ),
-      ColumnLocation(
-        id: 23,
-        type: ColumnType.of(2),
-        reactionKN: 363.047676201,
-        mxKNm: 72.548177083,
-        myKNm: 0.000000000,
-        sourceCells: 'Calc!E101+Calc!C551',
-      ),
-      ColumnLocation(
-        id: 24,
-        type: ColumnType.of(3),
-        reactionKN: 190.040735711,
-        mxKNm: 62.508229167,
-        myKNm: 100.328672917,
-        sourceCells: 'Calc!E151+Calc!D551',
-      ),
-    ]);
+ColumnsDesign workbookDesign([ColumnsConfig config = const ColumnsConfig()]) {
+  // The sheet's columns carry one moment each, and this design has the project's
+  // storeys. The value is repeated for every storey the config has, so a group
+  // covering three of them reads the sheet's number and not a hole: the sheet
+  // transcribed one moment per column, and that is what it said for each floor.
+  List<double> perStorey(double v) => List<double>.filled(config.nFloors, v);
+  return ColumnsDesign(config, [
+    ColumnLocation(
+      id: 1,
+      type: ColumnType.of(3),
+      reactionKN: 190.040735711,
+      mxByStoreyKNm: perStorey(62.508229167),
+      myByStoreyKNm: perStorey(100.328672917),
+      sourceCells: 'Calc!B51+Calc!B401',
+    ),
+    ColumnLocation(
+      id: 2,
+      type: ColumnType.of(2),
+      reactionKN: 363.047676201,
+      mxByStoreyKNm: perStorey(72.548177083),
+      myByStoreyKNm: perStorey(0.000000000),
+      sourceCells: 'Calc!B101+Calc!C401',
+    ),
+    ColumnLocation(
+      id: 3,
+      type: ColumnType.of(3),
+      reactionKN: 190.040735711,
+      mxByStoreyKNm: perStorey(62.508229167),
+      myByStoreyKNm: perStorey(100.328672917),
+      sourceCells: 'Calc!B151+Calc!D401',
+    ),
+    ColumnLocation(
+      id: 8,
+      type: ColumnType.of(2),
+      reactionKN: 313.924827064,
+      mxByStoreyKNm: perStorey(0.000000000),
+      myByStoreyKNm: perStorey(122.149895833),
+      sourceCells: 'Calc!C51+Calc!B451',
+    ),
+    ColumnLocation(
+      id: 9,
+      type: ColumnType.of(1),
+      reactionKN: 516.679165632,
+      mxByStoreyKNm: perStorey(0.000000000),
+      myByStoreyKNm: perStorey(0.000000000),
+      sourceCells: 'Calc!C101+Calc!C451',
+    ),
+    ColumnLocation(
+      id: 10,
+      type: ColumnType.of(2),
+      reactionKN: 313.924827064,
+      mxByStoreyKNm: perStorey(0.000000000),
+      myByStoreyKNm: perStorey(122.149895833),
+      sourceCells: 'Calc!C151+Calc!D451',
+    ),
+    ColumnLocation(
+      id: 15,
+      type: ColumnType.of(2),
+      reactionKN: 313.924827064,
+      mxByStoreyKNm: perStorey(0.000000000),
+      myByStoreyKNm: perStorey(122.149895833),
+      sourceCells: 'Calc!D51+Calc!B501',
+    ),
+    ColumnLocation(
+      id: 16,
+      type: ColumnType.of(1),
+      reactionKN: 516.679165632,
+      mxByStoreyKNm: perStorey(0.000000000),
+      myByStoreyKNm: perStorey(0.000000000),
+      sourceCells: 'Calc!D101+Calc!C501',
+    ),
+    ColumnLocation(
+      id: 17,
+      type: ColumnType.of(2),
+      reactionKN: 313.924827064,
+      mxByStoreyKNm: perStorey(0.000000000),
+      myByStoreyKNm: perStorey(122.149895833),
+      sourceCells: 'Calc!D151+Calc!D501',
+    ),
+    ColumnLocation(
+      id: 22,
+      type: ColumnType.of(3),
+      reactionKN: 190.040735711,
+      mxByStoreyKNm: perStorey(62.508229167),
+      myByStoreyKNm: perStorey(100.328672917),
+      sourceCells: 'Calc!E51+Calc!B551',
+    ),
+    ColumnLocation(
+      id: 23,
+      type: ColumnType.of(2),
+      reactionKN: 363.047676201,
+      mxByStoreyKNm: perStorey(72.548177083),
+      myByStoreyKNm: perStorey(0.000000000),
+      sourceCells: 'Calc!E101+Calc!C551',
+    ),
+    ColumnLocation(
+      id: 24,
+      type: ColumnType.of(3),
+      reactionKN: 190.040735711,
+      mxByStoreyKNm: perStorey(62.508229167),
+      myByStoreyKNm: perStorey(100.328672917),
+      sourceCells: 'Calc!E151+Calc!D551',
+    ),
+  ]);
+}
 
 /// The columns the app designs on its own, from its own model.
 ///
@@ -1623,7 +1664,15 @@ ColumnsDesign modelColumnDesign(
   // whole of its own line's joint moment, because the perpendicular beams that
   // share it are not in that frame - the interior column read 13.6 and 21.6
   // kNm there against the space frame's 7.5 and 5.4, on his own building.
-  if (fcuForFrame != null) {
+  //
+  // Only when no analysis was handed in. A caller that passes `analysis` is
+  // saying "this is the analysis"; a caller that passes an empty or partial map
+  // is saying "this is all of it, and the rest does not exist". Solving the
+  // envelope over that caller's head is the substitution the refusal below
+  // exists to stop - the columns it was meant to refuse came back designed on
+  // the engine's own frame, which is the same defect as a zero standing in for
+  // a moment that was never entered.
+  if (analysis == null && fcuForFrame != null) {
     final e = frame3Envelope(
       model,
       fcuMpa: fcuForFrame,
@@ -1706,8 +1755,6 @@ ColumnsDesign modelColumnDesign(
       unanalysed.add('C${c.id}');
       continue;
     }
-    final mx = xByStorey.reduce((a, b) => a > b ? a : b);
-    final my = yByStorey.reduce((a, b) => a > b ? a : b);
     // His per-floor reaction is not the frame's support reaction alone. Each
     // direction's reaction carries the beam's own reaction correction factor
     // (Beams!AE), a load-pattern ratio of the dead part plus the shear-side
@@ -1765,8 +1812,6 @@ ColumnsDesign modelColumnDesign(
         // still come from the frame, which is what tells you how the joint
         // shares.
         reactionKN: ex[c.i] * fx + ey[c.j] * fy,
-        mxKNm: mx,
-        myKNm: my,
         mxByStoreyKNm: xByStorey,
         myByStoreyKNm: yByStorey,
         sourceCells:
