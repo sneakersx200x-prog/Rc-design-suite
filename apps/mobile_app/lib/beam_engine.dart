@@ -187,10 +187,15 @@ class BeamResult {
     this.doublyNote = '',
     this.asPrimeFloorPosMm2 = 0,
     this.compressionSteelFloorNote = '',
-    this.doublyOk = true,
     this.steelLimitMm2 = 0,
     this.steelProvidedMm2 = 0,
     this.muFlange48Knm = 0,
+    // Fail closed. This was `true`, and no caller ever set it, so `flexureOk`
+    // accepted any section whose doubly path produced compression steel -
+    // including one where the compression steel itself fails its own strain
+    // check. A default of true in a verdict is the defect this file has been
+    // fixing all night.
+    this.doublyOk = false,
   ]);
   final double dBottom, dTop, asMinTotalMm2, asPos, asNegLeft, asNegRight;
 
