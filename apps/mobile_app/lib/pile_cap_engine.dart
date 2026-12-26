@@ -902,6 +902,7 @@ class CapCheck {
 /// [PileCapDesign] so the screen, the sheet and the tests cannot disagree.
 class PileCapResult {
   const PileCapResult({
+    this.crackLine = '',
     required this.centroidX,
     required this.centroidY,
     required this.sumX2,
@@ -980,6 +981,9 @@ class PileCapResult {
   final double strutArm, strutTan, strutTension;
   final double minEdge, minSpacing;
   final List<CapCheck> checks;
+
+  /// The crack check of cl. 4-3-2-2 for this cap, or the reason it did not run.
+  final String crackLine;
 
   int get overLimit =>
       checks.where((c) => c.verdict == CapVerdict.overLimit).length;
@@ -1088,6 +1092,7 @@ PileCapResult? designPileCap(PileCapInput input) {
     sRm: d.sRm,
     fs: d.fs,
     wk: d.wk,
+    crackLine: d.crackLine,
     wMax: input.exposureWmaxMm ?? 0,
     wkFlexureOnly: wkFlexureOnly,
     bearingCapacity: d.bearingCapacityKn,
