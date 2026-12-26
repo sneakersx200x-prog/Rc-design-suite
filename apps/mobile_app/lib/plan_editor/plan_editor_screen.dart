@@ -2122,14 +2122,14 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                       'ALL DIMENSIONS IN mm · tap for what this screen does not '
                       'do yet',
                     ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: MTypeSheet.of(context).meta.copyWith(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: MTypeDrawing.dim,
+              // A sentence, not a dimension: 7.5 is the size for a number read
+              // against the paper, and this line is read for meaning. Measured:
+              // the same 9.5 line is 11.0 px in Latin and 13.0 px in Arabic, so
+              // at 7.5 the Arabic was both too small and set in a box measured
+              // for Latin.
+              maxLines: 2,
+              style: MTypeSheet.of(context).unit.copyWith(
                 letterSpacing: planTracking(0.2),
-                height: 1.2,
                 color: p.review.withValues(alpha: 0.95),
               ),
             ),
