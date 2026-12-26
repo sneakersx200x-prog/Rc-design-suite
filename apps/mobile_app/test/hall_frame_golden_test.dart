@@ -12,7 +12,6 @@ import 'package:astruct/app_state.dart';
 
 import 'app_frame.dart';
 
-
 Future<void> _loadFonts() async {
   const files = {
     'Manrope': 'assets/fonts/Manrope.ttf',
