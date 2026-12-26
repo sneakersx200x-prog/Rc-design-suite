@@ -449,6 +449,53 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     setState(() {});
   }
 
+  /// The end of a member picked up: the drawing is corrected at its corners.
+  ///
+  /// The base is the document as it was when the finger landed, so the point
+  /// follows the finger and not the frames before it: a drag that is summed
+  /// frame by frame drifts, and a corner that drifts is a corner the user did
+  /// not put there.
+  PlanDoc? _handleBase;
+  String? _handleId;
+  bool _handleIsStart = false;
+
+  void _handleBegin(String id, bool start, Offset model) {
+    _handleBase = _doc;
+    _handleId = id;
+    _handleIsStart = start;
+    _history.liveBegin();
+    setState(() => _selectedId = id);
+  }
+
+  void _handleTo(Offset model) {
+    final base = _handleBase;
+    final id = _handleId;
+    if (base == null || id == null) return;
+    // The corner lands on the grid the drawing is set out on, for the same
+    // reason a moved member does: a corner at 4.037 m is a corner nothing
+    // lines up with.
+    final step = _snap.grid ? _snap.gridStepM : 0.05;
+    final at = Offset(
+      (model.dx / step).roundToDouble() * step,
+      (model.dy / step).roundToDouble() * step,
+    );
+    final next = base.withEndpoint(id, start: _handleIsStart, at: at);
+    if (identical(next, _doc)) return;
+    _history.live(next);
+    widget.onChanged?.call(next);
+    setState(() {});
+  }
+
+  void _handleEnd() {
+    final id = _handleId;
+    _history.liveEnd();
+    _handleBase = null;
+    _handleId = null;
+    if (id == null) return;
+    _syncRun(id);
+    setState(() {});
+  }
+
   void _dragEnd() {
     final id = _dragId;
     _history.liveEnd();
@@ -1862,6 +1909,9 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 onDragBegin: _dragBegin,
                 onDragTo: _dragTo,
                 onDragEnd: _dragEnd,
+                onHandleBegin: _handleBegin,
+                onHandleTo: _handleTo,
+                onHandleEnd: _handleEnd,
               ),
             ),
           ),

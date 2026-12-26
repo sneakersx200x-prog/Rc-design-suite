@@ -104,6 +104,9 @@ class PlanCanvas extends StatefulWidget {
     this.onDragBegin,
     this.onDragTo,
     this.onDragEnd,
+    this.onHandleBegin,
+    this.onHandleTo,
+    this.onHandleEnd,
     this.showGrid = true,
     this.hidden = const <PlanLayer>{},
   });
@@ -127,6 +130,15 @@ class PlanCanvas extends StatefulWidget {
   final void Function(String id, Offset model)? onDragBegin;
   final void Function(Offset model)? onDragTo;
   final VoidCallback? onDragEnd;
+
+  /// The end of a member picked up, in model metres.
+  ///
+  /// A drawing is corrected at its corners: the wall stays the wall, and one
+  /// end of it goes where the finger puts it. It is a gesture of its own -
+  /// begin, move, end - so the correction costs one undo, not one per frame.
+  final void Function(String id, bool start, Offset model)? onHandleBegin;
+  final void Function(Offset model)? onHandleTo;
+  final VoidCallback? onHandleEnd;
 
   /// The project's slab outline in model metres, when the project has one: the
   /// area the chain solves, drawn so a hole has an edge to be put in.
@@ -160,6 +172,10 @@ class _PlanCanvasState extends State<PlanCanvas> {
 
   /// The member the finger picked up, while it is still held.
   String? _dragId;
+
+  /// The member whose end is held, and which end: the handle a corner drag is
+  /// working on. Null when the gesture is a whole-member drag.
+  String? _handleId;
 
   double _pinchDist = 0;
   Offset _pinchFocal = Offset.zero;
@@ -195,13 +211,22 @@ class _PlanCanvasState extends State<PlanCanvas> {
       // quarter metre at a time - is not adjusting, it is retyping.
       if (widget.tool == PlanTool.select && widget.onDragBegin != null) {
         final model = widget.viewport.toModel(e.localPosition);
-        final hit = widget.doc.hitTest(
-          model,
-          tolM: 16 / widget.viewport.pxPerM,
-        );
-        if (hit != null) {
-          _dragId = hit.id;
-          widget.onDragBegin!(hit.id, model);
+        final tolM = 16 / widget.viewport.pxPerM;
+        // A corner is inside the member it belongs to, so the corner is asked
+        // first: a finger on the end of a wall is correcting the wall, not
+        // sliding the whole of it.
+        final corner = widget.onHandleBegin == null
+            ? null
+            : _cornerAt(model, tolM * 1.15);
+        if (corner != null) {
+          _handleId = corner.$1;
+          widget.onHandleBegin!(corner.$1, corner.$2, model);
+        } else {
+          final hit = widget.doc.hitTest(model, tolM: tolM);
+          if (hit != null) {
+            _dragId = hit.id;
+            widget.onDragBegin!(hit.id, model);
+          }
         }
       }
     } else if (_pointers.length == 2) {
@@ -209,6 +234,32 @@ class _PlanCanvasState extends State<PlanCanvas> {
       _beginPinch();
     }
     _report(e.localPosition);
+  }
+
+  /// The end of a member within [tolM] of [p], and which end it is: the corner
+  /// a finger has landed on, or null when it landed on the member's body.
+  ///
+  /// The nearest corner wins, and a wall that is selected wins over one that is
+  /// not, so a corner shared by two walls is corrected on the wall the user is
+  /// working on.
+  (String, bool)? _cornerAt(Offset p, double tolM) {
+    (String, bool)? best;
+    var bestD = tolM;
+    for (final r in widget.doc.runs) {
+      if (widget.hidden.contains(r.layer)) continue;
+      final bonus = r.id == widget.selectedId ? -0.02 : 0;
+      final da = (r.a - p).distance + bonus;
+      final db = (r.b - p).distance + bonus;
+      if (da < bestD) {
+        bestD = da;
+        best = (r.id, true);
+      }
+      if (db < bestD) {
+        bestD = db;
+        best = (r.id, false);
+      }
+    }
+    return best;
   }
 
   void _onMove(PointerMoveEvent e) {
@@ -233,6 +284,11 @@ class _PlanCanvasState extends State<PlanCanvas> {
     if (_downPos != null && (e.localPosition - _downPos!).distance > 5)
       _dragged = true;
 
+    if (_handleId != null) {
+      widget.onHandleTo?.call(widget.viewport.toModel(e.localPosition));
+      _report(e.localPosition);
+      return;
+    }
     if (_dragId != null) {
       widget.onDragTo?.call(widget.viewport.toModel(e.localPosition));
       _report(e.localPosition);
@@ -259,6 +315,15 @@ class _PlanCanvasState extends State<PlanCanvas> {
     _pointers.remove(e.pointer);
 
     if (_pointers.isEmpty) {
+      if (_handleId != null) {
+        _handleId = null;
+        widget.onHandleEnd?.call();
+        _downPos = null;
+        _dragged = false;
+        _panFrom = null;
+        _pinchFrom = null;
+        return;
+      }
       if (_dragId != null) {
         _dragId = null;
         widget.onDragEnd?.call();
@@ -424,6 +489,7 @@ class PlanPainter extends CustomPainter {
     _walls(canvas);
     _columns(canvas);
     _openings(canvas);
+    _corners(canvas);
     _dimensions(canvas, size);
     _pending(canvas);
     _scaleBar(canvas, size);
@@ -618,6 +684,32 @@ class PlanPainter extends CustomPainter {
         ..strokeWidth = 0.9;
       canvas.drawLine(r.topLeft, r.bottomRight, diag);
       canvas.drawLine(r.topRight, r.bottomLeft, diag);
+    }
+  }
+
+  /// The two ends of the picked member, drawn as the squares a finger takes
+  /// hold of.
+  ///
+  /// Without them the corner drag is a gesture nobody can find: the drawing
+  /// answers a finger on its end, and nothing on the sheet says so. They are
+  /// drawn for the picked member only, because a drawing covered in handles is
+  /// a drawing nobody can read.
+  void _corners(Canvas canvas) {
+    final id = selectedId;
+    if (id == null) return;
+    final run = doc.runs.where((r) => r.id == id).firstOrNull;
+    if (run == null) return;
+    if (hidden.contains(run.layer)) return;
+    final fill = Paint()..color = palette.ground;
+    final edge = Paint()
+      ..color = MColors.selection
+      ..strokeWidth = 1.4
+      ..style = PaintingStyle.stroke;
+    for (final p in [run.a, run.b]) {
+      final c = viewport.toScreen(p);
+      final r = Rect.fromCenter(center: c, width: 9, height: 9);
+      canvas.drawRect(r, fill);
+      canvas.drawRect(r, edge);
     }
   }
 
