@@ -513,7 +513,26 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
         source: 'one floor x ${chain.floors} floors',
       ),
     ];
-    if (designed > 0) {
+    // The row prints whether or not the footings screen holds a number. It used
+    // to be skipped when that number was zero, and a screen showing no load at
+    // all then read as agreement: the two figures were 756 kN apart and the row
+    // that said so was the one thing missing from the page. A missing number is
+    // the loudest disagreement of the three, not the quietest.
+    if (designed <= 0) {
+      out.add(
+        SheetValue(
+          label: 'The footings screen holds',
+          value: '\u2014',
+          unit: 'kN',
+          state: 'NO LOAD AT ALL',
+          stateColor: context.palette.review,
+          source:
+              'the chain gives ${base.toStringAsFixed(2)} kN; the footings '
+              'screen shows no load for this column, so the two cannot be '
+              'compared',
+        ),
+      );
+    } else {
       final gap = base - designed;
       out.add(
         SheetValue(
