@@ -87,11 +87,7 @@ Future<void> warmChartsDesign(
   if (chartsDesignInline) {
     _cacheProject = project;
     _cacheKey = key;
-    _cacheValue = convergeColumns(
-      model,
-      overrides: overrides,
-      config: config,
-    );
+    _cacheValue = convergeColumns(model, overrides: overrides, config: config);
     return;
   }
   final answer = await Isolate.run(() {

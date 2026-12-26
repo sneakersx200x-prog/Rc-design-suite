@@ -108,6 +108,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
   WallConfig? get _wallConfig =>
       (_wallConfigRead ??= ProjectRead<WallConfig?>(wallConfigFromAppState))();
   int _wallRow = 0;
+
   /// The design, which is only ever read after it has landed: `build` returns
   /// its waiting line while it is null.
   ColumnConvergence get convergence => _convergence!;

@@ -217,26 +217,23 @@ class GeotechPdfReport {
     flow: [_soilSection(f)],
   );
 
-  pw.Widget _soilSection(ReportFonts f) => ReportShell.section(
-    f,
-    lang,
-    'SOIL PROFILE',
-    [
-      for (final l in hole.layers)
-        ReportShell.row(
-          f,
-          lang,
-          '${l.kind.labelEn} ${_f(l.fromM, 1)}-${_f(l.toM, 1)} m',
-          hole.hasLevel
-              ? 'level ${_f(hole.levelOf(l.fromM), 2)} to ${_f(hole.levelOf(l.toM), 2)}'
-              : 'level not entered',
-          '',
-          'SPT ${l.sptN} · '
-              '${l.kind.cohesive ? 'cu ${_f(l.cuKpa, 0)} kPa' : 'phi ${_f(l.phiDeg, 0)}°'}',
-          'REPORT',
-        ),
-    ],
-  );
+  pw.Widget _soilSection(
+    ReportFonts f,
+  ) => ReportShell.section(f, lang, 'SOIL PROFILE', [
+    for (final l in hole.layers)
+      ReportShell.row(
+        f,
+        lang,
+        '${l.kind.labelEn} ${_f(l.fromM, 1)}-${_f(l.toM, 1)} m',
+        hole.hasLevel
+            ? 'level ${_f(hole.levelOf(l.fromM), 2)} to ${_f(hole.levelOf(l.toM), 2)}'
+            : 'level not entered',
+        '',
+        'SPT ${l.sptN} · '
+            '${l.kind.cohesive ? 'cu ${_f(l.cuKpa, 0)} kPa' : 'phi ${_f(l.phiDeg, 0)}°'}',
+        'REPORT',
+      ),
+  ]);
 
   pw.Page page(
     ReportFonts f,

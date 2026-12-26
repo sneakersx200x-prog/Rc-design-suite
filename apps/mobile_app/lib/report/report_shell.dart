@@ -263,7 +263,10 @@ class ReportShell {
         // ninety points the guard below will not go under. Each of these is a
         // fresh widget, so measuring it does not touch the one on the page.
         double heightOf(pw.Widget w) {
-          w.layout(ctx, pw.BoxConstraints(maxWidth: pageWidth - sideMargin * 2));
+          w.layout(
+            ctx,
+            pw.BoxConstraints(maxWidth: pageWidth - sideMargin * 2),
+          );
           return w.box!.height;
         }
 
@@ -291,114 +294,111 @@ class ReportShell {
               pw.Text(noteText, style: _style(f, lang, 6.4, color: muted)),
             ) +
             footerReserve +
-            (showDrawing
-                ? heightOf(heading(f, lang, 'DRAWING')) + 2 + 90
-                : 0);
-        final flowLimit =
-            pageHeight - topMargin - bottomMargin - fixed;
+            (showDrawing ? heightOf(heading(f, lang, 'DRAWING')) + 2 + 90 : 0);
+        final flowLimit = pageHeight - topMargin - bottomMargin - fixed;
 
         return pw.Stack(
-        children: [
-          pw.Positioned.fill(
-            child: pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
-              children: [
-                titleBlock(
-                  f,
-                  lang: lang,
-                  member: member,
-                  subtitle: subtitle,
-                  projectName: projectName,
-                  revision: revision,
-                  date: date,
-                  isDemo: isDemo,
-                  sheetNumber: sheetNumber,
-                  sheetCount: sheetCount,
-                ),
-                pw.SizedBox(height: 5),
-                metaStrip(f, lang, meta),
-                pw.SizedBox(height: 6),
-                // The flow is one item, so it is laid out whole and its own
-                // height is known before the page is painted. A table that
-                // does not fit used to be cut here in silence: the column
-                // broke, the rest of the rows were never laid out, and the
-                // sheet printed as if it were complete. It throws instead.
-                _CheckedFlow(
-                  children: [
-                    for (var i = 0; i < flow.length; i++)
-                      measure == null
-                          ? flow[i]
-                          : _Measured(
-                              'flow',
-                              i,
-                              documentTitle,
-                              sheetNumber,
-                              flow[i],
+          children: [
+            pw.Positioned.fill(
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  titleBlock(
+                    f,
+                    lang: lang,
+                    member: member,
+                    subtitle: subtitle,
+                    projectName: projectName,
+                    revision: revision,
+                    date: date,
+                    isDemo: isDemo,
+                    sheetNumber: sheetNumber,
+                    sheetCount: sheetCount,
+                  ),
+                  pw.SizedBox(height: 5),
+                  metaStrip(f, lang, meta),
+                  pw.SizedBox(height: 6),
+                  // The flow is one item, so it is laid out whole and its own
+                  // height is known before the page is painted. A table that
+                  // does not fit used to be cut here in silence: the column
+                  // broke, the rest of the rows were never laid out, and the
+                  // sheet printed as if it were complete. It throws instead.
+                  _CheckedFlow(
+                    children: [
+                      for (var i = 0; i < flow.length; i++)
+                        measure == null
+                            ? flow[i]
+                            : _Measured(
+                                'flow',
+                                i,
+                                documentTitle,
+                                sheetNumber,
+                                flow[i],
+                              ),
+                    ],
+                    limit: flowLimit,
+                    sheet: documentTitle,
+                    sheetNumber: sheetNumber,
+                  ),
+                  pw.SizedBox(height: 4),
+                  if (showDrawing) ...[
+                    heading(f, lang, 'DRAWING'),
+                    pw.SizedBox(height: 2),
+                    pw.Expanded(
+                      child: pw.LayoutBuilder(
+                        builder: (ctx, box) {
+                          final left = (box?.maxHeight ?? 0) - 22;
+                          measure?.call(
+                            'drawing',
+                            0,
+                            documentTitle,
+                            sheetNumber,
+                            PdfRect.fromPoints(
+                              const PdfPoint(0, 0),
+                              PdfPoint(left, left),
                             ),
-                  ],
-                  limit: flowLimit,
-                  sheet: documentTitle,
-                  sheetNumber: sheetNumber,
-                ),
-                pw.SizedBox(height: 4),
-                if (showDrawing) ...[
-                  heading(f, lang, 'DRAWING'),
-                  pw.SizedBox(height: 2),
-                  pw.Expanded(
-                    child: pw.LayoutBuilder(
-                      builder: (ctx, box) {
-                        final left = (box?.maxHeight ?? 0) - 22;
-                        measure?.call(
-                          'drawing',
+                          );
+                          // If the tables ever grow until nothing is left for the
+                          // drawing, the sheet fails loudly instead of pushing words
+                          // off the page the way the footer once was pushed.
+                          if (left < 90) {
+                            throw StateError(
+                              'page content does not fit: '
+                              '${left.toStringAsFixed(0)} pt left for the '
+                              'drawing on the $documentTitle sheet',
+                            );
+                          }
+                          return drawing(left);
+                        },
+                      ),
+                    ),
+                  ] else
+                    pw.Spacer(),
+                  // The caption is the last thing on the sheet and the smallest:
+                  // every point it takes comes straight out of the drawing above
+                  // it, so it is set at the smallest size that still reads.
+                  (measure == null
+                      ? pw.Text(
+                          noteText,
+                          style: _style(f, lang, 6.4, color: muted),
+                        )
+                      : _Measured(
+                          'note',
                           0,
                           documentTitle,
                           sheetNumber,
-                          PdfRect.fromPoints(
-                            const PdfPoint(0, 0),
-                            PdfPoint(left, left),
+                          pw.Text(
+                            noteText,
+                            style: _style(f, lang, 6.4, color: muted),
                           ),
-                        );
-                        // If the tables ever grow until nothing is left for the
-                        // drawing, the sheet fails loudly instead of pushing words
-                        // off the page the way the footer once was pushed.
-                        if (left < 90) {
-                          throw StateError(
-                            'page content does not fit: '
-                            '${left.toStringAsFixed(0)} pt left for the '
-                            'drawing on the $documentTitle sheet',
-                          );
-                        }
-                        return drawing(left);
-                      },
-                    ),
-                  ),
-                ] else
-                  pw.Spacer(),
-                // The caption is the last thing on the sheet and the smallest:
-                // every point it takes comes straight out of the drawing above
-                // it, so it is set at the smallest size that still reads.
-                (measure == null
-                    ? pw.Text(
-                        noteText,
-                        style: _style(f, lang, 6.4, color: muted),
-                      )
-                    : _Measured(
-                        'note',
-                        0,
-                        documentTitle,
-                        sheetNumber,
-                        pw.Text(
-                          noteText,
-                          style: _style(f, lang, 6.4, color: muted),
-                        ),
-                      )),
-                pw.SizedBox(height: footerReserve),
-              ],
+                        )),
+                  pw.SizedBox(height: footerReserve),
+                ],
+              ),
             ),
-          ),
-          pw.Positioned(left: 0, right: 0, bottom: 0, child: footer(f, lang)),
-        ],
-      );
+            pw.Positioned(left: 0, right: 0, bottom: 0, child: footer(f, lang)),
+          ],
+        );
       },
     );
   }
@@ -755,7 +755,6 @@ class ReportShell {
   );
 }
 
-
 /// A widget that reports the box its child was given and then hands the paint
 /// straight to it. Zero size of its own, so the page it measures is the page
 /// the app prints.
@@ -795,7 +794,6 @@ class _Measured extends pw.Widget {
     child.paint(context);
   }
 }
-
 
 /// The flow of a sheet, laid out whole so its height can be checked against the
 /// room it has.

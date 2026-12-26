@@ -169,8 +169,7 @@ SetPdfReport setForModel(
           'ARITHMETIC: the loads the beams were designed against, with their parts',
           // One verdict per sheet, or the cover's count is a guess: the third
           // sheet carries the same designs' line loads, moment and shear.
-          if (beams.length > InputsPdfReport.lineRowsPerPage)
-            'ARITHMETIC: the load every beam line was designed against, moment and shear',
+          if (beams.length > InputsPdfReport.lineRowsPerPage) 'ARITHMETIC: the load every beam line was designed against, moment and shear',
         ],
         page: (f, doc, first, total) => [
           InputsPdfReport(
@@ -671,8 +670,7 @@ SetPdfReport setForModel(
           'ARITHMETIC: summed from the designs in this set, each line naming its sheets',
           // One verdict per sheet: the second sheet carries the rest of the
           // same lines, and the cover counts sheets, not members.
-          if (boq.sheetCount > 1)
-            'ARITHMETIC: the rest of the bill, each line still naming its sheets',
+          if (boq.sheetCount > 1) 'ARITHMETIC: the rest of the bill, each line still naming its sheets',
         ],
         page: (f, doc, first, total) =>
             boq.pages(f, doc, first: first, total: total),

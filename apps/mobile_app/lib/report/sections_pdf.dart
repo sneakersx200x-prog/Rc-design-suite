@@ -173,12 +173,7 @@ class SectionsPdfReport {
       doc.addPage(beamsPage(f, doc, sheetNumber: 2, sheetCount: count));
     }
     doc.addPage(
-      pageTwo(
-        f,
-        doc,
-        sheetNumber: beamsOnTheirOwn ? 3 : 2,
-        sheetCount: count,
-      ),
+      pageTwo(f, doc, sheetNumber: beamsOnTheirOwn ? 3 : 2, sheetCount: count),
     );
     return doc.save();
   }
