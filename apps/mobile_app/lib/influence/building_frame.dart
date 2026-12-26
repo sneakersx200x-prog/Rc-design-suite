@@ -57,6 +57,7 @@ class BuildingFrame {
     required this.spanTotal,
     required this.perFloorKN,
     this.momentLoadKNm,
+    this.designLoadKNm,
     required this.bays,
     required this.columnSections,
     required this.beamSection,
@@ -92,6 +93,14 @@ class BuildingFrame {
   /// quarter under the design's, so the two must never be compared. The screen
   /// says so beside the numbers.
   final double? momentLoadKNm;
+
+  /// The load the beam design sizes this line's beams on, kN/m: his P plus the
+  /// factored wall and self weight, the number the beam's section is measured
+  /// against. It is not the load this frame carries - the frame carries the
+  /// shear-side share, [perFloorKN] - and the two are printed side by side so a
+  /// reader can see which load each number belongs to instead of comparing the
+  /// moments and finding a difference with no explanation.
+  final double? designLoadKNm;
 
   final List<double> bays;
 
@@ -164,7 +173,8 @@ BuildingFrame buildBuildingFrame(
   // No design load: the frame is stiffened by the section the model draws, the
   // same provisional one it uses when no line could be sized, and the screen
   // that called this has already refused to print a design.
-  final beamDesign = designBeamLineWithLoads(building, line)?.design;
+  final lineDesign = designBeamLineWithLoads(building, line);
+  final beamDesign = lineDesign?.design;
   final beamSection = FrameSection(
     bMm: beamDesign?.widthMm ?? building.beamWidthM * 1000,
     hMm: beamDesign?.depthMm ?? 700,
@@ -276,6 +286,7 @@ BuildingFrame buildBuildingFrame(
     spanTotal: xs.last,
     perFloorKN: perFloor,
     momentLoadKNm: line.beams.isEmpty ? null : line.beams.first.slabMomentKNm,
+    designLoadKNm: lineDesign?.designLoadKNm,
     bays: List<double>.unmodifiable(spans),
     columnSections: columnSections,
     beamSection: beamSection,

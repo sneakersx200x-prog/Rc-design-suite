@@ -1,21 +1,24 @@
-// The frame carries Q, the beam is designed on P, and the screen says so.
+// The screen prints the two loads it actually has, not advice about them.
 //
 // His Beams sheet gives each span two shares of the panels beside it: Q, the
-// shear-equivalent, and P, the moment-equivalent. The frame and the columns
-// read Q - the right total for a two-way floor, because half-bay tributary in
-// both directions counts the slab twice. The beam's moment is designed on P.
+// shear-equivalent, and P, the moment-equivalent. The frame carries Q. The
+// beam's section is sized on P plus the factored wall and self weight.
 //
-// A uniform load at the average of a two-way panel's triangular share gives
-// pL²/16 where the triangle itself gives pL²/12: the frame's beam moments are a
-// quarter under the design's. That is not an error in either, and it is exactly
-// the kind of difference a reader will treat as one unless the screen says
-// otherwise - so the screen says it, and this holds both numbers to the
-// engines that produce them.
+// The line used to warn that the beam moments were a quarter lower and must
+// not be compared. The quarter is real arithmetic for a triangular load, but it
+// is not what separates the two numbers on this building: the measured gap is
+// 35.88 against 89.03 kNm, and the loads behind them are 16.07 against 39.57
+// kN/m - the moments differ by the loads (2.46 against 2.48), not by the shape.
+// A warning that names a difference the reader cannot find is how a reader
+// learns to ignore warnings, so the line now prints the two loads and their
+// ratio and says nothing about comparing moments.
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/app_state.dart';
 import 'package:astruct/building_model.dart';
+import 'package:astruct/beam_loads.dart';
 import 'package:astruct/influence/building_frame.dart';
+import 'package:astruct/influence/building_frame_view.dart';
 import 'package:astruct/influence/frame_model.dart';
 
 import 'schedule_materials_fixture.dart';
@@ -32,7 +35,8 @@ void main() {
     loads: AppState.instance.loads,
   );
 
-  test('the two loads are both carried, and P is the larger', () {
+  test('the screen prints the frame load and the design load, from the model',
+      () {
     final m = model();
     final bf = buildBuildingFrame(
       m,
@@ -41,30 +45,41 @@ void main() {
       baseSupport: FrameSupport.pin,
     );
     final line = m.beamLines.firstWhere((l) => l.name == 'X1');
-    final q = bf.perFloorKN / bf.spanTotal;
+    final frameLoad = bf.perFloorKN / bf.spanTotal;
 
     // The frame's own number is Q, the share the model carries.
     expect(
-      q,
+      frameLoad,
       closeTo(line.beams.first.lineLoadKNm!, 1e-6),
       reason: 'the frame is built on Q',
     );
-    // And the design's is P, the same sheet's other share.
-    expect(bf.momentLoadKNm, isNotNull);
+    // The design's is the beam engine's own line load, P plus factored wall
+    // and self weight - read from the engine, not recomputed here.
+    final design = designBeamLineWithLoads(m, line)!;
+    expect(bf.designLoadKNm, isNotNull);
     expect(
-      bf.momentLoadKNm!,
-      closeTo(line.beams.first.slabMomentKNm!, 1e-6),
-      reason: 'the beam is designed on P',
+      bf.designLoadKNm!,
+      closeTo(design.designLoadKNm, 1e-9),
+      reason: 'the design load is the beam engine\'s own number',
     );
-    // P is larger than Q on this building, which is why the frame's beam
-    // moments are under the design's and the two must not be compared.
-    expect(bf.momentLoadKNm!, greaterThan(q));
+
+    // And the line on the screen carries both numbers and the ratio, with no
+    // instruction about comparing moments.
+    final text = frameLoadLine(bf)!;
+    expect(text, contains(frameLoad.toStringAsFixed(2)));
+    expect(text, contains(design.designLoadKNm.toStringAsFixed(2)));
+    expect(
+      text,
+      contains((design.designLoadKNm / frameLoad).toStringAsFixed(2)),
+    );
+    expect(text, isNot(contains('متقارنش')));
   });
 
   test('a uniform load at the average is a quarter under the triangle', () {
-    // The arithmetic the screen's sentence rests on, on a bare span: a
-    // triangular load peaking at p gives pL²/12, the same load as a uniform one
-    // at its average p/2 gives pL²/16.
+    // The arithmetic behind the old sentence, kept because it is true in the
+    // abstract and false as an account of the gap above: a triangular load
+    // peaking at p gives pL²/12, the same load as a uniform one at its average
+    // p/2 gives pL²/16.
     const l = 6.0;
     const p = 2.0; // the peak, kN/m
     final triangle = p * l * l / 12;
