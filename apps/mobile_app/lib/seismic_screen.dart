@@ -922,7 +922,7 @@ class _Section extends StatelessWidget {
 
 /// The caveat, above the answer: one row, its sentence one tap behind it.
 ///
-/// The sentence is the app's own - «غير مُتحقَّق منه - لا يُستخدم في تصميم
+/// The sentence is the app's own - «غير مُتحقَّق منه، لا يُستخدم في تصميم
 /// نهائي» - and it belongs where the answer starts. At the foot of this sheet
 /// it was nine gates and five sections away from the reader: the strongest
 /// warning on the page was the least reachable thing on it. The row is the
