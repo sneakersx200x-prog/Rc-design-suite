@@ -59,12 +59,7 @@ class ColumnSeismicChecklist extends StatelessWidget {
           row.requirement,
           textAlign: TextAlign.start,
           textDirection: TextDirection.ltr,
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-            fontSize: 11.5,
-            height: lineHeight(1.35),
-          ),
+          style: TextStyle(fontSize: 11.5, height: lineHeight(1.35)),
         ),
         SizedBox(height: 2),
         Text(
@@ -72,8 +67,6 @@ class ColumnSeismicChecklist extends StatelessWidget {
           textAlign: TextAlign.start,
           textDirection: TextDirection.ltr,
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 11,
             height: lineHeight(1.35),
             color: _tone(row.verdict, palette),
@@ -85,8 +78,6 @@ class ColumnSeismicChecklist extends StatelessWidget {
             textAlign: TextAlign.start,
             textDirection: TextDirection.ltr,
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 10,
               height: lineHeight(1.35),
               color: palette.muted,
@@ -97,8 +88,6 @@ class ColumnSeismicChecklist extends StatelessWidget {
           textAlign: TextAlign.start,
           textDirection: TextDirection.ltr,
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 9.5,
             height: lineHeight(1.3),
             color: palette.muted,
@@ -141,8 +130,6 @@ class ColumnSeismicChecklist extends StatelessWidget {
           textAlign: TextAlign.start,
           textDirection: TextDirection.ltr,
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 11,
             height: lineHeight(1.4),
             color: palette.inkSoft,
@@ -166,8 +153,6 @@ class ColumnSeismicChecklist extends StatelessWidget {
             textAlign: TextAlign.start,
             textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 10,
               height: lineHeight(1.4),
               color: palette.inkSoft,
@@ -184,8 +169,6 @@ class ColumnSeismicChecklist extends StatelessWidget {
           textAlign: TextAlign.start,
           textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 9.5,
             height: lineHeight(1.4),
             color: palette.muted,

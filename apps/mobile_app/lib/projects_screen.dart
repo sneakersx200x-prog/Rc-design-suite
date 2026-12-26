@@ -205,20 +205,10 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         field: TextField(
           controller: c,
           autofocus: true,
-          style: const TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-            fontSize: 14,
-            color: Colors.white,
-          ),
+          style: const TextStyle(fontSize: 14, color: Colors.white),
           decoration: InputDecoration(
             labelText: label,
-            labelStyle: const TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-              fontSize: 11,
-              color: Color(0xFF9FB3C8),
-            ),
+            labelStyle: const TextStyle(fontSize: 11, color: Color(0xFF9FB3C8)),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
               borderSide: BorderSide(
@@ -338,8 +328,6 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         Text(
           tr('We could not read the projects folder.'),
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 11.5,
             height: 1.4,
             color: context.palette.review,
@@ -362,8 +350,6 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     child: Text(
       trf('The name was not changed: {0}', [_renameNote!]),
       style: TextStyle(
-        fontFamily: 'Manrope',
-        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         fontSize: 11,
         height: lineHeight(1.4),
         color: context.palette.review,
@@ -400,8 +386,6 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           child: Text(
             tr('Reading the projects folder…'),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 12,
               color: Palette.of(Theme.of(context).brightness).textSecondary,
             ),
@@ -423,8 +407,6 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
               Text(
                 tr('No projects yet'),
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
                   color: Palette.of(Theme.of(context).brightness).textPrimary,
@@ -436,8 +418,6 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   'A project keeps the numbers you type for each module. Make one, then every screen you edit is saved into it.',
                 ),
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 12.5,
                   height: lineHeight(1.5),
                   color: Palette.of(Theme.of(context).brightness).textSecondary,
@@ -485,8 +465,6 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
                           color: pal.textPrimary,
@@ -550,8 +528,6 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                       [p.duplicates.map((q) => q.name).join(', ')],
                     ),
                     style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       fontSize: 11.5,
                       height: lineHeight(1.35),
                       color: MColors.review,
@@ -565,8 +541,6 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   Text(
                     trf('inputs: {0}', [_modules(p)]),
                     style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       fontSize: 11.5,
                       height: lineHeight(1.4),
                       color: pal.textSecondary,
@@ -581,8 +555,6 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                         'saved on an older model: its numbers came from an engine that has changed',
                       ),
                       style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 10.5,
                         height: lineHeight(1.35),
                         color: Color(0xFFFFB74D),
@@ -592,8 +564,6 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                 Text(
                   trf('last saved {0}', [_when(p.modified)]),
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 10.5,
                     letterSpacing: track(0.4),
                     color: pal.textSecondary,
@@ -637,8 +607,6 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           'A design changes. If a project kept the numbers that came out of an older run, the screen would show a result the current inputs no longer produce. Keeping only the inputs means what you see is always what the engines say now.',
         ),
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 12.5,
           height: lineHeight(1.6),
           color: Palette.of(Theme.of(context).brightness).textSecondary,
@@ -659,8 +627,6 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       child: Text(
         label,
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 11.5,
           letterSpacing: track(1.4),
           fontWeight: FontWeight.w700,
@@ -712,8 +678,6 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       child: Text(
         label,
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 11,
           letterSpacing: track(1.0),
           fontWeight: FontWeight.w700,

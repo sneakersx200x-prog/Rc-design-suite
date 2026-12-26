@@ -174,12 +174,7 @@ class BeamBarShapes extends StatelessWidget {
               BarShapeDrawing(shape: s),
               Text(
                 '${s.mark} ${s.description}',
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-                  fontSize: 8.5,
-                  color: ink.dim,
-                ),
+                style: TextStyle(fontSize: 8.5, color: ink.dim),
               ),
             ],
           ),

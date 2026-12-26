@@ -34,7 +34,6 @@ class UsageGuideScreen extends StatelessWidget {
       FontWeight? weight,
       double h = 1.45,
     }) => TextStyle(
-      fontFamily: 'Manrope',
       fontFamilyFallback: arabic,
       fontSize: size,
       height: h,

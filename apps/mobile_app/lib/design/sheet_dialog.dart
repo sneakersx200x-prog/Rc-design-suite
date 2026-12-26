@@ -6,6 +6,7 @@
 // the same 11px labels, and the destructive action is the only red word.
 
 import 'package:material_ui/material_ui.dart';
+
 import '../design/tokens.dart';
 
 import '../l10n.dart';
@@ -90,8 +91,6 @@ class SheetDialog extends StatelessWidget {
                       Text(
                         title,
                         style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
                           color: context.palette.ink,
@@ -102,8 +101,6 @@ class SheetDialog extends StatelessWidget {
                         Text(
                           body,
                           style: TextStyle(
-                            fontFamily: 'Manrope',
-                            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                             fontSize: 12.5,
                             height: lineHeight(1.55),
                             color: context.palette.inkSoft,
@@ -128,8 +125,6 @@ class SheetDialog extends StatelessWidget {
                       child: Text(
                         cancelLabel,
                         style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                           fontSize: 10.5,
                           letterSpacing: _labelSpacing,
                           fontWeight: FontWeight.w700,
@@ -159,8 +154,6 @@ class SheetDialog extends StatelessWidget {
                     child: Text(
                       confirmLabel,
                       style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 10.5,
                         letterSpacing: _labelSpacing,
                         fontWeight: FontWeight.w700,

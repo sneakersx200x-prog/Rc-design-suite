@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import '../../design/tokens.dart';
 
+import '../../design/tokens.dart';
 
 // Astruct's design system: the single source of colour, type, spacing, radius
 // and elevation for every screen.
@@ -136,7 +136,11 @@ class Type {
 
   /// Arabic citations and labels need their own coverage; Manrope has none, and
   /// without a fallback a citation renders as a row of boxes.
-  static const List<String> arabicFallback = ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'];
+  static const List<String> arabicFallback = [
+    'IBMPlexSansArabic',
+    'NotoSansMath',
+    'NotoSansArabic',
+  ];
 
   static const List<FontFeature> tabular = [FontFeature.tabularFigures()];
 
@@ -245,7 +249,11 @@ ThemeData buildAstructTheme(Brightness brightness) {
     canvasColor: p.surface,
     dividerColor: p.border,
     fontFamily: Type.ui,
-    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+    fontFamilyFallback: const [
+      'IBMPlexSansArabic',
+      'NotoSansMath',
+      'NotoSansArabic',
+    ],
     textTheme: TextTheme(
       displaySmall: Type.display(p),
       titleMedium: Type.title(p),

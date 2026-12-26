@@ -6,6 +6,7 @@
 // the app works: the drawing and the table are the same numbers.
 
 import 'dart:math' as math;
+
 import '../design/tokens.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -409,8 +410,6 @@ class _SitePlanPainter extends CustomPainter {
       text: TextSpan(
         text: value,
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: size,
           height: lineHeight(1.0),
           fontWeight: bold ? FontWeight.w700 : FontWeight.w500,

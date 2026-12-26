@@ -7,6 +7,7 @@
 // private folder, and the line under the field says so - a promise the app
 // cannot keep is worse than the limit it can state.
 import 'package:material_ui/material_ui.dart';
+
 import '../../design/tokens.dart';
 
 import '../../app_state.dart';
@@ -89,7 +90,6 @@ class _OnlineAssistantSectionState extends State<OnlineAssistantSection> {
     const arabic = ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'];
     TextStyle style(double size, Color colour, {FontWeight? weight}) =>
         TextStyle(
-          fontFamily: 'Manrope',
           fontFamilyFallback: arabic,
           fontSize: size,
           height: lineHeight(1.45),

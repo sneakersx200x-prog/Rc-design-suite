@@ -287,12 +287,7 @@ class _ContinuousPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: s,
-        style: TextStyle(
-          color: colour,
-          fontSize: size,
-          fontFamily: 'Roboto',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-        ),
+        style: TextStyle(color: colour, fontSize: size),
       ),
       textDirection: TextDirection.ltr,
     )..layout();

@@ -62,8 +62,6 @@ class BeamVerdictStrip extends StatelessWidget {
       child: Text(
         status.label(),
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 10,
           letterSpacing: track(1.2),
           fontWeight: FontWeight.w700,
@@ -74,8 +72,6 @@ class BeamVerdictStrip extends StatelessWidget {
     final reason = Text(
       verdict.reason,
       style: TextStyle(
-        fontFamily: 'Manrope',
-        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         fontSize: 11,
         height: lineHeight(1.35),
         color: context.palette.muted,
@@ -512,12 +508,7 @@ class BeamLineScreen extends StatelessWidget {
           ),
           Text(
             line.axis,
-            style: const TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-              fontSize: 11,
-              color: Color(0xFF8CA0B8),
-            ),
+            style: const TextStyle(fontSize: 11, color: Color(0xFF8CA0B8)),
           ),
           const SizedBox(height: 10),
           // The line's own verdict, from the same function the beams list uses.
@@ -587,8 +578,6 @@ class BeamLineScreen extends StatelessWidget {
             'so ${lineDesign.designLoadKNm.toStringAsFixed(1)} kN/m. The panel share is his own reduction '
             '(Beams column P), not a textbook spread',
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11,
               height: lineHeight(1.4),
               color: context.palette.muted,
@@ -605,8 +594,6 @@ class BeamLineScreen extends StatelessWidget {
             title: Text(
               tr('The shear and side-steel checks, as his sheet states them'),
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
                 color: context.palette.muted,
@@ -618,8 +605,6 @@ class BeamLineScreen extends StatelessWidget {
                 child: Text(
                   kBeamShearNote,
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 11,
                     height: lineHeight(1.45),
                     color: context.palette.muted,
@@ -631,8 +616,6 @@ class BeamLineScreen extends StatelessWidget {
                 child: Text(
                   kBeamShearNoteSource,
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 10,
                     letterSpacing: track(0.4),
                     color: context.palette.muted,
@@ -644,12 +627,7 @@ class BeamLineScreen extends StatelessWidget {
           const SizedBox(height: 14),
           Text(
             '$spans m, continuous over ${line.beams.length + 1} supports',
-            style: const TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-              fontSize: 11.5,
-              color: Color(0xFF9FB2C7),
-            ),
+            style: const TextStyle(fontSize: 11.5, color: Color(0xFF9FB2C7)),
           ),
           const SizedBox(height: 16),
           // Above the results, not beside them: a row the engine could not
@@ -662,8 +640,6 @@ class BeamLineScreen extends StatelessWidget {
           Text(
             tr('DESIGN'),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 10,
               letterSpacing: track(2.0),
               fontWeight: FontWeight.w700,
@@ -867,12 +843,7 @@ class BeamLineScreen extends StatelessWidget {
               padding: const EdgeInsets.only(top: 6),
               child: Text(
                 '* ${clauseFootnote(d.lateralLine + d.bearingLine + flangeWidths.clause)}',
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-                  fontSize: 9.5,
-                  color: context.palette.muted,
-                ),
+                style: TextStyle(fontSize: 9.5, color: context.palette.muted),
               ),
             ),
           _line(
@@ -929,8 +900,6 @@ class BeamLineScreen extends StatelessWidget {
           Text(
             tr('BARS'),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 10,
               letterSpacing: track(2.0),
               fontWeight: FontWeight.w700,
@@ -952,11 +921,7 @@ class BeamLineScreen extends StatelessWidget {
           const SizedBox(height: 10),
           const Text(
             'BAR SCHEDULE',
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-              color: Color(0xFF8CA0B8),
-            ),
+            style: TextStyle(color: Color(0xFF8CA0B8)),
           ),
           // The same table the slab, the column, the footing and the pile cap
           // print: one row per bar, six columns, one set of units.
@@ -979,8 +944,6 @@ class BeamLineScreen extends StatelessWidget {
               'item e forbids it.',
             ),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11,
               height: lineHeight(1.4),
               color: context.palette.muted,
@@ -992,8 +955,6 @@ class BeamLineScreen extends StatelessWidget {
               'The moments are the elastic solution for this line: three-moment equation over its own spans, end supports pinned. The section is chosen here by the app from those moments, using his workbook\'s own flexure and shear formulas.',
             ),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11.5,
               height: lineHeight(1.45),
               color: Color(0xFF9FB2C7),
@@ -1006,8 +967,6 @@ class BeamLineScreen extends StatelessWidget {
               child: Text(
                 '· $a',
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 11,
                   height: lineHeight(1.4),
                   color: context.palette.muted,
@@ -1031,21 +990,11 @@ class BeamLineScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            r.label,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-              fontSize: 11.5,
-              color: p.muted,
-            ),
-          ),
+          Text(r.label, style: TextStyle(fontSize: 11.5, color: p.muted)),
           SizedBox(height: 1),
           Text(
             r.value,
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11.5,
               height: lineHeight(1.35),
               color: p.ink,
@@ -1057,8 +1006,6 @@ class BeamLineScreen extends StatelessWidget {
               child: Text(
                 '${r.badge.isEmpty ? '' : '${r.badge}  ·  '}${r.source}',
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 10.5,
                   height: lineHeight(1.3),
                   color: colour,
@@ -1071,8 +1018,6 @@ class BeamLineScreen extends StatelessWidget {
               child: Text(
                 r.note,
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 10.5,
                   height: lineHeight(1.3),
                   color: p.muted,
@@ -1120,11 +1065,7 @@ class _SheetLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = TextStyle(
-      fontFamily: 'Manrope',
-      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-      fontSize: 11.5,
-    );
+    final style = TextStyle(fontSize: 11.5);
     final name = Text(label, style: style.copyWith(color: palette.muted));
     final reading = Text(value, style: style.copyWith(color: palette.ink));
     return Padding(
@@ -1175,8 +1116,6 @@ class BeamReviewBlock extends StatelessWidget {
     child: Text(
       tr(review),
       style: TextStyle(
-        fontFamily: 'Manrope',
-        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         fontSize: 10.5,
         height: lineHeight(1.45),
         fontWeight: FontWeight.w700,

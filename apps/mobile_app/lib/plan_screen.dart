@@ -360,7 +360,11 @@ class PlanScreenState extends State<PlanScreen> {
         '$label (mm)',
         style: MTypeSheet.of(context).item.copyWith(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+          fontFamilyFallback: const [
+            'IBMPlexSansArabic',
+            'NotoSansMath',
+            'NotoSansArabic',
+          ],
           fontSize: 10,
         ),
       ),
@@ -372,7 +376,11 @@ class PlanScreenState extends State<PlanScreen> {
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         style: MTypeSheet.of(context).value.copyWith(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+          fontFamilyFallback: const [
+            'IBMPlexSansArabic',
+            'NotoSansMath',
+            'NotoSansArabic',
+          ],
           fontSize: 14,
         ),
         decoration: _fieldDecoration(context.palette),
@@ -419,7 +427,11 @@ class PlanScreenState extends State<PlanScreen> {
                 ),
                 style: MTypeSheet.of(context).meta.copyWith(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                  fontFamilyFallback: const [
+                    'IBMPlexSansArabic',
+                    'NotoSansMath',
+                    'NotoSansArabic',
+                  ],
                   height: 1.5,
                 ),
               ),
@@ -449,7 +461,11 @@ class PlanScreenState extends State<PlanScreen> {
           'and ${panels.length - 6} more panels',
           style: MTypeSheet.of(context).meta.copyWith(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+            fontFamilyFallback: const [
+              'IBMPlexSansArabic',
+              'NotoSansMath',
+              'NotoSansArabic',
+            ],
           ),
         ),
       const SizedBox(height: 20),
@@ -498,7 +514,11 @@ class PlanScreenState extends State<PlanScreen> {
           'FIRE PERIOD',
           style: sheet.meta.copyWith(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+            fontFamilyFallback: const [
+              'IBMPlexSansArabic',
+              'NotoSansMath',
+              'NotoSansArabic',
+            ],
             letterSpacing: track(1.2),
             fontWeight: FontWeight.w700,
           ),
@@ -511,7 +531,11 @@ class PlanScreenState extends State<PlanScreen> {
           value,
           style: sheet.item.copyWith(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+            fontFamilyFallback: const [
+              'IBMPlexSansArabic',
+              'NotoSansMath',
+              'NotoSansArabic',
+            ],
             fontSize: 11,
             // Not entered is not failed: a red "no fire period set" tells the
             // user a result went wrong when he has simply not answered yet.
@@ -545,7 +569,11 @@ class PlanScreenState extends State<PlanScreen> {
                     '${h.toStringAsFixed(h == h.roundToDouble() ? 0 : 1)} h',
                     style: sheet.item.copyWith(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                      fontFamilyFallback: const [
+                        'IBMPlexSansArabic',
+                        'NotoSansMath',
+                        'NotoSansArabic',
+                      ],
                       fontSize: 11,
                       fontWeight: hours == h
                           ? FontWeight.w700
@@ -775,8 +803,6 @@ class PlanScreenState extends State<PlanScreen> {
                     Text(
                       tr('DRAW THE PLAN'),
                       style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 10,
                         letterSpacing: track(1.4),
                         fontWeight: FontWeight.w800,
@@ -788,7 +814,11 @@ class PlanScreenState extends State<PlanScreen> {
                       '${tr('Two taps draw a wall.')} ${tr('One tap places a column.')}',
                       style: t.meta.copyWith(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                        fontFamilyFallback: const [
+                          'IBMPlexSansArabic',
+                          'NotoSansMath',
+                          'NotoSansArabic',
+                        ],
                       ),
                     ),
                   ],
@@ -806,7 +836,11 @@ class PlanScreenState extends State<PlanScreen> {
           '${b == null ? '' : '  ·  ${b.width.toStringAsFixed(2)} × ${b.height.toStringAsFixed(2)} m'}',
           style: t.meta.copyWith(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+            fontFamilyFallback: const [
+              'IBMPlexSansArabic',
+              'NotoSansMath',
+              'NotoSansArabic',
+            ],
             height: 1.4,
           ),
         ),
@@ -828,7 +862,11 @@ class PlanScreenState extends State<PlanScreen> {
                     _gridNotice!,
                     style: t.meta.copyWith(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                      fontFamilyFallback: const [
+                        'IBMPlexSansArabic',
+                        'NotoSansMath',
+                        'NotoSansArabic',
+                      ],
                       height: 1.35,
                       color: _accent,
                     ),
@@ -848,8 +886,6 @@ class PlanScreenState extends State<PlanScreen> {
                   child: Text(
                     tr('Restore my grid'),
                     style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       fontSize: 9.5,
                       fontWeight: FontWeight.w800,
                       color: _accent,
@@ -886,8 +922,6 @@ class PlanScreenState extends State<PlanScreen> {
                     child: Text(
                       tr('USE THE DRAWN COLUMNS'),
                       style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 9.5,
                         letterSpacing: track(1.1),
                         fontWeight: FontWeight.w800,
@@ -899,7 +933,11 @@ class PlanScreenState extends State<PlanScreen> {
                     '${g.present} / ${g.expected}',
                     style: t.meta.copyWith(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                      fontFamilyFallback: const [
+                        'IBMPlexSansArabic',
+                        'NotoSansMath',
+                        'NotoSansArabic',
+                      ],
                       color: MColors.selection,
                     ),
                   ),
@@ -917,7 +955,11 @@ class PlanScreenState extends State<PlanScreen> {
             _gridRefusal ?? tr('The drawn columns are not a complete grid'),
             style: t.meta.copyWith(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+              fontFamilyFallback: const [
+                'IBMPlexSansArabic',
+                'NotoSansMath',
+                'NotoSansArabic',
+              ],
               height: 1.4,
               color: MColors.review,
             ),
@@ -954,7 +996,11 @@ class PlanScreenState extends State<PlanScreen> {
             tr('Suggest a grid from the plot'),
             style: MTypeSheet.of(context).item.copyWith(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+              fontFamilyFallback: const [
+                'IBMPlexSansArabic',
+                'NotoSansMath',
+                'NotoSansArabic',
+              ],
               fontSize: 11,
             ),
           ),
@@ -1007,7 +1053,11 @@ class PlanScreenState extends State<PlanScreen> {
         ),
         style: MTypeSheet.of(context).item.copyWith(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+          fontFamilyFallback: const [
+            'IBMPlexSansArabic',
+            'NotoSansMath',
+            'NotoSansArabic',
+          ],
           fontSize: 10.5,
         ),
       ),
@@ -1064,12 +1114,7 @@ class PlanScreenState extends State<PlanScreen> {
               _markingStair
                   ? tr('TAP A BAY FOR THE STAIR')
                   : tr('MARK THE STAIR'),
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-                fontSize: 9.5,
-                letterSpacing: track(1.2),
-              ),
+              style: TextStyle(fontSize: 9.5, letterSpacing: track(1.2)),
             ),
           ),
           const SizedBox(width: 10),
@@ -1080,7 +1125,11 @@ class PlanScreenState extends State<PlanScreen> {
               ),
               style: MTypeSheet.of(context).meta.copyWith(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                fontFamilyFallback: const [
+                  'IBMPlexSansArabic',
+                  'NotoSansMath',
+                  'NotoSansArabic',
+                ],
               ),
             ),
           ),
@@ -1095,7 +1144,11 @@ class PlanScreenState extends State<PlanScreen> {
           'redistributed number would be an assumption.',
           style: MTypeSheet.of(context).meta.copyWith(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+            fontFamilyFallback: const [
+              'IBMPlexSansArabic',
+              'NotoSansMath',
+              'NotoSansArabic',
+            ],
             height: 1.45,
             color: context.palette.fail,
           ),
@@ -1121,12 +1174,7 @@ class PlanScreenState extends State<PlanScreen> {
         const SizedBox(height: 8),
         Text(
           _error!,
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-            fontSize: 11,
-            color: context.palette.fail,
-          ),
+          style: TextStyle(fontSize: 11, color: context.palette.fail),
         ),
       ],
       const SizedBox(height: 8),
@@ -1138,7 +1186,11 @@ class PlanScreenState extends State<PlanScreen> {
               tr('Floors'),
               style: MTypeSheet.of(context).item.copyWith(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                fontFamilyFallback: const [
+                  'IBMPlexSansArabic',
+                  'NotoSansMath',
+                  'NotoSansArabic',
+                ],
                 fontSize: 11,
               ),
             ),
@@ -1152,7 +1204,11 @@ class PlanScreenState extends State<PlanScreen> {
               keyboardType: TextInputType.number,
               style: MTypeSheet.of(context).value.copyWith(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                fontFamilyFallback: const [
+                  'IBMPlexSansArabic',
+                  'NotoSansMath',
+                  'NotoSansArabic',
+                ],
                 fontSize: 14,
               ),
               decoration: _fieldDecoration(context.palette),
@@ -1165,7 +1221,11 @@ class PlanScreenState extends State<PlanScreen> {
               tr('Storey height'),
               style: MTypeSheet.of(context).item.copyWith(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                fontFamilyFallback: const [
+                  'IBMPlexSansArabic',
+                  'NotoSansMath',
+                  'NotoSansArabic',
+                ],
                 fontSize: 11,
               ),
             ),
@@ -1181,7 +1241,11 @@ class PlanScreenState extends State<PlanScreen> {
               ),
               style: MTypeSheet.of(context).value.copyWith(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                fontFamilyFallback: const [
+                  'IBMPlexSansArabic',
+                  'NotoSansMath',
+                  'NotoSansArabic',
+                ],
                 fontSize: 14,
               ),
               decoration: _fieldDecoration(context.palette),
@@ -1192,7 +1256,11 @@ class PlanScreenState extends State<PlanScreen> {
             tr('m'),
             style: MTypeSheet.of(context).unit.copyWith(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+              fontFamilyFallback: const [
+                'IBMPlexSansArabic',
+                'NotoSansMath',
+                'NotoSansArabic',
+              ],
             ),
           ),
         ],
@@ -1233,7 +1301,11 @@ class PlanScreenState extends State<PlanScreen> {
         'design load ${m.designLoadKnm2 == null ? "not entered" : "${m.designLoadKnm2!.toStringAsFixed(3)} kN/m²"}',
         style: MTypeSheet.of(context).meta.copyWith(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+          fontFamilyFallback: const [
+            'IBMPlexSansArabic',
+            'NotoSansMath',
+            'NotoSansArabic',
+          ],
         ),
       ),
       const SizedBox(height: 20),
@@ -1251,7 +1323,11 @@ class PlanScreenState extends State<PlanScreen> {
         tributarySentence(m, cols),
         style: MTypeSheet.of(context).meta.copyWith(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+          fontFamilyFallback: const [
+            'IBMPlexSansArabic',
+            'NotoSansMath',
+            'NotoSansArabic',
+          ],
         ),
       ),
       const SizedBox(height: 18),
@@ -1288,7 +1364,11 @@ class _ElementRow extends StatelessWidget {
                   id,
                   style: MTypeSheet.of(context).value.copyWith(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                    fontFamilyFallback: const [
+                      'IBMPlexSansArabic',
+                      'NotoSansMath',
+                      'NotoSansArabic',
+                    ],
                     fontSize: 13,
                   ),
                 ),
@@ -1298,7 +1378,11 @@ class _ElementRow extends StatelessWidget {
                   title,
                   style: MTypeSheet.of(context).item.copyWith(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                    fontFamilyFallback: const [
+                      'IBMPlexSansArabic',
+                      'NotoSansMath',
+                      'NotoSansArabic',
+                    ],
                     fontSize: 11,
                   ),
                 ),
@@ -1307,7 +1391,11 @@ class _ElementRow extends StatelessWidget {
                 value,
                 style: MTypeSheet.of(context).value.copyWith(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                  fontFamilyFallback: const [
+                    'IBMPlexSansArabic',
+                    'NotoSansMath',
+                    'NotoSansArabic',
+                  ],
                   fontSize: 15,
                 ),
               ),
@@ -1319,7 +1407,11 @@ class _ElementRow extends StatelessWidget {
                     unit,
                     style: MTypeSheet.of(context).unit.copyWith(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                      fontFamilyFallback: const [
+                        'IBMPlexSansArabic',
+                        'NotoSansMath',
+                        'NotoSansArabic',
+                      ],
                     ),
                   ),
                 ),
@@ -1331,7 +1423,11 @@ class _ElementRow extends StatelessWidget {
             detail,
             style: MTypeSheet.of(context).meta.copyWith(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+              fontFamilyFallback: const [
+                'IBMPlexSansArabic',
+                'NotoSansMath',
+                'NotoSansArabic',
+              ],
             ),
           ),
         ],
@@ -1384,7 +1480,11 @@ class _SpanRow extends StatelessWidget {
             label,
             style: MTypeSheet.of(context).item.copyWith(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+              fontFamilyFallback: const [
+                'IBMPlexSansArabic',
+                'NotoSansMath',
+                'NotoSansArabic',
+              ],
               fontSize: 11,
             ),
           ),
@@ -1406,7 +1506,11 @@ class _SpanRow extends StatelessWidget {
                     ),
                     style: MTypeSheet.of(context).value.copyWith(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                      fontFamilyFallback: const [
+                        'IBMPlexSansArabic',
+                        'NotoSansMath',
+                        'NotoSansArabic',
+                      ],
                       fontSize: 14,
                     ),
                     decoration: InputDecoration(
@@ -1470,7 +1574,11 @@ class _ColumnRow extends StatelessWidget {
                   c.id,
                   style: MTypeSheet.of(context).value.copyWith(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                    fontFamilyFallback: const [
+                      'IBMPlexSansArabic',
+                      'NotoSansMath',
+                      'NotoSansArabic',
+                    ],
                     fontSize: 14,
                     color: context.palette.ink,
                   ),
@@ -1481,7 +1589,11 @@ class _ColumnRow extends StatelessWidget {
                   '${c.kind}  ·  ${c.tributaryM2.toStringAsFixed(2)} m²',
                   style: MTypeSheet.of(context).item.copyWith(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                    fontFamilyFallback: const [
+                      'IBMPlexSansArabic',
+                      'NotoSansMath',
+                      'NotoSansArabic',
+                    ],
                     fontSize: 11,
                   ),
                 ),
@@ -1490,7 +1602,11 @@ class _ColumnRow extends StatelessWidget {
                 base.toStringAsFixed(1),
                 style: MTypeSheet.of(context).value.copyWith(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                  fontFamilyFallback: const [
+                    'IBMPlexSansArabic',
+                    'NotoSansMath',
+                    'NotoSansArabic',
+                  ],
                   fontSize: 16,
                 ),
               ),
@@ -1502,7 +1618,11 @@ class _ColumnRow extends StatelessWidget {
                     tr(unitOf('kN')),
                     style: MTypeSheet.of(context).unit.copyWith(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                      fontFamilyFallback: const [
+                        'IBMPlexSansArabic',
+                        'NotoSansMath',
+                        'NotoSansArabic',
+                      ],
                     ),
                   ),
                 ),
@@ -1514,7 +1634,11 @@ class _ColumnRow extends StatelessWidget {
             '$floors floors × ${perFloor.toStringAsFixed(1)} kN, so ${base.toStringAsFixed(1)} kN at the base',
             style: MTypeSheet.of(context).meta.copyWith(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+              fontFamilyFallback: const [
+                'IBMPlexSansArabic',
+                'NotoSansMath',
+                'NotoSansArabic',
+              ],
               color: const Color(0xFF8CA0B8),
             ),
           ),
@@ -1527,7 +1651,11 @@ class _ColumnRow extends StatelessWidget {
                 : 'his schedule says the same: ${his.toStringAsFixed(2)} m²',
             style: MTypeSheet.of(context).meta.copyWith(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+              fontFamilyFallback: const [
+                'IBMPlexSansArabic',
+                'NotoSansMath',
+                'NotoSansArabic',
+              ],
               color: differs
                   ? context.palette.review
                   : context.palette.mutedDeep,

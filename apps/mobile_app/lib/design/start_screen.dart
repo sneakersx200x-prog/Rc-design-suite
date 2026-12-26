@@ -12,7 +12,9 @@
 // answer, the line reads a dash.
 
 import 'dart:async';
+
 import '../design/tokens.dart';
+
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -301,8 +303,6 @@ class _Content extends StatelessWidget {
                   'ASTRUCT',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 34,
                     height: lineHeight(1),
                     letterSpacing: track(1.2),
@@ -316,8 +316,6 @@ class _Content extends StatelessWidget {
                   tr('Concrete structures design'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 13,
                     height: lineHeight(1.4),
                     fontWeight: FontWeight.w500,
@@ -382,8 +380,6 @@ class _StartButton extends StatelessWidget {
               child: Text(
                 tr('Start a design'),
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                   color: palette.ground,
@@ -417,8 +413,6 @@ class _Build extends StatelessWidget {
       child: Text(
         stamp,
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 10,
           height: lineHeight(1.4),
           fontWeight: FontWeight.w500,
@@ -460,8 +454,6 @@ class _OfflineLine extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 10,
               height: lineHeight(1.4),
               fontWeight: FontWeight.w500,
@@ -483,8 +475,6 @@ class _Foot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = TextStyle(
-      fontFamily: 'Manrope',
-      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
       fontSize: 9,
       height: lineHeight(1.5),
       fontWeight: FontWeight.w500,

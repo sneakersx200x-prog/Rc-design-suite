@@ -153,8 +153,6 @@ class UsageGuideRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
                     color: p.ink,
@@ -167,12 +165,7 @@ class UsageGuideRow extends StatelessWidget {
                   g.flow,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-                    fontSize: 9.5,
-                    color: muted,
-                  ),
+                  style: TextStyle(fontSize: 9.5, color: muted),
                 ),
               ),
               Icon(Icons.chevron_right, size: 16, color: muted),

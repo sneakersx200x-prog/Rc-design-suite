@@ -6,6 +6,7 @@
 // text. Both carry the same schema line, so a report found on its own can still
 // say which version wrote it.
 import 'dart:convert';
+
 import '../design/tokens.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -98,7 +99,6 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
     const arabic = ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'];
     TextStyle style(double size, Color colour, {FontWeight? weight}) =>
         TextStyle(
-          fontFamily: 'Manrope',
           fontFamilyFallback: arabic,
           fontSize: size,
           height: lineHeight(1.45),

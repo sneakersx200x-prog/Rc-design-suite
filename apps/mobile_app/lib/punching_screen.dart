@@ -260,12 +260,6 @@ class _PunchingScreenState extends State<PunchingScreen> {
           Text(
             line,
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const [
-                'IBMPlexSansArabic',
-                'NotoSansMath',
-                'NotoSansArabic',
-              ],
               fontSize: 10.5,
               height: lineHeight(1.35),
               fontWeight: FontWeight.w700,
@@ -278,12 +272,6 @@ class _PunchingScreenState extends State<PunchingScreen> {
               child: Text(
                 sub,
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const [
-                    'IBMPlexSansArabic',
-                    'NotoSansMath',
-                    'NotoSansArabic',
-                  ],
                   fontSize: 9,
                   height: lineHeight(1.35),
                   color: context.palette.muted,
@@ -340,12 +328,6 @@ class _PunchingScreenState extends State<PunchingScreen> {
                   child: Text(
                     tr(t == 1 ? 'interior' : (t == 2 ? 'edge' : 'corner')),
                     style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const [
-                        'IBMPlexSansArabic',
-                        'NotoSansMath',
-                        'NotoSansArabic',
-                      ],
                       fontSize: 9.5,
                       fontWeight: FontWeight.w600,
                       color: _type == t ? MColors.blue500 : context.palette.ink,
@@ -421,12 +403,6 @@ class _PunchingScreenState extends State<PunchingScreen> {
           'The pairing of Eq 6-25 with the Eq 4-46 capacity is a REVIEW on his own page, not a pass here. Nothing on this screen transfers a moment for an edge or corner column.',
         ),
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const [
-            'IBMPlexSansArabic',
-            'NotoSansMath',
-            'NotoSansArabic',
-          ],
           fontSize: 9.5,
           height: lineHeight(1.4),
           color: context.palette.muted,
@@ -483,12 +459,6 @@ class _PunchingScreenState extends State<PunchingScreen> {
         child: Text(
           punchExactNote,
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const [
-              'IBMPlexSansArabic',
-              'NotoSansMath',
-              'NotoSansArabic',
-            ],
             fontSize: 9,
             height: lineHeight(1.45),
             color: context.palette.review,
@@ -511,16 +481,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
           width: 34,
           child: Text(
             label,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const [
-                'IBMPlexSansArabic',
-                'NotoSansMath',
-                'NotoSansArabic',
-              ],
-              fontSize: 10,
-              color: context.palette.muted,
-            ),
+            style: TextStyle(fontSize: 10, color: context.palette.muted),
           ),
         ),
         Expanded(
@@ -540,16 +501,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
                 decimal: true,
               ),
               cursorColor: context.palette.ink,
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const [
-                  'IBMPlexSansArabic',
-                  'NotoSansMath',
-                  'NotoSansArabic',
-                ],
-                fontSize: 11,
-                color: context.palette.ink,
-              ),
+              style: TextStyle(fontSize: 11, color: context.palette.ink),
               // The field paints on the sheet's own ground, not on a white
               // Material surface: a white box on the navy sheet, with white
               // ink in it, is an input nobody can read.
@@ -574,16 +526,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
             padding: const EdgeInsets.only(left: 6),
             child: Text(
               unit,
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const [
-                  'IBMPlexSansArabic',
-                  'NotoSansMath',
-                  'NotoSansArabic',
-                ],
-                fontSize: 8.5,
-                color: context.palette.muted,
-              ),
+              style: TextStyle(fontSize: 8.5, color: context.palette.muted),
             ),
           ),
         ),
@@ -593,12 +536,6 @@ class _PunchingScreenState extends State<PunchingScreen> {
             cell,
             textAlign: TextAlign.right,
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const [
-                'IBMPlexSansArabic',
-                'NotoSansMath',
-                'NotoSansArabic',
-              ],
               fontSize: 8,
               color: context.palette.muted.withValues(alpha: 0.8),
             ),
@@ -616,16 +553,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
           flex: 4,
           child: Text(
             label,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const [
-                'IBMPlexSansArabic',
-                'NotoSansMath',
-                'NotoSansArabic',
-              ],
-              fontSize: 9.5,
-              color: context.palette.muted,
-            ),
+            style: TextStyle(fontSize: 9.5, color: context.palette.muted),
           ),
         ),
         Expanded(
@@ -633,12 +561,6 @@ class _PunchingScreenState extends State<PunchingScreen> {
           child: Text(
             value,
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const [
-                'IBMPlexSansArabic',
-                'NotoSansMath',
-                'NotoSansArabic',
-              ],
               fontSize: 9.5,
               fontWeight: FontWeight.w600,
               color: context.palette.ink,
@@ -649,16 +571,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
           width: 44,
           child: Text(
             unit,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const [
-                'IBMPlexSansArabic',
-                'NotoSansMath',
-                'NotoSansArabic',
-              ],
-              fontSize: 8.5,
-              color: context.palette.muted,
-            ),
+            style: TextStyle(fontSize: 8.5, color: context.palette.muted),
           ),
         ),
         SizedBox(
@@ -667,12 +580,6 @@ class _PunchingScreenState extends State<PunchingScreen> {
             cell,
             textAlign: TextAlign.right,
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const [
-                'IBMPlexSansArabic',
-                'NotoSansMath',
-                'NotoSansArabic',
-              ],
               fontSize: 8,
               color: context.palette.muted.withValues(alpha: 0.8),
             ),

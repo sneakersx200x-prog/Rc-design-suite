@@ -5,6 +5,7 @@
 // The dashboard it used to double as is a screen of its own, reached from here
 // like every other one.
 import 'package:material_ui/material_ui.dart';
+
 import '../design/tokens.dart';
 
 import '../app_route.dart';
@@ -102,8 +103,6 @@ class ModuleDrawerPanel extends StatelessWidget {
               Text(
                 'ASTRUCT',
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                   letterSpacing: track(0.4),
@@ -119,8 +118,6 @@ class ModuleDrawerPanel extends StatelessWidget {
                 Text(
                   group.label(context),
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 9,
                     letterSpacing: track(1.6),
                     fontWeight: FontWeight.w700,
@@ -170,8 +167,6 @@ class _ModulesRow extends StatelessWidget {
             Text(
               tr('Modules'),
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
                 color: p.ink,
@@ -224,8 +219,6 @@ class _DrawerRow extends StatelessWidget {
               child: Text(
                 tr(entry.title),
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,
                   color: built ? p.ink : p.mutedDeep,
@@ -236,8 +229,6 @@ class _DrawerRow extends StatelessWidget {
               Text(
                 tr('planned'),
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 8,
                   letterSpacing: track(0.6),
                   fontWeight: FontWeight.w700,

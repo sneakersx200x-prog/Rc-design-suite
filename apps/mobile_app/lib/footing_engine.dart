@@ -1272,30 +1272,33 @@ class FootingsDesign {
     // pass.
     var crackText = '';
     if (c.crackSection == null) {
-      crackText = 'REVIEW | footing ${f.code}: crack width not checked. Exposure '
+      crackText =
+          'REVIEW | footing ${f.code}: crack width not checked. Exposure '
           'section is not set (Table 4-11 of cl. 4-3-2-2); the mildest section is '
           'not assumed for a footing under ground';
     } else if (c.ecMpa == null) {
-      crackText = 'REVIEW | footing ${f.code}: crack width not checked. Ec '
+      crackText =
+          'REVIEW | footing ${f.code}: crack width not checked. Ec '
           '(N/mm2) has no source in the app yet, and it is not defaulted';
     } else if (f.psKN == null) {
-      crackText = 'REVIEW | footing ${f.code}: crack width not checked. The '
+      crackText =
+          'REVIEW | footing ${f.code}: crack width not checked. The '
           'service axial load of this footing is not in the chain, and it is not '
           'taken from the project\'s ratio here';
     } else {
-      final serviceMoment =
-          math.max(serviceMomentB, serviceMomentL);
+      final serviceMoment = math.max(serviceMomentB, serviceMomentL);
       if (serviceMoment <= 0) {
-        crackText = 'REVIEW | footing ${f.code}: crack width not checked. There '
+        crackText =
+            'REVIEW | footing ${f.code}: crack width not checked. There '
             'is no service moment on this footing';
       } else {
         final barCount = asB <= 0
             ? 0
-            : (asB /
-                    (3.141592653589793 * c.footingBarMm * c.footingBarMm / 4))
-                .round();
+            : (asB / (3.141592653589793 * c.footingBarMm * c.footingBarMm / 4))
+                  .round();
         if (barCount <= 0) {
-          crackText = 'REVIEW | footing ${f.code}: crack width not checked. The '
+          crackText =
+              'REVIEW | footing ${f.code}: crack width not checked. The '
               'steel is zero, so there is no section to check';
         } else {
           final r = crackCheckForRectangularSection(

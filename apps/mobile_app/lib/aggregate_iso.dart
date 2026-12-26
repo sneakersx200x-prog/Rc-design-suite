@@ -186,8 +186,6 @@ class AggregateIsoPainter extends CustomPainter {
           // which draws one solid box per glyph - so `حبيبة 20 مم` was cut as
           // `حبيبة ▮ مم`, a size rendered as a box on a drawing that prints
           // sizes.
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         ),
       ),
       textDirection: TextDirection.rtl,

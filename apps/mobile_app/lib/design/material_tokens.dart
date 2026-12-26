@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../design/tokens.dart';
 
+import '../design/tokens.dart';
 
 /// One colour per material, and nothing else in colour.
 ///
@@ -121,8 +121,6 @@ class MaterialCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 12.5,
                     fontWeight: FontWeight.w500,
                     color: p.muted,
@@ -144,8 +142,6 @@ class MaterialCard extends StatelessWidget {
                       TextSpan(
                         text: printed,
                         style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                           fontSize: 27,
                           height: lineHeight(1.1),
                           letterSpacing: track(-0.6),
@@ -159,8 +155,6 @@ class MaterialCard extends StatelessWidget {
                       TextSpan(
                         text: ' $unit',
                         style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                           fontSize: 12.5,
                           fontWeight: FontWeight.w500,
                           color: p.muted,
@@ -177,8 +171,6 @@ class MaterialCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 11.5,
                   color: p.mutedDeep,
                   fontFeatures: const [FontFeature.tabularFigures()],

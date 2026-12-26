@@ -12,6 +12,7 @@
 //     screen and touches no file and no index, which is the freeze he reported
 //     when a switch rebuilt a screen that read its data in build.
 import 'dart:async';
+
 import '../design/tokens.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -242,7 +243,6 @@ class _AssistantScreenState extends State<AssistantScreen> {
     const arabic = ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'];
     TextStyle style(double size, Color colour, {FontWeight? weight}) =>
         TextStyle(
-          fontFamily: 'Manrope',
           fontFamilyFallback: arabic,
           fontSize: size,
           height: lineHeight(1.45),

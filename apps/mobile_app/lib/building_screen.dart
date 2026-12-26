@@ -638,10 +638,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
               selected: _picked,
               selectionColor: p.warning,
               markers: markers,
-              labelStyle: const TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-              ),
+              labelStyle: const TextStyle(),
               ground: p.background,
               soft: p.textSecondary,
               ink: p.textPrimary,
@@ -671,8 +668,6 @@ class _BuildingModelViewState extends State<BuildingModelView> {
           ),
           textAlign: TextAlign.start,
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 10.5,
             height: lineHeight(1.4),
             color: p.textSecondary,
@@ -688,8 +683,6 @@ class _BuildingModelViewState extends State<BuildingModelView> {
               ['$_steppedColumns'],
             ),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 10,
               height: lineHeight(1.35),
               color: p.textSecondary,
@@ -789,12 +782,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
               'and from straight above; pinch or use the wheel to zoom, two '
               'fingers to slide it, and Reset puts the camera back',
             ),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-              fontSize: 11,
-              color: p.textSecondary,
-            ),
+            style: TextStyle(fontSize: 11, color: p.textSecondary),
           ),
           // The two inconsistencies a footing list can carry, in words. A
           // model that contradicts itself must say so: a pad in the wrong place
@@ -805,8 +793,6 @@ class _BuildingModelViewState extends State<BuildingModelView> {
               child: Text(
                 w,
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                   color: context.palette.review,
@@ -822,8 +808,6 @@ class _BuildingModelViewState extends State<BuildingModelView> {
               '${cam.pitch.toStringAsFixed(0)}° · '
               '${cam.zoom.toStringAsFixed(2)}×',
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
                 color: p.textPrimary,
@@ -879,8 +863,6 @@ class _BuildingModelViewState extends State<BuildingModelView> {
               Text(
                 tr('Section'),
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: p.textPrimary,
@@ -901,31 +883,19 @@ class _BuildingModelViewState extends State<BuildingModelView> {
               ),
               Text(
                 _cutX == null ? tr('whole') : '${_cutX!.toStringAsFixed(1)} m',
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-                  fontSize: 12,
-                  color: p.textPrimary,
-                ),
+                style: TextStyle(fontSize: 12, color: p.textPrimary),
               ),
             ],
           ),
           Text(
             tr('Cuts across the plan, from one side.'),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-              fontSize: 11,
-              color: p.textSecondary,
-            ),
+            style: TextStyle(fontSize: 11, color: p.textSecondary),
           ),
           Row(
             children: [
               Text(
                 tr('Cut at level'),
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: p.textPrimary,
@@ -946,23 +916,13 @@ class _BuildingModelViewState extends State<BuildingModelView> {
               ),
               Text(
                 _cutZ == null ? tr('whole') : '${_cutZ!.toStringAsFixed(1)} m',
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-                  fontSize: 12,
-                  color: p.textPrimary,
-                ),
+                style: TextStyle(fontSize: 12, color: p.textPrimary),
               ),
             ],
           ),
           Text(
             tr('Takes everything above this level away.'),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-              fontSize: 11,
-              color: p.textSecondary,
-            ),
+            style: TextStyle(fontSize: 11, color: p.textSecondary),
           ),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -995,8 +955,6 @@ class _BuildingModelViewState extends State<BuildingModelView> {
               child: Text(
                 hidden,
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,
                   color: p.warning,
@@ -1008,8 +966,6 @@ class _BuildingModelViewState extends State<BuildingModelView> {
               tr('{0} columns fail and carry their number in the model')
                   .replaceAll('{0}', '$failed'),
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
                 color: p.error,
@@ -1023,8 +979,6 @@ class _BuildingModelViewState extends State<BuildingModelView> {
             Text(
               _pickedLabel ?? tr('nothing selected - tap any part to see it'),
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
                 color: _pickedLabel == null ? p.textSecondary : p.textPrimary,
@@ -1049,8 +1003,6 @@ class _BuildingModelViewState extends State<BuildingModelView> {
         child: Text(
           label,
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 11.5,
             fontWeight: FontWeight.w600,
             color: on ? p.onBrand : p.textSecondary,

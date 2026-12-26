@@ -1,5 +1,7 @@
 import 'package:pdf/pdf.dart';
+
 import '../l10n.dart';
+
 import 'package:pdf/widgets.dart' as pw;
 
 import '../torsion_engine.dart';
@@ -87,7 +89,10 @@ class BeamPdfReport {
     if (redistributionNote == null) return 'the beam line\'s own solve';
     final pct = (redistributionFraction * 100).toStringAsFixed(0);
     if (elastic == null) {
-      return 'after the {0} % redistribution on this line'.replaceAll('{0}', pct);
+      return 'after the {0} % redistribution on this line'.replaceAll(
+        '{0}',
+        pct,
+      );
     }
     return 'after the {0} % redistribution; {1} kN·m before it'
         .replaceAll('{0}', pct)

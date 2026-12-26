@@ -840,8 +840,16 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         d.analysis.beamMidspanMomentKNm,
         unitOf('kN.m'),
       ),
-      _row(tr('Column moment, top'), d.analysis.columnTopMomentKNm, unitOf('kN.m')),
-      _row(tr('Column moment, base'), d.analysis.columnBaseMomentKNm, unitOf('kN.m')),
+      _row(
+        tr('Column moment, top'),
+        d.analysis.columnTopMomentKNm,
+        unitOf('kN.m'),
+      ),
+      _row(
+        tr('Column moment, base'),
+        d.analysis.columnBaseMomentKNm,
+        unitOf('kN.m'),
+      ),
       _row(tr('Column shear, Q_uCol'), d.analysis.columnShearKN, unitOf('kN')),
       _row(tr('Column axial'), d.analysis.columnAxialKN, unitOf('kN')),
       _row(tr('Sway'), d.analysis.swayMm, 'mm'),
@@ -1537,10 +1545,6 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     _ => key,
   };
 
-  static TextStyle _style(double size, Color colour) => TextStyle(
-    fontFamily: 'Manrope',
-    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-    fontSize: size,
-    color: colour,
-  );
+  static TextStyle _style(double size, Color colour) =>
+      TextStyle(fontSize: size, color: colour);
 }

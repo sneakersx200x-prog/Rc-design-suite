@@ -495,8 +495,6 @@ class _SectionPainter extends CustomPainter {
         style: TextStyle(
           color: bold ? ink : muted,
           fontSize: 9,
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
         ),
       ),
@@ -514,12 +512,7 @@ class _SectionPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: s,
-        style: TextStyle(
-          color: color,
-          fontSize: size,
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-        ),
+        style: TextStyle(color: color, fontSize: size),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
@@ -579,8 +572,6 @@ class _FlatSite extends StatelessWidget {
                           ? 'The site is flat'
                           : 'The site is flat: tap to say so',
                       style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
                         color: color,
@@ -594,8 +585,6 @@ class _FlatSite extends StatelessWidget {
                           : 'the fall of the ground is his: until he says, '
                                 'every level away from the reading is unknown',
                       style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 9.5,
                         color: context.palette.muted,
                       ),

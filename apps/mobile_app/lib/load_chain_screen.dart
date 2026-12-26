@@ -814,8 +814,6 @@ class _Picker extends StatelessWidget {
               child: Text(
                 id,
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   color: id == selected
@@ -864,8 +862,11 @@ class _AddFootings extends StatelessWidget {
                 'Add $count footing row${count == 1 ? "" : "s"}, on the '
                 'chain\'s load',
                 style: const TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                  fontFamilyFallback: [
+                    'IBMPlexSansArabic',
+                    'NotoSansMath',
+                    'NotoSansArabic',
+                  ],
                   fontSize: 11.5,
                   fontWeight: FontWeight.w700,
                   color: MColors.blue500,
@@ -956,8 +957,6 @@ class _OpeningsState extends State<_Openings> {
               Text(
                 '${_list[i].areaM2.toStringAsFixed(2)} m2',
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 10.5,
                   color: context.palette.inkSoft,
                 ),

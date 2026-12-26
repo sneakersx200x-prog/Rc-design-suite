@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'design/tokens.dart';
 
 import 'package:engineering_core/engineering_core.dart'
@@ -50,8 +51,6 @@ class SettingsScreen extends StatelessWidget {
         Text(
           t('LANGUAGE AND THEME', 'اللغة والمظهر'),
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 10,
             letterSpacing: track(2.0),
             fontWeight: FontWeight.w700,
@@ -109,8 +108,6 @@ class SettingsScreen extends StatelessWidget {
         Text(
           t('AGGREGATE', 'الركام'),
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 10,
             letterSpacing: track(2.0),
             fontWeight: FontWeight.w700,
@@ -142,8 +139,6 @@ class SettingsScreen extends StatelessWidget {
         Text(
           t('MATERIALS', 'المواد'),
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 10,
             letterSpacing: track(2.0),
             fontWeight: FontWeight.w700,
@@ -156,8 +151,6 @@ class SettingsScreen extends StatelessWidget {
         Text(
           t('COMPARE AGAINST A WORKBOOK', 'المقارنة مع ملف إكسل'),
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 10,
             letterSpacing: track(2.0),
             fontWeight: FontWeight.w700,
@@ -170,8 +163,6 @@ class SettingsScreen extends StatelessWidget {
             'The app designs on its own and needs no file. Opening a workbook here is optional and is for checking only: his sheet\'s stored values are shown beside the app\'s numbers so a difference can be seen. Nothing on any design screen reads from it.',
           ),
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 11.5,
             height: lineHeight(1.45),
             color: p.textSecondary,
@@ -196,12 +187,7 @@ class SettingsScreen extends StatelessWidget {
               Expanded(
                 child: Text(
                   t('The engineering assistant', 'المساعد الهندسي'),
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-                    fontSize: 12.5,
-                    color: p.textPrimary,
-                  ),
+                  style: TextStyle(fontSize: 12.5, color: p.textPrimary),
                 ),
               ),
               Icon(Icons.chevron_right, size: 18, color: p.textSecondary),
@@ -217,12 +203,7 @@ class SettingsScreen extends StatelessWidget {
               Expanded(
                 child: Text(
                   t('Problem reports', 'البلاغات'),
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-                    fontSize: 12.5,
-                    color: p.textPrimary,
-                  ),
+                  style: TextStyle(fontSize: 12.5, color: p.textPrimary),
                 ),
               ),
               Icon(Icons.chevron_right, size: 18, color: p.textSecondary),
@@ -240,12 +221,7 @@ class SettingsScreen extends StatelessWidget {
               Expanded(
                 child: Text(
                   t('Reports you have made', 'التقارير اللي عملتها'),
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-                    fontSize: 12.5,
-                    color: p.textPrimary,
-                  ),
+                  style: TextStyle(fontSize: 12.5, color: p.textPrimary),
                 ),
               ),
               Icon(Icons.chevron_right, size: 18, color: p.textSecondary),
@@ -256,8 +232,6 @@ class SettingsScreen extends StatelessWidget {
         Text(
           t('ABOUT', 'عن التطبيق'),
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 10,
             letterSpacing: track(2.0),
             fontWeight: FontWeight.w700,
@@ -284,12 +258,7 @@ class SettingsScreen extends StatelessWidget {
               Expanded(
                 child: Text(
                   t('Ownership and authorship', 'حقوق الملكية والتطوير'),
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-                    fontSize: 12.5,
-                    color: p.textPrimary,
-                  ),
+                  style: TextStyle(fontSize: 12.5, color: p.textPrimary),
                 ),
               ),
               Icon(Icons.chevron_right, size: 18, color: p.textSecondary),
@@ -338,8 +307,6 @@ class _NotificationNoticeState extends State<_NotificationNotice> {
               'الإشعارات مقفولة: هنقولك جوه التطبيق لما يبقى فيه تحديث.',
             ),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11.5,
               height: lineHeight(1.5),
               color: p.textSecondary,
@@ -372,8 +339,6 @@ class _LastCheckLine extends StatelessWidget {
           child: Text(
             _sentence(snapshot.data),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11.5,
               height: lineHeight(1.5),
               color: p.textSecondary,
@@ -482,8 +447,6 @@ class _ChoiceRow<T> extends StatelessWidget {
           child: Text(
             label,
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 12.5,
               color: Palette.of(Theme.of(context).brightness).textPrimary,
             ),
@@ -506,8 +469,6 @@ class _ChoiceRow<T> extends StatelessWidget {
             child: Text(
               text(value),
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: Palette.of(Theme.of(context).brightness).textPrimary,
@@ -581,11 +542,7 @@ class _AggregateSettingsState extends State<AggregateSettings> {
     final p = Palette.of(Theme.of(context).brightness);
     final ar = AppState.instance.language == 'ar';
     String t(String en, String arText) => ar ? arText : en;
-    const label = TextStyle(
-      fontFamily: 'Manrope',
-      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-      fontSize: 12.5,
-    );
+    const label = TextStyle(fontSize: 12.5);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1003,18 +960,12 @@ class _MaterialsSettingsState extends State<MaterialsSettings> {
     final p = Palette.of(Theme.of(context).brightness);
     final ar = AppState.instance.language == 'ar';
     String t(String en, String arText) => ar ? arText : en;
-    const label = TextStyle(
-      fontFamily: 'Manrope',
-      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-      fontSize: 12.5,
-    );
+    const label = TextStyle(fontSize: 12.5);
     Widget caption(String text) => Padding(
       padding: const EdgeInsets.only(top: 14, bottom: 6),
       child: Text(
         text,
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 10,
           letterSpacing: track(1.6),
           fontWeight: FontWeight.w700,
@@ -1103,8 +1054,6 @@ class _MaterialsSettingsState extends State<MaterialsSettings> {
             'The four material cards are computed from these. They start on the values your workbook holds, so nothing has to be entered before they print; change one and this project keeps your number.',
           ),
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 11.5,
             height: lineHeight(1.45),
             color: p.textSecondary,

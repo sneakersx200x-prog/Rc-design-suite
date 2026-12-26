@@ -15,6 +15,7 @@
 //    cannot hold the equation scrolls, because a 360 dp phone must show a
 //    three-level fraction at the same size as everywhere else.
 import 'package:material_ui/material_ui.dart';
+
 import '../design/tokens.dart';
 
 import '../eq/eq_node.dart';
@@ -52,8 +53,6 @@ class EqView extends StatelessWidget {
   Widget build(BuildContext context) {
     final ink = color ?? const Color(0xFF11161C);
     final style = TextStyle(
-      fontFamily: 'Manrope',
-      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
       fontSize: size,
       height: lineHeight(1.25),
       color: ink,
@@ -164,7 +163,11 @@ class EqView extends StatelessWidget {
         // like a Latin y is a law a reader cannot check against the page.
         final sym = style.copyWith(
           fontFamily: 'NotoSansMath',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+          fontFamilyFallback: const [
+            'IBMPlexSansArabic',
+            'NotoSansMath',
+            'NotoSansArabic',
+          ],
         );
         return [
           TextSpan(text: v, style: sym),
@@ -407,8 +410,6 @@ class EqCard extends StatelessWidget {
             Text(
               outer,
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: size * 0.72,
                 height: lineHeight(1.3),
                 color: ink.withValues(alpha: 0.62),
@@ -433,8 +434,6 @@ class EqCard extends StatelessWidget {
         isolateRuns(text),
         textAlign: dir == TextDirection.rtl ? TextAlign.right : null,
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: size * 0.72 < 10 ? 10 : size * 0.72,
           height: lineHeight(1.6),
           color: ink.withValues(alpha: 0.72),

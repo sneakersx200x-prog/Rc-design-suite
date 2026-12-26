@@ -595,12 +595,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
             : (v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v'),
         // A stored value is not a hint: it is drawn in the sheet's own ink, so
         // an entered number cannot be mistaken for placeholder text.
-        style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-          color: context.palette.ink,
-          fontSize: 13,
-        ),
+        style: TextStyle(color: context.palette.ink, fontSize: 13),
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         decoration: InputDecoration(labelText: tr(label)),
         onChanged: (t) {
@@ -625,8 +620,6 @@ class _PanelledScreenState extends State<PanelledScreen> {
       child: Text(
         text,
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 11.5,
           height: lineHeight(1.5),
           color: context.palette.ink,

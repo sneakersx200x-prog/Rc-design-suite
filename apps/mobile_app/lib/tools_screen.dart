@@ -299,8 +299,6 @@ class _ToolsHeader extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 19,
                   fontWeight: FontWeight.w800,
                   color: p.ink,
@@ -320,8 +318,6 @@ class _ToolsHeader extends StatelessWidget {
             'is on its own module.',
           ),
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 11,
             height: lineHeight(1.4),
             color: p.muted,
@@ -349,8 +345,6 @@ class _GroupHeader extends StatelessWidget {
             Text(
               tr(label),
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 10,
                 letterSpacing: track(1.8),
                 fontWeight: FontWeight.w700,
@@ -365,8 +359,6 @@ class _GroupHeader extends StatelessWidget {
         Text(
           tr(note),
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 10,
             height: lineHeight(1.3),
             color: p.mutedDeep,
@@ -425,8 +417,6 @@ class _ToolCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
                         height: lineHeight(1.2),
@@ -439,8 +429,6 @@ class _ToolCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 10,
                         height: lineHeight(1.25),
                         color: p.mutedDeep,
@@ -463,8 +451,6 @@ class _ToolCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                           fontSize: 9.5,
                           height: lineHeight(1.25),
                           color: entry.source!.colour(p),
@@ -490,8 +476,6 @@ class _ToolCard extends StatelessWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                    fontFamily: 'Manrope',
-                                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                                     fontSize: 10,
                                     fontWeight: FontWeight.w600,
                                     color: MColors.blue500,
@@ -554,8 +538,6 @@ class _ToolsFooter extends StatelessWidget {
                 ['${_toolGroups().fold<int>(0, (n, g) => n + g.entries.length)}'],
               ),
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 10,
                 height: lineHeight(1.4),
                 color: p.muted,

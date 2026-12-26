@@ -1887,12 +1887,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         isDense: true,
         underline: const SizedBox.shrink(),
         dropdownColor: p.surface,
-        style: TextStyle(
-          color: p.textPrimary,
-          fontSize: 11,
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-        ),
+        style: TextStyle(color: p.textPrimary, fontSize: 11),
         items: [
           for (var n = 0; n < _joints.length; n++)
             DropdownMenuItem<int>(value: n, child: Text('N${n + 1}')),
@@ -3390,12 +3385,7 @@ class _NumFieldState extends State<_NumField> {
           decimal: true,
           signed: true,
         ),
-        style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-          fontSize: 11,
-          color: p.ink,
-        ),
+        style: TextStyle(fontSize: 11, color: p.ink),
         decoration: InputDecoration(
           isDense: true,
           filled: true,

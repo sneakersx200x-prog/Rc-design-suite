@@ -489,8 +489,6 @@ class PortalJointSteelPainter extends CustomPainter {
       style: TextStyle(
         color: colour,
         fontSize: size,
-        fontFamily: 'Manrope',
-        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
       ),
     ),

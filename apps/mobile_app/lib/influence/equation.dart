@@ -7,6 +7,7 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
+
 import '../design/tokens.dart';
 
 /// هل السلسلة فيها أي حرف أو ترقيم عربي؟ (U+0600–U+06FF) + علامات الترقيم العربية.

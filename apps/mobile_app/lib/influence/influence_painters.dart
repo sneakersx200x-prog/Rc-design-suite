@@ -51,10 +51,8 @@ void drawLabel(
       style: TextStyle(
         color: color,
         fontSize: size,
-        fontFamily: 'Manrope',
         // the canvas does not fall back on its own: without this an Arabic
         // word inside a label comes out as boxes
-        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
       ),
     ),
@@ -493,12 +491,7 @@ class BeamSketchPainter extends CustomPainter {
   TextPainter _measure(String text, double size) => TextPainter(
     text: TextSpan(
       text: text,
-      style: TextStyle(
-        fontSize: size,
-        fontFamily: 'Manrope',
-        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-        fontWeight: FontWeight.w700,
-      ),
+      style: TextStyle(fontSize: size, fontWeight: FontWeight.w700),
     ),
     textDirection: TextDirection.ltr,
   )..layout();
@@ -516,8 +509,6 @@ class BeamSketchPainter extends CustomPainter {
         style: TextStyle(
           color: color,
           fontSize: size,
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -780,8 +771,6 @@ class InfluencePainter extends CustomPainter {
           style: TextStyle(
             color: color,
             fontSize: 9.5,
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -1086,12 +1075,7 @@ class TrussPainter extends CustomPainter {
   TextPainter _measure(String text, double size) => TextPainter(
     text: TextSpan(
       text: text,
-      style: TextStyle(
-        fontSize: size,
-        fontFamily: 'Manrope',
-        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-        fontWeight: FontWeight.w700,
-      ),
+      style: TextStyle(fontSize: size, fontWeight: FontWeight.w700),
     ),
     textDirection: TextDirection.ltr,
   )..layout();
@@ -1109,8 +1093,6 @@ class TrussPainter extends CustomPainter {
         style: TextStyle(
           color: color,
           fontSize: size,
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontWeight: FontWeight.w700,
         ),
       ),

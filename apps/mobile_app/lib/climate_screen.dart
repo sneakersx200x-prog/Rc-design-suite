@@ -492,7 +492,11 @@ class _Line extends StatelessWidget {
     final tone = caveat ? p.review : p.ink;
     TextStyle s(TextStyle base) => base.copyWith(
       fontFamily: 'Manrope',
-      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+      fontFamilyFallback: const [
+        'IBMPlexSansArabic',
+        'NotoSansMath',
+        'NotoSansArabic',
+      ],
       color: base.color == null ? null : (caveat ? tone : base.color),
     );
     return Padding(
@@ -518,7 +522,11 @@ class _Line extends StatelessWidget {
                 source,
                 style: type.meta.copyWith(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                  fontFamilyFallback: const [
+                    'IBMPlexSansArabic',
+                    'NotoSansMath',
+                    'NotoSansArabic',
+                  ],
                   color: caveat ? tone : p.mutedDeep,
                 ),
               ),
@@ -530,7 +538,11 @@ class _Line extends StatelessWidget {
                 note,
                 style: type.meta.copyWith(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                  fontFamilyFallback: const [
+                    'IBMPlexSansArabic',
+                    'NotoSansMath',
+                    'NotoSansArabic',
+                  ],
                   color: caveat ? tone : p.mutedDeep,
                 ),
               ),
@@ -554,7 +566,11 @@ class _Row extends StatelessWidget {
         tr(text),
         style: MTypeSheet.of(context).meta.copyWith(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+          fontFamilyFallback: const [
+            'IBMPlexSansArabic',
+            'NotoSansMath',
+            'NotoSansArabic',
+          ],
           color: p.mutedDeep,
         ),
       ),
@@ -581,7 +597,11 @@ class _Note extends StatelessWidget {
         text,
         style: MTypeSheet.of(context).meta.copyWith(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+          fontFamilyFallback: const [
+            'IBMPlexSansArabic',
+            'NotoSansMath',
+            'NotoSansArabic',
+          ],
           color: p.ink,
           height: 1.35,
         ),
@@ -623,7 +643,11 @@ class _Field extends StatelessWidget {
               label,
               style: type.item.copyWith(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                fontFamilyFallback: const [
+                  'IBMPlexSansArabic',
+                  'NotoSansMath',
+                  'NotoSansArabic',
+                ],
               ),
             ),
             const SizedBox(height: 3),
@@ -634,7 +658,11 @@ class _Field extends StatelessWidget {
                     value,
                     style: type.value.copyWith(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                      fontFamilyFallback: const [
+                        'IBMPlexSansArabic',
+                        'NotoSansMath',
+                        'NotoSansArabic',
+                      ],
                       color: p.ink,
                     ),
                   ),
@@ -648,7 +676,11 @@ class _Field extends StatelessWidget {
               hint,
               style: type.meta.copyWith(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                fontFamilyFallback: const [
+                  'IBMPlexSansArabic',
+                  'NotoSansMath',
+                  'NotoSansArabic',
+                ],
                 color: p.mutedDeep,
               ),
             ),
@@ -689,7 +721,11 @@ class _Num extends StatelessWidget {
                   label,
                   style: type.item.copyWith(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                    fontFamilyFallback: const [
+                      'IBMPlexSansArabic',
+                      'NotoSansMath',
+                      'NotoSansArabic',
+                    ],
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -697,7 +733,11 @@ class _Num extends StatelessWidget {
                   empty ? tr('not entered') : unit,
                   style: type.meta.copyWith(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                    fontFamilyFallback: const [
+                      'IBMPlexSansArabic',
+                      'NotoSansMath',
+                      'NotoSansArabic',
+                    ],
                     color: empty ? p.mutedDeep : p.mutedDeep,
                   ),
                 ),
@@ -716,7 +756,11 @@ class _Num extends StatelessWidget {
               ),
               style: type.value.copyWith(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                fontFamilyFallback: const [
+                  'IBMPlexSansArabic',
+                  'NotoSansMath',
+                  'NotoSansArabic',
+                ],
                 fontSize: 15,
               ),
               decoration: InputDecoration(
@@ -774,7 +818,11 @@ class _Chips<T> extends StatelessWidget {
             label,
             style: type.item.copyWith(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+              fontFamilyFallback: const [
+                'IBMPlexSansArabic',
+                'NotoSansMath',
+                'NotoSansArabic',
+              ],
             ),
           ),
           const SizedBox(height: 6),
@@ -806,7 +854,11 @@ class _Chips<T> extends StatelessWidget {
                       labelOf(o),
                       style: type.meta.copyWith(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                        fontFamilyFallback: const [
+                          'IBMPlexSansArabic',
+                          'NotoSansMath',
+                          'NotoSansArabic',
+                        ],
                         color: o == selected ? p.ink : p.inkSoft,
                       ),
                     ),
@@ -855,7 +907,11 @@ class _GovernorateSheetState extends State<_GovernorateSheet> {
               tr('The governorates, table (8-2-b) p.119'),
               style: type.section.copyWith(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                fontFamilyFallback: const [
+                  'IBMPlexSansArabic',
+                  'NotoSansMath',
+                  'NotoSansArabic',
+                ],
               ),
             ),
             const SizedBox(height: 8),
@@ -863,7 +919,11 @@ class _GovernorateSheetState extends State<_GovernorateSheet> {
               onChanged: (v) => setState(() => _q = v),
               style: type.item.copyWith(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                fontFamilyFallback: const [
+                  'IBMPlexSansArabic',
+                  'NotoSansMath',
+                  'NotoSansArabic',
+                ],
                 color: p.ink,
               ),
               decoration: InputDecoration(
@@ -871,7 +931,11 @@ class _GovernorateSheetState extends State<_GovernorateSheet> {
                 hintText: tr('Search'),
                 hintStyle: type.meta.copyWith(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                  fontFamilyFallback: const [
+                    'IBMPlexSansArabic',
+                    'NotoSansMath',
+                    'NotoSansArabic',
+                  ],
                   color: p.mutedDeep,
                 ),
               ),
@@ -891,7 +955,11 @@ class _GovernorateSheetState extends State<_GovernorateSheet> {
                       g.label(isArabic),
                       style: type.item.copyWith(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                        fontFamilyFallback: const [
+                          'IBMPlexSansArabic',
+                          'NotoSansMath',
+                          'NotoSansArabic',
+                        ],
                         color: p.ink,
                       ),
                     ),
@@ -904,7 +972,11 @@ class _GovernorateSheetState extends State<_GovernorateSheet> {
                       ].join(' · '),
                       style: type.meta.copyWith(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                        fontFamilyFallback: const [
+                          'IBMPlexSansArabic',
+                          'NotoSansMath',
+                          'NotoSansArabic',
+                        ],
                         color: p.mutedDeep,
                       ),
                     ),

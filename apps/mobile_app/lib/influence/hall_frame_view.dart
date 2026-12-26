@@ -3,6 +3,7 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
+
 import '../design/tokens.dart';
 
 import '../app_state.dart';
@@ -1549,8 +1550,6 @@ class _MissingGrades extends StatelessWidget {
           tr('The detail needs fcu and fy from the project'),
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 13,
             height: lineHeight(1.5),
             color: palette.textSecondary,

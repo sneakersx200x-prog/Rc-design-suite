@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'design/tokens.dart';
 
 import 'column_engine.dart';
@@ -179,8 +180,6 @@ class FamilyVerdictStrip extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11,
               height: lineHeight(1.3),
               fontWeight: FontWeight.w700,
@@ -192,8 +191,6 @@ class FamilyVerdictStrip extends StatelessWidget {
             Text(
               '${c.$1}: ${c.$2}',
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 11,
                 height: lineHeight(1.3),
                 // The same weight as the label beside them: at 11 pt regular

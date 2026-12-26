@@ -6,6 +6,7 @@
 // while the photograph drifts, slowly, for as long as the screen is open.
 
 import 'dart:ui' as ui;
+
 import '../design/tokens.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -14,8 +15,6 @@ import '../l10n.dart';
 import '../app_identity.dart';
 
 final _display = TextStyle(
-  fontFamily: 'Manrope',
-  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
   fontSize: 40,
   height: lineHeight(1.02),
   letterSpacing: track(-1.4),
@@ -24,8 +23,6 @@ final _display = TextStyle(
 );
 
 final _micro = TextStyle(
-  fontFamily: 'Manrope',
-  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
   fontSize: 11,
   height: lineHeight(1.2),
   letterSpacing: track(2.4),
@@ -258,8 +255,6 @@ class _PrimaryActionState extends State<_PrimaryAction> {
                     Text(
                       tr('Get started'),
                       style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 17,
                         fontWeight: FontWeight.w600,
                         color: Colors.white,

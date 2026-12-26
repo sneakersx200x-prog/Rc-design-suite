@@ -2144,7 +2144,11 @@ class _ReasonFieldState extends State<_ReasonField> {
         style: MTypeSheet.of(context).item.copyWith(
           color: p.ink,
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+          fontFamilyFallback: const [
+            'IBMPlexSansArabic',
+            'NotoSansMath',
+            'NotoSansArabic',
+          ],
         ),
         onChanged: widget.onChanged,
         decoration: InputDecoration(

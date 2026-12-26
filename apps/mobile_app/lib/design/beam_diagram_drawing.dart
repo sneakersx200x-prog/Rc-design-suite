@@ -241,13 +241,7 @@ class _BeamDiagramPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: s,
-        style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-          fontSize: size,
-          color: color,
-          fontWeight: weight,
-        ),
+        style: TextStyle(fontSize: size, color: color, fontWeight: weight),
       ),
       textDirection: TextDirection.ltr,
       textAlign: align,

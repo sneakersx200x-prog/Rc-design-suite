@@ -391,16 +391,10 @@ class _UpdateDialogState extends State<UpdateDialog> {
     return '${mb.toStringAsFixed(mb >= 10 ? 0 : 1)} MB';
   }
 
-  TextStyle get _labelStyle => TextStyle(
-    fontFamily: 'Manrope',
-    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-    fontSize: 11,
-    color: context.palette.muted,
-  );
+  TextStyle get _labelStyle =>
+      TextStyle(fontSize: 11, color: context.palette.muted);
 
   TextStyle get _valueStyle => TextStyle(
-    fontFamily: 'Manrope',
-    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
     fontSize: 12,
     fontWeight: FontWeight.w600,
     color: context.palette.ink,

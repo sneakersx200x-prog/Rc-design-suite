@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'design/tokens.dart';
 
 import 'analysis_for_model.dart';
@@ -40,8 +41,6 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
   Widget build(BuildContext context) {
     final p = Palette.of(Theme.of(context).brightness);
     TextStyle style(double size, FontWeight w, Color c) => TextStyle(
-      fontFamily: 'Manrope',
-      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
       fontSize: size,
       fontWeight: w,
       color: c,

@@ -605,7 +605,9 @@ class StairDetailer {
         shape: 'nosing',
         position: 'nosing',
         areaPerMetre: 0,
-        source: tr('practice — no clause: a bar at the nosing to hold the arris'),
+        source: tr(
+          'practice — no clause: a bar at the nosing to hold the arris',
+        ),
       ),
     );
 
@@ -680,7 +682,9 @@ class StairDetailer {
             '${cantileverSpan + 1e-6 <= 10 * waist ? '' : ': a '
                       '${(cantileverSpan / 1000).toStringAsFixed(2)} m projection '
                       'needs a ${(cantileverSpan / 10).toStringAsFixed(0)} mm waist'}',
-        source: tr('reference p.27, S2 Cantilever: practice, not a code clause'),
+        source: tr(
+          'reference p.27, S2 Cantilever: practice, not a code clause',
+        ),
       ),
       StairCheck(
         name: 'Waist from the cantilever span',
@@ -690,7 +694,9 @@ class StairDetailer {
         detail:
             '${waist.toStringAsFixed(0)} mm against '
             '${d.minThicknessMm.toStringAsFixed(0)} mm = Lc / 10',
-        source: tr('reference p.27, S2 Cantilever: practice, not a code clause'),
+        source: tr(
+          'reference p.27, S2 Cantilever: practice, not a code clause',
+        ),
       ),
     ];
 
@@ -1042,7 +1048,9 @@ class StairDetailer {
         shape: 'straight',
         position: 'bottom',
         areaPerMetre: _areaFor(base.barMm, spacingLanding),
-        source: tr('one-way slab design on the landing span, 6-2-1-1-1 to 6-2-1-3'),
+        source: tr(
+          'one-way slab design on the landing span, 6-2-1-1-1 to 6-2-1-3',
+        ),
       ),
     );
 
@@ -1129,7 +1137,9 @@ class StairDetailer {
           shape: 'nosing',
           position: 'nosing',
           areaPerMetre: 0,
-          source: tr('practice — no clause: a bar at the nosing to hold the arris'),
+          source: tr(
+            'practice — no clause: a bar at the nosing to hold the arris',
+          ),
         ),
       );
 
@@ -1837,7 +1847,9 @@ class StairDetailer {
         shape: 'straight',
         position: 'bottom',
         areaPerMetre: _areaFor(base.barMm, spacingLanding),
-        source: tr('one-way slab design on the landing span, 6-2-1-1-1 to 6-2-1-3'),
+        source: tr(
+          'one-way slab design on the landing span, 6-2-1-1-1 to 6-2-1-3',
+        ),
       ),
     );
 

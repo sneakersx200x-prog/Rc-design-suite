@@ -459,8 +459,6 @@ class _RibbedScreenState extends State<RibbedScreen> {
           'the same depth. Every beam, column and footing reads that weight.',
         ),
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 9.5,
           height: lineHeight(1.4),
           color: context.palette.muted,
@@ -574,8 +572,6 @@ class _RibbedScreenState extends State<RibbedScreen> {
           'with (6-2-a).',
         ),
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 9.5,
           height: lineHeight(1.45),
           color: context.palette.muted,
@@ -616,8 +612,6 @@ class _RibbedScreenState extends State<RibbedScreen> {
       child: Text(
         text,
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 11.5,
           height: lineHeight(1.5),
           color: context.palette.ink,
@@ -661,8 +655,6 @@ class _RibbedScreenState extends State<RibbedScreen> {
               Text(
                 '${list.length} caveat${list.length == 1 ? '' : 's'}',
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 10,
                   letterSpacing: track(0.6),
                   color: context.palette.muted,
@@ -701,8 +693,6 @@ class _RibbedScreenState extends State<RibbedScreen> {
     child: Text(
       text,
       style: TextStyle(
-        fontFamily: 'Manrope',
-        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         fontSize: 10.5,
         height: lineHeight(1.45),
         color: context.palette.ink,

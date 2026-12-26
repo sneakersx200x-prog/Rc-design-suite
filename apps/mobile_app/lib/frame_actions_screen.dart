@@ -314,12 +314,7 @@ class FrameActionDiagram extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: text,
-          style: TextStyle(
-            color: soft,
-            fontSize: 7.5,
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-          ),
+          style: TextStyle(color: soft, fontSize: 7.5),
         ),
         textDirection: dir,
       )..layout();

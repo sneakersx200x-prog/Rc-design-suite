@@ -359,8 +359,6 @@ class _SectionTitle extends StatelessWidget {
         Text(
           tr(ar),
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 13,
             fontWeight: FontWeight.w700,
             color: p.ink,
@@ -370,8 +368,6 @@ class _SectionTitle extends StatelessWidget {
         Text(
           '$count',
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 12,
             fontWeight: FontWeight.w700,
             color: color,
@@ -411,8 +407,6 @@ class GuideGapCard extends StatelessWidget {
                 child: Text(
                   tr('NOT DONE'),
                   style: const TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFF9B3B2E),
@@ -424,8 +418,6 @@ class GuideGapCard extends StatelessWidget {
                 child: Text(
                   isolateRuns(plain(tr(gap.title))),
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: p.ink,
@@ -438,8 +430,6 @@ class GuideGapCard extends StatelessWidget {
           citeText(
             plain(tr(gap.clause)),
             TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11,
               fontWeight: FontWeight.w600,
               color: p.muted,
@@ -449,8 +439,6 @@ class GuideGapCard extends StatelessWidget {
           Text(
             plain(tr(gap.why)),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11.5,
               height: lineHeight(1.5),
               color: p.ink,
@@ -460,8 +448,6 @@ class GuideGapCard extends StatelessWidget {
           Text(
             '${tr('THE APP NOW')}: ${plain(tr(gap.app))}',
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11,
               height: lineHeight(1.5),
               color: p.muted,
@@ -502,8 +488,6 @@ class GuideMoveCard extends StatelessWidget {
                 child: citeText(
                   move.ref,
                   const TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFF8A6412),
@@ -516,8 +500,6 @@ class GuideMoveCard extends StatelessWidget {
           Text(
             plain(tr(move.was)),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11,
               height: lineHeight(1.5),
               color: p.muted,
@@ -528,8 +510,6 @@ class GuideMoveCard extends StatelessWidget {
           Text(
             plain(tr(move.now)),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 12,
               height: lineHeight(1.5),
               fontWeight: FontWeight.w600,
@@ -587,8 +567,6 @@ class GuideStepsScreen extends StatelessWidget {
               child: Text(
                 plain(tr(line)),
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 11.5,
                   height: lineHeight(1.5),
                   color: context.palette.inkSoft,
@@ -664,7 +642,6 @@ class GuideStepCard extends StatelessWidget {
                 child: Text(
                   step.n,
                   style: TextStyle(
-                    fontFamily: 'Manrope',
                     fontFamilyFallback: arabic,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
@@ -677,7 +654,6 @@ class GuideStepCard extends StatelessWidget {
                 child: guideText(
                   plain(tr(step.title)),
                   TextStyle(
-                    fontFamily: 'Manrope',
                     fontFamilyFallback: arabic,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -695,7 +671,6 @@ class GuideStepCard extends StatelessWidget {
                 child: Text(
                   _statusAr[step.status] ?? '',
                   style: TextStyle(
-                    fontFamily: 'Manrope',
                     fontFamilyFallback: arabic,
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
@@ -713,7 +688,6 @@ class GuideStepCard extends StatelessWidget {
             guideText(
               line,
               TextStyle(
-                fontFamily: 'Manrope',
                 fontFamilyFallback: arabic,
                 fontSize: 11.5,
                 height: lineHeight(1.45),
@@ -738,7 +712,6 @@ class GuideStepCard extends StatelessWidget {
             guideText(
               plain(step.cell!),
               TextStyle(
-                fontFamily: 'Manrope',
                 fontFamilyFallback: arabic,
                 fontSize: 10.5,
                 color: p.muted,
@@ -752,7 +725,6 @@ class GuideStepCard extends StatelessWidget {
             _FoldableNote(
               text: plain(tr(step.note!)),
               style: TextStyle(
-                fontFamily: 'Manrope',
                 fontFamilyFallback: arabic,
                 fontSize: 10.5,
                 height: lineHeight(1.4),
@@ -779,7 +751,6 @@ class GuideStepCard extends StatelessWidget {
                     child: citeText(
                       c,
                       TextStyle(
-                        fontFamily: 'Manrope',
                         fontFamilyFallback: arabic,
                         fontSize: 9.5,
                         color: p.muted,
@@ -804,7 +775,6 @@ class GuideStepCard extends StatelessWidget {
                     Text(
                       num.value,
                       style: TextStyle(
-                        fontFamily: 'Manrope',
                         fontFamilyFallback: arabic,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -823,7 +793,6 @@ class GuideStepCard extends StatelessWidget {
                         '${num.label} · ${num.cite}'
                         '${num.kind == NumberKind.refused ? ' · مرفوض' : ''}',
                         style: TextStyle(
-                          fontFamily: 'Manrope',
                           fontFamilyFallback: arabic,
                           fontSize: 9.5,
                           color: p.muted,

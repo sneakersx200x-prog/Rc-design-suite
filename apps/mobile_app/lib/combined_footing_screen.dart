@@ -255,8 +255,6 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
             tr('No combined footing is designed: {0} missing.')
                 .replaceFirst('{0}', '${rows.length}'),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11.5,
               fontWeight: FontWeight.w700,
               color: context.palette.ink,
@@ -272,8 +270,6 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
                     child: Text(
                       '${r.what} — ${r.where}',
                       style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 11,
                         height: lineHeight(1.4),
                         color: context.palette.ink,
@@ -296,8 +292,6 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
               'builds from, so nothing is drawn until these are entered.',
             ),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 10.5,
               height: lineHeight(1.4),
               color: context.palette.muted,
@@ -642,8 +636,6 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
             'code\'s, not yours to set.',
           ),
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 9.5,
             height: lineHeight(1.4),
             color: context.palette.muted,
@@ -696,8 +688,6 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
           'the engine is the calculation and this table is the input.',
         ),
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 9.5,
           height: lineHeight(1.45),
           color: context.palette.muted,
@@ -747,7 +737,11 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
             overflow: TextOverflow.ellipsis,
             style: type.meta.copyWith(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+              fontFamilyFallback: const [
+                'IBMPlexSansArabic',
+                'NotoSansMath',
+                'NotoSansArabic',
+              ],
               fontSize: 9.5,
               letterSpacing: track(1.1),
               fontWeight: FontWeight.w700,
@@ -768,7 +762,11 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
                     maxLines: 1,
                     style: type.item.copyWith(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                      fontFamilyFallback: const [
+                        'IBMPlexSansArabic',
+                        'NotoSansMath',
+                        'NotoSansArabic',
+                      ],
                       fontSize: 21,
                       fontWeight: FontWeight.w700,
                       fontFeatures: const [FontFeature.tabularFigures()],
@@ -783,7 +781,11 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
                   unit,
                   style: type.meta.copyWith(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                    fontFamilyFallback: const [
+                      'IBMPlexSansArabic',
+                      'NotoSansMath',
+                      'NotoSansArabic',
+                    ],
                     fontSize: 10,
                     color: p.mutedDeep,
                   ),
@@ -798,7 +800,11 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
             overflow: TextOverflow.ellipsis,
             style: type.meta.copyWith(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+              fontFamilyFallback: const [
+                'IBMPlexSansArabic',
+                'NotoSansMath',
+                'NotoSansArabic',
+              ],
               fontSize: 9.5,
               height: 1.25,
               color: p.mutedDeep,
@@ -852,7 +858,11 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
                   ),
             style: type.meta.copyWith(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+              fontFamilyFallback: const [
+                'IBMPlexSansArabic',
+                'NotoSansMath',
+                'NotoSansArabic',
+              ],
               color: p.mutedDeep,
             ),
           ),
@@ -875,8 +885,6 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
         Text(
           title,
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 9.5,
             letterSpacing: track(0.8),
             fontWeight: FontWeight.w700,
@@ -900,12 +908,7 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
       child: TextFormField(
         initialValue: text,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-          fontSize: 12,
-          color: context.palette.ink,
-        ),
+        style: TextStyle(fontSize: 12, color: context.palette.ink),
         decoration: InputDecoration(
           labelText: label,
           isDense: true,

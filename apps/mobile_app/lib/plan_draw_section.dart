@@ -300,8 +300,6 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
           ],
         ),
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 11.5,
           fontWeight: FontWeight.w600,
           color: p.error,
@@ -319,8 +317,6 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
           (g.nearest?.y ?? g.at.y).toStringAsFixed(2),
         ]),
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 11.5,
           fontWeight: FontWeight.w600,
           color: p.error,
@@ -334,8 +330,6 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
         loop.areaM2.toStringAsFixed(2),
       ]),
       style: TextStyle(
-        fontFamily: 'Manrope',
-        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         fontSize: 11.5,
         fontWeight: FontWeight.w700,
         color: p.success,
@@ -407,8 +401,6 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
                     _point!.dy.toStringAsFixed(2),
                   ]),
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
                     color: p.textPrimary,
@@ -428,8 +420,6 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
                   pending.lengthM.toStringAsFixed(2),
                 ]),
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,
                   color: p.textPrimary,
@@ -444,8 +434,6 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
           Text(
             _note ?? _wallsLine(),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
               color: p.textSecondary,
@@ -457,8 +445,6 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
             child: Text(
               _membersLine()!,
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
                 color:
@@ -476,8 +462,6 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
           child: Text(
             _columnsLine(),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
               color: p.textSecondary,
@@ -524,8 +508,6 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
             child: Text(
               _note!,
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
                 color: p.textPrimary,
@@ -596,8 +578,6 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
       child: Text(
         label,
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 11.5,
           fontWeight: FontWeight.w700,
           color: p.textPrimary.withValues(alpha: enabled ? 1 : 0.35),

@@ -135,8 +135,6 @@ class ResultsBoard extends StatelessWidget {
                     child: Text(
                       tr('Design checks'),
                       style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                         color: p.ink,
@@ -174,8 +172,6 @@ class ResultsBoard extends StatelessWidget {
                     Text(
                       '${tr('Coverage')} ·',
                       style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: p.muted,
@@ -187,8 +183,6 @@ class ResultsBoard extends StatelessWidget {
                         Text(
                           _iso(coverage!),
                           style: TextStyle(
-                            fontFamily: 'Manrope',
-                            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                             color: p.ink,
@@ -224,8 +218,6 @@ class _Head extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     TextStyle s = TextStyle(
-      fontFamily: 'Manrope',
-      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
       fontSize: 10,
       fontWeight: FontWeight.w700,
       letterSpacing: 0.6,
@@ -269,12 +261,7 @@ class _Head extends StatelessWidget {
   }
 }
 
-TextStyle _sub(SheetPalette p) => TextStyle(
-  fontFamily: 'Manrope',
-  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-  fontSize: 11,
-  color: p.muted,
-);
+TextStyle _sub(SheetPalette p) => TextStyle(fontSize: 11, color: p.muted);
 
 /// Wraps a cell's text in a first-strong isolate: the cell's own direction
 /// follows its content, so a mixed value like «0 من 12» keeps the reading
@@ -310,19 +297,9 @@ class _Row extends StatelessWidget {
         // Arabic word, so a limit never reads "kN·m 112.5".
         : '${tr(check.rule == BoardRule.floor ? 'min' : 'max')} '
               '\u2066$rawLimit\u2069';
-    final label = TextStyle(
-      fontFamily: 'Manrope',
-      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-      fontSize: 13,
-      color: p.ink,
-    );
+    final label = TextStyle(fontSize: 13, color: p.ink);
     final value = label.copyWith(fontWeight: FontWeight.w800);
-    final small = TextStyle(
-      fontFamily: 'Manrope',
-      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-      fontSize: 11,
-      color: p.muted,
-    );
+    final small = TextStyle(fontSize: 11, color: p.muted);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 9),
       child: Column(
@@ -502,8 +479,6 @@ class ResultBadge extends StatelessWidget {
           Text(
             text,
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11,
               fontWeight: FontWeight.w700,
               color: colour,

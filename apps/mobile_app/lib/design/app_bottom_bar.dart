@@ -134,8 +134,6 @@ class AppBottomBarItem extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 9.5,
             fontWeight: active ? FontWeight.w700 : FontWeight.w500,
             color: color,

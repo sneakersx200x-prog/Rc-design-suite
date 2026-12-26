@@ -13,6 +13,7 @@
 // the file a man sends is the file the tests measured.
 
 import 'package:material_ui/material_ui.dart';
+
 import 'design/tokens.dart';
 
 import 'app_state.dart';
@@ -129,8 +130,6 @@ class _CadScreenState extends State<CadScreen> {
                   ),
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 12.5,
                     height: lineHeight(1.5),
                     color: p.textSecondary,
@@ -159,8 +158,6 @@ class _CadScreenState extends State<CadScreen> {
                               '${sheets.length}',
                             ]),
                       style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         letterSpacing: track(0.6),
@@ -181,8 +178,6 @@ class _CadScreenState extends State<CadScreen> {
                         'فالطباعة تطلع زي ما هي.',
                   ),
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 11.5,
                     height: lineHeight(1.5),
                     color: p.textSecondary,
@@ -207,22 +202,12 @@ class _CadScreenState extends State<CadScreen> {
                             ),
                       title: Text(
                         '${s.number}   ${s.title}',
-                        style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-                          fontSize: 12.5,
-                          color: p.textPrimary,
-                        ),
+                        style: TextStyle(fontSize: 12.5, color: p.textPrimary),
                       ),
                       subtitle: Text(
                         '$paper   ${t('1:100', '١:١٠٠')}   '
                         '${s.sheet.entities.length} ${t('items', 'عنصر')}',
-                        style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-                          fontSize: 11,
-                          color: p.textSecondary,
-                        ),
+                        style: TextStyle(fontSize: 11, color: p.textSecondary),
                       ),
                       trailing: Icon(
                         Icons.ios_share,

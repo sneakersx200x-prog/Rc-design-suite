@@ -4,6 +4,7 @@
 // footing and the pile cap now print the same one, so the set reads as one
 // document instead of five screens that each do it their own way.
 import 'package:material_ui/material_ui.dart';
+
 import '../design/tokens.dart';
 
 import '../bar_schedule.dart';
@@ -26,7 +27,11 @@ class BarScheduleTable extends StatelessWidget {
   final List<String> notes;
 
   static const _family = 'Manrope';
-  static const _fallback = ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'];
+  static const _fallback = [
+    'IBMPlexSansArabic',
+    'NotoSansMath',
+    'NotoSansArabic',
+  ];
 
   // The six columns, wide enough for the longest value each can carry: a mark
   // like C1-G1-M, a call like Ø10@175, and a weight like 124.1 kg. The bar
@@ -280,7 +285,11 @@ class ScheduleBlock extends StatelessWidget {
   final bool dense;
 
   static const _family = 'Manrope';
-  static const _fallback = ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'];
+  static const _fallback = [
+    'IBMPlexSansArabic',
+    'NotoSansMath',
+    'NotoSansArabic',
+  ];
 
   @override
   Widget build(BuildContext context) {

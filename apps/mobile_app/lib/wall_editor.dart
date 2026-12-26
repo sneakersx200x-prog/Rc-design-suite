@@ -199,12 +199,7 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
               width: 66,
               child: Text(
                 label,
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-                  fontSize: 10,
-                  color: context.palette.muted,
-                ),
+                style: TextStyle(fontSize: 10, color: context.palette.muted),
               ),
             ),
             Expanded(
@@ -213,12 +208,7 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
                 isDense: true,
                 hint: Text(
                   '—',
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-                    fontSize: 11,
-                    color: context.palette.muted,
-                  ),
+                  style: TextStyle(fontSize: 11, color: context.palette.muted),
                 ),
                 items: [
                   for (final o in options)
@@ -227,8 +217,6 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
                       child: Text(
                         '$o',
                         style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                           fontSize: 11,
                           color: context.palette.ink,
                         ),
@@ -245,8 +233,6 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
           child: Text(
             hint,
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 8.5,
               height: lineHeight(1.35),
               color: context.palette.muted,
@@ -274,8 +260,6 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
           Text(
             tr('Support case'),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 10,
               fontWeight: FontWeight.w600,
               color: context.palette.ink,
@@ -288,14 +272,7 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
             children: [
               for (final o in options)
                 ChoiceChip(
-                  label: Text(
-                    o.$2,
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-                      fontSize: 9.5,
-                    ),
-                  ),
+                  label: Text(o.$2, style: TextStyle(fontSize: 9.5)),
                   selected: _supportCase == o.$1,
                   onSelected: (_) => setState(() => _supportCase = o.$1),
                 ),
@@ -348,8 +325,6 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
             Text(
               editing ? tr('Edit the wall') : tr('Add a wall'),
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: context.palette.ink,
@@ -361,8 +336,6 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
                 'A blank field stays blank. The engine prints REVIEW for it, and never reads it as a zero.',
               ),
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 9.5,
                 height: lineHeight(1.4),
                 color: context.palette.muted,
@@ -381,8 +354,6 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
                     child: Text(
                       tr('Field'),
                       style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 8.5,
                         color: context.palette.muted,
                       ),
@@ -394,8 +365,6 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
                     child: Text(
                       tr('Unit'),
                       style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 8.5,
                         color: context.palette.muted,
                       ),
@@ -407,8 +376,6 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
                       tr('Cell'),
                       textAlign: TextAlign.right,
                       style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 8.5,
                         color: context.palette.muted,
                       ),
@@ -429,8 +396,6 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
                 'From one point to the other, in metres on the plan. A wall runs along one grid line, so the two x values match or the two y values do. A wall with no place here is designed as before and not drawn in the 3D.',
               ),
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 9,
                 height: lineHeight(1.35),
                 color: context.palette.muted,
@@ -453,8 +418,6 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
                     child: Text(
                       tr('a suggestion from the grid, not a measurement'),
                       style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 8.5,
                         height: lineHeight(1.3),
                         color: context.palette.muted,
@@ -510,8 +473,6 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
                 'The bar diameter and the spacing of the distributed steel. The clause puts a floor and a cap on both (bar at least 10 mm, spacing at most 200 mm), and a steel percentage fixes neither. A blank field stays blank and the row says what it needs.',
               ),
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 9,
                 height: lineHeight(1.35),
                 color: context.palette.muted,
@@ -575,8 +536,6 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
             child: Text(
               hint,
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 8.5,
                 height: lineHeight(1.35),
                 color: context.palette.muted,
@@ -598,12 +557,7 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
         width: 66,
         child: Text(
           label,
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-            fontSize: 10,
-            color: context.palette.muted,
-          ),
+          style: TextStyle(fontSize: 10, color: context.palette.muted),
         ),
       ),
       Expanded(
@@ -620,12 +574,7 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
           child: TextField(
             controller: c,
             cursorColor: context.palette.ink,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-              fontSize: 11,
-              color: context.palette.ink,
-            ),
+            style: TextStyle(fontSize: 11, color: context.palette.ink),
             decoration: const InputDecoration(
               isDense: true,
               filled: false,
@@ -643,12 +592,7 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
           padding: const EdgeInsets.only(left: 6),
           child: Text(
             unit,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-              fontSize: 8.5,
-              color: context.palette.muted,
-            ),
+            style: TextStyle(fontSize: 8.5, color: context.palette.muted),
           ),
         ),
       ),
@@ -658,8 +602,6 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
           cell,
           textAlign: TextAlign.right,
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 8,
             color: context.palette.muted.withValues(alpha: 0.8),
           ),

@@ -50,8 +50,6 @@ TextPainter _tp(String text, Color colour, double size, {bool bold = false}) {
       style: TextStyle(
         color: colour,
         fontSize: size,
-        fontFamily: 'Manrope',
-        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
       ),
     ),

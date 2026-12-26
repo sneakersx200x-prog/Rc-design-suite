@@ -15,6 +15,7 @@
 // file's.
 
 import 'dart:math' as math;
+
 import 'l10n.dart';
 
 import 'beam_interaction.dart';

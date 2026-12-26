@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import '../design/tokens.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -118,12 +119,7 @@ class _Model3DState extends State<Model3D> {
                 _mode == _Mode.walk
                     ? 'walking on F${_walkFloor + 1} at eye height, drag to turn and move'
                     : '${_azimuth.toStringAsFixed(0)}° / ${_elevation.toStringAsFixed(0)}°  ·  drag to orbit, pinch to zoom',
-                style: const TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-                  fontSize: 8.5,
-                  color: Color(0xFF7E93AA),
-                ),
+                style: const TextStyle(fontSize: 8.5, color: Color(0xFF7E93AA)),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -183,8 +179,6 @@ class _Model3DState extends State<Model3D> {
       child: Text(
         label,
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 8.5,
           fontWeight: FontWeight.w700,
           letterSpacing: track(0.6),

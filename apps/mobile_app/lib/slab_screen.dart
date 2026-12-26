@@ -255,8 +255,6 @@ class _SlabScreenState extends State<SlabScreen> {
               'No section is drawn until every input is a positive number: the thickness, fcu, fy and the bar diameter.',
             ),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11,
               height: lineHeight(1.5),
               color: context.palette.muted,
@@ -269,8 +267,6 @@ class _SlabScreenState extends State<SlabScreen> {
           'Spacing is not calculated on this screen, so the drawing shows the bars without one.',
         ),
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 9.5,
           height: lineHeight(1.4),
           color: context.palette.muted,
@@ -334,8 +330,6 @@ class _SlabScreenState extends State<SlabScreen> {
           'These three drive the cover table and are carried from the workbook as they stand, not chosen on this screen.',
         ),
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 9.5,
           height: lineHeight(1.4),
           color: context.palette.muted,
@@ -388,8 +382,6 @@ class _SlabScreenState extends State<SlabScreen> {
           child: Text(
             tr('Panel table'),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 12,
               letterSpacing: track(1.4),
               fontWeight: FontWeight.w700,

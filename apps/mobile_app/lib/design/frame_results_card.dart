@@ -17,6 +17,7 @@
 // can be true.
 
 import 'package:material_ui/material_ui.dart';
+
 import '../design/tokens.dart';
 
 import '../family_verdict.dart';
@@ -116,8 +117,6 @@ class FrameResultsCard extends StatelessWidget {
                     Text(
                       tr('Design checks'),
                       style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                         color: p.ink,
@@ -128,12 +127,7 @@ class FrameResultsCard extends StatelessWidget {
                       tr(
                         'ECP 203 / 2025 · preliminary, not an execution approval',
                       ),
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-                        fontSize: 11,
-                        color: p.muted,
-                      ),
+                      style: TextStyle(fontSize: 11, color: p.muted),
                     ),
                   ],
                 ),
@@ -175,8 +169,6 @@ class FrameResultsCard extends StatelessWidget {
                     child: Text(
                       _sharedNote!,
                       style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 11,
                         height: lineHeight(1.45),
                         color: p.inkSoft,
@@ -208,8 +200,6 @@ class _Head extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = TextStyle(
-      fontFamily: 'Manrope',
-      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
       fontSize: 10,
       fontWeight: FontWeight.w700,
       letterSpacing: track(0.6),
@@ -251,19 +241,9 @@ class _Row extends StatelessWidget {
         : (check.minLimit != null
               ? '${tr('at least')} ${check.minLimit}'
               : '—');
-    final label = TextStyle(
-      fontFamily: 'Manrope',
-      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-      fontSize: 13,
-      color: p.ink,
-    );
+    final label = TextStyle(fontSize: 13, color: p.ink);
     final value = label.copyWith(fontWeight: FontWeight.w800);
-    final small = TextStyle(
-      fontFamily: 'Manrope',
-      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-      fontSize: 11,
-      color: p.muted,
-    );
+    final small = TextStyle(fontSize: 11, color: p.muted);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 9),
       child: Column(
@@ -374,8 +354,6 @@ class _Badge extends StatelessWidget {
           Text(
             text,
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11,
               fontWeight: FontWeight.w700,
               color: colour,

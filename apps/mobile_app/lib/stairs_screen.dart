@@ -202,8 +202,6 @@ class _StairsScreenState extends State<StairsScreen> {
                       'Not a code check: the 2025 print has no design clause for stairs',
                     ),
                     style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       fontSize: 11.5,
                       height: lineHeight(1.3),
                       fontWeight: FontWeight.w700,
@@ -350,9 +348,7 @@ class _StairsScreenState extends State<StairsScreen> {
         value: '${l.totalRisers}',
         source: l.risersPerFlight.isEmpty
             ? 'not arranged'
-            : trf('flight by flight: {0}', [
-                l.risersPerFlight.join(' + '),
-              ]),
+            : trf('flight by flight: {0}', [l.risersPerFlight.join(' + ')]),
       ),
       SheetValue(
         label: 'Slope',
@@ -451,8 +447,6 @@ class _StairsScreenState extends State<StairsScreen> {
           Text(
             tr(l.verdict),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 13,
               height: lineHeight(1.5),
               fontWeight: FontWeight.w700,
@@ -467,8 +461,6 @@ class _StairsScreenState extends State<StairsScreen> {
                 child: Text(
                   '${tr(r.message)}\n${tr(r.rule.citation)}',
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 11,
                     height: lineHeight(1.45),
                     color: tone,
@@ -523,8 +515,6 @@ class _StairsScreenState extends State<StairsScreen> {
           Text(
             '${rule.value.toStringAsFixed(0)} ${rule.unit}',
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 12,
               fontWeight: FontWeight.w700,
               color: context.palette.ink,
@@ -888,8 +878,6 @@ class _StairsScreenState extends State<StairsScreen> {
               Text(
                 m.mark,
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
                   color: context.palette.ink,
@@ -984,8 +972,6 @@ class _StairsScreenState extends State<StairsScreen> {
       Text(
         v,
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 11,
           fontWeight: FontWeight.w700,
           color: context.palette.ink,
@@ -1495,8 +1481,6 @@ class _StairsScreenState extends State<StairsScreen> {
                   '${(lengthMm / 1000).toStringAsFixed(2)} × '
                   '${(widthMm / 1000).toStringAsFixed(2)} m',
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: context.palette.ink,
@@ -1575,12 +1559,7 @@ class _StairsScreenState extends State<StairsScreen> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-                fontSize: 12,
-                color: context.palette.ink,
-              ),
+              style: TextStyle(fontSize: 12, color: context.palette.ink),
               decoration: const InputDecoration(isDense: true),
               // His keyboard is Arabic: the field reads Arabic-Indic digits as
               // numbers through the app's one parser.

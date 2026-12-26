@@ -6,6 +6,7 @@
 // a drawing that lies about its proportions is worse than a small one.
 
 import 'dart:math' as math;
+
 import '../design/tokens.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -260,8 +261,6 @@ class _StairViewPainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: size,
           height: lineHeight(1.1),
           color: color,

@@ -309,8 +309,6 @@ class _WallsScreenState extends State<WallsScreen> {
                       child: Text(
                         tr('No walls yet'),
                         style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                           color: context.palette.muted,
@@ -342,8 +340,6 @@ class _WallsScreenState extends State<WallsScreen> {
               'No walls in this project yet: these four are the demo set, and they are not his building.',
             ),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 9.5,
               height: lineHeight(1.4),
               color: context.palette.review,
@@ -357,8 +353,6 @@ class _WallsScreenState extends State<WallsScreen> {
             'This project holds no walls. Add one, and it is designed by the same engine the demo rows used.',
           ),
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 10,
             height: lineHeight(1.4),
             color: context.palette.muted,
@@ -402,12 +396,7 @@ class _WallsScreenState extends State<WallsScreen> {
                         ? 'Design guide: this wall is missing a number the guide needs, so the guide would open on invented values'
                         : 'Design guide: the fifteen wall steps, each with its clause and its page',
                   ),
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-                    fontSize: 10,
-                    color: context.palette.ink,
-                  ),
+                  style: TextStyle(fontSize: 10, color: context.palette.ink),
                 ),
               ),
               Icon(
@@ -427,8 +416,6 @@ class _WallsScreenState extends State<WallsScreen> {
           'The list opens on the wall that needs attention first. A wall can clear its capacity by Eq 6-56 and still fail the moment route, and the row shows both rather than one summary.',
         ),
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 9.5,
           height: lineHeight(1.4),
           color: context.palette.muted,
@@ -440,8 +427,6 @@ class _WallsScreenState extends State<WallsScreen> {
           'In-plane shear is not computed. Section 6-5 has one shear clause, 6-5-3-6 (p 6-64), and it is for walls treated as plain concrete, waived when the horizontal shear is under 0.25 of the axial or the working shear stress is under 0.40 N/mm2. Nothing on this screen is a shear pass for a reinforced wall.',
         ),
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 9.5,
           height: lineHeight(1.4),
           color: context.palette.muted,
@@ -509,8 +494,6 @@ class _WallsScreenState extends State<WallsScreen> {
                   child: Text(
                     w.id,
                     style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       color: context.palette.ink,
@@ -521,8 +504,6 @@ class _WallsScreenState extends State<WallsScreen> {
                   child: Text(
                     't ${_mm(w.t)}  L ${_mm(w.length)}  H ${_mm(w.height)}',
                     style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       fontSize: 10.5,
                       color: context.palette.ink,
                     ),
@@ -540,8 +521,6 @@ class _WallsScreenState extends State<WallsScreen> {
                   child: Text(
                     trf('not designed: {0}', [_missingGrades]),
                     style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       fontSize: 9,
                       fontWeight: FontWeight.w700,
                       color: tone,
@@ -557,8 +536,6 @@ class _WallsScreenState extends State<WallsScreen> {
                         '${w.x1!.toStringAsFixed(2)}, ${w.y1!.toStringAsFixed(2)}'
                   : '—',
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 9,
                 height: lineHeight(1.35),
                 color: context.palette.muted,
@@ -584,8 +561,6 @@ class _WallsScreenState extends State<WallsScreen> {
         [_missingGrades],
       ),
       style: TextStyle(
-        fontFamily: 'Manrope',
-        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         fontSize: 9.5,
         height: lineHeight(1.4),
         color: context.palette.review,
@@ -665,8 +640,6 @@ class _WallsScreenState extends State<WallsScreen> {
                   child: Text(
                     w.input.id,
                     style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       color: context.palette.ink,
@@ -677,8 +650,6 @@ class _WallsScreenState extends State<WallsScreen> {
                   child: Text(
                     't ${_mm(w.input.t)}  L ${_mm(w.input.length)}  H ${_mm(w.input.height)}',
                     style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       fontSize: 10.5,
                       color: context.palette.ink,
                     ),
@@ -696,8 +667,6 @@ class _WallsScreenState extends State<WallsScreen> {
                   child: Text(
                     w.kind ?? tr('no state'),
                     style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       fontSize: 9,
                       fontWeight: FontWeight.w700,
                       color: tone,
@@ -728,8 +697,6 @@ class _WallsScreenState extends State<WallsScreen> {
             Text(
               status,
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 9,
                 height: lineHeight(1.35),
                 color: tone,
@@ -747,18 +714,11 @@ class _WallsScreenState extends State<WallsScreen> {
       children: [
         Text(
           label,
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-            fontSize: 8,
-            color: context.palette.muted,
-          ),
+          style: TextStyle(fontSize: 8, color: context.palette.muted),
         ),
         Text(
           value,
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 10,
             fontWeight: FontWeight.w600,
             color: context.palette.ink,
@@ -846,8 +806,6 @@ class _WallsScreenState extends State<WallsScreen> {
             'This project holds no walls. Add one, and it is designed by the same engine the demo rows used.',
           ),
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 10,
             height: lineHeight(1.4),
             color: context.palette.muted,
@@ -915,8 +873,6 @@ class _WallsScreenState extends State<WallsScreen> {
               'Not drawn in the 3D: this wall has no place in the plan yet. Give it where it stands, and the model draws it there.',
             ),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 9.5,
               height: lineHeight(1.35),
               color: context.palette.review,
@@ -958,7 +914,12 @@ class _WallsScreenState extends State<WallsScreen> {
         // bar and the spacing, so that is the row's source - not a blank cell.
         'S2',
       ),
-      _kv('As provided / face', _f(w.asProvidedPerFaceMm2, 0), unitOf('mm²'), 'S1'),
+      _kv(
+        'As provided / face',
+        _f(w.asProvidedPerFaceMm2, 0),
+        unitOf('mm²'),
+        'S1',
+      ),
       _kv('spacing check', w.steelSpacingCheck, '', 'S2'),
       _kv('capacity', _f(w.capacityKn, 1), unitOf('kN'), 'AD'),
       _kv('utilisation', _f(w.utilisation, 3), '', 'AE'),
@@ -1079,12 +1040,7 @@ class _WallsScreenState extends State<WallsScreen> {
                 flex: 4,
                 child: Text(
                   label,
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-                    fontSize: 9.5,
-                    color: context.palette.muted,
-                  ),
+                  style: TextStyle(fontSize: 9.5, color: context.palette.muted),
                 ),
               ),
               Expanded(
@@ -1092,8 +1048,6 @@ class _WallsScreenState extends State<WallsScreen> {
                 child: Text(
                   value,
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 9.5,
                     fontWeight: FontWeight.w600,
                     color: context.palette.ink,
@@ -1104,12 +1058,7 @@ class _WallsScreenState extends State<WallsScreen> {
                 width: 44,
                 child: Text(
                   unit,
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-                    fontSize: 8.5,
-                    color: context.palette.muted,
-                  ),
+                  style: TextStyle(fontSize: 8.5, color: context.palette.muted),
                 ),
               ),
               SizedBox(
@@ -1118,8 +1067,6 @@ class _WallsScreenState extends State<WallsScreen> {
                   cell,
                   textAlign: TextAlign.right,
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 8,
                     color: context.palette.muted.withValues(alpha: 0.8),
                   ),

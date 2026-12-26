@@ -2,6 +2,7 @@
 // the cover and the thickness dimensioned the way a sheet dimensions them.
 
 import 'dart:math' as math;
+
 import '../design/tokens.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -466,8 +467,6 @@ class _SlabPainter extends CustomPainter {
     text: TextSpan(
       text: text,
       style: TextStyle(
-        fontFamily: 'Manrope',
-        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         fontSize: size,
         letterSpacing: track(0.8),
         fontWeight: FontWeight.w600,
@@ -786,8 +785,6 @@ class _ColumnPainter extends CustomPainter {
     text: TextSpan(
       text: text,
       style: TextStyle(
-        fontFamily: 'Manrope',
-        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         fontSize: size,
         letterSpacing: track(0.4),
         fontWeight: FontWeight.w600,
