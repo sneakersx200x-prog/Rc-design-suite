@@ -377,6 +377,12 @@ SlabPanelDeflection? slabPanelDeflection(SlabPanelDeflectionInput i) {
     'E_c = 4400 sqrt(f_cu) = ${ec.toStringAsFixed(0)} N/mm2, the value this '
     'app\'s frame engines use; the print is not cited for it',
   );
+  if (i.muDash <= 0) {
+    notes.add(
+      'the creep factor is computed with no compression steel (mu-dash = 0): '
+      'the design carries none at the section Eq 4-73 names',
+    );
+  }
   notes.add('elastic coefficient: ${i.elasticFactorBasis}');
   notes.add(
     'the instantaneous part is the dead-plus-live deflection less the dead '

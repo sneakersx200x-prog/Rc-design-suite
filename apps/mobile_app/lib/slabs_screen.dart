@@ -623,7 +623,10 @@ class _SlabPanelListState extends State<SlabPanelList> {
         wDeadKnm2: loads.deadFloor,
         wLiveKnm2: loads.liveFloor,
         zeta: LoadDuration.fiveYearsOrMore.zeta,
-        muDash: 0,
+        // Eq 4-73's compression-steel ratio is taken from the design's own
+        // support steel, not from a field somebody types: a hand-entered value
+        // would let the creep factor change without the design knowing.
+        muDash: tw.asNegShort / (1000 * tw.dShortMm),
         elasticFactor: 5 / 384,
         elasticFactorBasis:
             '5/384 for a span simply supported at both ends - structural '
