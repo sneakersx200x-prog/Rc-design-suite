@@ -273,6 +273,16 @@ class _PanelScreenState extends State<PanelScreen> {
                       ? context.palette.pass
                       : context.palette.fail,
                 ),
+                _kv(
+                  'Deflection',
+                  r.deflectionVerdict.tag,
+                  r.deflectionLine,
+                  color: r.deflectionVerdict.tag == 'FAIL'
+                      ? context.palette.fail
+                      : (r.deflectionOk
+                            ? context.palette.pass
+                            : context.palette.review),
+                ),
               ],
             )
           else
@@ -323,6 +333,18 @@ class _PanelScreenState extends State<PanelScreen> {
                   color: r.shearOk
                       ? context.palette.pass
                       : context.palette.fail,
+                ),
+                // The deflection was computed and never printed here: the same
+                // defect in another form. PARTIAL is its own word.
+                _kv(
+                  'Deflection',
+                  r.deflectionVerdict.tag,
+                  r.deflectionLine,
+                  color: r.deflectionVerdict.tag == 'FAIL'
+                      ? context.palette.fail
+                      : (r.deflectionOk
+                            ? context.palette.pass
+                            : context.palette.review),
                 ),
               ],
             ),

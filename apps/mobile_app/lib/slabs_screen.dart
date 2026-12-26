@@ -21,6 +21,7 @@ import 'slab_panel_continuity.dart';
 import 'slab_schedule.dart';
 import 'ribbed_slab.dart' show effectiveSpanMm;
 import 'slab_deflection.dart';
+import 'slab_deflection_verdict.dart';
 import 'slab_two_way.dart';
 import 'number_input.dart';
 import 'design/project_model.dart';
@@ -681,6 +682,10 @@ class _SlabPanelListState extends State<SlabPanelList> {
       // keep the panel PARTIAL below, through hasDeflectionPath, so the badge
       // can never claim more than the app checked.
       final defl = _deflection(p, thickness, tw);
+      // The engine's own verdict, not a second opinion written here: a panel
+      // outside the exemption whose deflection was never calculated is
+      // PARTIAL, and the badge must not read as a pass on its thickness.
+      final dv = tw.deflectionVerdict;
       final ok =
           tw.thicknessOk &&
           tw.flexureOk &&
@@ -688,13 +693,17 @@ class _SlabPanelListState extends State<SlabPanelList> {
           // The instantaneous checks decide the design; the long-term part
           // that is not computed is a missing check, not a failed one, and it
           // is what keeps the panel PARTIAL below.
-          (defl == null || (defl.totalOk && defl.liveOk));
+          (defl == null || (defl.totalOk && defl.liveOk)) &&
+          dv.state != SlabDeflectionState.fails;
       return ElementStatus.forPanel(
         design: ok ? ElementStatus.working : ElementStatus.review,
         clauseApplies: tw.thicknessPath.clauseApplies,
         // The calculation is the check now: where it runs it decides, and
-        // where a value it needs is missing the panel stays PARTIAL.
-        hasDeflectionPath: defl != null && defl.longTermComputed,
+        // where a value it needs is missing the panel stays PARTIAL. An
+        // exemption that holds is a complete answer, not a missing one.
+        hasDeflectionPath:
+            dv.state == SlabDeflectionState.exempt ||
+            (defl != null && defl.longTermComputed),
       );
     }
     // One continuity for the panel, read once and used by the design and by
@@ -1277,9 +1286,13 @@ class _SlabPanelListState extends State<SlabPanelList> {
                             '${scheduleTotal(slabBarSchedule(tw), short * long).kgPerM2.toStringAsFixed(2)} kg/m²',
                       ),
                       const SizedBox(height: 8),
+                      // The verdict's own line, not a bare OK/REVIEW: a
+                      // panel that is PARTIAL has to say which condition the
+                      // exemption failed on, and a panel that is exempt has to
+                      // say it is one and under which clause.
                       _kv(
-                        'Deflection, L/t rule',
-                        'L/t ${tw.ltRatio.toStringAsFixed(1)}  ·  ${tw.deflectionOk ? 'OK' : 'REVIEW'}',
+                        'Deflection',
+                        'L/t ${tw.ltRatio.toStringAsFixed(1)}  ·  ${tw.deflectionLine}',
                       ),
                       _kv('Mu,lim', '${tw.muLim.toStringAsFixed(1)} kN.m/m'),
                       _kv(

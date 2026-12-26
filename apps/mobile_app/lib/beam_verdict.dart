@@ -115,6 +115,48 @@ BeamVerdictResult beamVerdictOf(BeamLineDesign line) {
     );
   }
 
+  // Torsion: a beam designed for torsion and refused is not a beam that
+  // passed. The design carries its own verdict, its reason and its two flags,
+  // and the beam's verdict read none of them - so a line whose torsion was
+  // refused came back PASS. Refused is FAIL; left out under the clause's own
+  // limit is PARTIAL, because nothing was designed and nothing was checked.
+  final torsion = d.torsion;
+  if (torsion != null) {
+    if (torsion.refused) {
+      return BeamVerdictResult(
+        BeamVerdict.fail,
+        'torsion refused: ${torsion.reason}',
+      );
+    }
+    if (torsion.ignored) {
+      return BeamVerdictResult(
+        BeamVerdict.review,
+        'torsion left out below the limit the clause sets, so no torsion steel '
+        'was designed: ${torsion.reason}',
+      );
+    }
+    if (torsion.verdict.startsWith('FAIL')) {
+      return BeamVerdictResult(
+        BeamVerdict.fail,
+        'torsion: ${torsion.reason}',
+      );
+    }
+  }
+
+  // A moment over the section's limit with no compression steel is a section
+  // that does not carry its moment at all. The doubly reinforced case is not
+  // this: it has compression steel, the clause allows it (٤-٢-١-٢-٤-د, p.4-8),
+  // and it is turned into REVIEW below. Failing it here would fail a design the
+  // clause permits.
+  if (!d.flexureOk && !d.reliesOnCompressionSteel) {
+    return BeamVerdictResult(
+      BeamVerdict.fail,
+      'the moment ${d.muKNm.toStringAsFixed(1)} kN.m is over the section limit '
+      '${d.muLimKNm.toStringAsFixed(1)} kN.m (Eq 4-1, p.4-4) and the section '
+      'carries no compression steel',
+    );
+  }
+
   // cl ٤-٢-١-٢-٤-د, printed p.4-8: a section that leans on compression steel
   // is not a plain pass. It is a beam with top steel sized for a moment, which
   // is harder to build and harder to inspect, and the clause's own item 4

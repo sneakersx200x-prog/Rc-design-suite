@@ -213,6 +213,10 @@ class BeamDesign {
     required this.dTopMm,
     required this.fireLine,
     required this.assumptions,
+    this.torsion,
+    this.sideBarsPerFace = 0,
+    this.sideBarDiaMm = 0,
+    this.sideBarSpacingMm = 0,
     required this.governing,
     this.governingKey = '',
     this.governingArgs = const [],
@@ -298,6 +302,23 @@ class BeamDesign {
 
   /// What the fire check says, in words, including when it was not evaluated.
   final String fireLine;
+
+  /// The torsion design of the section that was chosen, or null when this beam
+  /// carries no torque. It was computed for every candidate - a section that
+  /// cannot carry the torsion is dropped - and then thrown away at the return,
+  /// so the beam's own verdict could not read it and a line whose torsion was
+  /// refused came back PASS. The same object the candidate search judged, not a
+  /// second computation.
+  final TorsionDesign? torsion;
+
+  /// cl 6-3-1-9 (5) and (6): side-face bars on a deep beam, at 300 mm or
+  /// closer, of a diameter at least sqrt(S_b b / f_y). The engine computed all
+  /// three on every beam and no reader existed anywhere, so the drawing did not
+  /// show them and the bar list did not order them: a beam over 600 mm deep was
+  /// detailed without the bars its own clause asks for.
+  final int sideBarsPerFace;
+  final double sideBarDiaMm;
+  final double sideBarSpacingMm;
 
   /// Everything the design rests on that is not the code: stated, not implied.
   final List<String> assumptions;
@@ -864,6 +885,12 @@ BeamDesign designBeamLine(
   }
 
   return BeamDesign(
+    torsion: chosen.torsion,
+    sideBarsPerFace: chosen.sideBarsPerFace,
+    sideBarDiaMm: chosen.sideBarDiaMm,
+    // The spacing is the engine's own 300 mm, cl 6-3-1-9 (5), and it is not a
+    // field on the result: the bar count above is what that spacing produced.
+    sideBarSpacingMm: chosen.sideBarsPerFace > 0 ? 300 : 0,
     review: chosen.review,
     asPrimePosMm2: chosen.asPrimePos,
     asPrimeNegMm2: chosen.asPrimeNegLeft > chosen.asPrimeNegRight
