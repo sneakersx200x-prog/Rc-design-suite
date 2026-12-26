@@ -485,12 +485,23 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
 
   List<Widget> _columnRows(LoadChain chain, String columnId) {
     final paths = chain.pathsTo(columnId);
-    final perFloor = chain
-        .arrivingAt(columnId)
+    // The chain hands this column one link per floor from the beam ends, and one
+    // more: its own weight over its whole length, from the top of the footing to
+    // the roof. That one is not a floor's load, and folding it into the row
+    // labelled "Load, one floor" made the row 237.89 kN for a column whose beam
+    // ends bring 132.21 - and then the base row multiplied it by five and counted
+    // the column's weight five times.
+    final arriving = chain.arrivingAt(columnId);
+    final ownWeight = arriving
+        .where((l) => l.from == LoadChain.kSelfWeight)
+        .fold(0.0, (a, l) => a + l.loadKN);
+    final perFloor = arriving
+        .where((l) => l.from != LoadChain.kSelfWeight)
         .fold(0.0, (a, l) => a + l.loadKN);
     final area = paths.fold(0.0, (a, p) => a + p.areaM2);
     final designed = chain.designedPuFor(columnId);
-    final base = perFloor * chain.floors;
+    // The floors once each, and the column's own weight once.
+    final base = perFloor * chain.floors + ownWeight;
     final out = <Widget>[
       SheetValue(
         label: 'Area of slab it stands under',
@@ -510,10 +521,16 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
         source: 'the beam ends arriving here, their shares added',
       ),
       SheetValue(
+        label: "The column's own weight",
+        value: ownWeight.toStringAsFixed(2),
+        unit: 'kN',
+        source: 'its section x its whole length, counted once',
+      ),
+      SheetValue(
         label: 'Load at the base',
         value: base.toStringAsFixed(2),
         unit: 'kN',
-        source: 'one floor x ${chain.floors} floors',
+        source: 'one floor x ${chain.floors} floors, plus its own weight once',
       ),
     ];
     // The row prints whether or not the footings screen holds a number. It used
