@@ -18,6 +18,7 @@ import 'package:astruct/design/home_premium.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/building_screen.dart';
 import 'package:astruct/design/splash_premium.dart';
+import 'package:astruct/design/start_screen.dart';
 import 'package:astruct/column_screen.dart';
 import 'package:astruct/projects_screen.dart';
 import 'package:astruct/project_store.dart';
@@ -89,8 +90,30 @@ Future<void> _loadFonts() async {
 Future<void> pumpHome(WidgetTester tester) async {
   await tester.pumpWidget(const RcDesignSuiteApp());
   await tester.pumpAndSettle();
-  await tester.tap(find.textContaining('Get started'));
-  await tester.pumpAndSettle();
+  // The home used to sit behind a splash whose action read 'Get started'. The
+  // app opens on StartScreen now, and its action reads 'Start a design'
+  // (Arabic: a different word again), so a text tap is a trap in both
+  // languages. Take the action the button carries, not the words on it.
+  // A test that has already put a project on the app opens straight on the
+  // dashboard, with no start screen in the tree; one that has not still comes
+  // through it.
+  final start = find.byType(StartScreen);
+  if (start.evaluate().isNotEmpty) {
+    tester.widget<StartScreen>(start).onStart!();
+    await tester.pumpAndSettle();
+  }
+}
+
+
+/// The home opens on the project now, and the modules are a tab at the foot of
+/// it, not a grid on the first page. A test that wants a module taps through
+/// this first; a test that wants the home itself does not.
+Future<void> openModules(WidgetTester tester) async {
+  final modules = find.text('Modules');
+  if (modules.evaluate().isNotEmpty) {
+    await tester.tap(modules.first);
+    await tester.pumpAndSettle();
+  }
 }
 
 void main() {
@@ -131,9 +154,8 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await pumpHome(tester);
-    // The home names Slabs twice now: the module grid entry and the design page
-    // tile that opens the screen. The subtitle picks the tile.
-    await tester.tap(find.text('Panel by panel'));
+    await openModules(tester);
+    await tester.tap(find.text('Slabs'));
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(RcDesignSuiteApp),
@@ -146,7 +168,8 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await pumpHome(tester);
-    await tester.tap(find.text('Panel by panel'));
+    await openModules(tester);
+    await tester.tap(find.text('Slabs'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('RESULTS'));
     await tester.pumpAndSettle();
@@ -239,7 +262,8 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await pumpHome(tester);
-    await tester.tap(find.textContaining('Beams'));
+    await openModules(tester);
+    await tester.tap(find.text('Beams'));
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(RcDesignSuiteApp),
@@ -386,7 +410,8 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await pumpHome(tester);
-    await tester.tap(find.textContaining('Columns'));
+    await openModules(tester);
+    await tester.tap(find.text('Columns'));
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(RcDesignSuiteApp),
@@ -399,7 +424,8 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await pumpHome(tester);
-    await tester.tap(find.textContaining('Columns'));
+    await openModules(tester);
+    await tester.tap(find.text('Columns'));
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(RcDesignSuiteApp),
@@ -412,7 +438,8 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await pumpHome(tester);
-    await tester.tap(find.textContaining('Footings'));
+    await openModules(tester);
+    await tester.tap(find.text('Footings'));
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(RcDesignSuiteApp),
@@ -425,7 +452,8 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await pumpHome(tester);
-    await tester.tap(find.textContaining('Footings'));
+    await openModules(tester);
+    await tester.tap(find.text('Footings'));
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(RcDesignSuiteApp),
@@ -438,6 +466,7 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await pumpHome(tester);
+    await openModules(tester);
     await tester.tap(find.text('Pile cap').first);
     await tester.pumpAndSettle();
     await expectLater(
