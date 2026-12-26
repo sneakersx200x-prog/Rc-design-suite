@@ -91,8 +91,11 @@ class _HallFrameElevationPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final span = g.spanM > 0 ? g.spanM : 1.0;
-    final colH = g.heightM > 0 ? g.heightM : 1.0;
+    // A frame with no bay or no height has no elevation to draw, and dividing
+    // the scale by it would draw one out of nothing.
+    if (g.spanM <= 0 || g.heightM <= 0) return;
+    final span = g.spanM;
+    final colH = g.heightM;
     final rise = g.inclined ? g.riseM : 0.0;
     final crownH = colH + rise;
 

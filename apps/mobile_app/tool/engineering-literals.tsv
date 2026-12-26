@@ -404,6 +404,9 @@ portal_frame_influence.dart	0.0	2	bare
 portal_frame_influence.dart	1.0	1	bare
 portal_frame_influence.dart	9	9	bare
 portal_frame_screen.dart	10.5	1	bare
+portal_frame_steel.dart	0.0	1	layout: the gap between the joint's hoops when the engine counts one hoop. There is no gap to divide and the value only keeps the division finite; it is not a spacing and no clause sets it.
+portal_frame_steel.dart	40	1	layout: the narrowest panel, in logical pixels, the joint detail is drawn in at all. The margins (46 left, 34 right) come off the width first, and below 40 what is left holds neither a dimension nor a bar, so the painter returns empty.
+portal_frame_steel.dart	60	1	layout: the same floor for the panel's height in logical pixels, after the 26 top and 32 bottom margins. Under it the drawing returns empty rather than a smear of lines.
 projects_screen.dart	0.55	1	bare
 projects_screen.dart	7	1	bare
 punching_engine.dart	0.0	1	code:C275, Fig 4-13.
