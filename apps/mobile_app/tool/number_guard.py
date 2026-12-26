@@ -467,6 +467,28 @@ def write_orphan_list():
 NAMED_CONSTANT = re.compile(r'\bconst\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(-?[0-9])')
 
 
+# A constant whose name says it is a count, a step or a tolerance is not an
+# engineering number: it decides how the code runs, not what the building is.
+# Named, so the counter can say 166 named (144 engineering-looking, 22 other)
+# and the number that matters is the one people read.
+NON_ENGINEERING_NAME = re.compile(
+    r'(max|min|iter|retry|retries|attempt|count|index|tries|limit|steps|tol|'
+    r'tolerance|epsilon|eps|digits|decimals|prec)', re.I)
+
+
+def engineering_named_constants():
+    """How many named constants in computation files look like engineering."""
+    eng = 0
+    for rel in sorted(_dart_files()):
+        if UI_FILE.search(rel) or not COMPUTATION.search(rel):
+            continue
+        text = _read(os.path.join(APP, 'lib', rel))
+        for m in NAMED_CONSTANT.finditer(text):
+            if not NON_ENGINEERING_NAME.search(m.group(1)):
+                eng += 1
+    return eng
+
+
 def named_constant_counts():
     """(in computational files, of which a ledger row names the number).
 
@@ -489,7 +511,7 @@ def named_constant_counts():
             total += 1
             if (rel, m.group(2)) in ledger:
                 registered += 1
-    return total, registered
+    return total, registered, engineering_named_constants()
 
 
 def _dart_files():

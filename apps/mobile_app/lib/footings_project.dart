@@ -12,6 +12,7 @@
 // a design, and nothing on the screen calls them anything else.
 import 'dart:convert';
 
+import 'building_chain.dart';
 import 'building_model.dart';
 import 'column_engine.dart';
 import 'footing_engine.dart';
@@ -32,6 +33,7 @@ class FootingColumn {
     this.frameMxKNm,
     this.frameMyKNm,
     this.momentsFromFrame = false,
+    this.puKnown = true,
   });
 
   final String code;
@@ -90,6 +92,12 @@ class FootingColumn {
   /// refresh it, and not a zero, so the row must not call itself axial-only.
   bool momentsFromFrame;
 
+  /// False when the row came from the model before the loads existed: the
+  /// column is real and its code is real, and its axial load is not computed
+  /// yet. The screen shows the row and says so, rather than hiding the column
+  /// or printing a zero that reads as a load.
+  bool puKnown;
+
   /// A row with a moment, from either source, is not an axial-only row.
   bool get hasMoments => momentsEntered || momentsFromFrame;
 
@@ -145,18 +153,22 @@ class FootingsProject {
   /// different column than the column screen for the same corner.
   factory FootingsProject.fromModel(
     BuildingModel model,
-    LoadChain chain, {
+    BuildingChain chain, {
     ColumnsDesign? columnDesign,
+    bool puKnown = true,
   }) {
     final rows = <FootingColumn>[];
     for (final c in model.columns) {
-      final perFloor = chain.arrivingAt(c.id).fold(0.0, (a, l) => a + l.loadKN);
       final group = columnDesign == null
           ? null
           : _bottomGroup(columnDesign, '${c.id}-G1');
       final section = group == null || group.bMm <= 0
           ? model.columnSideM * 1000
           : group.bMm;
+      // What the column carries at its base: every storey's own share that
+      // stands on it, plus the column itself once. `arrivingAt` was the
+      // one-floor question; on a building the answer is `baseLoadOf`.
+      final base = chain.baseLoadOf(c.id);
       rows.add(
         FootingColumn(
           code: c.id,
@@ -165,7 +177,7 @@ class FootingsProject {
             'edge' => FootingType.edge,
             _ => FootingType.interior,
           },
-          puKN: perFloor * model.floors,
+          puKN: base,
           columnBMm: section,
           columnHMm: group == null || group.hMm <= 0
               ? model.columnSideM * 1000
@@ -174,6 +186,7 @@ class FootingsProject {
           // joint moment one floor up is not what the ground takes.
           mxKNm: group == null ? 0 : group.mxBaseKNm,
           myKNm: group == null ? 0 : group.myBaseKNm,
+          puKnown: puKnown,
           momentsEntered: false,
           momentsFromFrame: group != null,
           // The frame's own number for the same joint, kept beside the one

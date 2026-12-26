@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'bar_schedule.dart';
 import 'load_model.dart';
 import 'pile_cap_project.dart';
+import 'building_chain.dart';
 import 'load_chain.dart';
 import 'levels.dart';
 import 'loads_engine.dart';
@@ -576,7 +577,7 @@ class AppState {
     };
     final fresh = FootingsProject.fromModel(
       m,
-      loadChain,
+      buildingChain,
       columnDesign: settledColumns,
     );
     for (final row in fresh.columns) {
@@ -626,7 +627,7 @@ class AppState {
     final carried = FootingsProject.shared.config;
     final fresh = FootingsProject.fromModel(
       m,
-      LoadChain.build(m),
+      buildingChain,
       columnDesign: settledColumns,
     );
     fresh.config = carried;
@@ -737,6 +738,69 @@ class AppState {
       // product. The height falls back to the levels when the input is zero.
       wallKnm2: loads.wallKnm2,
       wallHeightM: loads.wallHeightM > 0 ? loads.wallHeightM : clearHeight,
+      // The piles the pile cap screen designs, when this project stands on
+      // them. Its capacity is the geotechnical report's number; a cap screen
+      // with none leaves it null and the chain prints the share without
+      // claiming it is within a capacity nobody gave.
+      pilesPerFooting: foundationOnPiles ? pileCapPiles : 0,
+      pileCapacityKN: foundationOnPiles ? pileCapCapacityKN : null,
+    );
+  }
+
+  BuildingChain get buildingChain {
+    // No design load: no footing is designed. A footing sized on a load the
+    // project does not have is a footing for another building, and the chain
+    // says the load is missing instead of starting from one.
+    final design = loadsResult == null
+        ? FootingsDesign(FootingsProject.shared.config, const [])
+        : FootingsProject.shared.design();
+    final footings = <ChainFooting>[];
+    for (final r in design.results) {
+      final n = columnNumberIn(r.code);
+      if (n == null) continue;
+      footings.add(
+        ChainFooting(
+          code: r.code,
+          columnId: 'C$n',
+          sizeBM: r.sizeBM,
+          sizeLM: r.sizeLM,
+          designedPuKN: r.puKN,
+        ),
+      );
+    }
+    // The column lengths come from the levels: the ground falls across the
+    // plan, so the footing under each column sits at its own level and the
+    // column above it is its own length. A column whose length cannot be
+    // computed is left out of the self weight rather than given a zero.
+    final m = model;
+    final lv = levels;
+    final lengths = <String, double>{};
+    for (final c in m.columns) {
+      final len = lv.columnLengthAt(c.xM, c.yM);
+      if (len != null && len > 0) lengths[c.id] = len;
+    }
+    // The wall on the exterior lines: 25 cm brick and plaster, which is the
+    // 12 to 13 kN/m2 he works to, and the clear height the levels give between
+    // one floor and the slab under the next.
+    final storeyTop = lv.storeyLevelM(1);
+    final clearHeight = storeyTop == null
+        ? 0.0
+        : storeyTop - (lv.groundFloorM ?? storeyTop) - m.slabThicknessM;
+    return BuildingChain.build(
+      m,
+      footings: footings,
+      columnLengthsM: lengths,
+      loads: loads,
+      openings: openings,
+      // The wall is one input on the Loads screen - a weight per square metre
+      // and a height - and the chain, the beams and the frame all read the
+      // product. The height falls back to the levels when the input is zero.
+      wallKnm2: loads.wallKnm2,
+      // Every storey is solved from its own slab, with the holes drawn on it.
+      wallHeightPerStorey: {
+        for (var f = 0; f < m.floors; f++)
+          f: loads.wallHeightM > 0 ? loads.wallHeightM : clearHeight,
+      },
       // The piles the pile cap screen designs, when this project stands on
       // them. Its capacity is the geotechnical report's number; a cap screen
       // with none leaves it null and the chain prints the share without
