@@ -66,6 +66,16 @@
 #   resistance-reduction-factor clause, and it prints gamma_c = 1.50 as Eq
 #   [3-15-a] and gamma_s = 1.15 as Eq [3-15-b], with the e/t increase for members
 #   under axial compression and bending as [3-16-a] and [3-16-b].
+#   Read again on the same page at 220 dpi, ٢٦ ديسمبر ٢٠٢٦: the clause is
+#   «معامل خفض المقاومة γ», and it names the effects the two factors are taken
+#   for - axial tension and eccentric tension, bending moments, shear and
+#   torsion, bearing, and «التماسك», bond. Bond is in that list, so the
+#   development and lap lengths of 4-2-5 take gamma_c = 1.50 and gamma_s = 1.15
+#   from here, and no other value is printed in the code. It also settles a
+#   question the app was carrying as unconfirmed: L_d from Eq [4-66] at
+#   gamma_c = 1.50 comes to 55.9 phi at f_cu 25 and f_y 420, which is the
+#   neighbourhood of the 55 that جدول (4-9) prints on p.4-53. A gamma_c of 1.6
+#   would give 57.75 phi, and it is not this code.
 3-2-1-2-3
 # verified - read on printed p.6-54 (PDF 245) in the 2025 copy: 6-4-7-5 is the
 #   load-contour method, Eq [6-47] (Mx/M'x)^alpha_c + (My/M'y)^alpha_c <= 1, with
@@ -835,6 +845,24 @@
 4-40 | Eq [4-40], the minimum shear-reinforcement ratio, printed p.4-23
 4-60 | Eq [4-60], printed p.4-45 under 4-2-3-3, with Eq [4-61]
 4-65 | Eq [4-65], printed p.4-48 with Eq [4-65-a] and Eq [4-65-b]
+#   جدول (4-9) governs development length up to f_y = 500, and the print's own
+#   footnote sends a higher grade to the equation. Read on printed p.4-53
+#   (PDF 133, footer «صفحة رقم: ٥٣-٤») at 200 dpi and again at 400 dpi,
+#   ٢٦ ديسمبر ٢٠٢٦. The title prints «جدول (٤-٩) طول التماسك للأسياخ المفردة L_d
+#   مضاعف من قطر المَسِيخ (η = 1.0)». Deformed bars, f_y = 400 or 420 (or 350),
+#   tension / compression: f_cu 20 - 60 / 40, 25 - 55 / 40, 30 - 50 / 40,
+#   35 - 45 / 40, 40 - 42 / 40, 45 or more - 40 / 40. The f_y = 500 column:
+#   20 - none, 25 - 67 / 40, 30 - 65 / 40, 35 - 57 / 40, 40 - 53 / 40, 45 or
+#   more - 50 / 40. Plain bars with a hook, f_y = 240 or 280: 38 / 35 at f_cu 20,
+#   36 / 35 at 25, 35 / 35 from 30 up. The footnotes: a hook on a deformed bar
+#   takes 0.75 of the tabulated value, plain bars without a hook are not
+#   allowed, and «في حالة استخدام صلب ذو إجهاد خضوع أكبر من ٥٠٠ ن/م² يجب حساب
+#   طول التماسك طبقاً للمعادلة ٤-٦٦». The η = 1.0 in the title is a condition,
+#   not decoration: 1.30 for a horizontal bar with more than 300 mm of concrete
+#   below it, p.4-51. The table gives L_d. A tension lap is L_b (item ب,
+#   p.4-57) and 1.3 L_b where item ج of p.4-58 applies; the 1.3 is never in the
+#   table.
+4-9 | جدول (4-9), «طول التماسك للأسياخ المفردة L_d مضاعف من قطر المَسِيخ (η = 1.0)», printed p.4-53 (PDF 133): the table governs development length up to f_y = 500, and the print's own footnote sends a higher grade to Eq [4-66]. A table, not a clause
 6-10 | table 6-10 (6-10-a and 6-10-b), printed p.6-45; clause 6-10 is a different thing, p.6-100
 6-32 | Eq [6-32-a] and Eq [6-32-b], printed p.6-42
 6-36 | Eq [6-36], the additional moment M_add, printed p.6-45
