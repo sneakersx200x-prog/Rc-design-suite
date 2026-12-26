@@ -605,8 +605,8 @@ class ColumnGroupResult {
     required this.mCapXKNm,
     required this.mCapYKNm,
     required this.bendingUtil,
-    required this.scCapXKNm,
-    required this.scDeltaPct,
+    this.scCapXKNm,
+    this.scDeltaPct,
     required this.stirrupMidMm,
     required this.stirrupEndMm,
     required this.confineLengthMm,
@@ -714,8 +714,19 @@ class ColumnGroupResult {
   final double mCapXKNm;
   final double mCapYKNm;
   final double bendingUtil;
-  final double scCapXKNm;
-  final double scDeltaPct;
+
+  /// The workbook's own strain-compatibility capacity for this row, when the
+  /// workbook has one, and null when it does not.
+  ///
+  /// This is not the cross-check the card shows: that one is computed live by
+  /// `strainCompatCheck` for every row, and it is the one to trust. What is
+  /// here is a transcription of the sheet's numbers for the eight sites the
+  /// sheet itself carries, kept for parity. It used to fall back to a zero for
+  /// every other site, which reads in a table as "checked, and zero" - the same
+  /// defect as a zero standing in for a moment nobody entered. A site the sheet
+  /// does not carry now says so by being absent.
+  final double? scCapXKNm;
+  final double? scDeltaPct;
   final double stirrupMidMm;
   final double stirrupEndMm;
   final double confineLengthMm;
@@ -796,6 +807,15 @@ class ColumnsDesign {
       groups.isEmpty ? 0 : groups.map((g) => g.minDimMm).reduce(math.min);
   int get activeColumns => byLocation.where((l) => l.isNotEmpty).length;
   bool get fireCoverPass => config.coverMm >= config.fireCoverRequired;
+
+  /// How many of the design's rows the workbook's own cross-check numbers
+  /// cover, out of how many rows there are.
+  ///
+  /// The card's strain cross-check is computed for every row - this counts the
+  /// sheet's transcription beside it, so a gap is a number on the screen rather
+  /// than something found one column at a time. On the demo model it is 8 of
+  /// 24: the sheet carries eight sites, the building has twenty-four groups.
+  int get sheetStrainSites => groups.where((g) => g.scCapXKNm != null).length;
 
   void _run() {
     for (final loc in locations) {
@@ -1344,8 +1364,8 @@ class ColumnsDesign {
           mCapXKNm: mCapX,
           mCapYKNm: mCapY,
           bendingUtil: bendingUtil,
-          scCapXKNm: strain?.$1 ?? 0,
-          scDeltaPct: strain?.$2 ?? 0,
+          scCapXKNm: strain?.$1,
+          scDeltaPct: strain?.$2,
           stirrupMidMm: sMid,
           stirrupEndMm: sEnd,
           confineLengthMm: confine,

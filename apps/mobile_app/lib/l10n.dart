@@ -1126,6 +1126,8 @@ const Map<String, String> _ar = {
   'Below the {0} mm floor for bond and durability.':
       'أقل من الحد الأدنى {0} مم للتماسك والديمومة.',
   '{0} durability: not set. {1} to {2} print {3} {4}. Until the value is read off the table no durability verdict is claimed': 'ديمومة {0}: غير محددة. {1} إلى {2} تطبع {3} {4}. وإلى أن تقرأ القيمة من الجدول لا يطالب بحكم ديمومة',
+  'computed for this row · the sheet\'s own numbers cover {0} of {1} rows':
+      'محسوب للصف ده · أرقام الشيت نفسها بتغطي {0} من {1} صف',
   // The footing's moment, and where it came from: the frame's first-storey
   // moment for that column, printed beside the field he types in.
   'REVIEW · the frame gives this column Mx {0} / My {1} kNm at the first storey. The moment in use is below it: {2} (in use / frame).': 'مراجعة · الإطار بيدي العمود ده عزم Mx {0} / My {1} كيلو نيوتن.متر عند الدور الأول. والعزم المستخدم أقل منه: {2} (المستخدم / الإطار).',

@@ -1825,6 +1825,22 @@ class _ColumnScreenState extends State<ColumnScreen> {
           ),
         ),
         const SizedBox(height: 2),
+        // What is computed and what is transcribed, said on the card: the check
+        // above is the live one for this row, and the sheet's own numbers exist
+        // for a handful of rows. A count is how a gap stops being invisible.
+        Text(
+          trf(
+            'computed for this row · the sheet\'s own numbers cover {0} of {1} rows',
+            ['${design.sheetStrainSites}', '${design.groups.length}'],
+          ),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['NotoSansArabic'],
+            fontSize: 8.5,
+            height: 1.35,
+            color: context.palette.muted,
+          ),
+        ),
         SheetValue(
           label: 'M cap sc x',
           value: r.mCapXKNm.toStringAsFixed(1),

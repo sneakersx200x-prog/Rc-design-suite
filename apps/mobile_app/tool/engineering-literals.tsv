@@ -225,6 +225,7 @@ footing_engine.dart	25	1	code:Table 4-13, p 4-72 (PDF 152), the general column: 
 footing_engine.dart	280	1	code:cl. 6-7-1 item 2, p.6-69: the clause divides on the STEEL TYPE and on f_cu, and
 footing_engine.dart	5	2	unit: a 5 mm tolerance on the banded-steel spacing check (Eq 6-59's band must sit inside the mesh spacing, and the last 5 mm is not a bar position)
 footing_engine.dart	9	2	code:6-7-1 sets the thickness and says nothing about anchorage.
+footings_project.dart	0.05	2	unit: a tolerance on the comparison that flags a footing moment below the frame's: 0.05 kNm is under the printed one-decimal rounding, so a number rounded to the same tenth is not read as a reduction
 footing_screen.dart	0.02	2	bare
 footing_screen.dart	0.08	1	bare
 footing_screen.dart	0.55	1	bare
