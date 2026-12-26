@@ -125,7 +125,9 @@ class FrameResultsCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      tr('ECP 203 / 2025 · preliminary, not an execution approval'),
+                      tr(
+                        'ECP 203 / 2025 · preliminary, not an execution approval',
+                      ),
                       style: TextStyle(
                         fontFamily: 'Manrope',
                         fontFamilyFallback: const ['NotoSansArabic'],
@@ -220,7 +222,10 @@ class _Head extends StatelessWidget {
           Expanded(flex: 4, child: Text(tr('CHECK'), style: s)),
           Expanded(flex: 2, child: Text(tr('VALUE'), style: s)),
           Expanded(flex: 2, child: Text(tr('LIMIT'), style: s)),
-          Expanded(flex: 2, child: Text(tr('STATUS'), style: s, textAlign: TextAlign.end)),
+          Expanded(
+            flex: 2,
+            child: Text(tr('STATUS'), style: s, textAlign: TextAlign.end),
+          ),
         ],
       ),
     );
@@ -243,7 +248,9 @@ class _Row extends StatelessWidget {
     };
     final limitWord = check.maxLimit != null
         ? '${tr('up to')} ${check.maxLimit}'
-        : (check.minLimit != null ? '${tr('at least')} ${check.minLimit}' : '—');
+        : (check.minLimit != null
+              ? '${tr('at least')} ${check.minLimit}'
+              : '—');
     final label = TextStyle(
       fontFamily: 'Manrope',
       fontFamilyFallback: const ['NotoSansArabic'],

@@ -26,8 +26,7 @@ void main() {
   test('every row weighs what its own count and cut say', () {
     final s = portalFrameSchedule(designPortalFrame(_input));
     for (final r in s.rows.where((r) => r.counted)) {
-      final expected =
-          r.count * (r.cutMm / 1000) * barKgPerM(r.diameterMm);
+      final expected = r.count * (r.cutMm / 1000) * barKgPerM(r.diameterMm);
       expect(
         r.weightKg,
         closeTo(expected, 1e-9),
@@ -40,7 +39,8 @@ void main() {
     final s = portalFrameSchedule(designPortalFrame(_input));
     final printed = s.rows.fold<double>(
       0,
-      (a, r) => a + (r.counted ? double.parse(r.weightKg.toStringAsFixed(1)) : 0),
+      (a, r) =>
+          a + (r.counted ? double.parse(r.weightKg.toStringAsFixed(1)) : 0),
     );
     expect(s.totalKg, closeTo(printed, 1e-9));
     expect(s.totalKg, greaterThan(0));
@@ -72,14 +72,16 @@ void main() {
     }
   });
 
-  test('a link cut carries its two bends and two tails, not a bare perimeter',
-      () {
-    final s = portalFrameSchedule(designPortalFrame(_input));
-    final note = _noteFor(s, 'FR-J1')!;
-    // perimeter + 2 × tail + 2 × bend, three terms and two of them doubled.
-    expect(note.split('+').length, 3);
-    expect(note, contains('2×'));
-  });
+  test(
+    'a link cut carries its two bends and two tails, not a bare perimeter',
+    () {
+      final s = portalFrameSchedule(designPortalFrame(_input));
+      final note = _noteFor(s, 'FR-J1')!;
+      // perimeter + 2 × tail + 2 × bend, three terms and two of them doubled.
+      expect(note.split('+').length, 3);
+      expect(note, contains('2×'));
+    },
+  );
 
   test('a column with no stirrup spacing is a row without a number', () {
     final s = portalFrameSchedule(designPortalFrame(_input));
