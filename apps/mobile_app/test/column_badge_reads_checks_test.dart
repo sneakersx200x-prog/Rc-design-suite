@@ -21,7 +21,7 @@ import 'fixtures/his_project.dart';
 // status that is not a FAIL has to have no FAIL in those rows.
 
 void main() {
-  final design = modelColumnDesign(hisProject().model);
+  final design = modelColumnDesign(hisProject().model, const ColumnsConfig(fcu: 30, fy: 400));
   final lambdaLimit = design.config.lambdaLimit;
 
   test('a failing steel check is a failing status', () {

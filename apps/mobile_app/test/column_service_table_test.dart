@@ -21,11 +21,16 @@ import 'fixtures/his_project.dart';
 //     moved from "no service load" to the next missing input is visible as a
 //     number and not as a shrug.
 
+// His grades: f_cu 30 (Inputs C27), f_y 400 (Inputs C28). Without them the
+// design returns no location and this file prints an empty table.
+const _grades = ColumnsConfig(fcu: 30, fy: 400);
+const _footings = FootingsConfig(fcu: 30, fy: 400);
+
 void main() {
   final model = hisProject().model;
 
   test('the service chain, printed for his building', () {
-    final design = modelColumnDesign(model);
+    final design = modelColumnDesign(model, _grades);
     final lm = model.loads;
 
     final rows = <String>[];
@@ -70,8 +75,17 @@ void main() {
   });
 
   test('the footings, and how many crack checks the chain unlocked', () {
-    final design = modelColumnDesign(model);
-    final footings = footingsForModel(model);
+    final design = modelColumnDesign(model, _grades);
+    final footings = footingsForModel(model, config: _footings);
+    if (footings.results.isEmpty) {
+      // His fixture carries no soil report and no founding depth, so the
+      // footing design refuses by name. The refusal is printed, not swallowed:
+      // an empty table that says nothing reads as a table with nothing wrong.
+      // ignore: avoid_print
+      print('footings: no design - ${footings.refusal}');
+      expect(footings.refusal, isNotNull);
+      return;
+    }
     final byCode = {for (final r in footings.results) r.code: r};
     final groundByCode = {
       for (final rows in design.byLocation)

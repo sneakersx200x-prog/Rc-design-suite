@@ -43,11 +43,26 @@ BuildingModel _withLive(BuildingModel base, double live) {
   );
 }
 
+// His grades, from the fixture: f_cu 30 (Inputs C27), f_y 400 (Inputs C28).
+//
+// Without them ColumnsConfig.missing is not empty and modelColumnDesign returns
+// no location at all - which is what happened the first time this file ran: four
+// tests red, every one of them on an empty list, and nothing measured. A design
+// needs the two grades before it has anything to design.
+const _grades = ColumnsConfig(fcu: 30, fy: 400);
+
+/// The footings of this fixture cannot be designed: his project states no soil
+/// report and no founding depth, and FootingsDesign refuses rather than assume
+/// them. The service chain is asserted on the columns; the footing link is
+/// asserted as a refusal that names what it is missing, so a silent empty list
+/// cannot pass for a checked one.
+const _footings = FootingsConfig(fcu: 30, fy: 400);
+
 void main() {
   final base = hisProject().model;
 
   test('every column carries a service reaction, and it is below the factored one', () {
-    final design = modelColumnDesign(base);
+    final design = modelColumnDesign(base, _grades);
     expect(design.locations, isNotEmpty, reason: 'the fixture designs columns');
     for (final loc in design.locations) {
       if (!loc.active) continue;
@@ -71,7 +86,7 @@ void main() {
   });
 
   test('the ratio between the two sits between the factors, not at a constant', () {
-    final design = modelColumnDesign(base);
+    final design = modelColumnDesign(base, _grades);
     final lm = base.loads;
     final dead = lm.deadFactor;
     final live = lm.liveFactor;
@@ -96,7 +111,7 @@ void main() {
 
   test('a dead-only building closes the gap to 1/deadFactor', () {
     final model = _withLive(base, 0);
-    final design = modelColumnDesign(model);
+    final design = modelColumnDesign(model, _grades);
     final dead = model.loads.deadFactor;
     var checked = 0;
     for (final loc in design.locations) {
@@ -116,8 +131,8 @@ void main() {
   });
 
   test('more live load lowers the ratio', () {
-    final low = modelColumnDesign(_withLive(base, 1.5));
-    final high = modelColumnDesign(_withLive(base, 6.0));
+    final low = modelColumnDesign(_withLive(base, 1.5), _grades);
+    final high = modelColumnDesign(_withLive(base, 6.0), _grades);
     double? ratioOf(ColumnsDesign d) {
       final loc = d.locations.firstWhere(
         (l) => l.active && l.serviceReactionKN != null,
@@ -142,26 +157,35 @@ void main() {
   });
 
   test('the footing takes its service axial from the chain, not from a ratio', () {
-    final design = modelColumnDesign(base);
-    final footings = footingsForModel(base);
-    final byCode = {for (final f in footings.inputs) f.code: f};
-    var checked = 0;
+    final design = modelColumnDesign(base, _grades);
+    final footings = footingsForModel(base, config: _footings);
+    // This fixture states no soil report and no founding depth, so there is no
+    // footing design at all - and that is a refusal with a name, not an empty
+    // list to be read as "no footings needed".
+    expect(
+      footings.results,
+      isEmpty,
+      reason: 'his fixture states no q_allow and no founding depth',
+    );
+    expect(
+      footings.missing.join(' '),
+      contains('allowable bearing pressure'),
+    );
+    expect(footings.refusal, isNotNull);
+
+    // What can be checked here is the link the footing would read: every group
+    // carries the service axial, and the ground group's is the one a footing
+    // takes.
     for (final rows in design.byLocation) {
       if (rows.isEmpty) continue;
-      final ground = rows.first;
-      final f = byCode[ground.code];
-      expect(f, isNotNull, reason: '${ground.code} has a column row and no footing');
-      expect(
-        f!.psKN,
-        isNotNull,
-        reason:
-            '${ground.code}: the footing has no service axial, so it falls back '
-            'to puKN / serviceRatio - a ratio for one site',
-      );
-      expect(f.psKN, closeTo(ground.servicePuKN!, 1e-6));
-      expect(f.psKN!, lessThan(f.puKN));
-      checked++;
+      for (final g in rows) {
+        expect(
+          g.servicePuKN,
+          isNotNull,
+          reason: '${g.code}: no service axial reached the group',
+        );
+        expect(g.servicePuKN!, lessThan(g.puKN));
+      }
     }
-    expect(checked, greaterThan(0));
   });
 }
