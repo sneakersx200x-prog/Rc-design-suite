@@ -42,25 +42,40 @@ void main() {
     // 371.53203125 at the base, which was the panels alone - a footing sized on
     // less than the building weighs. Now, by hand, per floor:
     //
-    //   X1 line (Y line 1, the edge, 500 mm deep): the three 5 m segments carry
-    //   one 45 degree triangle each, 6.25 m2, so 18.75 m2 x 12.853 = 240.99375
-    //   kN over 15 m, which is 16.06625 kN/m; plus its own weight,
-    //   0.25 x (0.500 - 0.140) x 25 = 2.25 kN/m. 18.31625 kN/m on three equal
-    //   spans gives an end reaction of 0.4 w L = 36.6325 kN.
+    //   X1 line (Y line 1, the edge): the three 5 m segments carry one 45
+    //   degree triangle each, 6.25 m2, so 18.75 m2 x 12.853 = 240.99375 kN over
+    //   15 m, which is 16.06625 kN/m; plus its own weight,
+    //   0.25 x (h - 0.140) x 25. On three equal spans the end reaction is
+    //   0.4 w L.
     //
-    //   Y1 line (X line 1, 650 mm deep): two 6 m segments, one 45 degree
-    //   trapezoid each, 8.75 m2, so 17.5 m2 x 12.853 = 224.9275 kN over 12 m,
-    //   which is 18.74395833 kN/m; plus 0.25 x (0.650 - 0.140) x 25 = 3.1875.
-    //   21.93145833 kN/m on two equal spans gives 0.375 w L = 49.34578125 kN.
+    //   Y1 line (X line 1): two 6 m segments, one 45 degree trapezoid each,
+    //   8.75 m2, so 17.5 m2 x 12.853 = 224.9275 kN over 12 m, which is
+    //   18.74395833 kN/m; plus 0.25 x (h - 0.140) x 25. On two equal spans the
+    //   end reaction is 0.375 w L.
     //
-    //   36.6325 + 49.34578125 = 85.97828125 kN a floor, 429.89140625 at the
-    //   base over five. The 58.359375 the old number was short by is exactly
-    //   the two lines' own weight in those reactions.
-    //
+    // The two panel terms are hand numbers and stay hand numbers. The two depths
+    // are not, and pinning them is what made this row go red: the arithmetic was
+    // written at X1 500 mm and gave 429.89140625, the design now gives X1 450,
+    // its own weight is 0.3125 kN/m lighter, and 0.4 x 0.3125 x 5 is exactly the
+    // 0.625 kN a floor the row came up short by. A hand number pinned to a depth
+    // goes stale the next time a beam gets deeper, so the depths come from the
+    // design and only the panel arithmetic is hand.
+    double selfWeight(double depthMm) => 0.25 * (depthMm / 1000 - 0.14) * 25;
+    expect(
+      model.beamDepthIsProvisional,
+      isFalse,
+      reason: 'on the provisional 700 mm depth this arithmetic is a fallback',
+    );
+    final x1Reaction =
+        0.4 * (16.06625 + selfWeight(model.beamDepthPerLine['X1']!)) * 5;
+    final y1Reaction =
+        0.375 *
+        (17.5 * 12.853 / 12 + selfWeight(model.beamDepthPerLine['Y1']!)) *
+        6;
     // No wall is in this number: the wall is a parameter the chain is given,
     // and this test builds the chain without one.
     final c1 = project.columns.firstWhere((c) => c.code == 'C1');
-    expect(c1.puKN, closeTo(429.89140625, 1e-9));
+    expect(c1.puKN, closeTo((x1Reaction + y1Reaction) * model.floors, 1e-9));
     expect(c1.type.name, 'corner');
     // An interior column takes more than a corner does: C5 is an interior
     // support of two lines, and the chain's own edges give its load.
