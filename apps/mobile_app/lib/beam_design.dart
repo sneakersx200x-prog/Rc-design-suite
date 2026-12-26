@@ -1062,7 +1062,7 @@ String _crackRefusal(BeamDesignInputs inp) {
         '(BeamDesignInputs.section, Table 4-11 of cl. 4-3-2). Set it for $who; '
         'the mildest section is not assumed';
   }
-  // Ec is no longer a refusal: cl. 2-3-2-3-1, Eq [2-1], p.2-23 gives it, and
+  // Ec is no longer a refusal: Eq [2-1], p.2-23 (PDF 51), «معايير المرونة» gives it, and
   // lib/ec_modulus.dart holds it once. A project can still override the field;
   // what it cannot do any more is leave the check unrun for want of a number
   // that has a page.

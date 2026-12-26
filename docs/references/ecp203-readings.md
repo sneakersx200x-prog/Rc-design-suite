@@ -1509,7 +1509,14 @@ PDF 118..121 = 4-38..4-41: bond and anchorage 4-2-6, development length, the 1.3
 PDF 134..137 = 4-54..4-57: development of flexural reinforcement 4-2-6-4 with Eq 4-60, lap splices 4-2-6-5, figures 4-62/4-63.
 Not found yet: the serviceability section and its crack-width limit; chapter 4 runs past 4-57. No crack limit is quoted from memory; the engine prints - until the clause is read.
 
-## 2-3-2-3-1 — the modulus of elasticity (read 26 Dec 2026)
+## The modulus of elasticity — Eq [2-1], p.2-23 (PDF 51), «معايير المرونة» (read 26 Dec 2026)
+
+**The citation is the page and the equation, not the clause number.** Three
+readings of that line have given three different numbers - 2-3-2-1-3, 2-3-2-3-1,
+and 2-3-3-1 in a note from 11 December - because the numbers on that page are
+written as adjacent parts and their visual order is reversed in a right-to-left
+line. A citation that three readers spell three ways is not evidence. The page,
+the heading and the equation are, and they are the same for all three.
 
 **Page.** p.2-23, PDF 51, offset +28 across chapter two. The chapter title at
 the head of the page reads «الباب الثاني - مواد وخلطات الخرسانة», and the

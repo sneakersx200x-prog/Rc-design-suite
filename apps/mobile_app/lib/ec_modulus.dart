@@ -1,6 +1,9 @@
 // The concrete modulus, in one place, with the clause behind it.
 //
-// ECP 203-2025, cl. 2-3-2-3-1 «معامل المرونة» (the modulus of elasticity),
+// ECP 203-2025, Eq [2-1], p.2-23 (PDF 51), «معايير المرونة» (the modulus of
+// elasticity; the clause number is written 2-3-2-3-1 as the page reads it, and
+// three readings of that line have given three different numbers - the page and
+// the equation are the citation, not the clause number),
 // printed p.2-23, Eq [2-1]:  E_c = 4400 sqrt(f_cu) N/mm2, with f_cu the
 // characteristic cube strength in compression from cl. 2-3-2-1. The parent
 // clause is 2-3-2-3 «خواص التشكل والتغير البعدي للخرسانة». Read from the page
@@ -20,12 +23,12 @@
 // citation.
 import 'dart:math' as math;
 
-/// E_c in N/mm2, cl. 2-3-2-3-1, Eq [2-1], p.2-23.
+/// E_c in N/mm2, Eq [2-1], p.2-23 (PDF 51).
 double ecMpa(double fcu) => 4400 * math.sqrt(fcu);
 
 /// Where the number came from, for any line that prints it.
 const String kEcSourceLine =
-    'E_c = 4400 sqrt(f_cu), N/mm2: ECP 203-2025 cl. 2-3-2-3-1, Eq [2-1], '
+    'E_c = 4400 sqrt(f_cu), N/mm2: ECP 203-2025 Eq [2-1], '
     'p.2-23, with f_cu the cube strength of cl. 2-3-2-1';
 
 /// The source line for an E_c, in two states and never both.
@@ -36,6 +39,6 @@ const String kEcSourceLine =
 /// the line says which one it is, and it is never "ECP 203-2025" and "the
 /// project's own" in the same sentence.
 String ecSourceLine({required bool overridden}) => overridden
-    ? 'E_c is the project\'s own value: it overrides cl. 2-3-2-3-1 and is not '
+    ? 'E_c is the project\'s own value: it overrides Eq [2-1] and is not '
           'that clause\'s number'
     : kEcSourceLine;

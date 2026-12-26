@@ -453,7 +453,7 @@ BeamLineDesign? designBeamLineWithLoads(
     // the live load is the code's own "permanent part" with no value printed.
     // Until both arrive the beam is PARTIAL, not WORKING, and the line says
     // which number is missing.
-    // Ec is no longer the blocker: cl. 2-3-2-3-1 gives it. What is still
+    // Ec is no longer the blocker: Eq [2-1], p.2-23 (PDF 51) gives it. What is still
     // missing is the sustained share of the live load, and the line names it.
     final deflectionLine = usedInputs.sustainedLiveFraction == null
             ? 'REVIEW | beam line ${line.name}: deflection not computed. The '
