@@ -10,6 +10,10 @@ import 'package:astruct/slab_screen.dart';
 // The thickness can be changed on two screens. He changed it on one, came back
 // to the other, and saw the old number, which reads as "the edit reverted".
 // A change made anywhere must reach the screen that is already open.
+//
+// The number is the model's one thickness now, so both writes below go through
+// the one setter the two screens call. The key it lands in moved; what this file
+// holds is the notifier, not the key.
 void main() {
   late Directory tmp;
 
@@ -39,7 +43,7 @@ void main() {
         floors: 5,
         storeyHeightM: 3.1,
       );
-      AppState.instance.touch('slab', 'thickness', 140.0);
+      AppState.instance.setSlabThicknessMm(140.0);
     });
 
     tester.view.physicalSize = const Size(1290, 2796);
@@ -61,11 +65,11 @@ void main() {
     addTearDown(() => AppState.instance.valueRevision.removeListener(probe));
 
     // The other screen writes a new thickness.
-    AppState.instance.touch('slab', 'thickness', 175.0);
+    AppState.instance.setSlabThicknessMm(175.0);
     await tester.pump();
     expect(fired, greaterThan(0), reason: 'the notifier fires on a write');
     expect(
-      AppState.instance.text('slab', 'thickness', 140),
+      AppState.instance.slabThicknessTextMm,
       '175',
       reason: 'the write itself lands',
     );

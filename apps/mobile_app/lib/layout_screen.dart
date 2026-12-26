@@ -69,7 +69,10 @@ class _LayoutScreenState extends State<LayoutScreen> {
     text: AppState.instance.text(
       'layout',
       'thickness',
-      AppState.instance.text('slab', 'thickness', ''),
+      // The slab's thickness is the model's one number: the slab screen used
+      // to write a key of its own, and this fallback read it. It reads the
+      // model's now, so a layout drawn after he types a thickness draws it.
+      AppState.instance.slabThicknessTextMm ?? '',
     ),
   );
   late final _fy = TextEditingController(
