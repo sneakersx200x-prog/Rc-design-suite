@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'bar_schedule.dart';
@@ -1382,7 +1384,15 @@ String beamCrackRow(BeamDesign d, BeamDesignInputs inp) {
   // The steel the section was sized with, as bars of the project's diameter:
   // As is the number the design produced, so the count is read back from it
   // rather than taken from a schedule this card does not hold.
-  final area = 3.141592653589793 * inp.bottomBarMm * inp.bottomBarMm / 4;
+  // A bar of no diameter is not a bar: dividing by its area would be a
+  // division by zero, and Dart's Infinity.round() throws UnsupportedError,
+  // whose message says nothing about the diameter that caused it. So the
+  // refusal names the field, the way the other refusals on this card do.
+  if (inp.bottomBarMm <= 0) {
+    return 'REVIEW | beam line ${inp.elementLabel}: crack width not checked. '
+        'The bottom bar diameter is zero, so there is no bar to count';
+  }
+  final area = math.pi * inp.bottomBarMm * inp.bottomBarMm / 4;
   final count = (d.asPosMm2 / area).round();
   if (count <= 0) {
     return 'REVIEW | beam line ${inp.elementLabel}: crack width not checked. '

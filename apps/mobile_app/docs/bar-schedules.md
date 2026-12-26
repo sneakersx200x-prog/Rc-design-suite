@@ -58,3 +58,13 @@ have been wrong for that family and would have been reverted.
 - A column row covers the floors its design group covers (1–3, 4–5). The model
   carries no per-floor section, so a per-floor schedule would need that input
   first, not a schedule change.
+
+## A reduction that belongs to an anchorage, and never to a lap
+
+The As(required)/As(provided) reduction of p.4-51 item z (cl. 4-2-5-3-a, p.4-54)
+is applied to an anchorage length and never to a lap: p.4-57 defines a lap as
+equal to Ld, so discounting both takes the same credit twice for one bar. In
+`lib/beam_line_screen.dart` the reduction sits on `ldM`, the anchorage length in
+metres, and it is applied only when the bar is over-provided
+(`requiredMm2 > 0 && areaMm2 > requiredMm2`), so the length can only shorten and
+a zero required area cannot divide.
