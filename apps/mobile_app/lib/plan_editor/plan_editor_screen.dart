@@ -129,7 +129,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   double _camYaw = -20 * math.pi / 180;
   double _camPitch = Building3DPainter.defaultPitch;
   double _camZoom = 1;
-  final Offset _camPan = Offset.zero;
+  Offset _camPan = Offset.zero;
+  /// The zoom when the two fingers went down. A pinch reports its scale from
+  /// the start of the gesture, so multiplying by it every frame compounds:
+  /// two small pinches zoomed far more than one big one of the same size.
+  double _camZoomAtStart = 1;
   final GlobalKey _preview3dKey = GlobalKey();
 
   /// The list of what this screen does not do yet, opened by a tap: a screen
@@ -1176,13 +1180,26 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               child: ClipRect(
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
+                  // No double tap here: a tap already picks a member, and a
+                  // detector that waits to see whether a tap is the first half
+                  // of a double makes every pick late by the double-tap
+                  // timeout. The way home is a button, below.
                   onTapUp: (d) => _pick3d(d.globalPosition),
+                  onScaleStart: (d) => _camZoomAtStart = _camZoom,
                   onScaleUpdate: (d) => setState(() {
-                    // One finger turns the building; two fingers also zoom it.
-                    // The drawing is not touched: turning the camera is not
-                    // editing the plan.
+                    // One finger turns the building; two fingers zoom it and
+                    // move it under them. The drawing is not touched: turning
+                    // the camera is not editing the plan.
                     if (d.pointerCount >= 2) {
-                      _camZoom = (_camZoom * d.scale).clamp(0.4, 3.0);
+                      _camZoom = (_camZoomAtStart * d.scale).clamp(0.4, 3.0);
+                      // The pan is clamped to the frame: a building dragged
+                      // off its own preview is a picture of nothing, and the
+                      // way back is not obvious.
+                      _camPan = Offset(
+                        (_camPan.dx + d.focalPointDelta.dx).clamp(-400.0, 400.0),
+                        (_camPan.dy + d.focalPointDelta.dy).clamp(-400.0, 400.0),
+                      );
+                      return;
                     }
                     final step = d.focalPointDelta;
                     _camYaw += step.dx * 0.008;
@@ -1222,6 +1239,22 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                         right: 8,
                         top: 6,
                         child: IgnorePointer(child: _massChip(p)),
+                      ),
+                      // A camera that can be moved needs a way home: one tap
+                      // puts the building back in the frame, facing the walls,
+                      // at the zoom it opened with.
+                      Positioned(
+                        right: 6,
+                        bottom: 6,
+                        child: _IconAction(
+                          icon: Icons.center_focus_strong_outlined,
+                          tooltip: tr('Reset the view'),
+                          onTap: () => setState(() {
+                            _camPan = Offset.zero;
+                            _camZoom = 1;
+                            _aimAtTheWalls();
+                          }),
+                        ),
                       ),
                     ],
                   ),
