@@ -103,11 +103,22 @@ class BlankGuard extends GoldenFileComparator {
     return _inner.compare(imageBytes, golden);
   }
 
+  /// The share of a picture that may change when a master is re-recorded.
+  ///
+  /// Re-recording is for a change you can name. A frame that differs from its
+  /// master by more than a quarter is not a small redraw: it is a different
+  /// screen, and writing it down turns the master from a test into a picture of
+  /// whatever the code does today. The run says so instead, and names the
+  /// figure, so the decision to overwrite it is made by someone who knows what
+  /// changed.
+  static const double _driftLimit = 0.25;
+
   @override
   Future<void> update(Uri golden, Uint8List imageBytes) async {
     // Guarded on the way in as well as on the way through: a blank frame must
     // not become a master, which is how the black splash got recorded.
     _refuseIfHuge(imageBytes, golden);
+    await _refuseIfDrifted(golden, imageBytes);
     await _refuseIfBlank(imageBytes, golden);
     return _inner.update(golden, imageBytes);
   }
@@ -130,6 +141,28 @@ class BlankGuard extends GoldenFileComparator {
     );
   }
 
+  Future<void> _refuseIfDrifted(Uri golden, Uint8List imageBytes) async {
+    if (Platform.environment['GOLDEN_ALLOW_DRIFT'] == '1') return;
+    final File file;
+    try {
+      file = File.fromUri(getTestUri(golden, null));
+    } catch (_) {
+      return; // A golden the runner addresses some other way: not ours to read.
+    }
+    if (!file.existsSync()) return;
+    final share = await differingShare(await file.readAsBytes(), imageBytes);
+    if (share == null || share <= _driftLimit) return;
+    throw TestFailure(
+      'Refusing to record "$golden": it differs from its master on '
+      '${(share * 100).toStringAsFixed(1)}% of the picture, over the '
+      '${(_driftLimit * 100).toStringAsFixed(0)}% a redraw is allowed to move. '
+      'A frame this different is a different screen. Check what changed - a '
+      'missing font, a screen that never painted, a number that moved - and if '
+      'the change is the one you meant, record it deliberately with '
+      'GOLDEN_ALLOW_DRIFT=1.',
+    );
+  }
+
   Future<void> _refuseIfBlank(Uint8List bytes, Uri golden) async {
     final picture = await measure(bytes);
     if (picture == null) return; // Could not be read here: not a verdict.
@@ -144,6 +177,61 @@ class BlankGuard extends GoldenFileComparator {
       'that never painted, not a master: check the images the screen draws '
       '(precache after the first pump, and the asset names it actually uses).',
     );
+  }
+}
+
+/// The share of pixels that differ between two PNGs, measured on a small copy.
+///
+/// A drift check does not need the full picture: a quarter of a 4-megapixel
+/// frame is a million pixels, and the same quarter at 270 wide is unmistakable.
+/// Decoding both at that size keeps the check away from the memory that killed
+/// the run in the first place.
+Future<double?> differingShare(Uint8List a, Uint8List b) async {
+  final left = await smallPixels(a);
+  final right = await smallPixels(b);
+  if (left == null || right == null) return null;
+  if (left.width != right.width || left.height != right.height) return 1;
+  final total = left.width * left.height;
+  var differing = 0;
+  for (var i = 0; i < left.bytes.length; i += 4) {
+    final d = math.max(
+      (left.bytes[i] - right.bytes[i]).abs(),
+      math.max(
+        (left.bytes[i + 1] - right.bytes[i + 1]).abs(),
+        (left.bytes[i + 2] - right.bytes[i + 2]).abs(),
+      ),
+    );
+    if (d > FrameInk.tolerance) differing++;
+  }
+  return differing / total;
+}
+
+class _Small {
+  const _Small(this.width, this.height, this.bytes);
+  final int width;
+  final int height;
+  final Uint8List bytes;
+}
+
+Future<_Small?> smallPixels(Uint8List bytes) async {
+  ui.Codec? codec;
+  ui.Image? image;
+  try {
+    codec = await ui.instantiateImageCodec(bytes, targetWidth: 270).timeout(
+      const Duration(seconds: 10),
+    );
+    final frame = await codec.getNextFrame().timeout(
+      const Duration(seconds: 10),
+    );
+    image = frame.image;
+    final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+    if (data == null) return null;
+    return _Small(image.width, image.height, data.buffer.asUint8List());
+  } catch (_) {
+    return null;
+  } finally {
+    image?.dispose();
+    codec?.dispose();
   }
 }
 
