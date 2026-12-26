@@ -346,8 +346,8 @@ const Map<String, String> _ar = {
   'CODE, p.6-66': 'الكود، ص. \u20666-66\u2069',
   'CODE, p.6-84': 'الكود، ص. \u20666-84\u2069',
   'CODE, p.6-87': 'الكود، ص. \u20666-87\u2069',
-  'GEOMETRY ONLY': 'هندسة فقط',
-  'AXES ONLY': 'محاور فقط',
+  'GEOMETRY ONLY': 'هندسة بس، مفيش حساب',
+  'AXES ONLY': 'محاور بس، مفيش حساب',
   'Hoop diameter': 'قطر الكانة',
   'Hoop spacing': 'تباعد الكانات',
   'Legs per hoop': 'أرجل الكانة',
@@ -839,7 +839,7 @@ const Map<String, String> _ar = {
   'PDF report for the whole floor': 'تقرير PDF للدور كامل',
   'Saved: {0}': 'تم الحفظ: {0}',
   'Could not make the file: {0}': 'تعذر إنشاء الملف: {0}',
-  'OWN ENGINE': 'محرك التطبيق',
+  'OWN ENGINE': 'من حساب المحرك',
   'NOT AVAILABLE': 'غير متاح',
 
   // Settings
@@ -2044,7 +2044,7 @@ const Map<String, String> _ar = {
   'Moment it carries at this axial': 'العزم اللي بيشيله عند الحمل ده',
   'Axial it carries at this moment': 'الحمل المحوري اللي بيشيله عند العزم ده',
   'One more bar a face gives': 'سيخ زيادة في كل وش بيدي',
-  'Cover, 2 phi minimum': 'الغطاء، الحد الأدنى 2φ',
+  'Cover, 2 phi minimum': 'الغطاء: الحد الأدنى ضعف قطر السيخ (2φ)',
   'Met': 'مستوفي',
   'Short': 'أقل من المطلوب',
   'Inputs missing': 'مدخلات ناقصة',
@@ -2224,6 +2224,7 @@ const Map<String, String> _ar = {
       'كل بنود المطاولة دي مطبقة في النسخة دي.',
   '{0} of {1} items are still open.': '{0} من {1} بند لسه مفتوح.',
   'Adequate': 'كافية',
+  'Set it above, 6-8-2-1: Ductility.': 'تحدده من المدخلات فوق، بند 6-8-2-1: درجة المطاولة.',
   'Limited': 'محدودة',
   'Below the limited rules': 'أقل من المحدودة',
   'Foundations, footings and piles are not designed for this: no seismic case '
@@ -2830,7 +2831,7 @@ const Map<String, String> _ar = {
   'Wall closed': 'الحيطة مقفولة',
   'nothing selected - tap any part to see it':
       'مفيش حاجة مختارة - دوس على أي جزء تشوفه',
-  'kN': 'ك.ن',
+  'kN': 'kN',
   'kN/m': 'ك.ن/م',
   'thickness x density, from the model': 'السمك × الكثافة، من الموديل',
   'the four Loads inputs, added': 'مدخلات الأحمال الأربعة، مجموعها',

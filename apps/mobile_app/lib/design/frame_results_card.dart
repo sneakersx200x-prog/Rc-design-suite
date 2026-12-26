@@ -53,6 +53,16 @@ class BoardCheck {
 
   bool get computed => value != null;
 
+  /// The same row without its note, for a card that has printed the note once.
+  BoardCheck withoutNote() => BoardCheck(
+    label: label,
+    value: value,
+    maxLimit: maxLimit,
+    minLimit: minLimit,
+    utilisation: utilisation,
+    state: state,
+  );
+
   BoardState get resolved {
     if (state != null) return state!;
     if (!computed) return BoardState.notComputed;
@@ -68,10 +78,20 @@ class FrameResultsCard extends StatelessWidget {
     super.key,
     required this.verdict,
     required this.checks,
+    this.caption,
   });
 
   final FamilyVerdict verdict;
   final List<BoardCheck> checks;
+
+  /// The one sentence every row is saying. When four rows carry the same
+  /// reason the cause is one thing - a frame with no ductility grade declared
+  /// is not asked the adequate grade's four questions - and printing it four
+  /// times buries it. The screen passes it once, here, above the rows it
+  /// governs.
+  final String? caption;
+
+  String? get _sharedNote => caption;
 
   @override
   Widget build(BuildContext context) {
@@ -132,12 +152,45 @@ class FrameResultsCard extends StatelessWidget {
               ),
             ],
           ),
+          if (_sharedNote != null) ...[
+            const SizedBox(height: 8),
+            // Four rows that all say the same sentence are one sentence, not
+            // four: the cause is named once, above the rows it governs, and
+            // each row keeps its own name and its own word.
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              decoration: BoxDecoration(
+                color: p.review.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: p.review.withValues(alpha: 0.30)),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.info_outline_rounded, size: 13, color: p.review),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      _sharedNote!,
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontSize: 11,
+                        height: 1.45,
+                        color: p.inkSoft,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
           Divider(height: 1, color: p.hairline),
           _Head(p: p),
           Divider(height: 1, color: p.hairline),
           for (final c in checks) ...[
-            _Row(check: c, p: p),
+            _Row(check: _sharedNote == null ? c : c.withoutNote(), p: p),
             Divider(height: 1, color: p.hairline),
           ],
         ],
@@ -261,9 +314,9 @@ class _Row extends StatelessWidget {
                   check.note != null
                       ? '${tr(check.note!)} · $limitWord'
                       : limitWord,
+                  // A clause sentence that stops at "..." looks complete and
+                  // is not: the note wraps as far as it needs to instead.
                   style: small,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               const SizedBox(width: 8),

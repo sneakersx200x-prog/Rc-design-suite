@@ -774,6 +774,10 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
               : 'CODE, p.6-87',
         ),
         FrameResultsCard(
+          // One reason for four rows is one sentence, printed once above
+          // them: the frame has not declared its ductility grade, so the
+          // adequate grade's four questions are not asked of it.
+          caption: _sharedCheckNote(d.jointChecks),
           verdict: FamilyVerdict(
             fail: d.jointChecks
                 .where((c) => c.state == FrameJointCheckState.failed)
@@ -805,7 +809,8 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
                     '${_checkName(c.key)}',
                 note: [
                   c.textIn(arabic: isArabic),
-                  if (c.noteIn(arabic: isArabic).isNotEmpty)
+                  if (_sharedCheckNote(d.jointChecks) == null &&
+                      c.noteIn(arabic: isArabic).isNotEmpty)
                     c.noteIn(arabic: isArabic),
                 ].join(' — '),
                 value: switch (c.state) {
@@ -1261,10 +1266,13 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     padding: const EdgeInsets.only(bottom: 3),
     child: Row(
       children: [
-        Expanded(child: Text(label, style: _style(10, context.palette.muted))),
+        // 11 pt, not 10: at 10 pt an underscore before a j reads as an Arabic
+        // ز on a phone, and «b_j» came back from a reader as «b_ز». The symbol
+        // was right and the size was the defect.
+        Expanded(child: Text(label, style: _style(11, context.palette.muted))),
         Text(
           '${value.toStringAsFixed(value.abs() >= 1000 ? 0 : 2)} $unit',
-          style: _style(10.5, context.palette.ink),
+          style: _style(11, context.palette.ink),
         ),
       ],
     ),
@@ -1311,6 +1319,25 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
   /// One row of 6-8-2-3-2 or 6-8-2-2-3: the letter and what it asks, the number
   /// against the number, and the line that says why. A row with no verdict wears
   /// its own word, never a tick.
+  /// The reason every check row is giving, when they all give the same one.
+  ///
+  /// A frame that has not declared its ductility grade is not asked the
+  /// adequate grade's four questions, and each of the four says so in the same
+  /// words. Four copies of one sentence is not four findings.
+  String? _sharedCheckNote(List<FrameJointCheck> checks) {
+    if (checks.length < 2) return null;
+    final notes = checks
+        .map((c) => c.noteIn(arabic: isArabic))
+        .where((n) => n.isNotEmpty)
+        .toSet();
+    if (notes.length != 1) return null;
+    // The cause is named, and so is the one place that fixes it: a sentence
+    // that says what is missing without saying where to set it leaves the
+    // reader to hunt the screen for it.
+    return '${notes.first} '
+        '${tr('Set it above, 6-8-2-1: Ductility.')}';
+  }
+
   /// The short name a board row can hold, for a check whose own sentence runs
   /// to two lines. The sentence itself is not lost: it is the row's note.
   String _checkName(String key) => switch (key) {
