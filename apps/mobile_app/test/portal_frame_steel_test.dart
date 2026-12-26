@@ -56,6 +56,10 @@ Iterable<T> _painters<T>(WidgetTester tester) => tester
     .whereType<T>();
 
 Future<void> _toSteel(WidgetTester tester) async {
+  // The joint steel lives on the drawing stage.
+  await tester.tap(find.text('الرسم'));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 50));
   final list = find
       .descendant(of: find.byType(ListView), matching: find.byType(Scrollable))
       .first;

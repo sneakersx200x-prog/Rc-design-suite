@@ -91,6 +91,12 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
   /// frame that states no grade is not judged on either clause.
   DuctilityLevel? _grade;
 
+  /// Which stage of the module the sheet is showing: what the frame is made
+  /// of, what it does, what the checks say, and what the drawing draws. The
+  /// five-stage template the rest of the app is moving to; the schedule stage
+  /// joins them when its table exists.
+  int _stage = 0;
+
   PortalBase _base = PortalBase.fixed;
   PortalJointType _type = PortalJointType.type1;
   PortalConfinement _faces = PortalConfinement.fourFaces;
@@ -598,26 +604,13 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     );
     final spanM = d.input.spanM;
     final unitAt = _unitAtM.clamp(0.0, spanM).toDouble();
-    return SheetScaffold(
-      title: tr('Standalone rigid frame'),
-      subtitle: tr('ONE BAY / ONE STOREY / MONOLITHIC JOINT'),
-      // Nothing under the joint clause was computed while the frame has not
-      // declared its grade, and «مراجعة» would say the checks ran and some
-      // want a look. They did not run.
-      stateWord: _grade == null
-          ? ElementStatus.invalid.label()
-          : tr(d.verdict),
-      stateColor: _grade == null
-          ? ElementStatus.invalid.colour(context)
-          : stateColour,
-      tabs: [tr('FRAME')],
-      tabIndex: 0,
-      onTab: (_) {},
-      children: [
+    final inputsStage = <Widget>[
         UsageGuideRow(guide: portalFrameGuide),
         const SizedBox(height: 8),
         ...inputs,
         const SizedBox(height: 12),
+    ];
+    final drawingStage = <Widget>[
         SectionLabel('THE FRAME IT SOLVES', trailing: 'OWN ENGINE'),
         SizedBox(
           height: 236,
@@ -704,6 +697,8 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
                 ),
           d.continuity.columnBarAnchored ? p.pass : p.review,
         ),
+    ];
+    final designStage = <Widget>[
         const SizedBox(height: 10),
         _row(
           tr('Beam hogging, at the face'),
@@ -802,6 +797,74 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
           d.continuity.coverOk ? tr('Met') : tr('Short'),
           d.continuity.coverOk,
         ),
+        _influencePanel(
+          p: p,
+          colours: colours,
+          influence: influence,
+          spanM: spanM,
+          loadPositionM: unitAt,
+          trailing: 'OWN ENGINE',
+          note:
+              'A unit load walks the bay and the frame is solved at every '
+              'position. The line is the answer per kN of live load at that '
+              'place: its peak says where to put the live load, and its sign '
+              'says whether that place helps or hurts.',
+        ),
+        const SizedBox(height: 4),
+        ValueRow(
+          label: tr('Unit load at'),
+          value: unitAt,
+          min: 0,
+          max: spanM,
+          step: 0.05,
+          unit: 'm',
+          onChanged: (v) => setState(() => _unitAtM = v),
+        ),
+        _row(tr('The line there'), picked.at(unitAt), picked.unit),
+        _row(tr('Peak'), picked.peakValue, picked.unit),
+        _row(tr('Peak at'), picked.xAtPeak, 'm'),
+        _row(tr('Lowest'), picked.minValue, picked.unit),
+        const SizedBox(height: 2),
+        _note(
+          trf(
+            'The ordinate is per kN of unit load, not scaled to 1.00: at '
+            'midspan this line reads {0} kN·m/kN, against 0.75 for a beam '
+            'fixed at both ends and 1.50 for a simple beam. The frame sits '
+            'between the two because its joints rotate.',
+            [
+              lines
+                  .firstWhere(
+                    (l) => l.label.toLowerCase().contains('midspan'),
+                    orElse: () => picked,
+                  )
+                  .at(spanM / 2)
+                  .toStringAsFixed(2),
+            ],
+          ),
+          p.muted,
+        ),
+        SectionLabel('LOAD DISTRIBUTION', trailing: 'OWN ENGINE'),
+        Text(
+          tr(
+            'The same frame with the dead load on the whole bay and the live '
+            'load on the whole bay, on the left half, and on the right half. '
+            'The full-span case splits the load in half and hides the case '
+            'that does not.',
+          ),
+          style: _style(10, p.muted),
+        ),
+        const SizedBox(height: 6),
+        _distributionTable(distribution),
+        const SizedBox(height: 6),
+        _note(
+          '${tr('Governing column axial')}: '
+          '${distribution.governingLeftKN.toStringAsFixed(1)} / '
+          '${distribution.governingRightKN.toStringAsFixed(1)} kN '
+          '${tr('(left / right)')}. '
+          '${trf('Live on one half puts {0} of the load on the loaded column, against {1} on the full span.', ['${(distribution.liveLeft.leftShare * 100).toStringAsFixed(1)}%', '${(distribution.symmetric.leftShare * 100).toStringAsFixed(1)}%'])}',
+          p.muted,
+        ),    ];
+    final checksStage = <Widget>[
         SectionLabel(
           _grade == DuctilityLevel.limited
               ? '6-8-2-2-3 · THE COLUMN AT THE JOINT'
@@ -888,74 +951,34 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
           ),
           p.muted,
         ),
-        _influencePanel(
-          p: p,
-          colours: colours,
-          influence: influence,
-          spanM: spanM,
-          loadPositionM: unitAt,
-          trailing: 'OWN ENGINE',
-          note:
-              'A unit load walks the bay and the frame is solved at every '
-              'position. The line is the answer per kN of live load at that '
-              'place: its peak says where to put the live load, and its sign '
-              'says whether that place helps or hurts.',
-        ),
-        const SizedBox(height: 4),
-        ValueRow(
-          label: tr('Unit load at'),
-          value: unitAt,
-          min: 0,
-          max: spanM,
-          step: 0.05,
-          unit: 'm',
-          onChanged: (v) => setState(() => _unitAtM = v),
-        ),
-        _row(tr('The line there'), picked.at(unitAt), picked.unit),
-        _row(tr('Peak'), picked.peakValue, picked.unit),
-        _row(tr('Peak at'), picked.xAtPeak, 'm'),
-        _row(tr('Lowest'), picked.minValue, picked.unit),
-        const SizedBox(height: 2),
-        _note(
-          trf(
-            'The ordinate is per kN of unit load, not scaled to 1.00: at '
-            'midspan this line reads {0} kN·m/kN, against 0.75 for a beam '
-            'fixed at both ends and 1.50 for a simple beam. The frame sits '
-            'between the two because its joints rotate.',
-            [
-              lines
-                  .firstWhere(
-                    (l) => l.label.toLowerCase().contains('midspan'),
-                    orElse: () => picked,
-                  )
-                  .at(spanM / 2)
-                  .toStringAsFixed(2),
-            ],
-          ),
-          p.muted,
-        ),
-        SectionLabel('LOAD DISTRIBUTION', trailing: 'OWN ENGINE'),
-        Text(
-          tr(
-            'The same frame with the dead load on the whole bay and the live '
-            'load on the whole bay, on the left half, and on the right half. '
-            'The full-span case splits the load in half and hides the case '
-            'that does not.',
-          ),
-          style: _style(10, p.muted),
-        ),
-        const SizedBox(height: 6),
-        _distributionTable(distribution),
-        const SizedBox(height: 6),
-        _note(
-          '${tr('Governing column axial')}: '
-          '${distribution.governingLeftKN.toStringAsFixed(1)} / '
-          '${distribution.governingRightKN.toStringAsFixed(1)} kN '
-          '${tr('(left / right)')}. '
-          '${trf('Live on one half puts {0} of the load on the loaded column, against {1} on the full span.', ['${(distribution.liveLeft.leftShare * 100).toStringAsFixed(1)}%', '${(distribution.symmetric.leftShare * 100).toStringAsFixed(1)}%'])}',
-          p.muted,
-        ),
+    ];
+
+    return SheetScaffold(
+      title: tr('Standalone rigid frame'),
+      subtitle: tr('ONE BAY / ONE STOREY / MONOLITHIC JOINT'),
+      // Nothing under the joint clause was computed while the frame has not
+      // declared its grade, and «مراجعة» would say the checks ran and some
+      // want a look. They did not run.
+      stateWord: _grade == null
+          ? ElementStatus.invalid.label()
+          : tr(d.verdict),
+      stateColor: _grade == null
+          ? ElementStatus.invalid.colour(context)
+          : stateColour,
+      tabs: [
+        tr('INPUTS'),
+        tr('DESIGN'),
+        tr('CHECKS'),
+        tr('DRAWING'),
       ],
+      tabIndex: _stage,
+      onTab: (i) => setState(() => _stage = i),
+      children: switch (_stage) {
+        0 => inputsStage,
+        1 => designStage,
+        2 => checksStage,
+        _ => drawingStage,
+      },
     );
   }
 

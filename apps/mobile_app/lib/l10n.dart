@@ -1501,6 +1501,7 @@ const Map<String, String> _ar = {
   'PUNCHING / ECP 203-2025': 'الاختراق / الكود 203-2025',
   'PILE CAP / THE SHEET SAMPLE CAP': 'قاعدة خازوقية / نموذج الشيت',
   'CHECKS': 'الفحوص',
+  'DRAWING': 'الرسم',
   'CAP': 'القاعدة',
   'REINFORCEMENT': 'التسليح',
   'CHECKS PASS': 'الفحوص ناجحة',
