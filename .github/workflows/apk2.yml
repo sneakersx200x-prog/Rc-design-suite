@@ -72,9 +72,13 @@ jobs:
           # A gate that modifies the tree it is judging is not a gate. This
           # costs nothing and names itself the first time a step writes where
           # it should have read.
-          if [ -n "$(git status --porcelain)" ]; then
+          # Tracked files only: the gate runs python, and python writes
+          # __pycache__ into the tree it imports from. An untracked .pyc is not
+          # the gate changing the tree; an edited file is.
+          dirty="$(git status --porcelain --untracked-files=no)"
+          if [ -n "$dirty" ]; then
             echo "::error::the evaluator gate changed the tree it checked"
-            git status --porcelain
+            echo "$dirty"
             exit 1
           fi
           rm -f "/tmp/$BUILD.xlsx"
