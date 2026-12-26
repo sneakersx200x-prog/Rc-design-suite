@@ -1,3 +1,4 @@
+import 'ribbed_solid_part.dart' show kTable44;
 import 'slab_engine.dart';
 import 'k_limits.dart';
 import 'stirrup_detail.dart';
@@ -169,6 +170,16 @@ class BeamResult {
     this.flangeSteelLine,
     this.unbracedNote,
     this.seismicStirrups,
+    this.asPrimePos = 0,
+    this.asPrimeNegLeft = 0,
+    this.asPrimeNegRight = 0,
+    this.doublyNote = '',
+    this.asPrimeFloorPosMm2 = 0,
+    this.compressionSteelFloorNote = '',
+    this.doublyOk = true,
+    this.steelLimitMm2 = 0,
+    this.steelProvidedMm2 = 0,
+    this.muFlange48Knm = 0,
   ]);
   final double dBottom, dTop, asMinTotalMm2, asPos, asNegLeft, asNegRight;
 
@@ -251,6 +262,41 @@ class BeamResult {
   /// for a beam with none, and then every number above is the shear-only one.
   final TorsionDesign? torsion;
 
+  /// cl ٤-٢-١-٢-٤-د, printed p.4-8: the compression steel Eq [4-7] asks for at
+  /// each face. Zero means the face was not past the singly reinforced limit,
+  /// so the clause was not used there.
+  final double asPrimePos, asPrimeNegLeft, asPrimeNegRight;
+
+  /// What the doubly reinforced design did at each face, with its clause and
+  /// page, and what the five conditions of printed p.4-9 said. Empty when no
+  /// face needed compression steel.
+  final String doublyNote;
+
+  /// cl ٤-٢-١-٢-٤-د item 5, printed p.4-9: the compression steel at the
+  /// sagging face has to be at least 10 per cent of the tension steel, on every
+  /// beam. This is the floor in mm2, and [compressionSteelFloorNote] is the row
+  /// that compares it with what the design provides.
+  final double asPrimeFloorPosMm2;
+  final String compressionSteelFloorNote;
+
+  /// Whether every face the doubly reinforced clause was used on met its
+  /// conditions (printed p.4-9). False means the steel above does not develop
+  /// the moment the clause assumes, so the face is not a design: the clause's
+  /// own strain condition is the ceiling, not a number invented here.
+  final bool doublyOk;
+
+  /// The ceiling on the steel a section can hold, 4 per cent of b x h, and
+  /// what this design asks for across both faces. [steelFits] is whether the
+  /// bars fit at all - a section past it is refused, not caveated.
+  final double steelLimitMm2, steelProvidedMm2;
+
+  /// Eq [4-8], printed p.4-9: the clause's own capacity for a T or L section,
+  /// with the web's compression neglected. Zero for a rectangular section.
+  final double muFlange48Knm;
+  bool get flange48Ok => muFlange48Knm <= 0 || muFlange48Knm + 1e-9 >= muPos;
+  bool get steelFits =>
+      steelLimitMm2 <= 0 || steelProvidedMm2 <= steelLimitMm2 + 1e-9;
+
   /// cl 6-3-1-7, when the caller held the unbraced lateral length. Null means
   /// it was not held, and [lateralLine] then says so rather than passing.
   final LateralSlenderness? lateral;
@@ -265,13 +311,20 @@ class BeamResult {
   /// printing, waiting here for the first caller to show it on a screen.
   bool get shearOk => q <= qUmax;
   bool get sectionOk => q <= qUmax;
-  bool get flexureOk => muLimBottom + 1e-9 >= muPos && muLimTop + 1e-9 >= muNeg;
+  bool get flexureOk =>
+      steelFits &&
+      flange48Ok &&
+      (muLimBottom + 1e-9 >= muPos || (asPrimePos > 0 && doublyOk)) &&
+      (muLimTop + 1e-9 >= muNeg ||
+          (asPrimeNegLeft > 0 && asPrimeNegRight > 0 && doublyOk));
 
   /// The flexure check in words, face by face, so a caller that has to say why
   /// a section failed does not have to rebuild the comparison itself.
   String get flexureLine {
-    final sag = muLimBottom + 1e-9 >= muPos;
-    final hog = muLimTop + 1e-9 >= muNeg;
+    final sag = muLimBottom + 1e-9 >= muPos || (asPrimePos > 0 && doublyOk);
+    final hog =
+        muLimTop + 1e-9 >= muNeg ||
+        (asPrimeNegLeft > 0 && asPrimeNegRight > 0 && doublyOk);
     if (sag && hog) {
       return 'PASS | M+ ${muPos.toStringAsFixed(1)} kN.m against Mu,lim '
           '${muLimBottom.toStringAsFixed(1)} at dB; M- ${muNeg.toStringAsFixed(1)} '
@@ -733,6 +786,442 @@ BeamMinSteel beamAsMinMm2({
   );
 }
 
+// ---- cl ٤-٢-١-٢-٤-د, printed p.4-8: the rectangular section with steel in
+// tension and in compression --------------------------------------------------
+//
+// Read on the page, 26 Dec, from the scan at 1200 dpi (the scan has no text
+// layer): the heading «٤-٢-١-٢-٤-د القطاعات المستطيلة المعرضة لعزوم انحناء ذات
+// تسليح في الشد وفي الضغط», the opening «يمكن زيادة مقاومة القطاعات على الحدود
+// القصوى المذكورة في البند السابق (٤-٢-١-٢-٤-ج) وذلك باستخدام حديد في ناحية
+// الضغط ... مع وضع قيمة مناظرة له تماما في ناحية الشد», and then
+//
+//   Mu = Rmax (f_cu/γ_c) b d² + (f_y/γ_s) A's (d − d')  ≥ Mu(applied)  [4-6]
+//   A_s (f_y/γ_s) = 0.67 a_max b f_cu/γ_c + A's f_y/γ_s                 [4-7]
+//
+// where Mu(applied) is «أقصى العزم المؤثر على القطاع والمحسوب وفقا لحالات
+// التحميل القصوى المعطاة في الباب الثالث». The five conditions of printed
+// p.4-9 are applied as the page states them, and each one says on the result
+// what it did (see [DoublyReinforcedResult]).
+//
+// Two of those conditions pull against each other as printed: item 4 prefers
+// A's not above 4 per cent of As, item 5 requires A's at least 10 per cent of
+// As. Both are carried and both are named, because choosing between them is not
+// this engine's to do: the floor governs the steel, the preference is reported
+// and says why it cannot hold alongside the floor.
+
+/// Whether a beam past the singly reinforced limit is designed with compression
+/// steel (cl ٤-٢-١-٢-٤-د) or refused. It was a constant false while the
+/// clause's method was not implemented. The method is now in
+/// [designDoublyReinforced], so it is true. The switch stays because the
+/// refusal is still the honest answer where the clause's equations do not
+/// reach: they are written for a rectangle, and a flanged section past its
+/// limit keeps the refusal.
+const bool kDoublyReinforcedSection = true;
+
+/// One row of the printed flexure limit tables: the steel grade, the limit
+/// c/d, and the resistance coefficient Rmax.
+class FlexureLimitRow {
+  const FlexureLimitRow(this.fy, this.cmaxOverD, this.rmax);
+
+  /// Steel grade, N/mm2.
+  final double fy;
+
+  /// The limit on c/d printed in the table for this grade.
+  final double cmaxOverD;
+
+  /// Rmax as Eq [4-6] uses it: the first term of the equation is
+  /// Rmax (f_cu/γ_c) b d². The same statement on the f_cd basis is
+  /// kKlim f_cd b d², with kKlim = Rmax / 0.67, because f_cd = 0.67 f_cu/γ_c.
+  final double rmax;
+
+  /// a_max/d at the limit: the 0.8 block over the limit c/d.
+  double get blockOverD => 0.8 * cmaxOverD;
+}
+
+/// Table 4-1, printed p.4-6: «الحد الأقصى للعزم ... ونسبة صلب التسليح القصوى
+/// ومساحة العمق», the limit with no redistribution. c/d and Rmax are the
+/// table's own columns, read off the page; the third column (a coefficient of
+/// f_cu) is not carried because nothing in this engine uses it.
+///
+/// The design uses kKlimFor, which is this same c/d through k_a = 0.8: at f_y
+/// 420 it gives 0.14556 against the print's rounded 0.146, and the difference
+/// is the print's rounding, not a second limit.
+const List<FlexureLimitRow> kTable41 = [
+  FlexureLimitRow(240, 0.50, 0.214),
+  FlexureLimitRow(350, 0.45, 0.196),
+  FlexureLimitRow(400, 0.42, 0.189),
+  FlexureLimitRow(420, 0.41, 0.186),
+  FlexureLimitRow(500, 0.39, 0.176),
+  FlexureLimitRow(600, 0.36, 0.165),
+  FlexureLimitRow(700, 0.33, 0.155),
+];
+
+/// Table 4-2, printed p.4-7: the limit with redistribution, k_a = 0.8. This is
+/// the state the app designs in, and the state kKlimFor defaults to.
+///
+/// The same seven rows are printed again as table (4-4) and are already in this
+/// repo at [kTable44] (lib/ribbed_solid_part.dart), so they are projected from
+/// there rather than written out a second time: two copies of one limit drift.
+///
+/// `c/d` and `Rmax` are two different quantities and neither may stand in for
+/// the other. Eq [4-4] on printed p.4-4 is `Mu,max = Rmax (f_cu/γ_c) b d²`, so
+/// the number that goes into the moment equation is Rmax (0.146 at f_y 420),
+/// never the c/d ratio (0.31). The coefficient this engine uses on the f_cd
+/// basis is kKlim = 0.8(c/d)(1 − 0.4(c/d)) = 0.217248 at 420, which is
+/// Rmax/0.67 = 0.146/0.67 = 0.2179 to the print's rounding, and the three
+/// routes (c/d, Rmax, and the μmax column of table 4-2) agree on 0.217.
+final List<FlexureLimitRow> kTable42 = [
+  for (final row in kTable44)
+    FlexureLimitRow(row.grade, row.cMaxOverD, row.rMax),
+];
+
+/// The table row for a grade, interpolated between the printed grades the way
+/// the table is read between its own rows.
+FlexureLimitRow rMaxRowFor(double fy, {bool redistribution = true}) {
+  final table = redistribution ? kTable42 : kTable41;
+  final f = fy.clamp(table.first.fy, table.last.fy);
+  for (var i = 0; i < table.length - 1; i++) {
+    if (f <= table[i + 1].fy) {
+      final t = (f - table[i].fy) / (table[i + 1].fy - table[i].fy);
+      return FlexureLimitRow(
+        f,
+        table[i].cmaxOverD + t * (table[i + 1].cmaxOverD - table[i].cmaxOverD),
+        table[i].rmax + t * (table[i + 1].rmax - table[i].rmax),
+      );
+    }
+  }
+  return table.last;
+}
+
+/// a_max, the block depth at the singly reinforced limit, from the table's own
+/// c/d: a_max = 0.8 (c/d)_lim d.
+///
+/// It is the same number as d (1 − √(1 − 2 kKlim)): kKlim is (a/d)(1 − a/2d)
+/// by construction, so 1 − 2 kKlim is (1 − 0.8 c/d)² and the root gives back
+/// 0.8 c/d. The engine used to read kKlim itself as a depth, which is 0.217 at
+/// f_y 420 against a_max/d of 0.248: the block was capped 12 per cent early and
+/// the row printed a Mu,lim that the steel below it did not belong to.
+double blockDepthAtLimitMm(double d, double fy, {bool redistribution = true}) =>
+    0.8 * rMaxRowFor(fy, redistribution: redistribution).cmaxOverD * d;
+
+/// Whether a moment takes the concrete block past a_max at this face, on the
+/// section's own width and depth.
+bool pastSinglyLimitMm({
+  required double muKnm,
+  required double d,
+  required double b,
+  required double fcu,
+  required double fy,
+}) {
+  if (muKnm <= 0 || d <= 0 || b <= 0) return false;
+  final fcd = 0.67 * fcu / 1.5;
+  final disc = d * d - 2 * muKnm * 1e6 / (fcd * b);
+  if (disc <= 0) return true;
+  return d - sqrtOf(disc) > blockDepthAtLimitMm(d, fy) + 1e-9;
+}
+
+/// The doubly reinforced design of cl ٤-٢-١-٢-٤-د: the steel Eq [4-7] asks for
+/// on both faces, and what the five conditions of p.4-9 say about it.
+class DoublyReinforcedResult {
+  const DoublyReinforcedResult({
+    required this.muKnm,
+    required this.doublyReinforced,
+    required this.muMax,
+    required this.aMax,
+    required this.xMax,
+    required this.dPrime,
+    required this.asConcrete,
+    required this.asPrime,
+    required this.as,
+    required this.fsPrime,
+    required this.leverArm,
+    required this.asPrimeOverAs,
+    required this.asPrimeFloor,
+    required this.asPrimeFloorMet,
+    required this.strainCheckRequired,
+    required this.strainOk,
+    required this.asPrimeAbovePreferred,
+    required this.asPrimeBelowFloor,
+    required this.ok,
+    required this.notes,
+  });
+
+  /// The moment designed for, kN.m.
+  final double muKnm;
+
+  /// Whether the moment was past the singly reinforced limit, so the clause's
+  /// compression steel is what carries the excess. False is the singly
+  /// reinforced answer, returned unchanged.
+  final bool doublyReinforced;
+
+  /// Eq [4-6] first term: Rmax (f_cu/γ_c) b d², kN.m.
+  final double muMax;
+
+  /// a_max, the block depth at the limit, mm. Eq [4-7] uses it as 0.67 a_max b.
+  final double aMax;
+
+  /// x_max = a_max / 0.8, the neutral axis depth the strain check is taken at.
+  final double xMax;
+
+  /// d', the depth of the compression steel from the compression face, mm.
+  final double dPrime;
+
+  /// The concrete's share of the tension steel, Eq [4-7] first term, mm2.
+  final double asConcrete;
+
+  /// A's, the compression steel, mm2. This is Eq [4-6]'s second term solved,
+  /// raised to item 5's floor when the equation asks for less.
+  final double asPrime;
+
+  /// As, the total tension steel, Eq [4-7], mm2.
+  final double as;
+
+  /// f_s' = ε_s' E_s at x_max, N/mm2, not capped at f_y/γ_s: the check is
+  /// whether the strain delivers f_y/γ_s, so the number reported is what the
+  /// strain delivers.
+  final double fsPrime;
+
+  /// d − a_max/2, the lever arm of the concrete's share, mm.
+  final double leverArm;
+
+  /// A's / As, as a fraction.
+  final double asPrimeOverAs;
+
+  /// Item 5's floor: 10 per cent of As, mm2.
+  final double asPrimeFloor;
+
+  /// Whether the compression steel the equation asks for reaches item 5's
+  /// floor. False means the floor governs what is drawn, not the strength.
+  final bool asPrimeFloorMet;
+
+  /// Whether item 1's strain check has to be made: it is waived under the
+  /// d'/d the item prints for the grade, and required otherwise.
+  final bool strainCheckRequired;
+
+  /// Whether f_s' reaches f_y/γ_s.
+  final bool strainOk;
+
+  /// Item 4: A's above 4 per cent of As. A preference, not a limit.
+  final bool asPrimeAbovePreferred;
+
+  /// Item 5: the equation asked for less than 10 per cent of As, so the floor
+  /// set the compression steel.
+  final bool asPrimeBelowFloor;
+
+  /// The clause's conditions hold, so the steel above develops the moment.
+  final bool ok;
+
+  /// What each condition did, one line each, with its clause and page.
+  final List<String> notes;
+
+  String get note => notes.join(' | ');
+}
+
+/// The doubly reinforced section of cl ٤-٢-١-٢-٤-د, printed p.4-8, for a
+/// rectangular section. d is the effective depth to the tension steel and d'
+/// the depth of the compression steel from the compression face, so the caller
+/// passes the face it is designing: d = dB with d' from the top for a sagging
+/// moment, d = dT with d' from the bottom for a hogging one.
+DoublyReinforcedResult designDoublyReinforced({
+  required double width,
+  required double d,
+  required double dPrime,
+  required double fcu,
+  required double fy,
+  required double muKnm,
+  double gammaC = 1.5,
+  double gammaS = 1.15,
+  bool redistribution = true,
+  double compressionBarDiameter = 0,
+  double stirrupSpacing = 0,
+}) {
+  final fcd = 0.67 * fcu / gammaC;
+  final fyd = fy / gammaS;
+  final row = rMaxRowFor(fy, redistribution: redistribution);
+  final k = kKlimFor(fy, redistribution: redistribution);
+  final aMax = blockDepthAtLimitMm(d, fy, redistribution: redistribution);
+  final xMax = aMax / 0.8;
+  final muMax = k * fcd * width * d * d / 1e6;
+  final notes = <String>[];
+
+  // Item 1's waivers, as printed on p.4-9: d'/d under 0.20 for mild steel,
+  // 0.15 at 350, 0.10 at 400 and 420. Above 420 the item prints no waiver, and
+  // then the strain is always checked.
+  final double? waiver = fy <= 240
+      ? 0.20
+      : fy <= 350
+      ? 0.15
+      : fy <= 420
+      ? 0.10
+      : null;
+  final double dPrimeOverD = d <= 0 ? 0 : dPrime / d;
+  final bool strainCheckRequired =
+      waiver == null || dPrimeOverD >= waiver - 1e-12;
+  final double strain = xMax <= 0 ? 0 : 0.003 * (xMax - dPrime) / xMax;
+  final double fsPrime = strain * 200000;
+
+  // Under the limit the section is the singly reinforced one and this clause
+  // does not apply: the block is solved for the moment asked for, and A's is
+  // zero. Returning the block at a_max here would have sized every light beam
+  // for the limit moment.
+  if (muKnm <= muMax + 1e-9) {
+    final disc = d * d - 2 * muKnm * 1e6 / (fcd * width);
+    final a = disc <= 0 ? aMax : d - sqrtOf(disc);
+    final asSingly = fcd * width * a / fyd;
+    return DoublyReinforcedResult(
+      muKnm: muKnm,
+      doublyReinforced: false,
+      muMax: muMax,
+      aMax: a,
+      xMax: a / 0.8,
+      dPrime: dPrime,
+      asConcrete: asSingly,
+      asPrime: 0,
+      as: asSingly,
+      fsPrime: 0,
+      leverArm: d - a / 2,
+      asPrimeOverAs: 0,
+      asPrimeFloor: 0,
+      asPrimeFloorMet: true,
+      strainCheckRequired: false,
+      strainOk: true,
+      asPrimeAbovePreferred: false,
+      asPrimeBelowFloor: false,
+      ok: true,
+      notes: [
+        'p.4-8: the moment ${muKnm.toStringAsFixed(2)} kN.m is under the singly '
+            'reinforced limit ${muMax.toStringAsFixed(2)} kN.m, so the section '
+            'is the singly reinforced one (Eq [4-2]) and cl ٤-٢-١-٢-٤-د is not '
+            'used',
+      ],
+    );
+  }
+
+  // Eq [4-6] solved for A's, then Eq [4-7] for As.
+  final double denom = d - dPrime;
+  final double asPrimeEq = denom <= 0
+      ? double.infinity
+      : (muKnm - muMax) * 1e6 / (fyd * denom);
+  final double asConcrete = fcd * width * aMax / fyd;
+  double asPrime = asPrimeEq < 0 ? 0 : asPrimeEq;
+  double as = asConcrete + asPrime;
+
+  // Item 5, p.4-9, «في جميع الأحوال»: the compression steel provided is at
+  // least 10 per cent of the tension steel. It is a detailing floor on what is
+  // drawn, not a term in the strength equation: Eq [4-6] decides the strength,
+  // and this says what has to be there whatever the strength asked for. The
+  // two numbers are reported side by side rather than one overwriting the
+  // other, because a floor folded into the equation stops being visible and
+  // stops being a separate requirement.
+  const double floorFraction = 0.10;
+  final double asPrimeFloor = floorFraction * as;
+  final bool belowFloor = asPrime < asPrimeFloor - 1e-9;
+
+  // Item 4, p.4-9: the print prefers A's not above 4 per cent of As.
+  const double preferredFraction = 0.04;
+  final double asPrimeOverAs = as <= 0 ? 0 : asPrime / as;
+  final bool abovePreferred = asPrimeOverAs > preferredFraction + 1e-9;
+
+  final bool strainOk = fsPrime >= fyd - 1e-9;
+  final bool ok = (!strainCheckRequired || strainOk) && denom > 0;
+  final double leverArm = d - aMax / 2;
+
+  notes.add(
+    'p.4-8 [4-6], doubly reinforced (cl ٤-٢-١-٢-٤-د): Mu,max = Rmax (f_cu/γ_c) b d² = ${muMax.toStringAsFixed(2)} '
+    'kN.m, carried on a_max ${aMax.toStringAsFixed(1)} mm (c/d '
+    '${row.cmaxOverD.toStringAsFixed(2)}, kKlim ${k.toStringAsFixed(6)}'
+    '${redistribution ? ', Table 4-2 p.4-7 with redistribution' : ', Table 4-1 p.4-6'})',
+  );
+  notes.add(
+    'p.4-8 [4-7]: As = ${asConcrete.toStringAsFixed(1)} mm2 in the concrete '
+    '(0.67 a_max b f_cu/γ_c) + A\'s ${asPrime.toStringAsFixed(1)} mm2 = '
+    '${as.toStringAsFixed(1)} mm2; lever arm d − a_max/2 = '
+    '${leverArm.toStringAsFixed(1)} mm',
+  );
+  notes.add(
+    strainCheckRequired
+        ? '${strainOk ? '' : 'FAIL | '}p.4-9 item 1: d\'/d '
+              '${dPrimeOverD.toStringAsFixed(3)} is not under the '
+              '${waiver?.toStringAsFixed(2) ?? 'printed'} waiver for f_y '
+              '${fy.toStringAsFixed(0)}, so the strain is checked at x_max '
+              '${xMax.toStringAsFixed(1)} mm: strain '
+              '${strain.toStringAsFixed(5)}, f_s\' '
+              '${fsPrime.toStringAsFixed(1)} N/mm2 against f_y/γ_s '
+              '${fyd.toStringAsFixed(1)}, which '
+              '${strainOk ? 'holds' : 'fails: the compression steel does not reach f_y/γ_s at the limit, so the moment Eq [4-6] assumes is not developed'}'
+        : 'p.4-9 item 1 waived: d\'/d ${dPrimeOverD.toStringAsFixed(3)} is '
+              'under ${waiver.toStringAsFixed(2)} for f_y '
+              '${fy.toStringAsFixed(0)}, so the compression steel is taken to '
+              'yield',
+  );
+  if (compressionBarDiameter > 0) {
+    final sItem2 = 15 * compressionBarDiameter;
+    notes.add(
+      stirrupSpacing > 0
+          ? '${stirrupSpacing <= sItem2 + 1e-9 ? '' : 'FAIL | '}p.4-9 item 2: '
+                '15 d_b of the compression bar = ${sItem2.toStringAsFixed(0)} mm '
+                'against the spacing ${stirrupSpacing.toStringAsFixed(0)} mm'
+          : 'p.4-9 item 2: 15 d_b of the compression bar = '
+                '${sItem2.toStringAsFixed(0)} mm; the spacing was not given, so '
+                'it is not compared',
+    );
+  } else {
+    notes.add(
+      'p.4-9 item 2: the compression bar diameter was not given, so the 15 d_b '
+      'limit is not computed',
+    );
+  }
+  notes.add(
+    'p.4-9 item 3: the forming and buckling of the compression bars is a '
+    'detail this engine does not evaluate, and a check that did not run is not '
+    'a pass',
+  );
+  if (abovePreferred) {
+    notes.add(
+      'p.4-9 item 4 (preference, «يُفضل», not a limit): the compression steel '
+      'added to resist the moment is ${asPrime.toStringAsFixed(1)} mm2, '
+      '${(asPrimeOverAs * 100).toStringAsFixed(1)} per cent of As, above the 4 '
+      'per cent the page prefers. What the item prefers is a section that does '
+      'not lean on compression steel for strength: enlarge the section rather '
+      'than add more top steel. The design stands as computed',
+    );
+  }
+  notes.add(
+    belowFloor
+        ? 'p.4-9 item 5: the compression steel provided is at least 10 per cent '
+              'of the tension steel = ${asPrimeFloor.toStringAsFixed(1)} mm2, '
+              'and Eq [4-6] asks for ${asPrime.toStringAsFixed(1)} mm2 '
+              '(${(asPrimeOverAs * 100).toStringAsFixed(1)} per cent), so the '
+              'floor governs what is drawn and the strength is unchanged'
+        : 'p.4-9 item 5: the compression steel provided is at least 10 per cent '
+              'of the tension steel = ${asPrimeFloor.toStringAsFixed(1)} mm2; '
+              'Eq [4-6] asks for ${asPrime.toStringAsFixed(1)} mm2 and governs',
+  );
+
+  return DoublyReinforcedResult(
+    muKnm: muKnm,
+    doublyReinforced: asPrime > 0,
+    muMax: muMax,
+    aMax: aMax,
+    xMax: xMax,
+    dPrime: dPrime,
+    asConcrete: asConcrete,
+    asPrime: asPrime,
+    as: as,
+    fsPrime: fsPrime,
+    leverArm: leverArm,
+    asPrimeOverAs: asPrimeOverAs,
+    asPrimeFloor: asPrimeFloor,
+    asPrimeFloorMet: !belowFloor,
+    strainCheckRequired: strainCheckRequired,
+    strainOk: strainOk,
+    asPrimeAbovePreferred: abovePreferred,
+    asPrimeBelowFloor: belowFloor,
+    ok: ok,
+    notes: notes,
+  );
+}
+
 BeamResult designBeam({
   required double width,
   required double depth,
@@ -837,10 +1326,14 @@ BeamResult designBeam({
   final bool flangeThin =
       flangeThicknessMm <= 0 || flangeThicknessMm < width / 2;
   final bool flanged = flangeWidth > 0 && !flangeThin;
+  // cl ٤-٢-١-٢-٤-هـ, printed p.4-9: «وتؤخذ قيمة العرض الفعال للشفة B من الباب
+  // السادس في هذا الكود طبقاً للبند (٦-٣-١-٨)». The clause names the width's
+  // source, so the design uses that width and not the sheet's AQ8 rule; the
+  // sheet's number is reported beside it rather than designed on.
   final double bf = !flanged
       ? width
       : flangeLimitMm > 0
-      ? minOf2(flangeWidth, flangeLimitMm)
+      ? flangeLimitMm
       : flangeWidth;
 
   // cl 4-2-1-2-4-ج, all three parts of it. asMinFor is the floor for a given
@@ -981,38 +1474,153 @@ BeamResult designBeam({
   final int sideBarsPerFace = needsSideBars
       ? (((depth - 2 * cover) / sideBarSpacingMm).ceil() - 1).clamp(0, 99)
       : 0;
-  // The depth of the concrete block for the moment asked for. It is capped at
-  // the singly reinforced limit: past it the block cannot develop the moment,
-  // the section needs compression steel, and this engine does not design that.
-  // Uncapped, the quadratic kept returning a bigger As for a bigger moment and
-  // nothing on the result said the formula had left its range, so a direct
-  // caller could size steel off a section that cannot work.
+  // The depth of the concrete block for the moment asked for, against the block
+  // depth at the singly reinforced limit, a_max = 0.8 (c/d)_lim d.
   final xRectRaw =
       dB - sqrtOf(maxOf2(0, dB * dB - 2 * muPos * 1e6 / (fcd * bf)));
-  final xLimit = kKlimFor(fy) * dB;
-  final pastLimit = xRectRaw > xLimit + 1e-9;
-  final xRect = pastLimit ? xLimit : xRectRaw;
-  final String? pastLimitReview = pastLimit
-      ? 'the moment is past the singly reinforced limit at this face: x/d '
+  final aLimit = blockDepthAtLimitMm(dB, fy);
+  final pastLimit = xRectRaw > aLimit + 1e-9;
+  // cl ٤-٢-١-٢-٤-د, printed p.4-8: past the limit the section is designed with
+  // compression steel instead of refused. The clause's equations are written
+  // for a rectangle, so a flanged section past its limit keeps the refusal.
+  final bool doublyEligible = kDoublyReinforcedSection && bf <= width + 1e-9;
+  final DoublyReinforcedResult? doublyPos = pastLimit && doublyEligible
+      ? designDoublyReinforced(
+          width: width,
+          d: dB,
+          dPrime: cover + stirrup + topBar / 2,
+          fcu: fcu,
+          fy: fy,
+          muKnm: muPos,
+        )
+      : null;
+  final xRect = pastLimit && doublyPos == null ? aLimit : xRectRaw;
+  final String? pastLimitReview = pastLimit && doublyPos == null
+      ? 'the moment is past the singly reinforced limit at this face: a/d '
             '${(xRectRaw / dB).toStringAsFixed(3)} against the limit '
-            '${kKlimFor(fy).toStringAsFixed(6)} (kKlim), so the concrete block '
-            'cannot develop it. The section needs compression steel, which this '
-            'engine does not design, and the steel below is the limit steel, '
-            'not a design for this moment'
+            '${(aLimit / dB).toStringAsFixed(3)} (kKlim '
+            '${kKlimFor(fy).toStringAsFixed(6)}), so the concrete block cannot '
+            'develop it. The section needs compression steel, and '
+            '${doublyEligible ? 'the compression steel was not designed' : 'cl ٤-٢-١-٢-٤-د is written for a rectangle, so a flanged section is not designed by it'}; '
+            'the steel below is the limit steel, not a design for this moment'
       : null;
   double asPosFlex;
-  if (xRect <= depth) {
+  if (doublyPos != null) {
+    asPosFlex = doublyPos.as;
+  } else if (!flanged || xRect <= flangeThicknessMm) {
     asPosFlex = fcd * bf * xRect / fyd;
   } else {
+    // The flange's contribution is its own thickness, not the beam's: the
+    // overall depth here was a lever arm no T beam has, on the face that
+    // carries the most moment. The branch is taken when the block is deeper
+    // than the flange, which is the condition the T section is written for.
+    final tf = flangeThicknessMm;
     final web =
-        (muPos * 1e6 - fcd * (bf - width) * depth * (dB - depth / 2)) /
-        (fcd * width);
+        (muPos * 1e6 - fcd * (bf - width) * tf * (dB - tf / 2)) / (fcd * width);
     final xRaw = dB - sqrtOf(maxOf2(0, dB * dB - 2 * web));
-    final x = xRaw > xLimit ? xLimit : xRaw;
-    asPosFlex = (fcd * (bf - width) * depth + fcd * width * x) / fyd;
+    final x = xRaw > aLimit ? aLimit : xRaw;
+    asPosFlex = (fcd * (bf - width) * tf + fcd * width * x) / fyd;
   }
   final asMin = asMinFor(asPosFlex);
   final asMinTotalMm2 = asMin.mm2;
+  // The hogging faces take the same clause with the compression steel at the
+  // bottom: for a hogging moment the compression face is the bottom, so d' is
+  // measured from it and the effective depth is dT.
+  DoublyReinforcedResult? doublyFace(double muKnm) =>
+      kDoublyReinforcedSection &&
+          muKnm > 0 &&
+          pastSinglyLimitMm(muKnm: muKnm, d: dT, b: width, fcu: fcu, fy: fy)
+      ? designDoublyReinforced(
+          width: width,
+          d: dT,
+          dPrime: cover + stirrup + bottomBar / 2,
+          fcu: fcu,
+          fy: fy,
+          muKnm: muKnm,
+        )
+      : null;
+  final doublyNegLeft = doublyFace(muNegLeft);
+  final doublyNegRight = doublyFace(muNegRight);
+  final List<String> doublyParts = [
+    if (doublyPos != null) doublyPos.note,
+    if (doublyNegLeft != null) 'hogging left face: ${doublyNegLeft.note}',
+    if (doublyNegRight != null) 'hogging right face: ${doublyNegRight.note}',
+  ];
+  final String doublyNote = doublyParts.join(' | ');
+  final double asPosProvided = asPosFlex > asMinTotalMm2
+      ? asPosFlex
+      : asMinTotalMm2;
+  // cl ٤-٢-١-٢-٤-د item 5, printed p.4-9, «في جميع الأحوال»: the compression
+  // steel provided at the sagging face is at least 10 per cent of the tension
+  // steel. Every beam, not only a doubly reinforced one - the clause gives the
+  // reason as long-term deflection, which does not depend on why the steel is
+  // there - and it is a floor on what is drawn, so it is reported on its own
+  // and does not enter the flexure. The top bars of a beam are the compression
+  // steel of its sagging face, which is where the drawings carry the tenth.
+  final double asPrimeFloorPosMm2 = 0.10 * asPosProvided;
+  final double asPrimeProvidedPos = doublyPos?.asPrime ?? 0;
+  final bool asPrimeFloorMet = asPrimeProvidedPos >= asPrimeFloorPosMm2 - 1e-9;
+  // The ceiling on how much steel a section can hold. It is not a strength
+  // check: it is whether the bars fit. 4 per cent of the gross section is the
+  // most a beam can be reinforced and still be built and poured, and past it
+  // the answer is a bigger section, not more steel. A row that returns 5253
+  // mm2 for a 250x300 is not a design with a caveat, it is an impossible
+  // section printed as a design.
+  // Eq [4-8], printed p.4-9: the clause's own approximate capacity for a T or
+  // L section, which neglects the web's compression and takes the whole
+  // compression in the flange at its full thickness:
+  //   Mu = 0.67 (f_cu/γ_c) B t_f (d − t_f/2)
+  // The engine's block model counts the web past the flange and therefore
+  // gives more; the clause permits strain compatibility as the general route,
+  // but [4-8] is the check a reviewer can make by hand from the page, so it is
+  // printed beside the block model and the lesser of the two governs.
+  final double muFlange48Knm = flanged
+      ? 0.67 *
+            (fcu / 1.5) *
+            bf *
+            flangeThicknessMm *
+            (dB - flangeThicknessMm / 2) /
+            1e6
+      : 0;
+  final String? flange48Review = flanged && muFlange48Knm + 1e-9 < muPos
+      ? 'REVIEW | cl ٤-٢-١-٢-٤-هـ Eq [4-8] (printed p.4-9) does not carry the '
+            'moment: ${muFlange48Knm.toStringAsFixed(1)} kN.m from the flange '
+            'alone (B ${bf.toStringAsFixed(0)} mm, t_f '
+            '${flangeThicknessMm.toStringAsFixed(0)} mm, d ${dB.toStringAsFixed(0)} '
+            'mm) against M+ ${muPos.toStringAsFixed(1)} kN.m. The block model '
+            'carries it by counting the web, and the clause prints [4-8] with '
+            'the web neglected, so [4-8] governs: enlarge the section'
+      : null;
+  final double steelLimitMm2 = 0.04 * width * depth;
+  final double topFaceMm2 = maxOf2(
+    maxOf2(doublyNegLeft?.as ?? 0, doublyNegRight?.as ?? 0),
+    doublyPos?.asPrime ?? 0,
+  );
+  final double bottomFaceMm2 = maxOf2(
+    asPosProvided,
+    maxOf2(doublyNegLeft?.asPrime ?? 0, doublyNegRight?.asPrime ?? 0),
+  );
+  final double steelProvidedMm2 = topFaceMm2 + bottomFaceMm2;
+  final bool steelFits = steelProvidedMm2 <= steelLimitMm2 + 1e-9;
+  final String? steelCeilingReview = steelFits
+      ? null
+      : 'REVIEW | the section cannot be reinforced: '
+            '${steelProvidedMm2.toStringAsFixed(0)} mm2 of steel against '
+            '${steelLimitMm2.toStringAsFixed(0)} mm2, the 4 per cent of '
+            '${width.toStringAsFixed(0)} x ${depth.toStringAsFixed(0)} mm a '
+            'beam can hold. Enlarge the section; more steel is not a design';
+  final bool doublyOk =
+      (doublyPos?.ok ?? true) &&
+      (doublyNegLeft?.ok ?? true) &&
+      (doublyNegRight?.ok ?? true);
+  final String compressionSteelFloorNote =
+      'cl ٤-٢-١-٢-٤-د item 5 (printed p.4-9, in all cases): the compression '
+      'steel at the sagging face is at least 10 per cent of the tension steel '
+      '= ${asPrimeFloorPosMm2.toStringAsFixed(0)} mm2 against As '
+      '${asPosProvided.toStringAsFixed(0)} mm2; provided '
+      '${asPrimeProvidedPos.toStringAsFixed(0)} mm2'
+      '${doublyPos == null ? ' (this face was not past the singly reinforced limit, so no compression steel was designed for strength)' : ' (Eq [4-6] asked for ${doublyPos.asPrime.toStringAsFixed(0)} mm2)'}'
+      ' - ${asPrimeFloorMet ? 'holds' : 'NOT MET, ${(asPrimeFloorPosMm2 - asPrimeProvidedPos).toStringAsFixed(0)} mm2 short'}';
   // Eq 4-27, p.4-21, and the same cell the sheet uses: Inputs!C185 =
   // MIN(0.7*SQRT(fcu/gam_c),4.4), gam_c = 1.5, which gives 3.130 at fcu 30.
   final qUmax = minOf2(0.70 * sqrtOf(fcu / 1.5), 4.4);
@@ -1061,9 +1669,9 @@ BeamResult designBeam({
       dB,
       dT,
       asMinTotalMm2,
-      asPosFlex > asMinTotalMm2 ? asPosFlex : asMinTotalMm2,
-      flexureAs(muNegLeft, dT, fcd, fyd, b: width),
-      flexureAs(muNegRight, dT, fcd, fyd, b: width),
+      asPosProvided,
+      doublyNegLeft?.as ?? flexureAs(muNegLeft, dT, fcd, fyd, b: width),
+      doublyNegRight?.as ?? flexureAs(muNegRight, dT, fcd, fyd, b: width),
       kKlimFor(fy) * fcd * width * dT * dT / 1e6,
       kKlimFor(fy) * fcd * width * dB * dB / 1e6,
       muPos,
@@ -1203,9 +1811,9 @@ BeamResult designBeam({
     dB,
     dT,
     asMinTotalMm2,
-    asPosFlex > asMinTotalMm2 ? asPosFlex : asMinTotalMm2,
-    flexureAs(muNegLeft, dT, fcd, fyd, b: width),
-    flexureAs(muNegRight, dT, fcd, fyd, b: width),
+    asPosProvided,
+    doublyNegLeft?.as ?? flexureAs(muNegLeft, dT, fcd, fyd, b: width),
+    doublyNegRight?.as ?? flexureAs(muNegRight, dT, fcd, fyd, b: width),
     kKlimFor(fy) * fcd * width * dT * dT / 1e6,
     kKlimFor(fy) * fcd * width * dB * dB / 1e6,
     muPos,
@@ -1236,7 +1844,10 @@ BeamResult designBeam({
     torsion,
     lateral,
     bearing,
-    pastLimitReview ??
+    steelCeilingReview ??
+        flange48Review ??
+        (doublyNote.isEmpty ? null : doublyNote) ??
+        pastLimitReview ??
         torsionReview ??
         flangeReview ??
         _firstUnmet(flangeConditions, skipThinFlange: flangeThin) ??
@@ -1254,5 +1865,15 @@ BeamResult designBeam({
       smallestLongitudinalMm: bottomBar < topBar ? bottomBar : topBar,
       stirrupMm: stirrupBar,
     ),
+    doublyPos?.asPrime ?? 0,
+    doublyNegLeft?.asPrime ?? 0,
+    doublyNegRight?.asPrime ?? 0,
+    doublyNote,
+    asPrimeFloorPosMm2,
+    compressionSteelFloorNote,
+    doublyOk,
+    steelLimitMm2,
+    steelProvidedMm2,
+    muFlange48Knm,
   );
 }

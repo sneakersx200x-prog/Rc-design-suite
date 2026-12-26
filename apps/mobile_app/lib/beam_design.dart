@@ -231,7 +231,24 @@ class BeamDesign {
     this.serviceMomentKNm = 0,
     this.serviceHoggingKNm = 0,
     this.crackLine = '',
+    this.asPrimePosMm2 = 0,
+    this.asPrimeNegMm2 = 0,
+    this.reliesOnCompressionSteel = false,
+    this.compressionSteelLine = '',
   });
+
+  /// cl ٤-٢-١-٢-٤-د, printed p.4-8: the compression steel this section needs
+  /// because the moment is past the singly reinforced limit, face by face.
+  /// Zero means that face does not need any.
+  final double asPrimePosMm2, asPrimeNegMm2;
+
+  /// Whether any face of the chosen section leans on compression steel. A
+  /// section search takes one only when no singly reinforced section fits, and
+  /// the verdict reads this so a doubly reinforced line is never a bare PASS.
+  final bool reliesOnCompressionSteel;
+
+  /// The sentence the card prints for it, empty when it does not apply.
+  final String compressionSteelLine;
 
   /// The unfactored moments beside the factored ones, from the same solve:
   /// the section is designed on [muKNm] and the service checks run on these.
@@ -502,6 +519,7 @@ BeamDesign designBeamLine(
     double depth,
     double w, {
     required bool cap,
+    bool allowDoubly = false,
   }) {
     if (cap && inp.maxDepthMm > 0 && depth > inp.maxDepthMm) {
       return (false, _dummy, 0, 0, 0, 0);
@@ -623,7 +641,18 @@ BeamDesign designBeamLine(
         // checked, on a beam where the support moment governs.
         final saggingOk = r.muLimBottom >= mu;
         final hoggingOk = r.muLimTop >= asNeg;
-        if (saggingOk && hoggingOk && spacing >= minBuildableSpacingMm) {
+        // cl ٤-٢-١-٢-٤-د, printed p.4-8: a section that leans on compression
+        // steel is taken only in the second pass, when no singly reinforced
+        // section fits. Compression steel is a warning, not a normal outcome:
+        // it is harder to build, harder to inspect, and the clause's own item 4
+        // prefers a larger section to more top steel.
+        final doublyOk = allowDoubly && r.flexureOk && r.doublyOk;
+        // A section the steel does not fit in is not a section, whatever it
+        // carries: 4 per cent of b x h is the ceiling, and past it the answer
+        // is a bigger beam.
+        if ((saggingOk && hoggingOk || doublyOk) &&
+            r.steelFits &&
+            spacing >= minBuildableSpacingMm) {
           return (true, r, depth, w, legs, bar);
         }
       }
@@ -635,49 +664,66 @@ BeamDesign designBeamLine(
   // shallower of two equal areas. A beam does not get deeper when widening the
   // web will do, and it does not get wider when a little depth will do.
   var bestArea = double.infinity;
-  for (var depth = 300.0; depth <= 1400.0; depth += 50) {
-    // His rule sets a floor on the depth: a shallower section is not one he
-    // would design, whatever it might carry.
-    if (hisDepth > 0 && depth < hisDepth) continue;
-    if (flexureOnly == 0) {
-      final probe = designBeam(
-        width: 250,
-        depth: depth,
-        fcu: inp.fcu,
-        fy: inp.fy,
-        cover: inp.coverMm,
-        bottomBar: inp.bottomBarMm,
-        topBar: inp.topBarMm,
-        stirrup: inp.stirrupMm,
-        seismicBeam: inp.seismicBeam,
-        ductility: inp.ductility,
-        muPos: sagging,
-        muNegLeft: asNegLeft.abs(),
-        muNegRight: asNegRight.abs(),
-        qSupport: q,
-        mildSteel: inp.mildSteel,
-        flangeWidth: inp.flangeWidthMm,
-        flangeLimitMm: inp.flangeLimitMm,
-        flangeThicknessMm: inp.flangeThicknessMm,
-      );
-      if (probe.muLimBottom >= mu && probe.muLimTop >= asNeg) {
-        flexureOnly = depth;
+  var fellBackToDoubly = false;
+  void search({required bool allowDoubly}) {
+    for (var depth = 300.0; depth <= 1400.0; depth += 50) {
+      // His rule sets a floor on the depth: a shallower section is not one he
+      // would design, whatever it might carry.
+      if (hisDepth > 0 && depth < hisDepth) continue;
+      if (flexureOnly == 0) {
+        final probe = designBeam(
+          width: 250,
+          depth: depth,
+          fcu: inp.fcu,
+          fy: inp.fy,
+          cover: inp.coverMm,
+          bottomBar: inp.bottomBarMm,
+          topBar: inp.topBarMm,
+          stirrup: inp.stirrupMm,
+          seismicBeam: inp.seismicBeam,
+          ductility: inp.ductility,
+          muPos: sagging,
+          muNegLeft: asNegLeft.abs(),
+          muNegRight: asNegRight.abs(),
+          qSupport: q,
+          mildSteel: inp.mildSteel,
+          flangeWidth: inp.flangeWidthMm,
+          flangeLimitMm: inp.flangeLimitMm,
+          flangeThicknessMm: inp.flangeThicknessMm,
+        );
+        if (probe.muLimBottom >= mu && probe.muLimTop >= asNeg) {
+          flexureOnly = depth;
+        }
+      }
+      if (inp.maxDepthMm > 0 && depth > inp.maxDepthMm) continue;
+      for (final w in widths) {
+        final area = w * depth;
+        if (area >= bestArea) continue;
+        final (ok, r, d2, w2, legs, bar) = tryAt(
+          depth,
+          w,
+          cap: true,
+          allowDoubly: allowDoubly,
+        );
+        if (ok) {
+          best = r;
+          bestDepth = d2;
+          bestWidth = w2;
+          bestLegs = legs;
+          bestBar = bar;
+          bestArea = area;
+        }
       }
     }
-    if (inp.maxDepthMm > 0 && depth > inp.maxDepthMm) continue;
-    for (final w in widths) {
-      final area = w * depth;
-      if (area >= bestArea) continue;
-      final (ok, r, d2, w2, legs, bar) = tryAt(depth, w, cap: true);
-      if (ok) {
-        best = r;
-        bestDepth = d2;
-        bestWidth = w2;
-        bestLegs = legs;
-        bestBar = bar;
-        bestArea = area;
-      }
-    }
+  }
+
+  // First pass: singly reinforced only.
+  search(allowDoubly: false);
+  // Second pass: the same search, now allowed to take a section that leans on
+  // compression steel, because nothing singly reinforced fits.
+  if (best == null) {
+    search(allowDoubly: true);
+    fellBackToDoubly = best != null;
   }
 
   // Nothing fits under the headroom: step past it rather than leaving the beam
@@ -744,12 +790,23 @@ BeamDesign designBeamLine(
     );
   }
 
-  final chosen = best;
+  final BeamResult chosen = best!;
   final spacing = (chosen.sSupport ?? 0) > 0 ? chosen.sSupport! : chosen.sMax;
+  // What the chosen section actually carries with compression steel, face by
+  // face. The design is a design; this is the fact a person has to see.
+  final bool reliesOnCompressionSteel =
+      chosen.asPrimePos > 0 ||
+      chosen.asPrimeNegLeft > 0 ||
+      chosen.asPrimeNegRight > 0;
   final headroom = inp.maxDepthMm > 0
       ? inp.headroomM + (inp.maxDepthMm - bestDepth) / 1000
       : inp.headroomM;
-  if (overran) {
+  if (fellBackToDoubly && !overran) {
+    governing = gov(
+      'no singly reinforced section carries this moment under the {0} m headroom: the section leans on compression steel (cl ٤-٢-١-٢-٤-د)',
+      [inp.headroomM.toStringAsFixed(1)],
+    );
+  } else if (overran) {
     governing = gov(
       'no section fits the {0} m headroom: the shallowest section that works still leaves {1} m, and the card says so',
       [inp.headroomM.toStringAsFixed(1), headroom.toStringAsFixed(2)],
@@ -790,6 +847,19 @@ BeamDesign designBeamLine(
 
   return BeamDesign(
     review: chosen.review,
+    asPrimePosMm2: chosen.asPrimePos,
+    asPrimeNegMm2: chosen.asPrimeNegLeft > chosen.asPrimeNegRight
+        ? chosen.asPrimeNegLeft
+        : chosen.asPrimeNegRight,
+    reliesOnCompressionSteel: reliesOnCompressionSteel,
+    compressionSteelLine: !reliesOnCompressionSteel
+        ? ''
+        : 'cl ٤-٢-١-٢-٤-د (printed p.4-8): this section leans on compression '
+              'steel - A\'s ${chosen.asPrimePos.toStringAsFixed(0)} mm2 at the '
+              'sagging face against As ${chosen.asPos.toStringAsFixed(0)} mm2'
+              '${chosen.asPrimeNegLeft > 0 || chosen.asPrimeNegRight > 0 ? ', and ${(chosen.asPrimeNegLeft > chosen.asPrimeNegRight ? chosen.asPrimeNegLeft : chosen.asPrimeNegRight).toStringAsFixed(0)} mm2 at the hogging face' : ''}'
+              '. No singly reinforced section carries this moment here; '
+              'enlarging the section is what the clause prefers',
     serviceMomentKNm: serviceMomentKNm,
     serviceHoggingKNm: serviceHoggingKNm,
     crackLine: _crackRefusal(inp),

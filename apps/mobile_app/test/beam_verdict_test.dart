@@ -108,7 +108,16 @@ void main() {
     final r = beamVerdictOf(
       designBeamLineWithLoads(tight, tight.beamLines.first)!,
     );
-    expect(r.verdict, BeamVerdict.fail);
-    expect(r.reason, 'no section fits the headroom');
+    // A line no singly reinforced section fits is not a pass any more: the
+    // search falls back to a section that leans on compression steel
+    // (cl ٤-٢-١-٢-٤-د), and the verdict says so. What it must never be is a
+    // silent pass, and the reason must name which of the two it is.
+    expect(r.verdict, isNot(BeamVerdict.pass));
+    expect(
+      r.reason.contains('no section fits the') ||
+          r.reason.contains('compression steel'),
+      isTrue,
+      reason: 'the verdict has to say why: ${r.reason}',
+    );
   });
 }

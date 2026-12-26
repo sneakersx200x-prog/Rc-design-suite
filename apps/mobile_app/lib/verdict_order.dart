@@ -11,8 +11,7 @@
 String worstVerdict(
   List<String> checks, {
   required String passLine,
-  String emptyLine =
-      'REVIEW: a check on this element has no verdict at all, so it is not closed',
+  String emptyLine = 'REVIEW: a check on this element has no verdict at all, so it is not closed',
 }) {
   for (final c in checks) {
     if (c.startsWith('FAIL')) return c;

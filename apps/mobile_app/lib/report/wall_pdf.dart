@@ -426,19 +426,18 @@ class WallPdfReport {
 /// string, which starts with neither FAIL nor REVIEW, so a wall with a dead
 /// check read as a pass. A check that is silent is not a check that passed.
 String wallSheetStatus(WallDesign w) => worstVerdict(
-      <String>[
-        w.capacityCheck,
-        w.momentCheck,
-        w.seismicVerticalCheck,
-        w.steelMaxCheck,
-        w.steelSpacingCheck,
-        w.seismicVerticalBarCheck,
-        w.seismicHorizontalCheck,
-        w.slendernessCheck,
-      ],
-      passLine: 'PASS on both routes; wall code/model not otherwise verified',
-      emptyLine: 'REVIEW: a check on this wall has no verdict at all, so the '
-          'wall is not closed',
-    );
-
-
+  <String>[
+    w.capacityCheck,
+    w.momentCheck,
+    w.seismicVerticalCheck,
+    w.steelMaxCheck,
+    w.steelSpacingCheck,
+    w.seismicVerticalBarCheck,
+    w.seismicHorizontalCheck,
+    w.slendernessCheck,
+  ],
+  passLine: 'PASS on both routes; wall code/model not otherwise verified',
+  emptyLine:
+      'REVIEW: a check on this wall has no verdict at all, so the '
+      'wall is not closed',
+);

@@ -164,24 +164,23 @@ class _WallsScreenState extends State<WallsScreen> {
   /// through the same reducer the report uses, over every check the wall
   /// carries.
   String _statusOf(WallDesign w) => statusText(
-        worstVerdict(
-          <String>[
-            w.capacityCheck,
-            w.momentCheck,
-            w.seismicVerticalCheck,
-            w.steelMaxCheck,
-            w.steelSpacingCheck,
-            w.seismicVerticalBarCheck,
-            w.seismicHorizontalCheck,
-            w.slendernessCheck,
-          ],
-          passLine:
-              'PASS on both routes; wall code/model not otherwise verified',
-          emptyLine: 'REVIEW: a check on this wall has no verdict at all, so '
-              'the wall is not closed',
-        ),
-      );
-
+    worstVerdict(
+      <String>[
+        w.capacityCheck,
+        w.momentCheck,
+        w.seismicVerticalCheck,
+        w.steelMaxCheck,
+        w.steelSpacingCheck,
+        w.seismicVerticalBarCheck,
+        w.seismicHorizontalCheck,
+        w.slendernessCheck,
+      ],
+      passLine: 'PASS on both routes; wall code/model not otherwise verified',
+      emptyLine:
+          'REVIEW: a check on this wall has no verdict at all, so '
+          'the wall is not closed',
+    ),
+  );
 
   /// The guide's engine takes its own input type. This maps the project's wall
   /// onto it: the repo's wall engine knows a laterally braced flag (1 braced,

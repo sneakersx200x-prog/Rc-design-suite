@@ -240,7 +240,6 @@ String columnGroupStatus(ColumnGroupResult g, {required bool fireCoverPass}) {
       'against a code clause';
 }
 
-
 /// What one slab sheet claims. The plate coefficient table is now identified in
 /// the approved 2025 print (Table 6-1, clause 6-3-1-2) and the model's live
 /// load is inside the clause limit, so the row is verified rather than OPEN.
