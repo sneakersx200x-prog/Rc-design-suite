@@ -84,7 +84,9 @@ Project fullProject({String name = 'full'}) {
   // that draws a building draws an empty one.
   // The panel's bar and thickness, the two the slab screen reads for itself.
   p.setValue('slab', 'barDia', 12.0);
-  p.setValue('slab', 'thickness', 140.0);
+  // The model's one thickness, in metres. The slab module's old 'thickness'
+  // key is migrated on open and written by nothing.
+  p.setValue('model', 'slabThicknessM', 0.14);
   return p;
 }
 

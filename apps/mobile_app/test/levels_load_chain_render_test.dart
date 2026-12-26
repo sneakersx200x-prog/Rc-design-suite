@@ -62,6 +62,14 @@ void main() {
     AppState.instance.touch('slab', 'fy', 400.0);
     AppState.instance.touch('footings', 'haunchSingle', 400.0);
     AppState.instance.touch('footings', 'haunchCombined', 300.0);
+    // And the loads. The chain screen refuses without them - "the project has no
+    // the dead load ... and the live load" - so the test that looks for its
+    // edges on screen has to enter what the screen says it is missing.
+    enterLoads();
+    // And the soil report's pressure, the founding depth and the two grades the
+    // footings design refuses without - the screen names which are missing, and
+    // this is that list.
+    enterFootingInputs();
   });
 
   testWidgets('the levels screen prints the levels the engine computed', (
@@ -82,9 +90,23 @@ void main() {
     // The survey tab is longer than one screen now that the flat-site block is
     // on it, so the test scrolls to the figures the way a reader does instead
     // of asserting about a row that was never built.
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -700));
+    // Scrolled to the figure rather than by a fixed number of pixels: the
+    // survey tab grew, and a drag of 700 now stops above the numbers, which is
+    // what the first assertion here was measuring - a scroll position, not a
+    // level.
+    await tester.scrollUntilVisible(
+      find.text(levelText(levels.instrumentHeightM)),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     expect(find.text(levelText(levels.instrumentHeightM)), findsWidgets);
+
+    // Back to the top before the picture. The golden is the tab as a reader
+    // opens it, and a capture taken mid-scroll cuts the first card in half -
+    // which is what the old master's replacement showed.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 2000));
+    await tester.pumpAndSettle();
 
     final dir = _shots();
     await expectLater(
@@ -171,6 +193,14 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
+
+    // The rows are the model's, on the load the chain gives them. The project
+    // seeded its footings when it opened - before this test's loads existed -
+    // and a row designed on nothing prints Pu 0 under a pad at the minimum
+    // size, which is what the master of this picture was recording. Entered
+    // here rather than in setUp so the levels and the chain pictures above are
+    // the pictures they were.
+    enterFootingsFromModel();
 
     await tester.pumpWidget(appFrame(const FootingScreen()));
     await tester.pumpAndSettle();

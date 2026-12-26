@@ -439,6 +439,14 @@ def check():
                               orphan_exceptions, page_as_clause_failures)
     literal_problems, _, _ = literal_failures()
     failures.extend(literal_problems)
+    # Printed, not failed: a named constant is a deliberate act, and a gate that
+    # reddens on it teaches people to inline the number instead. The size of the
+    # gap is the point, and it is printed every run.
+    from number_guard import named_constant_counts
+    named, named_registered, engineering = named_constant_counts()
+    print('named constants in computational files: %d (of which %d look like '
+          'engineering values, %d are counts, steps or tolerances), registered: %d'
+          % (named, engineering, named - engineering, named_registered))
     failures.extend(page_as_clause_failures())
     orphan_problems, _ = orphan_failures()
     failures.extend(orphan_problems)

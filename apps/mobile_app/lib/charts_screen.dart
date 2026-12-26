@@ -19,10 +19,12 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'project_reads.dart';
 import 'beam_interaction.dart';
 import 'beam_loads.dart';
 import 'building_model.dart';
 import 'column_convergence.dart';
+import 'charts_design_iso.dart';
 import 'column_engine.dart';
 import 'column_interaction.dart';
 import 'design/sheet_scaffold.dart';
@@ -46,6 +48,10 @@ class ChartsScreen extends StatefulWidget {
 class _ChartsScreenState extends State<ChartsScreen> {
   ColumnConvergence? _convergence;
 
+  /// True while the design is on its isolate. The screen paints its waiting
+  /// line until it lands; it never designs in front of the reader.
+  bool _designing = true;
+
   /// The what-if ring. Off by default: the room shows his design. On, it draws
   /// the section with a ring he picks, and every number it prints carries the
   /// word WHAT-IF so it can never be read as the design's own.
@@ -58,15 +64,26 @@ class _ChartsScreenState extends State<ChartsScreen> {
 
   /// The project's beam lines and their designs, computed once when the room
   /// opens: the same pass the beams screen runs, so a point here is that beam.
-  late final BuildingModel _beamModel = widget.model ?? AppState.instance.model;
-  late final List<BeamLine> _beamLines = _beamModel.beamLines;
+  ProjectRead<BuildingModel>? _beamModelRead;
+  BuildingModel get _beamModel =>
+      (_beamModelRead ??= ProjectRead<BuildingModel>(
+        () => widget.model ?? AppState.instance.model,
+      ))();
+
+  ProjectRead<List<BeamLine>>? _beamLinesRead;
+  List<BeamLine> get _beamLines => (_beamLinesRead ??=
+      ProjectRead<List<BeamLine>>(() => _beamModel.beamLines))();
 
   /// A line with no design load is absent, and the chart says why instead of
   /// plotting a curve for a beam nobody designed.
-  late final List<BeamLineDesign> _beamDesigns = [
-    for (final l in _beamLines)
-      if (designBeamLineWithLoads(_beamModel, l) case final d?) d,
-  ];
+  ProjectRead<List<BeamLineDesign>>? _beamDesignsRead;
+  List<BeamLineDesign> get _beamDesigns =>
+      (_beamDesignsRead ??= ProjectRead<List<BeamLineDesign>>(
+        () => [
+          for (final l in _beamLines)
+            if (designBeamLineWithLoads(_beamModel, l) case final d?) d,
+        ],
+      ))();
   int _beamRow = 0;
 
   /// The axial the Mx–My contours are drawn at, as a fraction of the section's
@@ -81,12 +98,20 @@ class _ChartsScreenState extends State<ChartsScreen> {
   bool _beamTop = false;
 
   /// The project's walls, the same list the walls screen designs.
-  late final List<WallInput> _walls = projectWalls() ?? const <WallInput>[];
+  ProjectRead<List<WallInput>>? _wallsRead;
+  List<WallInput> get _walls => (_wallsRead ??= ProjectRead<List<WallInput>>(
+    () => projectWalls() ?? const <WallInput>[],
+  ))();
 
   /// The wall constants the walls screen designs with.
-  late final WallConfig? _wallConfig = wallConfigFromAppState();
+  ProjectRead<WallConfig?>? _wallConfigRead;
+  WallConfig? get _wallConfig =>
+      (_wallConfigRead ??= ProjectRead<WallConfig?>(wallConfigFromAppState))();
   int _wallRow = 0;
-  ColumnConvergence get convergence => _convergence ??= _converge();
+
+  /// The design, which is only ever read after it has landed: `build` returns
+  /// its waiting line while it is null.
+  ColumnConvergence get convergence => _convergence!;
 
   ColumnsDesign get design => convergence.design;
 
@@ -109,7 +134,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
     _settle?.cancel();
     _settle = Timer(const Duration(milliseconds: 250), () {
       if (!mounted) return;
-      setState(() => _convergence = _converge());
+      _designOffThread();
     });
   }
 
@@ -126,38 +151,22 @@ class _ChartsScreenState extends State<ChartsScreen> {
   // The project's config, cover and geometry included: a chart drawn on the
   // engine's own 25 mm cover and five 3.0 m storeys is a chart of another
   // building, and it disagreed with the column screen beside it.
-  late final ColumnsDesign _base = modelColumnDesign(
-    widget.model ?? AppState.instance.model,
-    columnsConfigFromAppState(),
-    const {},
-    null,
-    null,
-    const {},
-    null,
-    AppState.instance.lateralCasesForFrame,
-  );
-
   /// What he typed on this screen and on the columns screen: one set of
   /// overrides, so the section on the chart is the section in the design.
   Map<String, double> get _overrides {
+    // The keys he typed, read from the project itself. This used to design the
+    // building once to learn the group codes, which was a second design on the
+    // UI thread before the real one: the module already holds the keys, and a
+    // key with no positive number in it is not an override.
     final out = <String, double>{};
-    for (final g in _base.groups) {
-      for (final k in ['b', 'h', 'pu']) {
-        final v = AppState.instance.number('columns', '${g.code}:$k', 0);
-        if (v > 0) out['${g.code}:$k'] = v;
-      }
+    final modules = AppState.instance.project?.modules['columns'];
+    if (modules == null) return out;
+    for (final k in modules.keys) {
+      final v = AppState.instance.number('columns', k, 0);
+      if (v > 0) out[k] = v;
     }
     return out;
   }
-
-  ColumnConvergence _converge() => convergeColumns(
-    widget.model ?? AppState.instance.model,
-    overrides: _overrides,
-    config: ColumnsConfig(
-      fcu: materialsFromAppState().fcu,
-      fy: materialsFromAppState().fy,
-    ),
-  );
 
   int _governingRow() {
     var best = 0;
@@ -228,7 +237,50 @@ class _ChartsScreenState extends State<ChartsScreen> {
     _settle?.cancel();
     _settle = Timer(const Duration(milliseconds: 250), () {
       if (!mounted) return;
-      setState(() => _convergence = _converge());
+      _designOffThread();
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // The design leaves the thread the screen draws on. Before this it ran in
+    // `build` through the `convergence` getter, so opening the room designed
+    // every column group on the UI thread - and `pumpAndSettle` in a test never
+    // settled, which is what a frozen frame looks like from the outside.
+    _designOffThread();
+  }
+
+  Future<void> _designOffThread() async {
+    final model = widget.model ?? AppState.instance.model;
+    final config = ColumnsConfig(
+      fcu: materialsFromAppState().fcu,
+      fy: materialsFromAppState().fy,
+    );
+    final overrides = _overrides;
+    ColumnConvergence? design;
+    try {
+      // A design that never comes back is a screen that never stops saying
+      // "designing" - the freeze this change was meant to remove, wearing a
+      // progress line. Eight seconds is longer than any design here takes and
+      // short enough that he is not left looking at it.
+      await warmChartsDesign(
+        model,
+        overrides: overrides,
+        config: config,
+      ).timeout(const Duration(seconds: 8));
+      design = chartsDesignFor(model, overrides: overrides, config: config);
+    } catch (_) {
+      // An isolate that cannot be started, or a design that throws, must not
+      // leave the room on its waiting line for ever: it designs here instead,
+      // which is what the room did before, and the reader gets a chart late
+      // rather than never.
+      design = convergeColumns(model, overrides: overrides, config: config);
+    }
+    if (!mounted) return;
+    setState(() {
+      _convergence = design;
+      _designing = false;
     });
   }
 
@@ -241,6 +293,24 @@ class _ChartsScreenState extends State<ChartsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // The design is being made on its own isolate: the room paints its heading
+    // and says so, instead of holding the frame while every column group is
+    // designed.
+    if (_designing || _convergence == null) {
+      return SheetScaffold(
+        title: tr('Charts'),
+        subtitle: tr('CHARTS / INTERACTION'),
+        tabs: const [],
+        tabIndex: 0,
+        onTab: (_) {},
+        children: [
+          Text(
+            tr('Designing the column groups...'),
+            style: TextStyle(color: context.palette.muted, height: 1.5),
+          ),
+        ],
+      );
+    }
     // No design, no chart. A project with no loads has no column design, and
     // this screen indexes the group list: it used to throw a RangeError on the
     // first frame of a project he had just made. It names the missing input

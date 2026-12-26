@@ -5,6 +5,7 @@ import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'footing_engine.dart';
 import 'footings_project.dart';
+import 'building_chain.dart';
 import 'load_chain.dart';
 import 'l10n.dart';
 
@@ -29,13 +30,21 @@ class LoadChainScreen extends StatefulWidget {
 
 class _LoadChainScreenState extends State<LoadChainScreen> {
   int _tab = 0;
+
+  /// The storey this screen is showing. The building is a stack of chains, and
+  /// one number for all of them is the number this screen was built to stop
+  /// being the only one.
+  int _level = 0;
+
   String? _column;
   String? _panel;
   String? _element;
 
   @override
   Widget build(BuildContext context) {
-    final chain = AppState.instance.loadChain;
+    final building = AppState.instance.buildingChain;
+    final level = _level.clamp(0, building.storeys.length - 1);
+    final chain = building.storeys[level].chain;
     // A chain with no elements has nothing to draw, and this screen indexes the
     // first column and the first panel. The chain starts at the loads, so until
     // they are entered there is no edge to show: the screen names the missing
@@ -108,6 +117,71 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       children: [
+        // The storeys, side by side, with each one's own slab: the building is
+        // a stack, and one aggregate number hides that the first floor's slab
+        // and the second's are two different slabs.
+        SectionLabel(tr('The storeys'), trailing: tr('PER STOREY')),
+        SizedBox(
+          height: 46,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            itemCount: building.storeys.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
+            itemBuilder: (context, i) {
+              final s = building.storeys[i];
+              final on = i == level;
+              final load = s.slabKN;
+              return InkWell(
+                onTap: () => setState(() {
+                  _level = i;
+                  _column = null;
+                  _panel = null;
+                }),
+                borderRadius: BorderRadius.circular(8),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    color: on
+                        ? context.palette.ink.withValues(alpha: 0.10)
+                        : Colors.transparent,
+                    border: Border.all(
+                      color: on
+                          ? context.palette.ink.withValues(alpha: 0.5)
+                          : context.palette.ink.withValues(alpha: 0.14),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        tr('Floor {0}').replaceFirst('{0}', '${i + 1}'),
+                        style: TextStyle(
+                          color: context.palette.ink,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        '${s.panelAreaM2.toStringAsFixed(2)} m2'
+                        '${load == null ? '' : ' · ${load.toStringAsFixed(0)} kN'}',
+                        style: TextStyle(
+                          color: context.palette.muted,
+                          fontSize: 9.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
         if (_tab == 0) ...[
           const SectionLabel('What a column carries', trailing: 'OWN ENGINE'),
           _Picker(
@@ -115,7 +189,7 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
             selected: selectedColumn,
             onPick: (id) => setState(() => _column = id),
           ),
-          ..._columnRows(chain, selectedColumn),
+          ..._columnRows(chain, selectedColumn, building: building),
         ],
         if (_tab == 1) ...[
           const SectionLabel('Where a panel goes', trailing: 'OWN ENGINE'),
@@ -193,7 +267,7 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
           if (chain.loads != null) ...[
             SheetValue(
               label: 'Slab self weight',
-              value: chain.loads!.slabSelfKnm2.toStringAsFixed(3),
+              value: chain.loads!.slabSelfKnm2?.toStringAsFixed(3) ?? '-',
               unit: 'kN/m2',
               source:
                   'thickness ${(chain.loads!.slabThicknessM * 1000).toStringAsFixed(0)} mm '
@@ -348,13 +422,11 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
           const SizedBox(height: 8),
           const SectionLabel('Columns reaching no soil', trailing: 'NAMED'),
           if (unfounded)
-            _AddFootings(
-              count: [
-                for (final e in columns)
-                  if (chain.leavingFrom(e.id).isEmpty) e,
-              ].length,
-              onAdd: () => _addMissingFootings(chain),
-            ),
+            if (_columnsWithoutFooting(chain).isNotEmpty)
+              _AddFootings(
+                count: _columnsWithoutFooting(chain).length,
+                onAdd: () => _addMissingFootings(chain),
+              ),
           for (final e in columns)
             if (chain.leavingFrom(e.id).isEmpty)
               SheetValue(
@@ -371,6 +443,22 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
     );
   }
 
+  /// The columns the footings screen has no row for.
+  ///
+  /// The chain lists only the footings it could design, so a row that exists
+  /// but has no design - no grades, no soil - is missing from `chain.footings`
+  /// while the screen already holds it. What is asked here is whether the
+  /// screen has the column, not whether the chain could size it: planting a
+  /// second row under a column that already has one is the duplication this
+  /// set exists to prevent, and it doubled every column when the design
+  /// refused.
+  List<ChainElement> _columnsWithoutFooting(LoadChain chain) => [
+    for (final e in chain.elements)
+      if (e.kind == ChainKind.column &&
+          !FootingsProject.shared.columns.any((f) => f.code == e.id))
+        e,
+  ];
+
   /// Adds a footing row for every column the chain has none under, carrying
   /// the load the chain computes for that column.
   ///
@@ -380,10 +468,9 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
   void _addMissingFootings(LoadChain chain) {
     final model = AppState.instance.model;
     final byId = {for (final c in model.columns) c.id: c};
-    final have = {for (final f in chain.footings) f.columnId};
     var added = 0;
-    for (final e in chain.elements) {
-      if (e.kind != ChainKind.column || have.contains(e.id)) continue;
+    final addedCodes = <String>[];
+    for (final e in _columnsWithoutFooting(chain)) {
       final node = byId[e.id];
       // The floors' share once per floor, and the column's own weight once:
       // summing every edge and multiplying by the floors would count the
@@ -413,6 +500,39 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
         ),
       );
       added++;
+      addedCodes.add(e.id);
+    }
+    // The row exists now, so the footings screen has a thickness, so the levels
+    // have a column length, so the chain has the column's own weight. The
+    // number the row was planted with was the chain's before it knew the
+    // length - the row would have carried a base load missing the column, and
+    // the footings screen would have designed on it while the chain showed the
+    // difference. So the chain is read again and the added rows are written
+    // what it says now, until it stops moving: a bigger footing is a shorter
+    // column, and a shorter column is a smaller load.
+    for (var pass = 0; pass < 4; pass++) {
+      final now = AppState.instance.loadChain;
+      var moved = 0.0;
+      for (final code in addedCodes) {
+        final links = now.arrivingAt(code);
+        if (links.isEmpty) continue;
+        // The floors' share once per floor and the column's own weight once:
+        // summing the links alone is one floor plus the column, which is the
+        // number the row is planted with and not the base load.
+        final perFloor = links
+            .where((l) => l.from != LoadChain.kSelfWeight)
+            .fold(0.0, (a, l) => a + l.loadKN);
+        final own = links
+            .where((l) => l.from == LoadChain.kSelfWeight)
+            .fold(0.0, (a, l) => a + l.loadKN);
+        final base = perFloor * now.floors + own;
+        for (final row in FootingsProject.shared.columns) {
+          if (row.code != code) continue;
+          if ((base - row.puKN).abs() > moved) moved = (base - row.puKN).abs();
+          row.puKN = base;
+        }
+      }
+      if (moved <= 0.05) break;
     }
     if (!mounted) return;
     setState(() {});
@@ -483,37 +603,87 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
     return out;
   }
 
-  List<Widget> _columnRows(LoadChain chain, String columnId) {
+  List<Widget> _columnRows(
+    LoadChain chain,
+    String columnId, {
+    BuildingChain? building,
+  }) {
     final paths = chain.pathsTo(columnId);
-    final perFloor = chain
-        .arrivingAt(columnId)
+    // The chain hands this column one link per floor from the beam ends, and one
+    // more: its own weight over its whole length, from the top of the footing to
+    // the roof. That one is not a floor's load, and folding it into the row
+    // labelled "Load, one floor" made the row 237.89 kN for a column whose beam
+    // ends bring 132.21 - and then the base row multiplied it by five and counted
+    // the column's weight five times.
+    final arriving = chain.arrivingAt(columnId);
+    final ownWeight = arriving
+        .where((l) => l.from == LoadChain.kSelfWeight)
+        .fold(0.0, (a, l) => a + l.loadKN);
+    final perFloor = arriving
+        .where((l) => l.from != LoadChain.kSelfWeight)
         .fold(0.0, (a, l) => a + l.loadKN);
     final area = paths.fold(0.0, (a, p) => a + p.areaM2);
     final designed = chain.designedPuFor(columnId);
-    final base = perFloor * chain.floors;
+    // What the column carries at its base: every storey's share that stands on
+    // it plus the column itself, from the building's own chains. This storey's
+    // chain alone is one floor's load, and printing that as the base of a
+    // ground column under-reports the column by every storey above it.
+    final base = building == null
+        ? perFloor * chain.floors + ownWeight
+        : building.baseLoadOf(columnId);
     final out = <Widget>[
       SheetValue(
         label: 'Area of slab it stands under',
         value: area.toStringAsFixed(3),
         unit: 'm2',
-        source: '${paths.length} routes, each counted once',
+        source: trf('{0} routes, each counted once', ['${paths.length}']),
       ),
       SheetValue(
         label: 'Load, one floor',
         value: perFloor.toStringAsFixed(2),
         unit: 'kN',
-        source: chain.arealKNm2 == null
-            ? 'no design load'
-            : 'area x ${chain.arealKNm2!.toStringAsFixed(3)} kN/m2',
+        // What the number is, not a formula it does not satisfy. The area above
+        // is the panel area the column stands under; the load is what the beam
+        // ends arrive with, their shares added. The two are not one
+        // multiplication - at C1 the panel area times the areal load is 96.40 kN
+        // against an arriving 89.18 - so the line does not claim to be one.
+        source: 'the beam ends arriving here, their shares added',
+      ),
+      SheetValue(
+        label: "The column's own weight",
+        value: ownWeight.toStringAsFixed(2),
+        unit: 'kN',
+        source: 'its section x its whole length, counted once',
       ),
       SheetValue(
         label: 'Load at the base',
         value: base.toStringAsFixed(2),
         unit: 'kN',
-        source: 'one floor x ${chain.floors} floors',
+        source: building == null
+            ? 'one floor x ${chain.floors} floors, plus its own weight once'
+            : tr('every storey that stands on it, plus the column itself'),
       ),
     ];
-    if (designed > 0) {
+    // The row prints whether or not the footings screen holds a number. It used
+    // to be skipped when that number was zero, and a screen showing no load at
+    // all then read as agreement: the two figures were 756 kN apart and the row
+    // that said so was the one thing missing from the page. A missing number is
+    // the loudest disagreement of the three, not the quietest.
+    if (designed <= 0) {
+      out.add(
+        SheetValue(
+          label: 'The footings screen holds',
+          value: '\u2014',
+          unit: 'kN',
+          state: 'NO LOAD AT ALL',
+          stateColor: context.palette.review,
+          source:
+              'the chain gives ${base.toStringAsFixed(2)} kN; the footings '
+              'screen shows no load for this column, so the two cannot be '
+              'compared',
+        ),
+      );
+    } else {
       final gap = base - designed;
       out.add(
         SheetValue(
@@ -545,9 +715,9 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
           // The area is geometric; the load the column takes is the
           // continuous beam's reaction, which is a different number on
           // purpose and is printed above.
-          source:
-              'geometric share, ${p.loadKN.toStringAsFixed(2)} kN at the '
-              'areal load',
+          source: trf('geometric share, {0} kN at the areal load', [
+            p.loadKN.toStringAsFixed(2),
+          ]),
         ),
       );
     }

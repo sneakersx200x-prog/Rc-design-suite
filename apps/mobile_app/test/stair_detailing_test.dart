@@ -102,7 +102,7 @@ void main() {
     expect(d.ldMm, greaterThan(d.landingMm));
     final check = d.checks.firstWhere((c) => c.name.contains('Anchorage'));
     expect(check.passes, isFalse);
-    expect(check.detail, contains('L_d'));
+    expect(check.detail, contains('Ld'));
   });
 
   test('the landing is designed, not assumed to match the flight', () {

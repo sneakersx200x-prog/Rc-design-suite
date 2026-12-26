@@ -48,12 +48,10 @@ void main() {
     for (var i = 0; i < app.groups.length && i < sheetOrder.length; i++) {
       sheetByCode[app.groups[i].code] = sheetOrder[i];
     }
-    var maxDmx = 0.0, maxDmy = 0.0, sameSection = 0, groups = 0;
+    var maxDmx = 0.0, maxDmy = 0.0;
     for (final a in app.groups) {
       final b = sheetByCode[a.code];
       if (b == null) continue;
-      groups++;
-      if (a.bMm == b.bMm && a.hMm == b.hMm) sameSection++;
       if ((a.mxKNm - b.mxKNm).abs() > maxDmx)
         maxDmx = (a.mxKNm - b.mxKNm).abs();
       if ((a.myKNm - b.myKNm).abs() > maxDmy)

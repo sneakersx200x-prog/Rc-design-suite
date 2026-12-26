@@ -209,7 +209,7 @@ class _FootingScreenState extends State<FootingScreen> {
         child: Text(
           design.config.serviceRatioCapped
               ? trf(
-                  'Service / factored ratio: {0} — this is the ceiling of '
+                  'Factored / service ratio: {0} — this is the ceiling of '
                   'Tables!C101, not the ratio of this project\'s loads.',
                   [
                     design.config.serviceRatio?.toStringAsFixed(4) ??
@@ -217,7 +217,7 @@ class _FootingScreenState extends State<FootingScreen> {
                   ],
                 )
               : trf(
-                  'Service / factored ratio: {0} — from this project\'s own '
+                  'Factored / service ratio: {0} — from this project\'s own '
                   'loads (ultimate floor load / service floor load).',
                   [
                     design.config.serviceRatio?.toStringAsFixed(4) ??
@@ -261,9 +261,9 @@ class _FootingScreenState extends State<FootingScreen> {
   double? _chainPuFor(String code) {
     final n = columnNumberIn(code);
     if (n == null) return null;
-    final chain = AppState.instance.loadChain;
-    return chain.arrivingAt('C$n').fold(0.0, (a, l) => a + l.loadKN) *
-        chain.floors;
+    // The column's own base load on the building, the same number the seed
+    // designs on: the screen and the design must read one chain.
+    return AppState.instance.buildingChain.baseLoadOf('C$n');
   }
 
   /// The chain's load against the number this row was designed on.
@@ -273,14 +273,12 @@ class _FootingScreenState extends State<FootingScreen> {
   /// number. The screen says which rows drifted and how far, and gives him the
   /// one action that closes the gap. A row that agrees prints nothing.
   List<Widget> _chainDrift() {
-    final chain = AppState.instance.loadChain;
+    final chain = AppState.instance.buildingChain;
     final drifted = <(String, double, double)>[];
     for (final row in _project.columns) {
       final n = columnNumberIn(row.code);
       if (n == null) continue;
-      final now =
-          chain.arrivingAt('C$n').fold(0.0, (a, l) => a + l.loadKN) *
-          chain.floors;
+      final now = chain.baseLoadOf('C$n');
       if (row.puKN <= 0) continue;
       if ((now - row.puKN).abs() / row.puKN < 0.02) continue;
       drifted.add((row.code, row.puKN, now));
@@ -1038,7 +1036,7 @@ class _FootingScreenState extends State<FootingScreen> {
           // Its own line, not a chip in the header row: on a 360 dp phone the
           // header with the size on it has no room left, and the sentence that
           // says the moment is missing must not be the thing that gets cut.
-          if (!c.momentsEntered) ...[
+          if (!c.hasMoments) ...[
             const SizedBox(height: 6),
             // A warning, not a footnote: a footing sized on the axial load
             // alone is smaller than the real one, and the reader has to be
@@ -1068,6 +1066,25 @@ class _FootingScreenState extends State<FootingScreen> {
                 ),
               ),
             ),
+          ] else if (c.momentsFromFrame) ...[
+            const SizedBox(height: 4),
+            // A number that came from somewhere has to say where. These two are
+            // the frame's joint moments at the column's base, taken from the
+            // column design; he can overwrite either of them, and then they are
+            // his.
+            Text(
+              tr(
+                'Mx and My are the frame\'s joint moments at the column base, '
+                'from the column design. Type over one and it becomes yours.',
+              ),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 9,
+                height: 1.3,
+                color: context.palette.muted,
+              ),
+            ),
           ],
           const SizedBox(height: 6),
           Wrap(
@@ -1083,11 +1100,11 @@ class _FootingScreenState extends State<FootingScreen> {
               _numField(tr('Mx kNm'), c.mxKNm, (v) {
                 _project.update(i, mxKNm: v);
                 _redesign();
-              }, blank: !c.momentsEntered),
+              }, blank: !c.hasMoments),
               _numField(tr('My kNm'), c.myKNm, (v) {
                 _project.update(i, myKNm: v);
                 _redesign();
-              }, blank: !c.momentsEntered),
+              }, blank: !c.hasMoments),
               _numField(tr('column b mm'), c.columnBMm, (v) {
                 _project.update(i, columnBMm: v);
                 _redesign();
@@ -1151,6 +1168,17 @@ class _FootingScreenState extends State<FootingScreen> {
         : value == value.roundToDouble()
         ? value.toStringAsFixed(0)
         : value.toString();
+    // A load from the chain is 1186.33890625 and the box was cutting its tail
+    // off: the screen was not printing the number it computed. The field keeps
+    // its width and the type gets smaller as the number gets longer, so the
+    // whole number is on the screen at every length this screen produces.
+    final size = text.length <= 6
+        ? 12.0
+        : text.length <= 9
+        ? 10.5
+        : text.length <= 12
+        ? 9.0
+        : 8.0;
     return SizedBox(
       width: width,
       child: TextFormField(
@@ -1159,7 +1187,7 @@ class _FootingScreenState extends State<FootingScreen> {
         style: TextStyle(
           fontFamily: 'Manrope',
           fontFamilyFallback: const ['NotoSansArabic'],
-          fontSize: 12,
+          fontSize: size,
           color: context.palette.ink,
         ),
         decoration: InputDecoration(

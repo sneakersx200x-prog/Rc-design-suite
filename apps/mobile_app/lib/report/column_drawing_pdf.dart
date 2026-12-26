@@ -66,6 +66,7 @@ class ColumnDrawingPdfReport {
           style: f.t(7.6, color: ReportShell.muted),
         ),
       ],
+      minDrawingHeight: minDrawingHeight,
       drawing: (height) => pw.SizedBox(
         height: height,
         width: ReportShell.pageWidth - 2 * ReportShell.sideMargin,
@@ -87,6 +88,22 @@ class ColumnDrawingPdfReport {
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
     );
+  }
+
+  /// The smallest scale this sheet may print the section at: 1:25, the same
+  /// shop scale the column sheet uses.
+  static const double smallestScale = 1 / 25;
+
+  /// The height this drawing needs at [smallestScale]: the section's larger
+  /// side at that scale plus the pads the drawing keeps for the dimension
+  /// lines, top and bottom - 26 pt above and 62 pt below, as `_paint` uses
+  /// them. A 450 mm column is 51.0 pt at 1:25, so its floor is 139.0 pt; a
+  /// 300 mm one is 122.0 pt.
+  double get minDrawingHeight {
+    const ptPerMm = 2.834645669;
+    const pads = 26.0 + 62.0;
+    final longest = drawing.bMm > drawing.hMm ? drawing.bMm : drawing.hMm;
+    return longest * smallestScale * ptPerMm + pads;
   }
 
   /// The same section on a phone-width page, so it can be read without zooming:

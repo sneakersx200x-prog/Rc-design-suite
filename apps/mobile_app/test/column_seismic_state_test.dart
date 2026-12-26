@@ -16,7 +16,13 @@ import 'package:astruct/column_screen.dart';
 import 'package:astruct/footings_project.dart';
 import 'package:astruct/project_store.dart';
 
+import 'app_frame.dart';
+
 void main() {
+  // The screen designs only with its inputs: a test that asserts a figure
+  // on a project with no loads is asserting the refusal.
+  setUp(enterDesignInputs);
+
   setUp(FootingsProject.resetShared);
 
   test(

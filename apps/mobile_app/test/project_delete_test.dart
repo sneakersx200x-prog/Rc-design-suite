@@ -54,13 +54,13 @@ void main() {
   test('deleting one of two leaves the other exactly as it was', () async {
     final a = await store.create('first');
     final b = await store.create('second');
-    a.setValue('slab', 'thickness', 140);
+    a.setValue('model', 'slabThicknessM', 0.14);
     await store.save(a);
     await store.delete(b);
 
     final again = await ProjectStore(root: dir).list();
     expect(again.map((e) => e.name), ['first']);
-    expect(again.single.number('slab', 'thickness', 0), 140);
+    expect(again.single.number('model', 'slabThicknessM', 0), 0.14);
   });
 
   test(

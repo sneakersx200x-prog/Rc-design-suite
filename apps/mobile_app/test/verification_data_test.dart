@@ -2,8 +2,66 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/beam_design.dart';
+import 'package:astruct/column_engine.dart';
+import 'package:astruct/combined_footing_engine.dart';
+import 'package:astruct/continuous_beam.dart';
+import 'package:astruct/footing_engine.dart';
+import 'package:astruct/panelled_beams.dart';
+import 'package:astruct/pile_cap_engine.dart';
+import 'package:astruct/portal_frame_engine.dart';
+import 'package:astruct/punching_engine.dart';
+import 'package:astruct/ribbed_slab.dart';
+import 'package:astruct/seismic_engine.dart' show DuctilityLevel;
+import 'package:astruct/slab_engine.dart';
+import 'package:astruct/stair_detailing.dart';
+import 'package:astruct/stair_engine.dart';
+import 'package:astruct/stair_space.dart';
 import 'package:astruct/verification/element_checks.dart';
 import 'package:astruct/verification/site_tests.dart';
+import 'package:astruct/verification/verification_check.dart';
+import 'package:astruct/wall_engine.dart';
+
+import 'pile_cap_fixture.dart';
+
+/// A hollow-block panel, ribbed or waffle, on one set of numbers: the two
+/// kinds are one engine and one set of rows, so the audit walks both.
+RibbedPanelDesign _panel(RibbedKind kind) => ribbedPanelDesign(
+  dimensions: RibbedDimensions(
+    kind: kind,
+    ribSpacingMm: 500,
+    ribWidthMm: 120,
+    toppingMm: 70,
+    depthMm: 300,
+  ),
+  shortSpanM: 5,
+  longSpanM: 7,
+  wuKnm2: 12,
+  liveLoadKnm2: 3,
+  flangeComplete: true,
+  toppingMm: 70,
+  coverMm: 25,
+  barMm: 12,
+  fcu: 30,
+  fy: 400,
+  oneWay: false,
+);
+
+/// One direction of a panelled (two-way ribbed) floor.
+PanelledBeamDesign? _panelled(double share) => panelledBeamFor(
+  wAverageKnm2: 12,
+  share: share,
+  spacingM: 5.0,
+  spanM: 5.0,
+  otherSpacingM: 6.0,
+  slabThicknessMm: 150,
+  beamWidthMm: 250,
+  beamDepthMm: 600,
+  coverMm: 40,
+  barMm: 16,
+  fcu: 30,
+  fy: 420,
+);
 
 // The verification tab's rows are data, and data drifts. These hold the two
 // things a reader depends on and a diff cannot show: that no row is missing a
@@ -91,8 +149,118 @@ void main() {
     });
   });
 
-  group('the elements', () {
-    test('every element gets the same site rows', () {
+  group('the rows against their own numbers', () {
+    // One fixture per element family, all of them real designs from the real
+    // engines: an audit that walks a hand-made check would pass while the
+    // engine's own numbers disagreed. Every element the app has a module for
+    // is in this list, so the next element added without a fixture shows up as
+    // a missing sheet rather than as a silent gap.
+    final sheets = <String, ElementVerification>{
+      'beams': beamVerification(
+        designBeamLine(
+          ContinuousBeam([const BeamSpan(lengthM: 6.0, wKnm: 25.0)]).solve(),
+          const BeamDesignInputs(fcu: 30, fy: 420),
+        ),
+      ),
+      'footings': footingVerification(sampleFootings().results.first),
+      'walls': wallVerification(
+        designWall(
+          const WallInput(
+            id: 'W1',
+            t: 200,
+            length: 3000,
+            height: 3000,
+            lf: 3000,
+            bracing: 1,
+            rhoPct: 0.6,
+            puKn: 800,
+            m2Knm: 120,
+            m1Knm: 60,
+            k: 0.8,
+          ),
+          const WallConfig(
+            fcu: 30,
+            fy: 400,
+            fcd: 15,
+            dc: 16,
+            dcs: 8,
+            ka: 0.8,
+            cbd: 0.85,
+            cover: 25,
+          ),
+        ),
+      ),
+      'stairs': () {
+        const base = StairInput(fy: 400, fcu: 25, coverMm: 20);
+        const space = StairSpaceInput();
+        return stairVerification(
+          StairEngine.run(base),
+          StairDetailer.detail(
+            spaceInput: space,
+            base: base,
+            space: StairSpaceSolver.solve(space),
+          ),
+        );
+      }(),
+      'pile_caps': pileCapVerification(designPileCap(samplePileCapInput())!),
+      'combined_footings': combinedFootingVerification(
+        CombinedFootingDesign.tryFrom(
+          const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400),
+        )!,
+      ),
+      'ribbed': ribbedVerification(_panel(RibbedKind.ribbed)),
+      'waffle': ribbedVerification(_panel(RibbedKind.waffle)),
+      'slabs': slabVerification(
+        const SlabInputs(
+          fcu: 30,
+          fy: 420,
+          cover: 20,
+          barDiameter: 12,
+          thickness: 160,
+        ),
+      ),
+    };
+
+    // The column groups and the screens that are not a member.
+    final workbook = workbookDesign(const ColumnsConfig(fcu: 30, fy: 420));
+    for (final g in workbook.groups.where((g) => g.active).take(3)) {
+      sheets['columns/${g.code}'] = columnVerification(
+        g,
+        lambdaLimit: workbook.config.lambdaLimit,
+      );
+    }
+    sheets['punching'] = punchingVerification(
+      designPunching(
+        const PunchInput(
+          columnType: 1,
+          aMm: 400,
+          bMm: 400,
+          dMm: 200,
+          qupKn: 600,
+          qKn: 500,
+          momentKnm: 60,
+        ),
+        const PunchConfig(fcu: 30),
+      ),
+    );
+    sheets['portal_frame'] = frameVerification(
+      designPortalFrame(
+        const PortalFrameInput(
+          fcu: 30,
+          fy: 420,
+          ductility: DuctilityLevel.adequate,
+        ),
+      ),
+    );
+    final shares = panelledShares(longSpanM: 6.0, shortSpanM: 5.0)!;
+    sheets['panelled'] = panelledVerification(
+      _panelled(shares.alpha),
+      _panelled(shares.alpha),
+    );
+
+    test('every element family is walked by this audit', () {
+      // A fixture list that quietly loses an element is how an element goes
+      // unaudited. These are the ids the module list carries.
       const ids = [
         'slabs',
         'beams',
@@ -105,9 +273,186 @@ void main() {
         'ribbed',
         'waffle',
         'panelled',
+        'punching',
+        'portal_frame',
       ];
       for (final id in ids) {
-        expect(siteTestsFor(id).length, kSiteTests.length, reason: id);
+        expect(
+          sheets.keys.any((k) => k == id || k.startsWith('$id/')),
+          isTrue,
+          reason: '$id has no fixture in the audit',
+        );
+      }
+    });
+
+    test('every row that holds two numbers agrees with its verdict', () {
+      // A row whose word disagrees with its figures is worse than no row: the
+      // word is what a reader believes. This walks real designs, not fixtures.
+      for (final entry in sheets.entries) {
+        for (final c in entry.value.checks) {
+          final agree = c.numbersAgree;
+          if (agree == null) continue;
+          expect(
+            agree,
+            isTrue,
+            reason:
+                '${entry.key}/${c.id}: provided ${c.value} against required '
+                '${c.limit} reads ${c.verdict.label()}',
+          );
+        }
+      }
+    });
+
+    test('the shrinkage row reports the clause\'s greater limb', () {
+      // 6-7-1 item 3 asks for two limbs and the greater of them: 0.10 % of the
+      // concrete section on a one-metre strip at the footing thickness, and not
+      // less than 20 % of the main steel. The row must carry the clause's
+      // greater figure, not whatever the engine happens to hold, and it must
+      // say where the per-metre unit comes from, because item 3 does not print
+      // it.
+      final footing = sheets['footings']!;
+      final row = footing.checks.firstWhere((c) => c.id == 'shrinkage_steel');
+      final design = sampleFootings().results.first;
+      final percent = 0.20 * design.asMainProvidedMm2;
+      final strip = 0.0010 * 1000 * design.thicknessMm;
+      expect(
+        row.requiredNumber,
+        closeTo(percent > strip ? percent : strip, 0.5),
+        reason: 'the limit is not the greater of the clause\'s two limbs',
+      );
+      expect(
+        row.noteAr.contains('في المتر'),
+        isTrue,
+        reason:
+            'the Arabic note does not say where the per-metre unit comes from',
+      );
+      expect(
+        row.noteEn.contains('per metre'),
+        isTrue,
+        reason:
+            'the English note does not say where the per-metre unit comes from',
+      );
+      // And the word agrees with the two numbers, like every other row.
+      expect(row.numbersAgree, anyOf(isNull, isTrue));
+    });
+
+    test('a clause read only as far as its heading says what is missing', () {
+      // A row that admits its clause was not read and stops there tells a
+      // reader to trust nothing on the element. Each of those rows has to name
+      // the part of the clause that is missing and what it will check once that
+      // part is read - and the sentence has to be on the row, not in a map
+      // nobody draws.
+      expect(kReadingGaps, isNotEmpty);
+      for (final key in kReadingGaps.keys) {
+        final parts = key.split('/');
+        final sheet = sheets.entries
+            .firstWhere(
+              (e) => e.key == parts[0] || e.key.startsWith('${parts[0]}/'),
+            )
+            .value;
+        final row = sheet.checks.where((c) => c.id == parts[1]).toList();
+        expect(row, hasLength(1), reason: '$key is not a row on its element');
+        expect(
+          row.first.noteAr.contains('الناقص'),
+          isTrue,
+          reason: '$key: the Arabic note does not name what is missing',
+        );
+        expect(
+          row.first.noteEn.contains('Missing'),
+          isTrue,
+          reason: '$key: the English note does not name what is missing',
+        );
+      }
+    });
+
+    test('a pass or a fail carries the two numbers it compared', () {
+      // The verdict word is a claim that a comparison was made. A row that says
+      // PASS with an empty value or an empty limit is a comparison the reader
+      // cannot see, and it is indistinguishable from a row that passed because
+      // nothing was computed. Every other state - not computed, review, the
+      // code silent, not checked, not applicable - may hold a sentence instead,
+      // because that is what those states mean.
+      for (final entry in sheets.entries) {
+        for (final c in entry.value.checks) {
+          if (c.verdict != CheckVerdict.pass &&
+              c.verdict != CheckVerdict.fail) {
+            continue;
+          }
+          if (c.qualitative) {
+            // A comparison in words: a band, or a condition on a stated input.
+            // Both cells are still filled, because an empty cell is the thing
+            // this test exists to stop.
+            expect(
+              c.value.trim(),
+              isNotEmpty,
+              reason: '${entry.key}/${c.id}: qualitative with no value',
+            );
+            expect(
+              c.limit.trim(),
+              isNotEmpty,
+              reason: '${entry.key}/${c.id}: qualitative with no limit',
+            );
+            continue;
+          }
+          expect(
+            c.providedNumber,
+            isNotNull,
+            reason: '${entry.key}/${c.id}: ${c.verdict.label()} with no value',
+          );
+          expect(
+            c.requiredNumber,
+            isNotNull,
+            reason: '${entry.key}/${c.id}: ${c.verdict.label()} with no limit',
+          );
+        }
+      }
+    });
+  });
+
+  group('the elements', () {
+    test(
+      'every element gets the rows its own scope carries, and no others',
+      () {
+        const ids = [
+          'slabs',
+          'beams',
+          'columns',
+          'footings',
+          'walls',
+          'stairs',
+          'pile_caps',
+          'combined_footings',
+          'ribbed',
+          'waffle',
+          'panelled',
+          'punching',
+          'portal_frame',
+        ];
+        final expected = kSiteTests
+            .where((t) => t.scope != SiteScope.precast)
+            .map((t) => t.id)
+            .toSet();
+        for (final id in ids) {
+          final got = siteTestsFor(id).map((t) => t.id).toSet();
+          expect(got, expected, reason: id);
+        }
+      },
+    );
+
+    test('an element with no profile borrows nothing', () {
+      // A list borrowed from another element reads as this element's own
+      // requirements, which is worse than an empty list.
+      expect(siteTestsFor('no_such_element'), isEmpty);
+    });
+
+    test('the precast steam cycle is on no element tab', () {
+      const ids = ['slabs', 'beams', 'columns', 'footings', 'walls', 'stairs'];
+      for (final id in ids) {
+        expect(
+          siteTestsFor(id).any((t) => t.scope == SiteScope.precast),
+          isFalse,
+          reason: id,
+        );
       }
     });
   });

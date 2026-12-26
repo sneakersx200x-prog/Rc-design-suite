@@ -20,6 +20,36 @@ import '../slab_engine.dart';
 import 'tokens.dart';
 import 'widgets.dart' show MStatusKind, statusKindOf;
 
+// ---------------------------------------------------------------------------
+// Zero is a value here, and it is also how this app has written "nobody gave
+// one". That double duty is the root of a family of defects, and the rule that
+// ends it is a type rule:
+//
+//   **A value that can be absent is `null`, not `0`.**
+//
+// A `double` that means "the cover", "the area required", "the depth his rule
+// allows" has no business holding 0 for "not entered". Where it does, every
+// `x > 0 &&` in front of a verdict reads the absence as a small number, and the
+// row either passes on a figure nobody computed or disappears without a word.
+//
+// Three states, and only three:
+//
+//   * the value is held and inside its limit         -> PASS
+//   * the value is held and outside its limit        -> FAIL
+//   * the value is not held, so nothing was compared -> PARTIAL
+//
+// **A condition on a value that was not computed is not a refusal and it is not
+// silence: it is an incomplete check, and an incomplete check is PARTIAL, never
+// a pass.** A row that cannot be computed says which number is missing and what
+// it will check once the number is there. A `x > 0 &&` that skips a verdict, a
+// row or a sentence is the shape to look for; the twelve sites found on
+// 26 Dec 2026 were all one of them, and six were real.
+//
+// Where a guard really is a division guard - the denominator is the value and
+// zero would divide by it - it stays, and it is written as `<= 0` and returns
+// "not computed" rather than skipping in silence.
+// ---------------------------------------------------------------------------
+
 /// Where an element stands, in the only words the app uses for it.
 enum ElementStatus {
   /// Built, and its numbers come from its own engine.
@@ -100,6 +130,14 @@ enum ElementStatus {
     return ElementStatus.working;
   }
 
+  /// The rule this file exists for, and the one every screen follows:
+  ///
+  /// **A condition on a value that was not computed is a MISSING CHECK, not a
+  /// refusal.** `minimum > 0 && value >= minimum` looks like a guard and reads as
+  /// a verdict: when the minimum is zero because the print carries no row, the
+  /// expression returns false and the page paints a failure for a comparison
+  /// nobody made. The three states are within, below, and nothing to compare -
+  /// and the third is PARTIAL with its reason, never a fail.
   /// The state of an element from the family verdict its rows produced.
   ///
   /// OPEN becomes PARTIAL: the element ran and passed what it ran, but it

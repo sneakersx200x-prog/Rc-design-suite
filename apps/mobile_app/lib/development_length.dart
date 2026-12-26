@@ -11,9 +11,13 @@
 //   The laps are items ج, د and ه on 4-58; the spacing between spliced bars is
 //   item أ on 4-57.
 //
-// γ_s = 1.15 and γ_c = 1.5 match the workbook's arithmetic. The printed clause
-// that states them has not been read, so they are marked unconfirmed here rather
-// than presented as read.
+// γ_s = 1.15 and γ_c = 1.50 are the printed values, read on p.3-5 (PDF 79),
+// clause 3-2-1-2-3 «معامل خفض المقاومة γ», Eq [3-15-a] for γ_c and Eq [3-15-b]
+// for γ_s. The clause names «التماسك» - bond - in its list of the effects the
+// two factors apply to, which is what puts them on L_d. They used to be marked
+// unconfirmed here; the page has now been read, and with γ_c = 1.50 Eq [4-66]
+// gives 55.9φ where table (4-9) prints 55φ, so the two agree to within a
+// rounding and the lap does not depend on which of them is used.
 
 import 'dart:math' as math;
 
@@ -75,11 +79,22 @@ double alphaFor(BarEnd end, {required bool tension}) => switch (end) {
 double etaFor(BarPosition position, {required bool tension}) =>
     tension && position == BarPosition.belowThreeHundredMm ? 1.30 : 1.00;
 
-/// γ_s. Unconfirmed against the print: it matches the workbook's arithmetic.
+/// γ_s. Read from the print: clause 3-2-1-2-3 «معامل خفض المقاومة γ» on
+/// printed p.3-5 (PDF 79), Eq [3-15-b], γ_s = 1.15.
+///
+/// The clause names the effects these factors are taken for - axial and
+/// eccentric tension, bending, shear and torsion, bearing, and «التماسك»
+/// (bond) - and bond is what puts development and lap lengths under them.
 const double kGammaS = 1.15;
 
-/// γ_c. Unconfirmed against the print: it matches the workbook's arithmetic.
-const double kGammaC = 1.5;
+/// γ_c. Read from the print: the same clause on printed p.3-5 (PDF 79),
+/// Eq [3-15-a], γ_c = 1.50.
+///
+/// This is the number the table agrees with, not one it merely tolerates:
+/// جدول (٤-٩) on printed p.4-53 prints L_d in multiples of φ for η = 1.0, and
+/// its footnote sends f_y above 500 to Eq [4-66]. The table governs up to
+/// f_y = 500 and the equation above it.
+const double kGammaC = 1.50;
 
 /// Eq [4-67] on 4-51: the bond stress the bar develops, N/mm².
 double bondStressNmm2({required double fcu, double gammaC = kGammaC}) =>
@@ -116,24 +131,8 @@ double ldMinimumMm({required double phiMm, required BarSurface surface}) =>
 /// while the bar schedules used 6 phi: two answers for one bend, and the stair's
 /// was tighter than the page allows on the bars it actually uses. At phi 12 the
 /// crank needs cover + phi + 6 phi = 109 mm, not the 80 that 4 phi gave.
-double bendDiameterFor({required double phiMm, required double fy}) =>
+double bendDiameterFor({required double phiMm, double fy = 400}) =>
     fy <= 240 ? 4 * phiMm : (phiMm >= 25 ? 8 * phiMm : 6 * phiMm);
-
-/// The grade the app's links are made of, 240 N/mm2.
-///
-/// This is the app's value and not a clause value, in the same sense as
-/// `kWallCrackedStiffness`: the project's stirrup grade is not an input
-/// anywhere in this app yet - the beam engine takes it as a parameter that
-/// every caller leaves at 240 - so the link's bend diameter had no grade to
-/// read and fell back to the main-bar 400. One beam was designed for shear on
-/// 240 and had its links cut for 400, which is 6 phi instead of the table's
-/// 4 phi: 25 to 38 mm long on every link, and a link cut long does not close
-/// inside the cover.
-///
-/// Named here so the two halves of the beam agree today, and so the day the
-/// stirrup grade becomes project data this constant is the one place that
-/// changes.
-const double kStirrupFyMpa = 240;
 
 /// Table (4-9)'s multiple of φ for a deformed bar in tension at f_y 400, for a
 /// given f_cu. READ at printed 4-53 on the 2025 print (PDF page 133): the column
@@ -284,3 +283,80 @@ double table49Factor({required BarSurface surface, required BarEnd end}) {
   final hooked = end != BarEnd.straight;
   return hooked ? 0.75 : 1.0;
 }
+
+// ---------------------------------------------------------------------------
+// The lap table, printed p.4-53 table (4-9), "طول التماسك للأسياخ المفردة L_d
+// مضاعف من قطر المَسيخ", and the floor of p.4-51 item (ج).
+//
+// This is the code's own source for a lap while fy <= 500, and the equation
+// [4-66] is not: the table's footnote says the equation is used where the yield
+// stress is above 500 N/mm2. The two paths were living in different files
+// (`dxf/column_dxf.dart` and `bar_schedule.dart`) and giving two numbers for the
+// same bar - 660 mm against 693 mm at fcu 25, fy 420, phi 12 - so the table is
+// here now, one implementation, and the equation path says what it is for.
+//
+// gamma_c: the value this file's equation path uses is not the one the table
+// stands on. `kGammaC` is recorded as unconfirmed in this file's own header, so
+// a length that comes from the equation is a length whose factor nobody has
+// read; a length that comes from the table is the printed number times the
+// diameter.
+
+/// The stirrup steel grade, in N/mm2. A link is cut to a bend diameter that
+/// depends on its grade, and the beam half that designs shear and the half that
+/// cuts the link have to agree on it: one beam was designed on 240 and had its
+/// links cut for 400, which is 6 phi instead of the table's 4 phi - 25 to 38 mm
+/// long on every link, and a link cut long does not close inside the cover.
+///
+/// Named here so the two halves agree today, and so the day the stirrup grade
+/// becomes project data this constant is the one place that changes.
+const double kStirrupFyMpa = 240;
+
+/// The printed page of the lap table.
+const String kLapTablePage = '4-53';
+
+/// The table's factor, in bar diameters, or null where the cell is a dash: a
+/// dash is not a zero and does not go on a sheet as a number.
+double? lapFactorTable9(double fcu, double fy, {bool tension = true}) {
+  if (fy >= 450) {
+    if (!tension) return 40;
+    if (fcu < 25) return null; // fy 500 is not permitted at fcu 20
+    if (fcu < 30) return 67;
+    if (fcu < 35) return 65;
+    if (fcu < 40) return 57;
+    if (fcu < 45) return 53;
+    return 50;
+  }
+  if (fy >= 350) {
+    if (!tension) return 40;
+    if (fcu < 25) return 60;
+    if (fcu < 30) return 55;
+    if (fcu < 35) return 50;
+    if (fcu < 40) return 45;
+    if (fcu < 45) return 42;
+    return 40;
+  }
+  // fy 240 and 280
+  if (!tension) return 35;
+  if (fcu < 25) return 38;
+  if (fcu < 30) return 36;
+  return 35;
+}
+
+/// The lap length the table prints, mm, with the floor of p.4-51 item (ج):
+/// never under 40 phi or 300 mm.
+double? lapLengthTable9Mm({
+  required double fcu,
+  required double fy,
+  required double diaMm,
+  bool tension = true,
+}) {
+  final factor = lapFactorTable9(fcu, fy, tension: tension);
+  if (factor == null) return null;
+  final printed = factor * diaMm;
+  final floor = 40 * diaMm > 300 ? 40 * diaMm : 300.0;
+  return printed > floor ? printed : floor;
+}
+
+/// True while the table governs a lap: the printed footnote sends the equation
+/// to fy above 500 only.
+bool lapTableGoverns(double fy) => fy <= 500;

@@ -10,7 +10,7 @@
 // Two rules govern the cranks and neither is a stair clause, because the 2025
 // print has none:
 //
-//   Anchorage — a tension bar develops its force over L_d, Eq [4-66] on printed
+//   Anchorage — a tension bar develops its force over Ld, Eq [4-66] on printed
 //   4-50 with the minimum of item ج on 4-51, which development_length.dart
 //   already computes for the beams, the slabs and the footings. The stair uses
 //   the same function, not a copy of it.
@@ -145,9 +145,33 @@ class StairCheck {
     required this.source,
     this.unverified = false,
     this.tag = StairTag.arithmeticOnly,
+    this.value = '',
+    this.limit = '',
+    this.atMost = false,
+    this.qualitative = false,
+    this.notApplicable = false,
   });
 
   final String name;
+
+  /// The two numbers the check compared, formatted by the rule that made it.
+  /// The verification tab prints them in its two cells, so a verdict is always
+  /// a comparison a reader can reproduce. Empty where the comparison is not
+  /// between two numbers - then [qualitative] is set and both cells hold the
+  /// things compared in words instead of one of them being blank.
+  final String value, limit;
+
+  /// True where the comparison is a ceiling: the value must not exceed the
+  /// limit. A spacing, a cover, a projection.
+  final bool atMost;
+
+  /// True where the two cells hold words rather than a single number under one
+  /// rule - a band, or a condition on a stated input.
+  final bool qualitative;
+
+  /// True where the check does not apply to this stair at all, so the tab says
+  /// so instead of a pass nobody compared anything for.
+  final bool notApplicable;
 
   /// CODE-VERIFIED only when the rule behind the number was read at its printed
   /// page; everything else is ARITHMETIC ONLY. The default is the weaker tag on
@@ -486,7 +510,7 @@ class StairDetailer {
       position: BarPosition.other,
     );
     // The top bar ends in a 90 degree bend into the beam: a hooked bar develops
-    // in 0.75 L_d, table 4-7, the same factor the landing bars use.
+    // in 0.75 Ld, table 4-7, the same factor the landing bars use.
     final ldHooked = developmentLengthMm(
       phiMm: base.barMm,
       fy: base.fy!,
@@ -523,8 +547,8 @@ class StairDetailer {
         areaPerMetre: asMain,
         source:
             'As from the cantilever moment w L^2/2 on the slab clauses, '
-            '6-2-1-1-1 to 6-2-1-3; anchorage into the beam L_d with a 90 deg '
-            'bend, 0.75 L_d, Eq 4-66 (4-50) and table 4-7; the down-turn at the '
+            '6-2-1-1-1 to 6-2-1-3; anchorage into the beam Ld with a 90 deg '
+            'bend, 0.75 Ld, Eq 4-66 (4-50) and table 4-7; the down-turn at the '
             'free end is engineering practice — no clause',
         lengthBreakdown:
             '${inclined.round()} + ${ldHooked.round()} + '
@@ -586,6 +610,8 @@ class StairDetailer {
       StairCheck(
         name: 'Main steel at the top against required',
         passes: asMain + 1e-6 >= d.asRequired,
+        value: '${asMain.toStringAsFixed(0)} mm²/m',
+        limit: '${d.asRequired.toStringAsFixed(0)} mm²/m',
         detail:
             '${asMain.toStringAsFixed(0)} mm2/m provided, '
             '${d.asRequired.toStringAsFixed(0)} mm2/m required for w L^2/2',
@@ -594,6 +620,9 @@ class StairDetailer {
       StairCheck(
         name: 'Main bar spacing',
         passes: d.spacingMm <= 200 + 1e-6,
+        value: '${d.spacingMm.toStringAsFixed(0)} mm',
+        limit: '200 mm',
+        atMost: true,
         detail: '${d.spacingMm.toStringAsFixed(0)} mm c/c against 200 mm',
         source: '6-2-1-3 item 4',
       ),
@@ -601,6 +630,8 @@ class StairDetailer {
         name: 'Top bars anchored into the beam',
         passes: supportMm != null && available + 1e-6 >= ldHooked,
         unverified: supportMm == null,
+        value: supportMm == null ? '' : '${available.toStringAsFixed(0)} mm',
+        limit: '${ldHooked.toStringAsFixed(0)} mm',
         detail: supportMm == null
             ? 'the depth of the beam the flight hangs from is not known, so the '
                   'anchorage cannot be checked. What is the depth of that beam? '
@@ -614,6 +645,10 @@ class StairDetailer {
       StairCheck(
         name: 'Down-turn at the free end fits the waist',
         passes: base.coverMm + base.barMm + 2 * bendRadius <= waist,
+        value:
+            '${(base.coverMm + base.barMm + 2 * bendRadius).toStringAsFixed(0)} mm',
+        limit: '${waist.toStringAsFixed(0)} mm',
+        atMost: true,
         detail:
             '${(base.coverMm + base.barMm + 2 * bendRadius).toStringAsFixed(0)}'
             ' mm needed for cover, bar and the 90 deg bend, '
@@ -631,6 +666,9 @@ class StairDetailer {
       StairCheck(
         name: 'Longest projection this waist allows',
         passes: cantileverSpan + 1e-6 <= 10 * waist,
+        value: '${(cantileverSpan / 1000).toStringAsFixed(2)} m',
+        limit: '${(10 * waist / 1000).toStringAsFixed(2)} m',
+        atMost: true,
         detail:
             'Lc ${(cantileverSpan / 1000).toStringAsFixed(2)} m against '
             '${(10 * waist / 1000).toStringAsFixed(2)} m = 10 × '
@@ -644,6 +682,8 @@ class StairDetailer {
       StairCheck(
         name: 'Waist from the cantilever span',
         passes: waist + 1e-6 >= d.minThicknessMm,
+        value: '${waist.toStringAsFixed(0)} mm',
+        limit: '${d.minThicknessMm.toStringAsFixed(0)} mm',
         detail:
             '${waist.toStringAsFixed(0)} mm against '
             '${d.minThicknessMm.toStringAsFixed(0)} mm = Lc / 10',
@@ -713,7 +753,7 @@ class StairDetailer {
     final saw = base.isSawTooth;
     final designT = base.designThicknessMm;
 
-    // L_d for the main bar in tension, from the app's one development-length
+    // Ld for the main bar in tension, from the app's one development-length
     // module: deformed bar, straight end, no 300 mm of concrete under it. The
     // safety factors behind it are read now: gamma_c 1.50 and gamma_s 1.15,
     // ECP p.3-5, Eq 3-15-a/b. Eq 3-16 raises gamma_s under near-axial
@@ -815,7 +855,7 @@ class StairDetailer {
     final legBottom = math.min(ld, landing);
     // The top leg is HORIZONTAL, in the landing. A bar that carried on up the
     // slope past the soffit kink would leave the concrete: at 29.3 degrees and
-    // L_d = 639 mm it rises 313 mm, and the landing is 150 thick, so it is out
+    // Ld = 639 mm it rises 313 mm, and the landing is 150 thick, so it is out
     // through the top face after 253 mm. The kink it must not bend at is the
     // one at the top FACE, which is concave; the soffit kink is convex from
     // inside the concrete and the bar turns there, pushing its thrust into the
@@ -826,8 +866,43 @@ class StairDetailer {
     // pushes into the concrete. The top kink is concave - the flight meets the
     // upper landing - and a bend there throws the thrust outward, away from the
     // corner, which straightens the bar and spalls the cover off. The bars run
-    // straight through a concave kink, each side passing the corner by L_d.
-    final s1Length = legBottom + inclined + legTop + 2 * bendProjection;
+    // straight through a concave kink, each side passing the corner by Ld.
+    // Where the bar really turns, and why it is not the face.
+    //
+    // The bar is held at cover + phi/2 from BOTH soffits: the landing's, which
+    // is horizontal, and the flight's, which is parallel to the slope. Those two
+    // centre-lines meet (t - (c + phi/2)) (1/cos - 1) / tan inside the flight's
+    // own soffit kink, and that kink sits t (1/cos - 1) / tan inside the face.
+    // On this stair the bar turns 32.5 mm inside the face and the concrete kink
+    // is 39.3 mm inside it, so the bar turns 6.8 mm BEFORE the kink with the
+    // cover kept on both faces. Turning it at the face - which is what a leg
+    // measured from the support face assumes - leaves 7.7 mm of cover, 1.7 mm
+    // clear on a 12 mm bar, so the legs run to the turns.
+    final turnInset =
+        (d.thicknessMm - (base.coverMm + base.barMm / 2)) *
+        (1 / math.cos(theta) - 1) /
+        math.tan(theta);
+    final legBottomToTurn = legBottom + turnInset;
+    final legTopToTurn = legTop + turnInset;
+    final inclinedBetweenTurns = inclined - 2 * turnInset / math.cos(theta);
+    // Two turns, so two deductions: the bar turns at the bottom soffit kink and
+    // again at the top one, and is never bent at the concave top-face kink. The
+    // gross allowance is the two tangents the cut no longer runs; the arc is
+    // what it runs instead.
+    final bendAllowance = 2 * (2 * bendProjection - bendRadius * theta);
+    // The printed line is what a man checks, so the line is what the cut is:
+    // every term is printed to 0.1 mm and the cut length is the sum of the
+    // printed terms, not a second computation that happens to be nearby. The
+    // old line read '630 + 2722 + 630 + 2 x 9.4 = 4001.1' and those terms add
+    // to 4000.8 - a total wearing the parts' name, on the one line built to be
+    // added up.
+    final printedLegs = <double>[
+      for (final v in [legBottomToTurn, inclinedBetweenTurns, legTopToTurn])
+        double.parse(v.toStringAsFixed(1)),
+    ];
+    final printedBend = double.parse(bendAllowance.toStringAsFixed(2));
+    final s1Length =
+        printedLegs[0] + printedLegs[1] + printedLegs[2] - printedBend;
     marks.add(
       StairBarMark(
         mark: 'S1',
@@ -843,12 +918,14 @@ class StairDetailer {
         areaPerMetre: asMain,
         source:
             'As from the one-way slab design, 6-2-1-1-1 to 6-2-1-3; '
-            'anchorage L_d measured HORIZONTALLY from the support face in the '
+            'anchorage Ld measured HORIZONTALLY from the support face in the '
             'landing, Eq 4-66 (4-50); the bar turns at the soffit kink and is '
             'never bent at the concave top-face kink, detailing practice',
         lengthBreakdown:
-            '${legBottom.round()} + ${inclined.round()} + ${legTop.round()} + '
-            '2 x ${bendProjection.toStringAsFixed(1)} = '
+            '${printedLegs[0].toStringAsFixed(1)} + '
+            '${printedLegs[1].toStringAsFixed(1)} + '
+            '${printedLegs[2].toStringAsFixed(1)} '
+            '- bend ${printedBend.toStringAsFixed(2)} = '
             '${s1Length.toStringAsFixed(1)}',
       ),
     );
@@ -857,7 +934,7 @@ class StairDetailer {
     // The other half of the same rule. At a concave kink the two bars cross
     // rather than bend: the flight's bars run into the landing (S1) and the
     // landing's bars run into the flight (S1A), and each passes the corner by
-    // L_d, so the two lengths overlap and the corner is tied without a bend.
+    // Ld, so the two lengths overlap and the corner is tied without a bend.
     marks.add(
       StairBarMark(
         mark: 'S1A',
@@ -870,7 +947,7 @@ class StairDetailer {
         position: 'bottom',
         areaPerMetre: asMain,
         source:
-            'the landing side of the concave kink; L_d past the corner, '
+            'the landing side of the concave kink; Ld past the corner, '
             'Eq 4-66 (4-50); detailing practice',
       ),
     );
@@ -1072,6 +1149,9 @@ class StairDetailer {
         StairCheck(
           name: name,
           passes: passes,
+          value: '${value.toStringAsFixed(0)} ${rule.unit}',
+          limit: '${rule.value.round()} ${rule.unit}',
+          atMost: comparison == 'not more than',
           detail:
               '${value.toStringAsFixed(0)} ${rule.unit} $comparison '
               '${rule.value.round()} ${rule.unit}',
@@ -1100,6 +1180,13 @@ class StairDetailer {
         passes:
             space.comfortMm >= StairRules.comfortMin.value - 0.5 &&
             space.comfortMm <= StairRules.comfortMax.value + 0.5,
+        // A band, not one limit: both cells hold the comparison in words so a
+        // reader sees the two bounds the value has to sit between.
+        value: '${space.comfortMm.toStringAsFixed(0)} mm',
+        limit:
+            '${StairRules.comfortMin.value.round()}-'
+            '${StairRules.comfortMax.value.round()} mm',
+        qualitative: true,
         detail:
             '${space.comfortMm.toStringAsFixed(0)} mm inside '
             '${StairRules.comfortMin.value.round()} to '
@@ -1142,6 +1229,8 @@ class StairDetailer {
         StairCheck(
           name: 'Main steel provided against required',
           passes: asMain + 1e-6 >= d.asRequired,
+          value: '${asMain.toStringAsFixed(0)} mm²/m',
+          limit: '${d.asRequired.toStringAsFixed(0)} mm²/m',
           detail:
               '${asMain.toStringAsFixed(0)} mm2/m provided, '
               '${d.asRequired.toStringAsFixed(0)} mm2/m required',
@@ -1152,6 +1241,9 @@ class StairDetailer {
         StairCheck(
           name: 'Main bar spacing',
           passes: spacingMain <= 200 + 1e-6,
+          value: '${spacingMain.toStringAsFixed(0)} mm',
+          limit: '200 mm',
+          atMost: true,
           detail: '${spacingMain.toStringAsFixed(0)} mm c/c against 200 mm',
           source: '6-2-1-3 item 4',
         ),
@@ -1160,6 +1252,8 @@ class StairDetailer {
         StairCheck(
           name: 'Hogging steel provided against required',
           passes: _areaFor(base.barMm, spacingTop) + 1e-6 >= asTop,
+          value: '${_areaFor(base.barMm, spacingTop).toStringAsFixed(0)} mm²/m',
+          limit: '${asTop.toStringAsFixed(0)} mm²/m',
           detail:
               '${_areaFor(base.barMm, spacingTop).toStringAsFixed(0)} mm2/m '
               'provided, ${asTop.toStringAsFixed(0)} mm2/m required at the top',
@@ -1170,6 +1264,8 @@ class StairDetailer {
         StairCheck(
           name: 'Distribution steel',
           passes: _areaFor(distDia, spacingDist) + 1e-6 >= asDist,
+          value: '${_areaFor(distDia, spacingDist).toStringAsFixed(0)} mm²/m',
+          limit: '${asDist.toStringAsFixed(0)} mm²/m',
           detail:
               '${_areaFor(distDia, spacingDist).toStringAsFixed(0)} mm2/m '
               'provided, ${asDist.toStringAsFixed(0)} mm2/m required',
@@ -1182,6 +1278,8 @@ class StairDetailer {
       StairCheck(
         name: 'Clear height between stacked flights',
         passes: clearance + 1e-6 >= StairRules.headroomMin.value,
+        value: '${clearance.toStringAsFixed(0)} mm',
+        limit: '${StairRules.headroomMin.value.round()} mm',
         detail:
             '${clearance.toStringAsFixed(0)} mm of clear height against the '
             '${StairRules.headroomMin.value.round()} mm the building code asks',
@@ -1192,6 +1290,9 @@ class StairDetailer {
       StairCheck(
         name: 'Landing top steel over the flight edge',
         passes: _areaFor(base.barMm, spacingLandingTop) + 1e-6 >= asLandingTop,
+        value:
+            '${_areaFor(base.barMm, spacingLandingTop).toStringAsFixed(0)} mm²/m',
+        limit: '${asLandingTop.toStringAsFixed(0)} mm²/m',
         detail:
             '${_areaFor(base.barMm, spacingLandingTop).toStringAsFixed(0)} mm2/m '
             'provided, ${asLandingTop.toStringAsFixed(0)} mm2/m required at the '
@@ -1201,7 +1302,7 @@ class StairDetailer {
             'moment there is negative',
       ),
     );
-    // The landing's bars reach the beam or the wall that carries it: L_d is
+    // The landing's bars reach the beam or the wall that carries it: Ld is
     // developed from the support face, so the bearing plus the support's own
     // width is the length the check judges, and a bar that cannot develop there
     // needs a hook or a wider support.
@@ -1239,9 +1340,16 @@ class StairDetailer {
         passes:
             availableIntoSupport != null &&
             availableIntoSupport + 1e-6 >= ldHooked,
+        // No support width is no comparison: the row says so as NOT COMPUTED
+        // rather than as a failure the reader would go and "fix" in the stair.
+        unverified: availableIntoSupport == null,
+        value: availableIntoSupport == null
+            ? ''
+            : '${availableIntoSupport.toStringAsFixed(0)} mm',
+        limit: '${ldHooked.toStringAsFixed(0)} mm',
         detail: availableIntoSupport == null
             ? 'the width of the support the landing sits on is not stated. '
-                  'L_d runs from the support face: '
+                  'Ld runs from the support face: '
                   '${ld.toStringAsFixed(0)} mm straight, '
                   '${ldHooked.toStringAsFixed(0)} mm with a '
                   '${hookAngleDeg.toStringAsFixed(0)} deg hook, measured from '
@@ -1262,7 +1370,7 @@ class StairDetailer {
                   '${(ldHooked - availableIntoSupport).toStringAsFixed(0)} mm. '
                   'The least that passes: $fix',
         source:
-            'Eq 4-66 (4-50): L_d is developed from the support face. '
+            'Eq 4-66 (4-50): Ld is developed from the support face. '
             'gamma_s 1.15 · gamma_c 1.50 - ECP p.3-5, Eq 3-15',
         tag: StairTag.codeVerified,
       ),
@@ -1272,6 +1380,11 @@ class StairDetailer {
         StairCheck(
           name: 'Landing beam carries the flights',
           passes: landingBeamDesign.passes,
+          value:
+              'M ${landingBeamDesign.momentKnm.toStringAsFixed(1)} kN·m، '
+              'V ${landingBeamDesign.shearKn.toStringAsFixed(1)} kN',
+          limit: landingBeamDesign.section,
+          qualitative: true,
           detail: landingBeamDesign.passes
               ? '${landingBeamDesign.section}, moment '
                     '${landingBeamDesign.momentKnm.toStringAsFixed(1)} kN.m and '
@@ -1305,6 +1418,16 @@ class StairDetailer {
         name: 'Beam at the landing level',
         passes:
             support == LandingSupport.beam || support == LandingSupport.wall,
+        // A condition on a stated input, not a number: both cells hold the
+        // thing stated and the thing the reference asks for.
+        value: switch (support) {
+          LandingSupport.notStated => 'مفيش ركيزة معلنة',
+          LandingSupport.beam => 'كمرة',
+          LandingSupport.wall => 'حيطة',
+          LandingSupport.slabOnly => 'البلاطة لوحدها',
+        },
+        limit: 'كمرة أو حيطة',
+        qualitative: true,
         detail: switch (support) {
           LandingSupport.notStated =>
             'no support at the landing level is stated. It has to be a beam or '
@@ -1332,9 +1455,11 @@ class StairDetailer {
       StairCheck(
         name: 'Anchorage into the landing',
         passes: landing + 1e-6 >= ld,
+        value: '${landing.toStringAsFixed(0)} mm',
+        limit: '${ld.toStringAsFixed(0)} mm',
         detail:
             '${landing.toStringAsFixed(0)} mm of landing available, '
-            '${ld.toStringAsFixed(0)} mm of L_d needed',
+            '${ld.toStringAsFixed(0)} mm of Ld needed',
         source:
             'Eq 4-66 (4-50), minimum item ج (4-51). gamma_s 1.15 · gamma_c 1.50 '
             '- ECP p.3-5, Eq 3-15',
@@ -1345,6 +1470,9 @@ class StairDetailer {
       StairCheck(
         name: 'Crank fits inside the waist',
         passes: crank.fits,
+        value: '${depthNeeded.toStringAsFixed(0)} mm',
+        limit: '${designT.toStringAsFixed(0)} mm',
+        atMost: true,
         detail:
             '${depthNeeded.toStringAsFixed(0)} mm needed with cover, bar and '
             'bend, ${designT.toStringAsFixed(0)} mm '
@@ -1368,6 +1496,9 @@ class StairDetailer {
         StairCheck(
           name: 'Drop at the bottom landing',
           passes: true,
+          // Nothing to compare: the stair starts at floor level. Not a pass -
+          // no comparison was made - so the tab says NOT APPLICABLE.
+          notApplicable: true,
           detail:
               'no drop is entered: the first flight starts at floor level. If '
               'it starts below, enter the depth and this row checks the vertical '
@@ -1376,7 +1507,7 @@ class StairDetailer {
         ),
       );
     } else {
-      // The bar turns down 90 degrees, so it develops in 0.75 L_d (table 4-7 on
+      // The bar turns down 90 degrees, so it develops in 0.75 Ld (table 4-7 on
       // printed 4-52), and the floor of item ج (40 phi or 300, printed 4-51)
       // still applies.
       final verticalMm = drop - base.coverMm;
@@ -1397,6 +1528,8 @@ class StairDetailer {
         StairCheck(
           name: 'Anchorage in the drop',
           passes: fits,
+          value: '${verticalMm.toStringAsFixed(0)} mm',
+          limit: '${ldHooked.toStringAsFixed(0)} mm',
           detail: fits
               ? '${verticalMm.toStringAsFixed(0)} mm of vertical anchorage in '
                     'the ${drop.toStringAsFixed(0)} mm drop (less the cover), '
@@ -1452,9 +1585,9 @@ class StairDetailer {
             'drawing says so where a reader will look for a clause.',
         'The main bar is cranked at the bottom kink: '
             '${space.slopeDeg.toStringAsFixed(1)} degrees, a 4 phi bend, with '
-            'L_d = ${ld.toStringAsFixed(0)} mm into the bottom landing. At the '
+            'Ld = ${ld.toStringAsFixed(0)} mm into the bottom landing. At the '
             'top the bar turns at the SOFFIT kink and runs horizontal in the '
-            'landing, with L_d = ${ld.toStringAsFixed(0)} mm measured '
+            'landing, with Ld = ${ld.toStringAsFixed(0)} mm measured '
             'HORIZONTALLY from the support face: carried on up the slope it '
             'would rise ${(ld * math.sin(theta)).round()} mm against a '
             '${base.thicknessMm.round()} mm landing and leave the concrete. '
@@ -1467,7 +1600,7 @@ class StairDetailer {
             '${ldHooked.toStringAsFixed(0)} mm of anchorage needed against '
             '${availableIntoSupport == null ? 'a support width the project has not stated' : '${availableIntoSupport.toStringAsFixed(0)} mm available (bearing ${base.bearingMm.toStringAsFixed(0)} plus a ${supportWidth!.toStringAsFixed(0)} mm support)'}. '
             'Without the hook the same bar needs ${ld.toStringAsFixed(0)} mm. '
-            'L_d is developed from the support face, Eq 4-66 (4-50); the hook '
+            'Ld is developed from the support face, Eq 4-66 (4-50); the hook '
             'factor 0.75 is table 4-7.',
         'WARNING: The reference notes allow riser 180 mm and going 260 mm '
             '(p. 3), and a flight width of 1200 mm (p. 4). Both are outside '
@@ -1479,7 +1612,7 @@ class StairDetailer {
             'there is negative: S2. The workbook row that reads a third of the '
             'midspan steel over the support is the bottom bars continuing past '
             'the support, and S1 already carries them over both supports and '
-            'anchors them L_d into each landing, so that row is satisfied by S1 '
+            'anchors them Ld into each landing, so that row is satisfied by S1 '
             'and is not a second mark.',
       ],
     );
@@ -1565,7 +1698,30 @@ class StairDetailer {
     final asMain = 2 * barArea / goingM;
     final spacingMain = space.treadMm / 2;
     final mainCount = (flightWidth / spacingMain).ceil() + 1;
-    final t1Length = leg + inclined + leg + 2 * bendProjectionMm;
+    // The same rule as S1, on the same bar shape: the legs run to the turns
+    // the bar actually makes, not to the support face, and both bend
+    // allowances come off the sum. A leg measured from the face puts the
+    // inclined run above the landing soffit, which is a bar nobody can build.
+    //
+    // The bend radius is recovered from the projection the caller computed
+    // from it, so the two cannot drift apart, and the printed line is the
+    // evidence: every term is printed and the cut is the sum of the printed
+    // terms, not a second computation that happens to be nearby.
+    final bendRadius = bendProjectionMm / math.tan(theta / 2);
+    final turnInset =
+        (designT - (base.coverMm + base.barMm / 2)) *
+        (1 / math.cos(theta) - 1) /
+        math.tan(theta);
+    final legToTurn = leg + turnInset;
+    final inclinedBetweenTurns = inclined - 2 * turnInset / math.cos(theta);
+    final bendAllowance = 2 * (2 * bendProjectionMm - bendRadius * theta);
+    final t1PrintedLegs = <double>[
+      for (final v in [legToTurn, inclinedBetweenTurns, legToTurn])
+        double.parse(v.toStringAsFixed(1)),
+    ];
+    final t1PrintedBend = double.parse(bendAllowance.toStringAsFixed(2));
+    final t1Length =
+        t1PrintedLegs[0] + t1PrintedLegs[1] + t1PrintedLegs[2] - t1PrintedBend;
     marks.add(
       StairBarMark(
         mark: 'T1',
@@ -1579,10 +1735,12 @@ class StairDetailer {
         areaPerMetre: asMain,
         source:
             'two bars per step, reference p.184; the area is the per-step '
-            'moment of 6-2-1-1-1 to 6-2-1-3; L_d Eq 4-66 (4-50)',
+            'moment of 6-2-1-1-1 to 6-2-1-3; Ld Eq 4-66 (4-50)',
         lengthBreakdown:
-            '${leg.round()} + ${inclined.round()} + ${leg.round()} + '
-            '2 x ${bendProjectionMm.toStringAsFixed(1)} = '
+            '${t1PrintedLegs[0].toStringAsFixed(1)} + '
+            '${t1PrintedLegs[1].toStringAsFixed(1)} + '
+            '${t1PrintedLegs[2].toStringAsFixed(1)} '
+            '- bend ${t1PrintedBend.toStringAsFixed(2)} = '
             '${t1Length.toStringAsFixed(1)}',
       ),
     );
@@ -1889,9 +2047,9 @@ class StairDetailer {
   /// The check and this answer have to judge the same rule, or the message
   /// tells an engineer to build something the check still fails. The old
   /// version added 8 phi to the available length and judged it against the
-  /// straight L_d, while the check compared the plain bearing-plus-support
-  /// against 0.75 L_d: two rules, one message. A 90 degree hook develops a
-  /// tension bar in 0.75 L_d (table 4-7), so 0.75 L_d is the length to cover
+  /// straight Ld, while the check compared the plain bearing-plus-support
+  /// against 0.75 Ld: two rules, one message. A 90 degree hook develops a
+  /// tension bar in 0.75 Ld (table 4-7), so 0.75 Ld is the length to cover
   /// and nothing is added to the concrete.
   static String _smallestFix({
     required double bearing,

@@ -58,7 +58,7 @@ class BeamDesignInputs {
     this.elementLabel = '',
   });
 
-  /// The exposure section of this element (Table 4-11, cl. 4-3-3). Null is
+  /// The exposure section of this element (Table 4-11, cl. 4-3-2). Null is
   /// "not set", and the crack check refuses rather than taking the mildest
   /// section. It is not the cover class of cover_inputs.dart: the cover tables
   /// sort a member by what attacks it, this table sorts it by how exposed the
@@ -220,6 +220,12 @@ class BeamDesign {
     required this.bearingLine,
     this.lateralOk = false,
     this.bearingOk = false,
+    this.lateralUnbracedMm,
+    this.lateralLimitMm,
+    this.bearingCapacityKN,
+    this.bearingDemandKN,
+    this.fireCoverEquivalentMm,
+    this.fireCoverRequiredMm,
     this.review,
     this.seismicStirrups,
     this.serviceMomentKNm = 0,
@@ -231,7 +237,7 @@ class BeamDesign {
   /// the section is designed on [muKNm] and the service checks run on these.
   final double serviceMomentKNm, serviceHoggingKNm;
 
-  /// The crack check of cl. 4-3-3, or the reason it did not run.
+  /// The crack check of cl. 4-3-2, or the reason it did not run.
   final String crackLine;
 
   final double depthMm;
@@ -304,6 +310,21 @@ class BeamDesign {
 
   final bool lateralOk, bearingOk;
 
+  /// The two numbers behind the lateral row, when the engine held the unbraced
+  /// length. Null is the length not being held, and the row then says it was
+  /// not checked instead of printing a verdict with nothing behind it.
+  final double? lateralUnbracedMm, lateralLimitMm;
+
+  /// cl 4-2-4-1's two numbers: what the concrete under the support carries, and
+  /// the reaction it carries. Null on the same terms as [lateralUnbracedMm].
+  final double? bearingCapacityKN, bearingDemandKN;
+
+  /// The fire row's two numbers: the cover in place, plaster included at the
+  /// value the note on p.2-41 allows, against the cover the two-hour row of
+  /// جدول ٢-٢٦ asks for. Null when no fire value is transcribed for this beam,
+  /// and then the row claims no verdict.
+  final double? fireCoverEquivalentMm, fireCoverRequiredMm;
+
   /// cl 6-8-2-2-2: the critical-region stirrup limits, or null when the beam's
   /// frame was not stated or a dimension they need was not held. The row prints
   /// [SeismicStirrupLimits.note] either way, so "nobody said" and "not seismic"
@@ -321,7 +342,15 @@ class BeamDesign {
 
   /// What the shear row says, without a bare FAIL next to a finished section.
   String get shearLine {
-    if (qUmaxMPa > 0 && qMPa > qUmaxMPa) {
+    if (qUmaxMPa <= 0) {
+      // The ceiling of Eq 4-27 is 0.70 sqrt(fcu/gamma_c). With no fcu the
+      // ceiling is not computed, and the old line fell through to "concrete
+      // alone carries it" - a pass on a number nobody worked out.
+      return 'q ${qMPa.toStringAsFixed(2)} MPa, and the ceiling of Eq 4-27 is '
+          'not computed (no fcu), so the shear verdict is partial: the section '
+          'is not cleared and it is not failed';
+    }
+    if (qMPa > qUmaxMPa) {
       return 'q ${qMPa.toStringAsFixed(2)} MPa over q_umax ${qUmaxMPa.toStringAsFixed(2)} MPa '
           '(ratio ${(qMPa / qUmaxMPa).toStringAsFixed(2)}, Eq 4-27): the section is too small in '
           'shear, and no stirrup spacing is given for it';
@@ -445,6 +474,10 @@ BeamDesign designBeamLine(
   const barOptions = <double>[8.0, 10.0, 12.0];
 
   BeamResult? best;
+  // True when a candidate was dropped because its torsion could not be
+  // computed. Without this the failure below says no section fits, and the
+  // reason it does not fit is a torsion calculation that never ran.
+  var torsionUncomputed = false;
   var bestDepth = 0.0, bestWidth = 0.0;
   var bestLegs = 2.0;
   var bestBar = 8.0;
@@ -572,11 +605,14 @@ BeamDesign designBeamLine(
         // not a margin, so a section that needs stirrups is detailed with at
         // least T10. It is a detailing rule of this app, not a code clause.
         if (r.q > r.qcu && bar < 10) continue;
-        // A section that cannot carry the torsion is not a candidate.
+        // A section that cannot carry the torsion is not a candidate. When
+        // the torsion itself could not be computed, that is recorded: it is a
+        // different answer from "this section is too small for it".
         if (inp.torsionKNm > 0 &&
             (r.torsion == null ||
                 r.torsion!.refused ||
                 r.torsion!.steel == null)) {
+          torsionUncomputed = true;
           continue;
         }
         // Two moments, two faces. The sagging moment is carried on the bottom
@@ -697,9 +733,13 @@ BeamDesign designBeamLine(
       bearingLine:
           'not checked: no section was sized, so there is no loaded area to '
           'check for bearing (cl 4-2-4-1, p.4-49)',
-      assumptions: const [
+      assumptions: [
         'No section up to 1400 mm deep and 400 mm wide carries this moment and this shear with a '
             'buildable stirrup spacing. The section is not sized, and nothing is shown as if it were.',
+        if (torsionUncomputed)
+          'The torque of this beam could not be computed for any of the candidates, so the '
+              'search was stopped by a torsion calculation that never ran rather than by a '
+              'section that is too small: the row is partial, not failed.',
       ],
     );
   }
@@ -714,7 +754,16 @@ BeamDesign designBeamLine(
       'no section fits the {0} m headroom: the shallowest section that works still leaves {1} m, and the card says so',
       [inp.headroomM.toStringAsFixed(1), headroom.toStringAsFixed(2)],
     );
-  } else if (flexureOnly > 0 && flexureOnly < bestDepth) {
+  } else if (flexureOnly <= 0) {
+    // No depth carried the moment on flexure alone inside the limits, so the
+    // section was driven by something else. The old line fell through to the
+    // shear reasons and named one of them as if it had been the cause.
+    governing = gov(
+      'not settled by flexure alone: no depth up to the limit carried the moment on flexure alone, '
+      'so the section was driven by shear and the buildable stirrup spacing ({0} mm)',
+      [bestDepth.toStringAsFixed(0)],
+    );
+  } else if (flexureOnly < bestDepth) {
     governing = gov(
       'shear and the buildable stirrup spacing: flexure alone would have allowed {0} mm',
       [flexureOnly.toStringAsFixed(0)],
@@ -782,6 +831,12 @@ BeamDesign designBeamLine(
     bearingLine: chosen.bearingLine,
     lateralOk: chosen.lateralOk,
     bearingOk: chosen.bearingOk,
+    lateralUnbracedMm: chosen.lateral?.unbracedMm,
+    lateralLimitMm: chosen.lateral?.limitMm,
+    bearingCapacityKN: chosen.bearing?.capacityKN,
+    bearingDemandKN: chosen.bearing?.reactionKN,
+    fireCoverEquivalentMm: _fireCoverPair(inp).$1,
+    fireCoverRequiredMm: _fireCoverPair(inp).$2,
     seismicStirrups: chosen.seismicStirrups,
     assumptions: [
       'The section is the engine\'s: depth, width and stirrup arrangement are chosen here, starting '
@@ -843,6 +898,21 @@ final _dummy = BeamResult(
 /// The period is two hours, which he set, so the beam's own cover field is the
 /// one that decides: plain cover, plaster as equivalent cover, or short of the
 /// requirement with the number printed beside his.
+/// The fire row's pair of numbers, when the two-hour row of جدول ٢-٢٦ applies to this
+/// beam: the cover in place with any plaster the note on p.2-41 allows counted
+/// at its equivalent, and the cover that row asks for. Null when no row applies
+/// to this beam, and then the tab claims no fire verdict rather than a word with
+/// no comparison behind it.
+(double?, double?) _fireCoverPair(BeamDesignInputs inp) {
+  if (inp.firePeriodHours == null ||
+      inp.firePeriodHours != CoverInputs.firePeriodHours) {
+    return (null, null);
+  }
+  final f = inp.covers.beam;
+  if (!f.fireApplies) return (null, null);
+  return (f.effectiveCoverMm, f.fireMinimumMm);
+}
+
 String _fireLine(double? hours, {CoverInputs covers = const CoverInputs()}) {
   final f = covers.beam;
   if (hours == null) {
@@ -872,7 +942,7 @@ String _crackRefusal(BeamDesignInputs inp) {
       : 'beam line ${inp.elementLabel}';
   if (inp.section == null) {
     return 'REVIEW | $who: crack width not checked. Exposure section is not set '
-        '(BeamDesignInputs.section, Table 4-11 of cl. 4-3-3). Set it for $who; '
+        '(BeamDesignInputs.section, Table 4-11 of cl. 4-3-2). Set it for $who; '
         'the mildest section is not assumed';
   }
   if (inp.concreteModulusMpa == null) {

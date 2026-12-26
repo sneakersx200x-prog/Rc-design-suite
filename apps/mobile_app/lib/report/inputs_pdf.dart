@@ -94,7 +94,10 @@ class InputsPdfReport {
       creator: SetPdfReport.creator,
     );
     doc.addPage(page(f, doc, sheetNumber: 1, sheetCount: 2));
-    doc.addPage(loadsPage(f, doc, sheetNumber: 2, sheetCount: 2));
+    doc.addPage(
+      loadsPage(f, doc, sheetNumber: 2, sheetCount: linesOnTheirOwn ? 3 : 2),
+    );
+    if (linesOnTheirOwn) doc.addPage(linesPage(f, doc));
     return doc.save();
   }
 
@@ -407,6 +410,93 @@ class InputsPdfReport {
     );
   }
 
+  /// Beam lines one sheet carries beside the areal loads before the two
+  /// line tables are given a sheet of their own. Six: every line prints twice
+  /// on this page, once for the moment load and once for the shear side, and
+  /// at seven the page needs 564.5 pt against the 560.4 it has.
+  /// Six beam lines beside the areal loads.
+  ///
+  /// Measured on the Loads sheet, 2026-12-26: at seven lines the page needed
+  /// 564.5 pt against 560.4. Every line prints twice on that page, once for the
+  /// moment load and once for the shear side, which is why the count is small.
+  static const int lineRowsPerPage = 6;
+
+  /// True when the beam-line tables are too tall to share the loads' sheet.
+  bool get linesOnTheirOwn => lines.length > lineRowsPerPage;
+
+  /// The two line tables on a sheet of their own: the list that grows with the
+  /// model, away from the areal loads that do not.
+  pw.Page linesPage(
+    ReportFonts f,
+    pw.Document doc, {
+    int sheetNumber = 3,
+    int sheetCount = 3,
+  }) => ReportShell.page(
+    sheetNumber: sheetNumber,
+    sheetCount: sheetCount,
+    f: f,
+    lang: lang,
+    member: 'Loads (each beam line)',
+    subtitle: 'the load every beam line was designed against, moment and shear',
+    projectName: projectName,
+    revision: revision,
+    date: date,
+    isDemo: isDemo,
+    documentTitle: 'Loads',
+    meta: [
+      ('Beam lines', '${lines.length}'),
+      ('Factored areal', '${_fn(loads.factoredKnm2, 3)} kN/m²'),
+      ('Status', 'from the designs'),
+    ],
+    flow: [
+      ReportShell.section(
+        f,
+        lang,
+        'EACH BEAM LINE, WITH THE LOADS IT WAS DESIGNED AGAINST',
+        [
+          for (final l in lines)
+            ReportShell.row(
+              f,
+              lang,
+              l.name,
+              _f(l.design.designLoadKNm, 3),
+              'kN/m',
+              'slab ${_f(l.design.slabLoadKNm, 3)} (factored) + wall '
+                  '${_f(l.design.wallKNm, 3)} x ${_f(loads.deadFactor, 2)} = '
+                  '${_f(l.design.wallKNm * loads.deadFactor, 3)} + self '
+                  '${_f(l.design.selfWeightKNm, 3)} x ${_f(loads.deadFactor, 2)} = '
+                  '${_f(l.design.selfWeightKNm * loads.deadFactor, 3)}',
+              'ARITHMETIC',
+            ),
+        ],
+      ),
+      pw.SizedBox(height: 8),
+      ReportShell.section(f, lang, 'THE SHEAR SIDE, A DIFFERENT SLAB LOAD', [
+        for (final l in lines)
+          ReportShell.row(
+            f,
+            lang,
+            l.name,
+            _f(l.design.shearLoadKNm, 2),
+            'kN/m',
+            'his Q: the slab equivalent that reproduces the panel shear, lower than the '
+                '${_f(l.design.slabLoadKNm, 3)} moment equivalent; it sizes the stirrups and the '
+                'support reaction, not the moment steel',
+            'ARITHMETIC',
+          ),
+      ]),
+    ],
+    showDrawing: false,
+    drawing: (height) => pw.SizedBox(height: height),
+    note:
+        'Each line prints its own arithmetic and the parts add up to the total: '
+        'the slab figure is already factored, and the wall and the beam self '
+        'weight are each multiplied by the dead factor on the row itself. The '
+        'shear side is a different slab load, his Q, which reproduces the panel '
+        'shear and sizes the stirrups; printing it beside the moment load '
+        'without saying so is what made the two look like they should agree.',
+  );
+
   pw.Page loadsPage(
     ReportFonts f,
     pw.Document doc, {
@@ -437,7 +527,7 @@ class InputsPdfReport {
             f,
             lang,
             'Slab self weight',
-            _f(loads.slabSelfKnm2, 3),
+            _fn(loads.slabSelfKnm2, 3),
             'kN/m²',
             'his Loads C27: 140 mm of concrete at 25',
             'ARITHMETIC',
@@ -488,42 +578,46 @@ class InputsPdfReport {
             'ARITHMETIC',
           ),
         ]),
-        ReportShell.section(
-          f,
-          lang,
-          'EACH BEAM LINE, WITH THE LOADS IT WAS DESIGNED AGAINST',
-          [
+        // The two line tables print here while they fit, and on their own
+        // sheet when the model has more lines than this page carries.
+        if (!linesOnTheirOwn) ...[
+          ReportShell.section(
+            f,
+            lang,
+            'EACH BEAM LINE, WITH THE LOADS IT WAS DESIGNED AGAINST',
+            [
+              for (final l in lines)
+                ReportShell.row(
+                  f,
+                  lang,
+                  l.name,
+                  _f(l.design.designLoadKNm, 3),
+                  'kN/m',
+                  'slab ${_f(l.design.slabLoadKNm, 3)} (factored) + wall '
+                      '${_f(l.design.wallKNm, 3)} x ${_f(loads.deadFactor, 2)} = '
+                      '${_f(l.design.wallKNm * loads.deadFactor, 3)} + self '
+                      '${_f(l.design.selfWeightKNm, 3)} x ${_f(loads.deadFactor, 2)} = '
+                      '${_f(l.design.selfWeightKNm * loads.deadFactor, 3)}',
+                  'ARITHMETIC',
+                ),
+            ],
+          ),
+          pw.SizedBox(height: 8),
+          ReportShell.section(f, lang, 'THE SHEAR SIDE, A DIFFERENT SLAB LOAD', [
             for (final l in lines)
               ReportShell.row(
                 f,
                 lang,
                 l.name,
-                _f(l.design.designLoadKNm, 3),
+                _f(l.design.shearLoadKNm, 2),
                 'kN/m',
-                'slab ${_f(l.design.slabLoadKNm, 3)} (factored) + wall '
-                    '${_f(l.design.wallKNm, 3)} x ${_f(loads.deadFactor, 2)} = '
-                    '${_f(l.design.wallKNm * loads.deadFactor, 3)} + self '
-                    '${_f(l.design.selfWeightKNm, 3)} x ${_f(loads.deadFactor, 2)} = '
-                    '${_f(l.design.selfWeightKNm * loads.deadFactor, 3)}',
+                'his Q: the slab equivalent that reproduces the panel shear, lower than the '
+                    '${_f(l.design.slabLoadKNm, 3)} moment equivalent; it sizes the stirrups and the '
+                    'support reaction, not the moment steel',
                 'ARITHMETIC',
               ),
-          ],
-        ),
-        pw.SizedBox(height: 8),
-        ReportShell.section(f, lang, 'THE SHEAR SIDE, A DIFFERENT SLAB LOAD', [
-          for (final l in lines)
-            ReportShell.row(
-              f,
-              lang,
-              l.name,
-              _f(l.design.shearLoadKNm, 2),
-              'kN/m',
-              'his Q: the slab equivalent that reproduces the panel shear, lower than the '
-                  '${_f(l.design.slabLoadKNm, 3)} moment equivalent; it sizes the stirrups and the '
-                  'support reaction, not the moment steel',
-              'ARITHMETIC',
-            ),
-        ]),
+          ]),
+        ],
       ],
       showDrawing: false,
       drawing: (height) => pw.SizedBox(height: height),

@@ -371,6 +371,10 @@ void _foundationExports() {
 /// The inputs and loads pages, and the rule they exist for: what they print is
 /// what the designs used.
 void _inputsAndLoads() {
+  // An explicit timeout: this test designs the whole set and renders the PDF,
+  // and on a single-core runner that is minutes rather than seconds. A "did not
+  // complete" says nothing; a timeout says which test and how long it was
+  // given, which is the difference between a defect and a slow machine.
   test('the inputs page prints the values the designs were built with', () async {
     final model = BuildingModel();
     final set = _set(model);
@@ -399,10 +403,17 @@ void _inputsAndLoads() {
     // The loads page: the factored areal figure, and one row per beam line with
     // the load the design was made against. The engine is the source, so the
     // number on the page must equal the number the design carries.
+    // The line tables have their own sheet above six beam lines, so the rows
+    // are read off whichever page carries them: the check is on the paper, not
+    // on a page number that moves when the sheet is split.
     expect(pages[2], contains('Factored areal load'));
     final lines = model.beamLines;
+    final linePage = pages.firstWhere(
+      (p) => p.contains('EACH BEAM LINE'),
+      orElse: () => pages[2],
+    );
     for (final line in lines.take(3)) {
-      expect(pages[2], contains(line.name));
+      expect(linePage, contains(line.name));
     }
     final first = designBeamLineWithLoads(
       model,
@@ -415,12 +426,12 @@ void _inputsAndLoads() {
     )!;
     final printed = first.designLoadKNm.toStringAsFixed(3);
     expect(
-      pages[2],
+      linePage,
       contains(printed),
       reason:
           'the page must print the load the design was made against, '
           'which is $printed kN/m',
     );
     tmp.deleteSync(recursive: true);
-  });
+  }, timeout: const Timeout(Duration(minutes: 3)));
 }

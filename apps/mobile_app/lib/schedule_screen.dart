@@ -13,6 +13,7 @@ import 'beam_loads.dart';
 import 'design/element_status.dart';
 import 'schedule_engine.dart';
 import 'app_state.dart';
+import 'project_reads.dart';
 
 /// Where the schedule stands, from its own rows: no row at all is a page that
 /// could not start, one row short of its anchorage is a failing sheet, and the
@@ -35,8 +36,15 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   // The project's building, not the app's default one: a schedule page that
   // opened on `BuildingModel()` printed bars for five 5 m bays whatever the
   // project held.
-  late final BuildingModel _model = widget.model ?? AppState.instance.model;
-  late final BarSchedule _schedule = scheduleForModel(_model);
+  ProjectRead<BuildingModel>? _modelRead;
+  BuildingModel get _model => (_modelRead ??= ProjectRead<BuildingModel>(
+    () => widget.model ?? AppState.instance.model,
+  ))();
+
+  ProjectRead<BarSchedule>? _scheduleRead;
+  BarSchedule get _schedule => (_scheduleRead ??= ProjectRead<BarSchedule>(
+    () => scheduleForModel(_model),
+  ))();
 
   /// Why there are no rows, when there are none: the grades, or the loads. A
   /// page that says "0 LINES" and stops reads as a page with nothing to count,

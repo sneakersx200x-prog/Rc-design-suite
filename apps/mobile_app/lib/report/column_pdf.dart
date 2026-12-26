@@ -331,6 +331,12 @@ class ColumnPdfReport {
         pw.SizedBox(height: 6),
         _verdict(f),
       ],
+      // The floor under the drawing is this section's own geometry at the
+      // smallest scale the sheet may print at, not a round number: a 450 mm
+      // column at 1:25 is 51 pt on paper, and the drawing pads 16 pt above and
+      // below. A sheet whose tables leave less than that is a sheet whose
+      // drawing would be a thumbnail, and it says so by name.
+      minDrawingHeight: minDrawingHeight,
       drawing: (height) => pw.CustomPaint(
         size: PdfPoint(
           ReportShell.pageWidth - 2 * ReportShell.sideMargin,
@@ -417,9 +423,15 @@ class ColumnPdfReport {
         [],
       );
     }
+    // Six points, not eight. The block is the tallest thing on the sheet that
+    // is not a number, and the 500 mm column needs 88.7 pt for its section at
+    // 1:25 where the page had 87: four points from here put it back inside its
+    // floor without touching the drawing's scale. A 550 mm section would still
+    // be 5.4 pt short, and that one wants the table split, not a smaller
+    // drawing.
     return pw.Container(
       width: double.infinity,
-      padding: const pw.EdgeInsets.all(8),
+      padding: const pw.EdgeInsets.all(6),
       decoration: pw.BoxDecoration(
         border: pw.Border.all(color: ReportShell.ink, width: 0.8),
       ),
@@ -449,6 +461,25 @@ class ColumnPdfReport {
         ],
       ),
     );
+  }
+
+  /// The smallest scale this sheet may print the section at. 1:25 is a shop
+  /// scale for a column section: the bar, the link and the cover are still
+  /// readable on paper at it.
+  static const double smallestScale = 1 / 25;
+
+  /// The height the drawing needs to print at [smallestScale]: the section's
+  /// larger dimension at that scale, plus the pad the drawing keeps above and
+  /// below it. The scale label sits inside that pad, so it takes no more.
+  ///
+  /// A 450 mm column at 1:25 is 51.0 pt, so its floor is 83.0 pt; a 500 mm one
+  /// is 88.7 pt. The sheet with 87 pt for a 450 column therefore prints it at
+  /// 1:23 and is inside its floor, where the shell's round 90 refused it.
+  double get minDrawingHeight {
+    const pad = 16.0;
+    const ptPerMm = 2.834645669;
+    final longest = group.bMm > group.hMm ? group.bMm : group.hMm;
+    return longest * smallestScale * ptPerMm + 2 * pad;
   }
 
   /// The section to scale: concrete outline, stirrup, main bars, dimensions.

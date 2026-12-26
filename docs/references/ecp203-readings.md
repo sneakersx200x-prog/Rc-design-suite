@@ -12,6 +12,66 @@ quotation is the evidence, and it is checkable against anyone's own copy.
 pages, page images with no text layer, sha256
 `322001330e316b4caf0adf09b9f7bf982b8e13e37f5956961f548957b4a8ec84`.
 
+**A footer read in the wrong direction invents a hole in the book.** The printed
+page number has two groups, the chapter and the page, and Arabic renders them in
+either visual order: «٤٢-٢» is page 42 of chapter 2, and read left to right it
+is 2-24. On 26 Dec 2026 that read turned PDF 70 from p.2-42 into p.2-24 and made
+pp.2-25 to 2-42 look absent from the scan - a hole in the print that was not
+there, reported to the parent and withdrawn the same hour once PDF 67 and 69
+were opened. **Read the footer against the contents of the page, not against the
+neighbouring page's number**: the chapter title at the head of the page says
+which chapter the second group belongs to, and a page that names جدول 2-28 in
+its body is in chapter two whatever the footer looks like.
+
+**An attribution written from memory reads exactly like one read from the
+page.** Three rows in this file carried a clause number nobody had opened, and
+each one read as though it had been checked:
+
+- the 2.5 % of 6-5-1 item 3 was recorded as a percentage of the vertical loads,
+  and it is a horizontal design force - the condition that lets a building be
+  called laterally restrained at all (p.6-58, read 26 Dec 2026);
+- 6-3-1-10 was recorded as the flange-third rule, and it is one sentence
+  referring the main steel ratio to 4-2-1-2 (ج) - the flange rule printed on
+  that page is 6-3-1-9 item 2, 0.30 % transverse steel at 200 mm (p.6-39, read
+  26 Dec 2026);
+- the fire period was read from the project with a default of two hours, so a
+  building whose period nobody had entered was checked against the two-hour row
+  of its table (fixed 26 Dec 2026: the period is nullable and every fire row
+  says when it is absent).
+
+A wrong clause number still produces a plausible number, which is why none of
+the three failed loudly. Read the page before the row, every time.
+
+**Where the fire-cover numbers come from.** The three tables below were read off this print on
+26 Dec 2026 and are the first pages behind 25 mm slab, 30 mm beam and 40 mm column. Before
+that, those figures were transcribed and cited by page but nobody had opened the pages in this
+copy; the reading confirmed all three.
+
+**The cover tables, read on the page (26 Dec 2026).** PDF 67 prints 2-39 and
+PDF 69 prints 2-41, offset +28 across chapter two's tables; the footer's two
+groups can render in either visual order, which is how a first pass read
+2-42 as 2-24 and made a present range look absent. The three tables:
+
+- **جدول 2-25 (slab, p.2-39)** - cover at 1 / 1.5 / 2 / 3 / 4 h, for a slab not
+  thinner than 100 mm: reinforced siliceous 20/25/**30**/40/50; reinforced
+  carbonate or medium weight 20/20/**25**/30/40; prestressed siliceous
+  30/40/45/60/75; prestressed carbonate or medium weight 25/35/40/50/65.
+- **جدول 2-26 (beam, p.2-39)** - cover by beam width and period. Continuous:
+  120 mm takes 25 at 1 and 1.5 h and a dash at 2 h; 180 takes 25/25/**30**;
+  250 and over takes 25/25/**30**/40/50. Simply supported: 120 takes 25 at 1 h
+  and nothing above; 180 takes 25/25 and a dash at 2 h; 250 and over takes
+  25/25/**30**/45/60.
+- **جدول 2-28 (column, p.2-41)** - least column dimension and cover, by
+  aggregate and period. Cover, all aggregates: 20/25/35/**40**/45/50 at
+  0.5/1/1.5/2/3/4 h. Least dimension at 2 h: carbonate 250, siliceous 300,
+  medium weight 250; at 3 h 300/400/300; at 4 h 400/450/400.
+
+So the app's own figures are the page's: slab 25 at 2 h (30 siliceous), beam 30
+at 2 h with the 120 mm width a dash, column 40 at 2 h, column least dimension
+250 carbonate and 300 siliceous. The medium-weight row is printed too - 250 at
+2 h, the same as carbonate - which the aggregate engine had been calling
+unread.
+
 **How a reading is taken.** Every line quoted in this file is read from a crop of
 that line at 300 dpi or more, and the crop is looked at before the words are
 written down. A full-page image is a way to find the page, not a way to read it:
@@ -581,29 +641,51 @@ agent who owns it.
 
 | البند | ص مطبوعة | الحالة | الناقص، بالكود |
 | --- | --- | --- | --- |
-| 4-2-2-3 | 4-25 | مطبّق | — |
-| 4-3-1 | 4-60 | جزء | تعديل fy على جدول L/t معمول عليه REVIEW (`l10n.dart:1343`) |
-| 4-3-1-1-2 | 4-62 | مطبّق | — |
-| 4-3-1-3-2 | 4-66 | مطبّق | — |
-| 6-8-2-1 | 6-81 | جزء | خصم ٠٫٨٥R مطبّق؛ شرطَي أ و ب (إزاحة محور الكمرة، وعرض الكمرة) مش في الكود |
-| 6-8-2-3 | 6-86 | جزء | منع البلاطة المسطحة مطبّق (`seismic_engine.dart:1046`)؛ اشتراطات كمرات المطاولية الكافية (٢٥٠ مم، ٥٠٪ سعة، كانات) مش في الكود |
-| 6-8-3-3 | 6-91 | مش مطبّق | الحد الأدنى الزلزالي للتسليح (٠٫٢٥٪ كل اتجاه، ١٠ مم، ٢٠٠ مم، وكانات 6-8-3-3-2 ج) مش في `walls_engine.dart`، والمحرك بيصمم الحائط على 6-5-2-1 بس |
-| 6-8-2-3-2 | 6-87 | مش مطبّق | ΣM_c ≥ ١٫٢ΣM_g: الدالة `seismic_engine.dart:1753 jointCapacity` موجودة ومفيش حاجة بتناديها؛ الـ٣٠٠ مم ونسبة ٠٫٤ و٢٠φ مش في الكود |
-| 6-3-1-8 | 6-38 و 6-39 | مطبّق | الأرقام صح؛ الاسم غلط (بيسمّي 6-3-1-9) |
-| 6-5-3-7 | 6-64 | مش مطبّق | الحائط من الفئة دي مش بيتصمم أصلًا (`walls_engine.dart:323`) |
+| 4-2-2-3 | 4-25 | مطبّق | `punching_engine.dart` — المقاومة والسقف، و`pile_cap_engine.dart` للثقب في الهامات |
+| 4-3-1 | 4-60 و4-65 | جزء | **صفحة 4-65 اتقرأت ٢٦ ديسمبر**. جدول (4-10) مطبوع فيها، والقسمة على **Eq [4-81] = 0.40 + f_y/700** مطبوعة تحته بنصها — فالصيغة في `layout_engine.dart:1973` مطابقة للصفحة، والـREVIEW بقى على حالتين مش على الصيغة: (١) البند بيقول القسمة دي لحد f_y = 500؛ وفوق كده يحب حساب الترخيم بدقة — والتطبيق بيقسم على أي f_y. (٢) بند هـ: للقطاعات على شكل T تتعدل قيم (ب) بمعامل C من شكل (3-24) حسب نسبة عرض الجذع لعرض الشفة (٠٫٨٠ إلى ١٫٠٠) — ومش مطبق. الموضع: `layout_engine.dart:762` و`:1973` |
+| 4-3-1-1-2 | 4-62 | مطبّق | `beam_engine.dart` — حساب الترخيم اللحظي، و`slab_deflection.dart` للبلاطات |
+| 4-3-1-3-2 | 4-66 | مطبّق | `slab_deflection.dart` — معامل الزحف |
+| 6-8-2-1 | 6-81 | جزء | خصم ٠٫٨٥R مطبّق — `seismic_engine.dart` (الخصم عند ١٤٨٧)؛ شرطَي أ و ب (إزاحة محور الكمرة، وعرض الكمرة) مش في الكود |
+| 6-8-2-3 | 6-86 | جزء | منع البلاطة المسطحة مطبّق — `seismic_engine.dart`؛ اشتراطات كمرات المطاولية الكافية (٢٥٠ مم، ٥٠٪ سعة، كانات) مش في الكود |
+| 6-8-3-3 | 6-91 | مطبّق | **اتصحح ٢٦ ديسمبر**: `wallSeismicMinimums` في `walls_engine.dart` بيحسب الحدين (٠٫٢٥٪ رأسي وأفقي على `acMm2`)، والأكبر من ٦-٥، وحد ١٠ مم و٢٠٠ مم، وكانات 6-8-3-3-2 ج بمشغّل ١٪. اللي كان ناقص هو **الصفوف على تاب التحقق**، مش الحساب: `wallVerification` كان بيعرض ٥ صفوف ومفيش واحد فيهم بيسيب 6-8-3-3. الصفوف الستة اتبنت في `element_checks.dart` |
+| 6-8-2-3-2 | 6-87 | مطبّق | **اتصحح ٢٦ ديسمبر**: `SeismicActions.jointCapacity` (في `seismic_engine.dart`) **متنادى منها** في `frame_joint_checks.dart:310`، والصف بيعرض ΣM_c مقابل ١٫٢ΣM_g. اللي ناقص هو مدخل: العمود اللي فوق العقدة مش في الموديل، والصف بيقول كده. الـ٣٠٠ مم ونسبة ٠٫٤ و٢٠φ في `frame_joint_checks.dart` بند أ و ب |
+| 6-3-1-8 | 6-38 و 6-39 | مطبّق | الأرقام صح؛ الاسم غلط (بيسمّي 6-3-1-9). الموضع: `flange_width.dart` — حدود عرض الشفة |
+| 6-5-3-7 | 6-64 | مش مطبّق | الحائط من الفئة دي مش بيتصمم أصلًا — `walls_engine.dart:852` بيرفضه بـREVIEW. **الموضع اتأكد ٢٦ ديسمبر**: `:323` بقى سطر فاضي بعد ما الملف اتحرك، وتست `readings_register_test` هو اللي لقطه |
 | 6-8-3-6 | 6-93 | مش مطبّق | `wall_guide.dart` مسجّله `missing` |
 | 6-8-3-7 | 6-93 | مش مطبّق | `wall_guide.dart` مسجّله `missing` |
-| 6-3-1-7 | 6-38 | مطبّق | — |
+| 6-3-1-7 | 6-38 | مطبّق | `beam_engine.dart` — الطول غير المستند، والصف `lateral` على تاب الكمرة |
 | 6-3-1-9 | 6-39 | مطبّق | البنود ١-٦ في `beam_engine.dart`؛ بند ٢ موقوف على سمك البلاطة، وبيقول كده |
-| 6-3-1-10 | 6-39 | جزء | بيحيل على بند **غير محدد — الرقم مقصوص على الورق**؛ القاعدة نفسها مطبقة، وناقص منها زيادة ٣٠٪ وتوزيع ثلث التسليح في الشفة |
-| 6-5-1 | 6-58 | جزء | سمك ١٢٠ مم مطبّق؛ بند ٣ (٢٫٥٪ من الأحمال الرأسية) مش في الكود |
-| 6-5-3 | 6-63 | مش مطبّق | المحرك بيرفض الفئة بـREVIEW ومبيحسبش حاجة |
-| 6-2-1-3-2 | 6-7 و 6-8 | مطبّق | — |
+| 6-3-1-10 | 6-39 | مطبّق | **اتقرأ على الصفحة ٢٦ ديسمبر**: «النسبة الدنيا للتسليح الرئيسي — لا تقل نسبة التسليح بالكمرة عما هو مذكور بالبند 4-2-1-2 (ج)». فهو إحالة لنسبة التسليح الرئيسي، **ومش** عن توزيع الثلث في الشفة — اللي كان مكتوب هنا قبل كده. زيادة الـ٣٠٪ مطبّقة في `beam_engine.dart:701`. وشرط الشفة المطبوع فعلاً في الصفحة دي هو بند 6-3-1-9 فقرة ٢: تسليح علوي عرضي في الشفة لا يقل عن ٠٫٣٪ من مساحة القطاع، بتباعد ما يزيدش عن ٢٠٠ مم |
+| 6-5-1 | 6-58 | جزء | سمك ١٢٠ مم مطبّق — `walls_engine.dart`. بند ٣ مقروء على الصفحة ٢٦ ديسمبر: الحائط يُعتبر **مقيّداً جانبياً** لو المبنى مقيّد جانبياً طبقاً للبند 4-6-2 **وتكون الحوائط مصممة لتحمل ٢٫٥٪ من إجمالي الأحمال الرأسية للمبنى كأحمال أفقية** — يعني قوة أفقية للتصميم، مش حد أدنى لنسبة التسليح، وهي شرط عشان المبنى يتحسب مقيّد جانبياً. مش في الكود، ولا في المحرك ولا في أي صف فحص |
+| 6-5-3 | 6-63 | مش مطبّق | المحرك بيرفض الفئة بـREVIEW ومبيحسبش حاجة — `walls_engine.dart:852` |
+| 6-2-1-3-2 | 6-7 و 6-8 | مطبّق | `slab_engine.dart` — الحد الأدنى للسمك ونسب التسليح |
 | 6-2-1-3-4 | 6-9 | مش مطبّق | في البلاطات: السقف ٢٥٠ مم مش ٢٠٠ (`slab_two_way.dart:253`)، ومفيش ربع ولا خمسة أسياخ. وفي القواعد: الاستشهاد موجود كافتراض |
-| 4-2-1-2-ج | 4-10 | جزء | عرض الجذع في `beam_engine.dart:498` مطابق للبند؛ ناقص زيادة ٣٠٪ وتوزيع ثلث التسليح في الشفة |
-| 6-7-1 | 6-69 | جزء | النسبة و٥ أسياخ/م مطبّقين؛ ربع الرئيسي مش مطبّق؛ وقاعدة ٠٫١٠٪ / ٢٠٪ مش بتتفحص لوحدها |
+| 4-2-1-2-ه | 4-10 | جزء | **اتقرأ على الصفحة ٢٦ ديسمبر**. فقرة ٢: يجوز توزيع جزء من أسياخ الشد على شكل حرف T أو L ناحية الشفة بحيث لا يتجاوز ثلث مساحة التسليح الرئيسي في العرض الفعال للشفة طبقاً للبند 8-1-3-6 أو عرض يساوي ٠٫١٠ البحر الخالص أيهما أقل، وفي هذه الحالة يلزم حساب وتوافر التسليح العرضي اللازم لنقل قوى القص الناشئة عن وضع أسياخ التسليح خارج الجذع. فالثلث **إجازة مش شرط**: المحرك بيحط التسليح كله في الجذع (`beam_engine.dart:498` للعرض، و`:701` للحد الأدنى) ومابيعرضش التوزيع، وبالتالي مابيستحقش حساب التسليح العرضي. لو عرضه يوم، يستحق الاتنين. والحرف الصح للبند **هـ** مش ج |
+| 6-7-1 | 6-69 | مطبّق | **اتصحح ٢٦ ديسمبر**: النسبة و٥ أسياخ/م في `footing_engine.dart`، وربع الرئيسي في `quarterOfEachOther` (`footing_engine.dart:53`)، وقاعدة ٠٫١٠٪ / ٢٠٪ في `asShrinkageFloorMm2` و`asSecondaryRequiredMm2` مع صف `shrinkage_steel` على تاب القواعد. والربع مش بيتفعّل في أي تصميم لحد دلوقتي لأن نسبة الاتجاهين مابتعدّيش ٤ |
 
-**سبعة مطبّق، سبعة جزء، سبعة مش مطبّق (٧ · ٧ · ٧).** ستة محتاجين شغل تصميم مش استشهاد:
+**تصحيح ٢٦ ديسمبر ٢٠٢٦: الجدول ده اتراجع على الكود صف بحساب.** سبعة صفوف كانت
+مكتوبة «مش مطبّق»، واتفحصوا واحد واحد: **اتنين منهم غلط** — 6-8-3-3 مطبّق في
+`walls_engine.dart` (الناقص كان الصفوف على التاب، لا الحساب)، و6-8-2-3-2 موصول في
+`frame_joint_checks.dart:310` (الناقص كان العمود اللي فوق العقدة في الموديل).
+الخمسة الباقية — 6-5-3-7، 6-8-3-6، 6-8-3-7، 6-5-3، 6-2-1-3-4 — لسه صح:
+`read_clauses.dart` مسجّل الأولين `missing`، و`walls_engine.dart` بيرفض فئة
+6-5-3 بـREVIEW، و`slab_two_way.dart` ماسك ٢٥٠ مم بدل ٢٠٠ في 6-2-1-3-4.
+
+**وبعدها السبعة اللي كانوا «جزء»:** 6-7-1 بقى **مطبّق** بعد ما اتوصّل الربع وحدّ
+٠٫١٠٪ / ٢٠٪ بالكود، و4-2-1-2-ج و6-3-1-10 زيادة الـ٣٠٪ فيهم **مطبّقة** في
+`beam_engine.dart:701` مش ناقصة. يعني من أربعتاشر صف اتراجعوا (٧ «مش مطبّق» و٧
+«جزء»)، **خمسة** كانوا غلط أو ناقصين: اتنين مطبّقين كانوا مكتوبين مش مطبّق، وواحد
+بقى مطبّق بعد شغل الليلة، واتنين الـ٣٠٪ فيهم مطبّقة. واللي فضل ناقص فعلاً:
+تسليح الشفة العرضي ٠٫٣٪ في 6-3-1-9 فقرة ٢ (اتقرأ ٢٦ ديسمبر ومش مطبق)، والـ٢٫٥٪ في 6-5-1 اتقرأ، وموضع
+4-3-1 اللي اتحرك.
+
+**كل صف في الجدول بيسمّي الوظيفة أو الملف اللي بيقوم عليه**، عشان اللي بيقرا
+يفحص الكود بدل ما يثق في الصف.
+
+**الدرس:** صف «مش مطبّق» هو ادّعاء زيه زي أي رقم. اللي بيقروا الجدول بيبنوا عليه
+صفوف، وصف بيقول «المحرك مابيفحصه» عن بند مطبّق هو الغلط اللي بيشتكي منه.
+
+**سبعة مطبّق، سبعة جزء، سبعة مش مطبّق (٧ · ٧ · ٧)** — بالأرقام اللي قبل التصحيح. ستة محتاجين شغل تصميم مش استشهاد:
 ربع 6-2-1-3-4-أ في القواعد، وسقف ٢٠٠ مم في البلاطات، واشتراطات كمرات
 المطاولية الكافية، والـ٢٫٥٪ في 6-5-1، وأعمدة المطاولية الكافية (6-8-2-3-2)
 اللي فحصها مكتوب في المحرك ومحدش بيناديه، والحد الأدنى الزلزالي لتسليح حوائط القص

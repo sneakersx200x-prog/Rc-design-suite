@@ -69,7 +69,10 @@ class _LayoutScreenState extends State<LayoutScreen> {
     text: AppState.instance.text(
       'layout',
       'thickness',
-      AppState.instance.text('slab', 'thickness', ''),
+      // The slab's thickness is the model's one number: the slab screen used
+      // to write a key of its own, and this fallback read it. It reads the
+      // model's now, so a layout drawn after he types a thickness draws it.
+      AppState.instance.slabThicknessTextMm ?? '',
     ),
   );
   late final _fy = TextEditingController(
@@ -1145,7 +1148,24 @@ class _LayoutScreenState extends State<LayoutScreen> {
 
   Widget _selectedColumn(LayoutSuggestion s) {
     final cols = _columnsOf(s);
-    if (cols.isEmpty) return const SizedBox.shrink();
+    if (cols.isEmpty) {
+      // Same rule: the slot keeps its line and names what is missing.
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Text(
+          tr(
+            'No column of this suggestion can be shown yet: the model carries '
+            'no column at that position',
+          ),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 9.5,
+            color: context.palette.muted,
+          ),
+        ),
+      );
+    }
     final c = cols.firstWhere(
       (c) => c.id == _selected,
       orElse: () => cols.first,

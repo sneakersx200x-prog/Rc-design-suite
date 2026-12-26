@@ -151,7 +151,8 @@ class GeotechPdfReport {
     final doc = pw.Document(
       title: '${docTr(lang, 'Foundation and piles')} — $projectName',
     );
-    doc.addPage(page(f, doc));
+    doc.addPage(page(f, doc, sheetCount: soilOnItsOwn ? 2 : 1));
+    if (soilOnItsOwn) doc.addPage(soilPage(f, doc));
     return doc.save();
   }
 
@@ -167,6 +168,72 @@ class GeotechPdfReport {
       'The 2025 print has no pile chapter: no capacity clause, no spacings and no '
       'minimum pile reinforcement. The capacity on this sheet is an engineering '
       'practice calculation, stated as such, with its factors printed.';
+
+  /// Layers one sheet carries before the soil profile is given a sheet of its
+  /// own. Six: the sheet's other sections take about 400 pt of the 727 it has,
+  /// and a layer row is about 14 pt, so six leaves room and twelve did not -
+  /// measured, the twelve-layer page needed 578.7 pt and had 560.9.
+  /// Six borehole layers beside the rest of the sheet.
+  ///
+  /// Measured on Foundation and piles, 2026-12-26: twelve layers needed 578.7 pt
+  /// against 560.9; six leaves room, twelve does not.
+  static const int layersPerPage = 6;
+
+  /// True when the borehole has more layers than one sheet carries, so the
+  /// profile prints on a sheet of its own instead of pushing the page over.
+  bool get soilOnItsOwn => hole.layers.length > layersPerPage;
+
+  /// The soil profile on a sheet of its own: the list that grows with the
+  /// site, away from the numbers that do not.
+  pw.Page soilPage(
+    ReportFonts f,
+    pw.Document doc, {
+    int sheetNumber = 2,
+    int sheetCount = 2,
+  }) => ReportShell.page(
+    sheetNumber: sheetNumber,
+    sheetCount: sheetCount,
+    f: f,
+    lang: lang,
+    member: 'Foundation and piles (soil profile)',
+    subtitle: 'Borehole ${hole.id} · the layers the capacity was taken from',
+    projectName: projectName,
+    revision: revision,
+    date: date,
+    isDemo: isDemo,
+    documentTitle: 'Foundation and piles',
+    showDrawing: false,
+    drawing: (height) => pw.SizedBox(height: height),
+    note:
+        'Every layer here is the borehole log as entered, in the order it was '
+        'entered, with the level the founding depth gives it. The capacity on '
+        'the first sheet is the sum of these layers; nothing on this page is a '
+        'design.',
+    meta: [
+      ('Hole', hole.id),
+      ('Layers', '${hole.layers.length}'),
+      ('Layers', '${hole.layers.length} of the log'),
+    ],
+    flow: [_soilSection(f)],
+  );
+
+  pw.Widget _soilSection(
+    ReportFonts f,
+  ) => ReportShell.section(f, lang, 'SOIL PROFILE', [
+    for (final l in hole.layers)
+      ReportShell.row(
+        f,
+        lang,
+        '${l.kind.labelEn} ${_f(l.fromM, 1)}-${_f(l.toM, 1)} m',
+        hole.hasLevel
+            ? 'level ${_f(hole.levelOf(l.fromM), 2)} to ${_f(hole.levelOf(l.toM), 2)}'
+            : 'level not entered',
+        '',
+        'SPT ${l.sptN} · '
+            '${l.kind.cohesive ? 'cu ${_f(l.cuKpa, 0)} kPa' : 'phi ${_f(l.phiDeg, 0)}°'}',
+        'REPORT',
+      ),
+  ]);
 
   pw.Page page(
     ReportFonts f,
@@ -255,21 +322,9 @@ class GeotechPdfReport {
                   'PRACTICE',
                 ),
           ]),
-        ReportShell.section(f, lang, 'SOIL PROFILE', [
-          for (final l in hole.layers)
-            ReportShell.row(
-              f,
-              lang,
-              '${l.kind.labelEn} ${_f(l.fromM, 1)}-${_f(l.toM, 1)} m',
-              hole.hasLevel
-                  ? 'level ${_f(hole.levelOf(l.fromM), 2)} to ${_f(hole.levelOf(l.toM), 2)}'
-                  : 'level not entered',
-              '',
-              'SPT ${l.sptN} · '
-                  '${l.kind.cohesive ? 'cu ${_f(l.cuKpa, 0)} kPa' : 'phi ${_f(l.phiDeg, 0)}°'}',
-              'REPORT',
-            ),
-        ]),
+        // The profile prints here while it fits, and on its own sheet when the
+        // borehole has more layers than this page carries.
+        if (!soilOnItsOwn) _soilSection(f),
         ReportShell.section(f, lang, 'PILE CAPACITY', [
           ReportShell.row(
             f,
@@ -442,7 +497,7 @@ List<ReportMember> geotechReportMembers({
   return [
     ReportMember(
       title: 'Foundation and piles',
-      count: 1,
+      count: r.soilOnItsOwn ? 2 : 1,
       verdicts: [
         if (r.group.warning.isNotEmpty)
           'REVIEW: ${r.group.warningsEn.length} warning(s) about where the pile '
@@ -453,6 +508,8 @@ List<ReportMember> geotechReportMembers({
       ],
       page: (f, doc, first, total) => [
         r.page(f, doc, sheetNumber: first, sheetCount: total),
+        if (r.soilOnItsOwn)
+          r.soilPage(f, doc, sheetNumber: first + 1, sheetCount: total),
       ],
     ),
   ];

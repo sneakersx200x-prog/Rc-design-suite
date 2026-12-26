@@ -7,6 +7,7 @@ import 'l10n.dart';
 import 'verification/element_checks.dart';
 import 'verification/verification_tab.dart';
 import 'ribbed_slab.dart';
+import 'slab_self_weight.dart';
 
 // ---- hollow block slab (الهوردي) ------------------------------------------
 // Ribbed and waffle slabs, designed by the app's own module from the engineer's
@@ -30,6 +31,22 @@ class _RibbedScreenState extends State<RibbedScreen> {
   /// A number the project holds for this module, or null when it holds none.
   double? _in(String key) =>
       AppState.instance.project?.value<num>('ribbed', key)?.toDouble();
+
+  /// The figures this panel is held against: the project's, or the engine's
+  /// defaults when it has set none.
+  ///
+  /// They are the app's numbers, not the clause's - the bodies of 6-2-2-1 and
+  /// 6-2-3 have not been read - so they are inputs a project can see and
+  /// change, with the source printed under them, rather than constants buried
+  /// in the engine. A default that a project has not touched leaves every
+  /// design exactly where it was.
+  RibbedLimits get _limits => RibbedLimits(
+    spacingRibbedMm: _in('limitSpacingRibbedMm') ?? 700,
+    spacingWaffleMm: _in('limitSpacingWaffleMm') ?? 1500,
+    ribWidthFloorMm: _in('limitRibWidthMm') ?? 100,
+    toppingFloorMm: _in('limitToppingMm') ?? 50,
+    bearingMm: _in('limitBearingMm') ?? 200,
+  );
 
   /// The support state the engineer entered, or null when the field is empty.
   /// Null is not a default: a panel whose support is not entered has no support
@@ -95,6 +112,8 @@ class _RibbedScreenState extends State<RibbedScreen> {
     if (_in('ribWidthMm') == null) 'rib width',
     if (_in('toppingMm') == null) 'topping thickness',
     if (_in('depthMm') == null) 'overall depth',
+    if (_floorKind == SlabKind.hollowBlock && _in('blockKnm3') == null)
+      'the block density',
     if (_gridCc('xSpans') == null && _in('ccShortSpanM') == null)
       'centre-to-centre span, short direction',
     if (_gridCc('ySpans') == null && _in('ccLongSpanM') == null)
@@ -141,6 +160,7 @@ class _RibbedScreenState extends State<RibbedScreen> {
         ribWidthMm: _in('ribWidthMm')!,
         toppingMm: _in('toppingMm')!,
         depthMm: _in('depthMm')!,
+        limits: _limits,
       ),
       shortSpanM: short,
       longSpanM: long,
@@ -172,6 +192,18 @@ class _RibbedScreenState extends State<RibbedScreen> {
 
   void _set(String key, double v) {
     AppState.instance.touch('ribbed', key, v);
+    setState(() {});
+  }
+
+  /// The floor this building has. The loads read it: a solid slab weighs its
+  /// thickness, a hollow-block one weighs its topping, its ribs and its blocks.
+  SlabKind get _floorKind =>
+      AppState.instance.text('ribbed', 'floorKind', 'solid') == 'hollowBlock'
+      ? SlabKind.hollowBlock
+      : SlabKind.solid;
+
+  void _setFloorKind(SlabKind k) {
+    AppState.instance.touch('ribbed', 'floorKind', k.name);
     setState(() {});
   }
 
@@ -405,6 +437,36 @@ class _RibbedScreenState extends State<RibbedScreen> {
 
   List<Widget> _inputsTab() {
     return [
+      SectionLabel(tr('THE FLOOR'), trailing: tr('YOURS TO SET')),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 8,
+        children: [
+          for (final k in SlabKind.values)
+            ChoiceChip(
+              label: Text(tr(k.label)),
+              selected: _floorKind == k,
+              onSelected: (_) => _setFloorKind(k),
+            ),
+        ],
+      ),
+      const SizedBox(height: 6),
+      Text(
+        tr(
+          'Which floor this building has. The loads are weighed by it: a solid '
+          'slab weighs its thickness, and a hollow-block floor weighs the '
+          'topping, the ribs and the blocks between them, which is lighter for '
+          'the same depth. Every beam, column and footing reads that weight.',
+        ),
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 9.5,
+          height: 1.4,
+          color: context.palette.muted,
+        ),
+      ),
+      const SizedBox(height: 14),
       SectionLabel(tr('THE PANEL'), trailing: tr('YOURS TO SET')),
       const SizedBox(height: 8),
       Wrap(
@@ -427,6 +489,8 @@ class _RibbedScreenState extends State<RibbedScreen> {
           _num('Rib width b mm', 'ribWidthMm'),
           _num('Topping mm', 'toppingMm'),
           _num('Depth mm', 'depthMm'),
+          // His input, and only his: the workbook has no cell for the block.
+          _num('Block kN/m³', 'blockKnm3'),
         ],
       ),
       const SizedBox(height: 8),
@@ -438,6 +502,26 @@ class _RibbedScreenState extends State<RibbedScreen> {
                   '${(_in('ribSpacingMm')! + _in('ribWidthMm')!).toStringAsFixed(0)}',
         unit: 'mm',
         note: tr('clear space e, and centres S = e + b'),
+      ),
+      const SizedBox(height: 12),
+      SectionLabel(tr('LIMITS THE APP SETS'), trailing: tr('YOURS TO CHANGE')),
+      const SizedBox(height: 6),
+      Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: [
+          _num('Ribbed spacing max mm', 'limitSpacingRibbedMm'),
+          _num('Waffle spacing max mm', 'limitSpacingWaffleMm'),
+          _num('Rib width floor mm', 'limitRibWidthMm'),
+          _num('Topping floor mm', 'limitToppingMm'),
+          _num('Bearing min mm', 'limitBearingMm'),
+        ],
+      ),
+      const SizedBox(height: 6),
+      Text(
+        _limits.source('', arabic: isArabic),
+        style: Theme.of(context).textTheme.bodySmall
+            ?.copyWith(color: context.palette.mutedDeep),
       ),
       const SizedBox(height: 12),
       SectionLabel(tr('SUPPORT'), trailing: '6-2-2 p.6-5'),

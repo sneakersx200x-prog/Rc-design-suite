@@ -1,13 +1,20 @@
 import 'dart:math' as math;
 
-// Crack width, ECP 203-2025 cl. 4-3-3 (p.4-66 to p.4-70).
+import 'slab_deflection.dart' show fctrNmm2;
+
+// Crack width, ECP 203-2025 cl. 4-3-2 «حالات حدود التشريخ» (p.4-66 to p.4-70).
+// The equations sit under 2-3-4-2-3 «أسس اختيار العوامل التي تؤثر على التحكم
+// في التشريخ»; there is no heading «حساب اتساع الشروخ» on these pages.
 //
 //   [4-83] p.4-67  w_k   = beta * s_rm * eps_sm
 //   [4-84] p.4-67  s_rm  = 50 + 0.25 k1 k2 (phi / rho_r)
-//   [4-85] p.4-67  eps_sm = (1/Es)(1 - beta1 beta2 (M_cr/M)^2) * sigma_s
+//   [4-85] p.4-67  eps_srm = (sigma_s/Es)(1 - beta1 beta2 (f_sr/f_s)^2)
+//                   as printed; the code's ratio is the moment form, which is
+//                   a question for the owner and not a citation change.
 //   [4-71-a] p.4-61 M_cr = f_ctr I_g / y_t, f_ctr = 0.6 sqrt(fcu) for fy <= 500
 //   Table 4-11 p.4-68: four exposure sections
-//   Table 4-12 p.4-69: w_max = 0.30 / 0.20 / 0.15 / 0.10 mm for sections 1..4
+//   Table 4-12 p.4-69: w_kmax = 0.30 / 0.20 / 0.15 / 0.10 mm for sections 1..4
+//                   (the table's own name is w_kmax; w_k shall not exceed it)
 //
 // Two things the scan does not settle, and this file does not invent either:
 //   1. On p.4-67 the lower part of the page is blank in the scan. sigma_s is
@@ -22,7 +29,7 @@ import 'dart:math' as math;
 // Nothing here picks a default: the exposure section is an argument, and a
 // caller that has not set one cannot get a number.
 
-/// The four sections of Table 4-11, p.4-68, with the w_max of Table 4-12,
+/// The four sections of Table 4-11, p.4-68, with the w_kmax of Table 4-12,
 /// p.4-69.
 ///
 /// This is not the app's ExposureClass, and the two cannot be one type. The
@@ -38,25 +45,25 @@ import 'dart:math' as math;
 ///
 /// The section texts below are the table's own conditions, in English:
 enum ExposureSection {
-  /// Section 1, w_max 0.30 mm: protected tension faces -- all protected
+  /// Section 1, w_kmax 0.30 mm: protected tension faces -- all protected
   /// internal members of ordinary structures; members permanently submerged in
   /// water with no harmful material, or permanently dry; final roofs well
   /// insulated against damp and rain.
   first(1, 0.30),
 
-  /// Section 2, w_max 0.20 mm: unprotected tension faces -- all structures in
+  /// Section 2, w_kmax 0.20 mm: unprotected tension faces -- all structures in
   /// the open air such as bridges and roofs that are not well insulated;
   /// members of the first section next to shores; members exposed to damp that
   /// cannot be kept away, such as open halls and garages.
   second(2, 0.20),
 
-  /// Section 3, w_max 0.15 mm: tension faces exposed to harmful factors -- high
+  /// Section 3, w_kmax 0.15 mm: tension faces exposed to harmful factors -- high
   /// relative humidity; repeated wetting and drying; water tanks; structures
   /// exposed to vapours and gases and to chemicals that are not severely
   /// aggressive.
   third(3, 0.15),
 
-  /// Section 4, w_max 0.10 mm: tension faces exposed to factors whose effect is
+  /// Section 4, w_kmax 0.10 mm: tension faces exposed to factors whose effect is
   /// certain and damaging through rust of the steel, including the last item of
   /// section 3; other tanks, sewers, and structures exposed to sea water.
   fourth(4, 0.10);
@@ -64,7 +71,7 @@ enum ExposureSection {
   const ExposureSection(this.number, this.wMaxMm);
   final int number;
 
-  /// w_max from Table 4-12, p.4-69.
+  /// w_kmax from Table 4-12, p.4-69.
   final double wMaxMm;
 }
 
@@ -136,7 +143,7 @@ class CrackWidthResult {
   bool get passes => wkMm <= wMaxMm;
 }
 
-/// Crack width of a section in bending, cl. 4-3-3.
+/// Crack width of a section in bending, cl. 4-3-2.
 CrackWidthResult crackWidth(CrackWidthInput i) {
   final notes = <String>[];
   final as = i.barCount * 3.141592653589793 * i.barDiaMm * i.barDiaMm / 4;
@@ -213,7 +220,7 @@ String crackLine(CrackWidthResult r) {
       ? ' [reading of p.4-67 assumed from the scan]'
       : '';
   return '$verdict | crack width ${r.wkMm.toStringAsFixed(3)} mm against '
-      '${r.wMaxMm.toStringAsFixed(2)} mm (cl. 4-3-3, eq [4-83], Table 4-12 p.4-69)$scan';
+      '${r.wMaxMm.toStringAsFixed(2)} mm (cl. 4-3-2, eq [4-83], Table 4-12 w_kmax p.4-69)$scan';
 }
 
 /// The modulus of the concrete, N/mm2, for the cracked-section steel stress.
@@ -226,7 +233,7 @@ double concreteModulusOrThrow({required double? ecMpa}) {
   if (ecMpa == null || ecMpa <= 0) {
     throw StateError(
       'Ec (N/mm2) is required for the cracked-section steel '
-      'stress of cl. 4-3-3; the app has no source for it yet, so it is not '
+      'stress of cl. 4-3-2; the app has no source for it yet, so it is not '
       'defaulted here',
     );
   }
@@ -238,8 +245,8 @@ double concreteModulusOrThrow({required double? ecMpa}) {
 /// The section properties are computed here from the geometry the caller
 /// already has, so the check runs on the same section the ultimate design
 /// chose: I_g = b h^3 / 12, y_t = h / 2, M_cr = f_ctr I_g / y_t with
-/// f_ctr = 0.6 sqrt(fcu) (eq [4-71-b], p.4-61), and the steel stress on a
-/// cracked section with n = Es/Ec.
+/// f_ctr = 0.6 sqrt(fcu) (eq [4-71-b], p.4-61, through fctrNmm2), and the
+/// steel stress on a cracked section with n = Es/Ec.
 CrackWidthResult crackCheckForRectangularSection({
   required ExposureSection section,
   required double bMm,
@@ -260,7 +267,10 @@ CrackWidthResult crackCheckForRectangularSection({
   final as = barCount * 3.141592653589793 * barDiaMm * barDiaMm / 4;
   final ig = bMm * hMm * hMm * hMm / 12;
   final yt = hMm / 2;
-  final fctr = fy > 500 ? 0.37 * math.sqrt(fcu) : 0.6 * math.sqrt(fcu);
+  // f_ctr from Eq 4-71-b and 4-71-c on p.4-61, read on the page: 0.6 sqrt(fcu)
+  // up to fy 500 and 0.37 sqrt(fcu) above it, through the one function the
+  // code keeps for the equation.
+  final fctr = fctrNmm2(fcu: fcu, fy: fy);
   final mcr = fctr * ig / yt / 1e6;
 
   // Cracked section: neutral axis depth ratio k from n and the steel ratio.

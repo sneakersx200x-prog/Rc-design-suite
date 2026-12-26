@@ -20,6 +20,10 @@ void main() {
       name: 'grades',
       modules: <String, Map<String, dynamic>>{
         'slab': <String, dynamic>{'fcu': 30, 'fy': 420},
+        // The two-hour building this file is about. A project that sets no
+        // period gets no fire line at all now, so the period it is checked at
+        // is stated here rather than assumed.
+        'cover': <String, dynamic>{'fireHours': 2},
       },
     );
   });

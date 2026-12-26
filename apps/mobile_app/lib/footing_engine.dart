@@ -1,5 +1,6 @@
 import 'building_model.dart';
 import 'column_engine.dart';
+import 'cover_inputs.dart';
 import 'frame3_for_model.dart';
 import 'development_length.dart';
 // Isolated footings, reproducing the Footings sheet of build311.
@@ -38,9 +39,13 @@ enum FootingType {
 
 /// Inputs and constants, all from the workbook's Inputs, Loads and Tables
 /// sheets. Defaults are the current state of build311.
-/// 6-7-1 item 3, p.6-69: the shrinkage and temperature steel is 0.10 % and not
-/// less than 20 % of the main steel, and the engine holds each direction to a
-/// quarter of the other, which is stricter.
+/// A quarter of the other direction, on each direction. 6-7-1 item 3 on p.6-69
+/// asks the shrinkage steel to be 0.10 % of the concrete section and not less
+/// than 20 % of the main steel; a quarter is stricter than that 20 %, so
+/// nothing here is unsafe, but this clamp is the APP's figure and not the
+/// clause's - the clause says a fifth. The clause's own two limbs are computed
+/// beside it (`asSecondaryRequiredMm2`) and the verification row reports them,
+/// so the difference is visible rather than buried in a comment.
 ///
 /// It is a clamp on the two computed areas, and it is unreachable through the
 /// engine as it stands: measured over eight footings from a 150 mm column to a
@@ -404,6 +409,10 @@ class FootingResult {
     required this.asMinTotalMm2,
     required this.asB,
     required this.asL,
+    required this.asMainProvidedMm2,
+    required this.asSecondaryProvidedMm2,
+    required this.asSecondaryPercentMm2,
+    required this.asShrinkageFloorMm2,
     required this.spacingB,
     required this.spacingL,
     required this.barsB,
@@ -425,6 +434,7 @@ class FootingResult {
     this.punchGovernedBy = '',
     required this.maxGrossPressure,
     required this.minGrossPressure,
+    required this.grossAllowableKPa,
     required this.utilisation,
     required this.availableEmbedmentMm,
     required this.dowelCompressionMm,
@@ -497,6 +507,41 @@ class FootingResult {
   final double bandShareL;
   final double bandSteelLMm2;
   final double asL;
+
+  /// 6-7-1 item 3, printed p.6-69: the shrinkage and temperature steel sits on
+  /// the steel perpendicular to the tension steel and in its plane. These carry
+  /// that: the provided area in the direction carrying the bending, the
+  /// provided area in the other direction, and the clause's second limb - not
+  /// less than 20 % of the main steel.
+  ///
+  /// The clause's FIRST limb - 0.10 % of the concrete section - is not here on
+  /// purpose. Whether «مساحة القطاع الخرسانى» is the one-metre strip at the
+  /// footing's thickness or the footing's plan area is a reading of the printed
+  /// page nobody has confirmed, and the two differ by orders of magnitude. A
+  /// field built on the wrong one would be a number nobody could sanity-check,
+  /// so the limb waits for the page and the row says it is waiting.
+  final double asMainProvidedMm2, asSecondaryProvidedMm2, asSecondaryPercentMm2;
+
+  /// The clause's first limb: 0.10 % of the concrete section, on a one-metre
+  /// strip at the footing's thickness, in mm2/m.
+  ///
+  /// The clause does not itself print «per linear metre». The unit comes from
+  /// two things around it on the page: the line directly above counts «بحد
+  /// أدنى عدد ٥ اسياخ قطر ١٢ مم في المتر», and the ratio is of a STEEL section
+  /// to a concrete section in the same plane, so the concrete section has to be
+  /// the strip that steel sits in - a metre by the thickness. The whole plan
+  /// area is horizontal, and a percentage of it is not a steel area at all.
+  /// That reading was settled on printed p.6-69 by the citation owner, and the
+  /// row says where the unit comes from rather than presenting it as the
+  /// clause's own sentence.
+  final double asShrinkageFloorMm2;
+
+  /// The greater of the clause's two limbs, which is what governs.
+  double get asSecondaryRequiredMm2 =>
+      asSecondaryPercentMm2 > asShrinkageFloorMm2
+      ? asSecondaryPercentMm2
+      : asShrinkageFloorMm2;
+
   final double spacingB;
   final double spacingL;
   final int barsB;
@@ -605,6 +650,14 @@ class FootingResult {
 
   final double maxGrossPressure;
   final double minGrossPressure;
+
+  /// The gross allowable the configuration holds, kN/m2. [utilisation] is the
+  /// service gross pressure over this number, so it is the other half of that
+  /// comparison: the tab prints these two and nothing else, because a net
+  /// allowable against a factored pressure is two different quantities wearing
+  /// one heading.
+  final double grossAllowableKPa;
+
   final double utilisation;
   final double availableEmbedmentMm;
   final double dowelCompressionMm;
@@ -658,6 +711,11 @@ class FootingResult {
   /// Largest applied eccentricity over the kern. Above 1 there is a tension
   /// face, and that face needs the tension anchorage route.
   final double eccentricityRatio;
+
+  /// The applied eccentricity, mm: the ratio above times the kern it is a
+  /// ratio of. The tab prints the two numbers of the contact check - this one
+  /// and [kernMm] - rather than a ratio a reader has to take on trust.
+  double get eccentricityMm => eccentricityRatio * kernMm;
 
   bool get tensionFace => eccentricityRatio > 1.0;
 
@@ -1092,6 +1150,13 @@ class FootingsDesign {
     // So the secondary direction is held to a quarter of the main one below,
     // instead of being given the same minimum and left there.
     final (asBFinal, asLFinal) = quarterOfEachOther(asB, asL);
+    // The tension steel is the one carrying the larger area, and the clause puts
+    // the shrinkage steel perpendicular to it, so the other direction is the
+    // secondary one. Read off the two areas after the quarter clamp, so the row
+    // reports the steel the schedule actually carries.
+    final mainIsB = asBFinal >= asLFinal;
+    final asMain = mainIsB ? asBFinal : asLFinal;
+    final asSecondary = mainIsB ? asLFinal : asBFinal;
     final spacingB = _floorTo(math.min(200, barArea * 1000 / asBFinal), 5);
     final spacingL = _floorTo(math.min(200, barArea * 1000 / asLFinal), 5);
     final barsB = ((sizeL * 1000 - 2 * c.coverMm) / spacingB).floor() + 1;
@@ -1172,6 +1237,10 @@ class FootingsDesign {
       // this commit adds them.
       asB: asBFinal,
       asL: asLFinal,
+      asMainProvidedMm2: asMain,
+      asSecondaryProvidedMm2: asSecondary,
+      asSecondaryPercentMm2: 0.20 * asMain,
+      asShrinkageFloorMm2: 0.0010 * 1000 * thickness,
       bandShareB: bandB.share,
       bandSteelBMm2: bandB.bandMm2,
       bandWidthBMm: bandWidthB,
@@ -1199,6 +1268,7 @@ class FootingsDesign {
       punchGovernedBy: governedBy,
       maxGrossPressure: maxGross,
       minGrossPressure: minGross,
+      grossAllowableKPa: c.qAllow!,
       utilisation: maxGross / c.qAllow!,
       availableEmbedmentMm: math.min(cantB, cantL) * 1000 - c.coverMm,
       dowelCompressionMm: c.dowelCompressionMm,
@@ -1635,6 +1705,11 @@ FootingsDesign hisFootings([FootingsConfig config = sampleFootingsConfig]) =>
 FootingsDesign footingsForModel(
   BuildingModel model, {
   FootingsConfig config = const FootingsConfig(),
+  // The cover the columns inside this are designed at. The footings stand on
+  // those columns, and a column designed on the engine's own 25 mm is a column
+  // for another building: the caller hands in the project's, the way it hands
+  // in the grades and the lateral cases.
+  CoverInputs covers = const CoverInputs(),
   // The lateral cases the column design inside this takes. Empty keeps the
   // design on gravity, which is what a project with no seismic case gets; a
   // project that has one gets the same sections here as on the column screen,
@@ -1651,6 +1726,8 @@ FootingsDesign footingsForModel(
     ColumnsConfig(
       fcu: config.fcu,
       fy: config.fy,
+      coverMm: covers.columnMm,
+      fireHours: covers.fireHours,
       seismicCaseComputed: lateralCases.any((c) => c.isSeismic),
     ),
     const {},

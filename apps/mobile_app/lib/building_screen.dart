@@ -80,6 +80,7 @@ class _SetReportButtonState extends State<_SetReportButton> {
     // The project's own soil and grades, the same config every other footing
     // path takes: this line carried a literal 250 kPa and a 30/400 fallback.
     final footings = footingsForModel(
+      covers: coverInputsFromAppState(),
       model,
       config: footingsConfigFromAppState(),
       lateralCases: AppState.instance.lateralCasesForFrame,
@@ -252,18 +253,25 @@ class _BuildingModelViewState extends State<BuildingModelView> {
 
   ColumnConvergence get _design {
     final m = _model;
+    final cover = coverInputsFromAppState();
     final key =
         '${m.xSpans}|${m.ySpans}|${m.floors}|'
         '${m.heightsM.join(",")}|${m.designLoadKnm2}|'
-        '${m.columnSideM}|${m.beamWidthM}|${m.slabThicknessM}';
+        '${m.columnSideM}|${m.beamWidthM}|${m.slabThicknessM}|'
+        '${cover.columnMm}|${cover.fireHours}';
     if (key != _cacheKey || _cached == null) {
       _cacheKey = key;
+      // The cover and the fire period are the project's. A config built on the
+      // engine's own 25 mm and two hours converges a column for another
+      // building, and the picture then agrees with the wrong column.
       _cached = convergeColumns(
         m,
         overrides: AppState.instance.columnOverrides,
         config: ColumnsConfig(
           fcu: materialsFromAppState().fcu,
           fy: materialsFromAppState().fy,
+          coverMm: cover.columnMm,
+          fireHours: AppState.instance.projectFireHours,
         ),
       );
     }

@@ -40,7 +40,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
   late double _bar;
   late int _exposure;
   late double _fcu;
-  late double _fireHours;
+  late double? _fireHours;
   late ExposureCondition _condition;
   late bool _conditionTouched;
 
@@ -77,7 +77,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
     // dimension is read off جدول ٢-٢٨ for that period, and a screen that asked
     // the table for two hours while the project says three was answering a
     // question nobody asked.
-    _fireHours = a.number('cover', 'fireHours', 2);
+    _fireHours = AppState.instance.projectFireHours;
     final savedCondition = ExposureCondition.byId(
       a.text('aggregate', 'exposureCondition', ''),
     );
@@ -608,7 +608,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
                     ),
                     Text(
                       '${ColumnDimensionCheck.table} عند '
-                      '${'٠١٢٣٤٥٦٧٨٩'[_fireHours.round().clamp(0, 9)]} ساعة — '
+                      '${_fireHours == null ? 'مفيش مدة حريق' : '٠١٢٣٤٥٦٧٨٩'[_fireHours!.round().clamp(0, 9)]} ساعة — '
                       '${ColumnDimensionCheck.page}',
                       style: MTypeSheet.of(context).meta
                           .copyWith(color: p.muted),

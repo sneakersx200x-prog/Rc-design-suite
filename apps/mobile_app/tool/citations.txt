@@ -66,6 +66,16 @@
 #   resistance-reduction-factor clause, and it prints gamma_c = 1.50 as Eq
 #   [3-15-a] and gamma_s = 1.15 as Eq [3-15-b], with the e/t increase for members
 #   under axial compression and bending as [3-16-a] and [3-16-b].
+#   Read again on the same page at 220 dpi, ٢٦ ديسمبر ٢٠٢٦: the clause is
+#   «معامل خفض المقاومة γ», and it names the effects the two factors are taken
+#   for - axial tension and eccentric tension, bending moments, shear and
+#   torsion, bearing, and «التماسك», bond. Bond is in that list, so the
+#   development and lap lengths of 4-2-5 take gamma_c = 1.50 and gamma_s = 1.15
+#   from here, and no other value is printed in the code. It also settles a
+#   question the app was carrying as unconfirmed: L_d from Eq [4-66] at
+#   gamma_c = 1.50 comes to 55.9 phi at f_cu 25 and f_y 420, which is the
+#   neighbourhood of the 55 that جدول (4-9) prints on p.4-53. A gamma_c of 1.6
+#   would give 57.75 phi, and it is not this code.
 3-2-1-2-3
 # verified - read on printed p.6-54 (PDF 245) in the 2025 copy: 6-4-7-5 is the
 #   load-contour method, Eq [6-47] (Mx/M'x)^alpha_c + (My/M'y)^alpha_c <= 1, with
@@ -768,6 +778,9 @@
 #   clause to be read; and an equation number is not a clause however clause-
 #   shaped it looks. Format: number | what it is.
 6-8-4-1 | the printed number of clause 6-8-3-4
+2-1-1-3-4 | the printed number of clause 4-3-1-1-2, read on p.4-62 (PDF 142, footer ٦٢-٤): «٢-١-١-٣-٤ زيادة مقدار الترخيم مع الزمن», with Eq [4-73] alpha = xi/(1 + 50 mu') and the xi values 1.00 / 1.20 / 1.40 / 2.00 at 3 months, 6 months, 12 months and five years. The clause prints no sustained share of the live load; it names «الجزء الدائم من الأحمال الحية» and leaves the value to the designer
+2-3-4-2-3 | the printed heading «٢-٣-٤-٢-٣ أسس اختيار العوامل التي تؤثر على التحكم في التشريخ» on p.4-66 (PDF 146, footer ٦٦-٤), the clause the crack-width equations sit under; the page above it prints «٢-٣-٤ حالات حدود التشريخ»
+4-85 | Eq [4-85], printed on p.4-67 (PDF 147, footer ٦٧-٤): eps_srm = (sigma_s/Es)(1 - beta1 beta2 (f_sr/f_s)^2), beside [4-83] w_k = beta s_rm eps_sm and [4-84] s_rm = 50 + 0.25 k1 k2 (phi/rho_r). An equation number, not a clause
 6-8-3-5 | the clause whose printed number is 6-8-4-3
 6-65 | Eq [6-65], the shear a shear wall resists, printed p.6-92 - an equation, not a clause
 
@@ -832,6 +845,23 @@
 4-40 | Eq [4-40], the minimum shear-reinforcement ratio, printed p.4-23
 4-60 | Eq [4-60], printed p.4-45 under 4-2-3-3, with Eq [4-61]
 4-65 | Eq [4-65], printed p.4-48 with Eq [4-65-a] and Eq [4-65-b]
+#   جدول (4-9) governs development length up to f_y = 500, and the print's own
+#   footnote sends a higher grade to the equation. Read on printed p.4-53
+#   (PDF 133, footer «صفحة رقم: ٥٣-٤») at 200 dpi and again at 400 dpi,
+#   ٢٦ ديسمبر ٢٠٢٦. The title prints «جدول (٤-٩) طول التماسك للأسياخ المفردة L_d
+#   مضاعف من قطر المَسِيخ (η = 1.0)». Deformed bars, f_y = 400 or 420 (or 350),
+#   tension / compression: f_cu 20 - 60 / 40, 25 - 55 / 40, 30 - 50 / 40,
+#   35 - 45 / 40, 40 - 42 / 40, 45 or more - 40 / 40. The f_y = 500 column:
+#   20 - none, 25 - 67 / 40, 30 - 65 / 40, 35 - 57 / 40, 40 - 53 / 40, 45 or
+#   more - 50 / 40. Plain bars with a hook, f_y = 240 or 280: 38 / 35 at f_cu 20,
+#   36 / 35 at 25, 35 / 35 from 30 up. The footnotes: a hook on a deformed bar
+#   takes 0.75 of the tabulated value, plain bars without a hook are not
+#   allowed, and «في حالة استخدام صلب ذو إجهاد خضوع أكبر من ٥٠٠ ن/م² يجب حساب
+#   طول التماسك طبقاً للمعادلة ٤-٦٦». The η = 1.0 in the title is a condition,
+#   not decoration: 1.30 for a horizontal bar with more than 300 mm of concrete
+#   below it, p.4-51. The table gives L_d. A tension lap is L_b (item ب,
+#   p.4-57) and 1.3 L_b where item ج of p.4-58 applies; the 1.3 is never in the
+#   table.
 6-10 | table 6-10 (6-10-a and 6-10-b), printed p.6-45; clause 6-10 is a different thing, p.6-100
 6-32 | Eq [6-32-a] and Eq [6-32-b], printed p.6-42
 6-36 | Eq [6-36], the additional moment M_add, printed p.6-45
@@ -1295,6 +1325,24 @@
 #   3-2-1-1-3   6-10-3   6-2-8-6   4-3-2-3   6-7-2-4-1   6-7-2-4-2
 #               cited on train and in no group before this line. No page has been
 #               read for any of them, and nothing is claimed about them here.
+#   6-16         a PAGE, not a clause: p.6-16 carries 6-2-3's third paragraph,
+#               the quarter-of-the-thickness floor on the rib width. Cited as a
+#               page in the waffle row, read by the citation owner with the rest
+#               of the ribbed-slab group.
+#   4-3-2-4      the chapter-4 index's number for the page the pile cap's crack
+#               width row cites, named on that row as one of the two candidates
+#               while the number is in doubt. No page read under it.
+#   6-62         Eq 6-62, named on the frame's joint row as the equation that
+#               row will use once the column above the joint is in the model.
+#               The equation is printed with 6-8-2-3-2 on p.6-87, which is the
+#               clause the row cites; this is the equation number, not a clause.
+#   6-7-3-1      the HEADING was read on p.6-73 (PDF 264) and the body was not,
+#   6-7-3-2      nor was the body of 6-7-3-2 on p.6-74. The verification tab
+#               cites both for the combined footing's rigidity and says on the
+#               row which part is missing: the conditions that make a combined
+#               footing stiff, and the relative-stiffness expression. The 0.50
+#               the row compares against is the app's threshold, not the
+#               clause's, and the row says that too.
 3-2-1-1-3
 3-2-2-6
 4-3-1-2-4
@@ -1307,6 +1355,11 @@
 6-7-2-3-4
 6-7-2-4-1
 6-7-2-4-2
+6-7-3-1
+6-7-3-2
+6-16
+4-3-2-4
+6-62
 8-6-2-2-2
 
 # verified - read on printed p.4-5 (PDF 85) in the 2025 copy, 2026-12-25: the
@@ -1411,3 +1464,7 @@
 8-3-4
 8-4-7
 8-4-8
+
+# 4-9 in lib/ is Eq 4-9 (beam_guide.dart:113 and :501). Its row here was
+# registered for the table, not for the clause, and it was removed so that it
+# cannot license citing the wrong object. Do not put it back.

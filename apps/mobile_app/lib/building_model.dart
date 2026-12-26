@@ -116,6 +116,7 @@ class WallNode {
     required this.y1,
     required this.thicknessM,
     required this.heightM,
+    this.floor,
   });
 
   final String id;
@@ -125,6 +126,14 @@ class WallNode {
   final double x0, y0, x1, y1;
   final double thicknessM;
   final double heightM;
+
+  /// The storey this wall stands on, 0 for the lowest, or null when nobody
+  /// said. A wall is drawn on the storey it was drawn on: the same wall on the
+  /// ground floor and on the fourth are two walls, and a picture that stands a
+  /// wall on every storey puts walls in a building that does not have them.
+  /// Null is a model that does not say, and it keeps the old drawing: the wall
+  /// stands on every storey rather than nowhere.
+  final int? floor;
 }
 
 /// A footing the project holds: where it sits in plan, and the footprint and

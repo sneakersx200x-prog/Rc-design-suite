@@ -184,6 +184,8 @@ class ColumnsConfig {
     this.momentCorner = 1.40,
     this.firstStoreyFactor = 0.90,
     this.floorFactor = 1.00,
+    // The app's own two hours for a config built with no project behind it.
+    // columnsConfigFromAppState passes the project's period, or null.
     this.fireHours = 2,
   });
 
@@ -336,7 +338,7 @@ class ColumnsConfig {
   final double momentCorner;
   final double firstStoreyFactor;
   final double floorFactor;
-  final int fireHours;
+  final double? fireHours;
 
   /// Loads!C5 and Loads!C6: 0.67 fcu / 1.5 and fy / 1.15.
   double get fcd => 0.67 * fcu! / 1.5;
@@ -398,10 +400,17 @@ class ColumnsConfig {
     ColumnType.none => 0,
   };
 
-  /// Table 2-28, page 2-41, by fire rating in hours.
+  /// جدول 2-28, page 2-41, by fire rating in hours.
+  ///
+  /// Read on p.2-41 (PDF 69, footer «٤١-٢»): 30 min 20, 1 h 25, 1.5 h 35,
+  /// 2 h 40, 3 h 45, 4 h 50. The half-hour is written 0.5 and not 0 — the old
+  /// `0 => 20` landed on the right number while meaning nothing, so a 1.5 h
+  /// column fell through to 50 and took the four-hour cover.
   double get fireCoverRequired => switch (fireHours) {
-    0 => 20,
+    null => 0,
+    0.5 => 20,
     1 => 25,
+    1.5 => 35,
     2 => 40,
     3 => 45,
     _ => 50,
@@ -471,6 +480,8 @@ class ColumnLocation {
     required this.reactionKN,
     this.mxByStoreyKNm = const [],
     this.myByStoreyKNm = const [],
+    this.mxBaseKNm = 0,
+    this.myBaseKNm = 0,
     this.sourceCells = '',
   });
 
@@ -483,6 +494,13 @@ class ColumnLocation {
   /// each floor gives instead of one number repeated.
   final List<double> mxByStoreyKNm;
   final List<double> myByStoreyKNm;
+
+  /// The moment the frame leaves at this column's own base, kN.m: what the
+  /// footing under it is designed for. The joint moments above are what the
+  /// column is designed for; the base is what the ground takes, and it is not
+  /// the same number.
+  final double mxBaseKNm;
+  final double myBaseKNm;
   final String sourceCells;
 
   bool get active => type != ColumnType.none;
@@ -566,6 +584,8 @@ class ColumnGroupResult {
     required this.myKNm,
     this.mxByStoreyKNm = const [],
     this.myByStoreyKNm = const [],
+    this.mxBaseKNm = 0,
+    this.myBaseKNm = 0,
     required this.mdXKNm,
     required this.mdYKNm,
     required this.mEqXKNm,
@@ -633,6 +653,11 @@ class ColumnGroupResult {
   /// group covering several floors shows what each floor gives.
   final List<double> mxByStoreyKNm;
   final List<double> myByStoreyKNm;
+
+  /// The moment the frame leaves at this column's base, kN.m: the number the
+  /// footing under it is designed for. Not the joint moment above it.
+  final double mxBaseKNm;
+  final double myBaseKNm;
 
   /// The design moments the steel and the capacity checks are made against.
   final double mdXKNm;
@@ -802,7 +827,9 @@ class ColumnsDesign {
   double get minDimUsedMm =>
       groups.isEmpty ? 0 : groups.map((g) => g.minDimMm).reduce(math.min);
   int get activeColumns => byLocation.where((l) => l.isNotEmpty).length;
-  bool get fireCoverPass => config.coverMm >= config.fireCoverRequired;
+  bool get fireCoverPass =>
+      config.fireCoverRequired > 0 &&
+      config.coverMm >= config.fireCoverRequired;
 
   /// How many of the design's rows the workbook's own cross-check numbers
   /// cover, out of how many rows there are.
@@ -1363,6 +1390,8 @@ class ColumnsDesign {
           mxKNm: mx,
           mxByStoreyKNm: loc.mxByStoreyKNm,
           myByStoreyKNm: loc.myByStoreyKNm,
+          mxBaseKNm: loc.mxBaseKNm,
+          myBaseKNm: loc.myBaseKNm,
           mdXKNm: mdX,
           mdYKNm: mdY,
           mEqXKNm: mEqX,
@@ -1715,6 +1744,17 @@ ColumnsDesign modelColumnDesign(
 
     var xByStorey = momentsAt(xFrame, c.i);
     var yByStorey = momentsAt(yFrame, c.j);
+    // The moment at the foundation, which is not the moment at the joint above
+    // it: the frame fixes the column base, and what the footing takes is that
+    // end moment. The envelope above covers the tops of the storeys; the base
+    // is one number per line, from the frame's own base moment.
+    double baseAt(LineFrameResult? frame, int support) {
+      if (frame == null || support >= frame.columnBaseMomentsKNm.length) {
+        return 0.0;
+      }
+      return frame.columnBaseMomentsKNm[support].abs();
+    }
+
     if (envelope.isNotEmpty) {
       final per = envelope[c.id] ?? const <int, ColumnEnvelopeMoment>{};
       // Every storey the envelope was solved for, or the column is refused: a
@@ -1814,6 +1854,8 @@ ColumnsDesign modelColumnDesign(
         reactionKN: ex[c.i] * fx + ey[c.j] * fy,
         mxByStoreyKNm: xByStorey,
         myByStoreyKNm: yByStorey,
+        mxBaseKNm: baseAt(xFrame, c.i),
+        myBaseKNm: baseAt(yFrame, c.j),
         sourceCells:
             'model: ${c.id} tributary ${c.tributaryM2.toStringAsFixed(2)} m2, '
             'joint moment shared by the plane frame',

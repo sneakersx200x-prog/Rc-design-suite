@@ -839,7 +839,7 @@ class StairDrawing {
     final proj = barLine * math.tan(theta / 2);
     final bottomBarY = soffitAt(0) + barLine;
     final topBarY = soffitAt(runEnd) + barLine;
-    // The bottom leg is L_d long, measured from the kink: a bar drawn from the
+    // The bottom leg is Ld long, measured from the kink: a bar drawn from the
     // landing's far edge is longer on the drawing than the schedule cuts it.
     final bottomLeg = math.min(detail.ldMm, landing);
     segs.add(
@@ -859,7 +859,7 @@ class StairDrawing {
       ),
     );
     // At the top the bar turns at the soffit kink and runs HORIZONTAL in the
-    // landing, L_d from the support face. On the slope it would rise 313 mm
+    // landing, Ld from the support face. On the slope it would rise 313 mm
     // against a 150 mm landing and come out through the top face; the kink it
     // must not bend at is the one at the top face, and it does not go there.
     final past = math.min(detail.ldMm, landing);
@@ -874,13 +874,13 @@ class StairDrawing {
     texts.add(
       SheetText(
         SheetPoint(runEnd * 0.10, riseEnd * 0.88),
-        'L_d ${past.round()} HORIZONTAL IN THE LANDING',
+        'Ld ${past.round()} HORIZONTAL IN THE LANDING',
         heightMm: 36,
         isNote: true,
       ),
     );
     // S1A: the landing's own bottom bar, running the other way through the same
-    // corner and passing it by L_d, so the two overlap without a bend.
+    // corner and passing it by Ld, so the two overlap without a bend.
     segs.add(
       SheetSeg(
         SheetPoint(runEnd + landing - cover, topBarY),
@@ -1666,7 +1666,10 @@ class StairDrawing {
     texts.add(
       SheetText(
         const SheetPoint(0, -70),
-        'DETAIL A  1:5  ·  ONE STEP, WAIST AND COVER',
+        // No scale in this text: the cell prints the scale it was drawn at, and
+        // a second one inside the drawing read 1:10 while the cell said 1:5 -
+        // two scales on one detail, which is the one thing a detail must not be.
+        'DETAIL A  ·  ONE STEP, WAIST AND COVER',
         heightMm: 22,
         bold: true,
       ),
@@ -1680,7 +1683,9 @@ class StairDrawing {
     );
 
     return StairView(
-      title: 'DETAIL A 1:5',
+      // No scale in the title: the cell prints the scale it was drawn at, and
+      // a title that carried one too printed 'DETAIL A 1:5  1:10'.
+      title: 'DETAIL A',
       segs: segs,
       circles: circles,
       texts: texts,

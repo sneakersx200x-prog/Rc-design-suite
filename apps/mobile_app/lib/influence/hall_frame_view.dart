@@ -14,6 +14,7 @@ import 'equation.dart';
 import 'development_length.dart';
 import 'frame_system.dart';
 import 'hall_frame.dart';
+import 'hall_frame_elevation.dart';
 
 import 'dart:math' as math;
 
@@ -598,6 +599,10 @@ class _HallFrameViewState extends State<HallFrameView> {
               fontWeight: FontWeight.w700,
             ),
           ),
+          const SizedBox(height: 8),
+          // الإطار اللي الأرقام دي بتاعته، في نفس الكارت: المفصل عند القمة،
+          // والقواعد زي ما هي ماسكة، والدفع والرد فعل، وعزم القمة.
+          HallFrameElevation(geometry: g, result: result, loadKNm: _loadKNm),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,

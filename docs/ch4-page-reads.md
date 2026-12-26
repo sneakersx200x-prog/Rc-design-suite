@@ -91,5 +91,39 @@ Clause 4-2-1-2's sub-level is lettered (four groups plus a letter in front, pp.4
 4-2-2-1-7 prints five plain groups «٧-١-٢-٢-٤» on p.4-25. Both patterns sit in chapter 4, and a
 letter at the front of one heading is what made a lettered item look like a five-group number.
 
+## p.4-61 read (26 Dec 2026): the three cracking equations
+
+PDF 141, footer read on the page itself: page 61 of chapter 4. Header: chapter four, design by
+the limit state method. No text layer in this scan - read from the page image at 300 dpi.
+
+- **Eq [4-71-a]**: M_cr = f_ctr I_g / y_t, with y_t the distance from the centroid to the extreme
+  tension fibre and f_ctr the cracking stress of concrete in pure bending, taken from laboratory
+  tests and, as an alternative, from the equations below.
+- **Eq [4-71-b]**: f_ctr = 0.6 sqrt(f_cu) N/mm2 **for f_y <= 500 N/mm2**.
+- **Eq [4-71-c]**: f_ctr = 0.37 sqrt(f_cu) N/mm2 **for f_y > 500 N/mm2**.
+- The effective-inertia equations 4-72-a and 4-72-b begin on the same page.
+
+So both branches of `fctrNmm2` (`lib/slab_deflection.dart`) and the 500 that divides them are the
+clause's own, printed on p.4-61 - not a figure the code chose. The crack check calls that one
+function; before 26 Dec 2026 it carried a second copy of the branch inline, cited by equation
+because nobody had read the page.
+
+## p.4-65 read (26 Dec 2026): table 4-10 and Eq 4-81
+
+PDF 145, footer read on the page: page 65 of chapter 4.
+
+- **Table (4-10)**: the L/t ratios where deflection is not calculated, for spans up to 6 m and
+  cantilevers up to 2 m - solid slabs 25/28/31/10, ribbed slabs and buried beams 20/23/24/8,
+  stiff beams 12/14/16/5, across simply supported, one end continuous, both ends continuous,
+  cantilever.
+- **Eq [4-81] = 0.40 + f_y/700**: the coefficient the table is divided by where steel other than
+  mild is used, **for f_y not exceeding 500 N/mm2**. Above 500 the clause says the deflection is
+  calculated precisely instead.
+- **Item هـ**: for T sections the values of (ب) are modified by a coefficient C from Fig (3-24),
+  which runs 0.80 to 1.00 on the ratio of web width to flange width (b/B).
+
+So `layout_engine`'s formula is the page's. What the page adds is the ceiling on the division and
+the T-section coefficient, neither of which the engine applies - recorded in the 4-3-1 row.
+
 ## Still unread
 p.4-26 onward (4-2-2-3 continues, then 4-2-2-4 قص الاحتكاك p.4-32, 4-2-2-5 الكوابيل القصيرة p.4-33).

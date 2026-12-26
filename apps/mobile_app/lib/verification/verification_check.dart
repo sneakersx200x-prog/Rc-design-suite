@@ -93,12 +93,27 @@ class VerificationCheck {
     this.limit = '',
     this.noteAr = '',
     this.noteEn = '',
+    this.atMost = false,
+    this.qualitative = false,
   });
 
   /// Stable id: the row is looked up by it in the tests, not by its position.
   final String id;
 
   final String nameAr, nameEn;
+
+  /// True where the clause puts a ceiling on the value rather than a floor: a
+  /// stirrup spacing is a ceiling, and a bar drawn from value/limit would read
+  /// backwards for it - 200 mm against a 75 mm floor is not 267 % of a limit.
+  final bool atMost;
+
+  /// True where the two cells hold the things compared in words rather than
+  /// two numbers under one rule: a band with a floor and a ceiling, or a
+  /// condition on a stated input. The cells are still both filled - a
+  /// qualitative row is not a licence for an empty one - and the numeric
+  /// agreement test does not apply to it, because there is no single rule to
+  /// read the two numbers against.
+  final bool qualitative;
 
   /// This project's number, already formatted by the engine that produced it.
   /// Empty when the check was not computed, which is the honest state and not
@@ -122,6 +137,34 @@ class VerificationCheck {
 
   String note() => pickText(noteAr, noteEn);
 
+  /// The two numbers the row prints, parsed. Null when the cell holds no
+  /// number, which is not the same as a zero.
+  static double? numberIn(String s) {
+    final m = RegExp(r'-?\d+(?:\.\d+)?').firstMatch(s);
+    return m == null ? null : double.tryParse(m.group(0)!);
+  }
+
+  double? get providedNumber => numberIn(value);
+  double? get requiredNumber => numberIn(limit);
+
+  /// True when the verdict agrees with the two numbers under the rule the row
+  /// declares: a floor passes when provided ≥ required, a ceiling when
+  /// provided ≤ required. Null when the row holds no two numbers.
+  ///
+  /// This is the check the table cannot be trusted without. A row whose word
+  /// disagrees with its own figures is worse than no row, because the word is
+  /// what a reader believes.
+  bool? get numbersAgree {
+    if (qualitative) return null;
+    final v = providedNumber;
+    final l = requiredNumber;
+    if (v == null || l == null || l <= 0) return null;
+    if (verdict != CheckVerdict.pass && verdict != CheckVerdict.fail)
+      return null;
+    final within = atMost ? v <= l + 1e-9 : v >= l - 1e-9;
+    return within == (verdict == CheckVerdict.pass);
+  }
+
   /// Where the check stands. A clause that was read makes it the code's; with no
   /// clause behind it the number is the app's own arithmetic, and it says so.
   CheckEvidence get evidence =>
@@ -134,6 +177,29 @@ class VerificationCheck {
 /// quoted from the print, and a page is carried with it. An element the code is
 /// silent about carries no rows and says so in [ElementVerification], rather
 /// than borrowing a neighbouring element's test.
+/// What a site test is attached to.
+///
+/// Chapter 8 attaches its tests to the work, not to a member: the cubes are
+/// taken per pour, the steel tests are taken per consignment, and the steam
+/// cycle belongs to a precast element. So the scope is the thing the clause
+/// names, and an element's tab carries the scopes the element actually has -
+/// a precast row cannot land on a cast-in-situ slab, and a reinforcement row
+/// cannot land on an element with no steel in it.
+enum SiteScope {
+  /// The concrete of the element: its materials, its trial mix, its slump, its
+  /// cubes, its curing, its formwork, its tolerances.
+  pour,
+
+  /// The reinforcement in it: the bar properties, the rust and the mill scale,
+  /// the cover and the spacers that hold it, the welded crossing bars.
+  reinforcement,
+
+  /// A precast member's own steam cycle. No element of this app is precast, so
+  /// no tab carries it - and the row stays in the catalogue with the page that
+  /// prints it rather than being deleted as if the code never asked.
+  precast,
+}
+
 class SiteTest {
   const SiteTest({
     required this.id,
@@ -144,6 +210,7 @@ class SiteTest {
     required this.source,
     this.stageAr = '',
     this.stageEn = '',
+    this.scope = SiteScope.pour,
   });
 
   final String id;
@@ -159,6 +226,9 @@ class SiteTest {
   final String conditionAr, conditionEn;
 
   final SourceRef source;
+
+  /// What the clause attaches this test to. See [SiteScope].
+  final SiteScope scope;
 
   String name() => pickText(nameAr, nameEn);
 

@@ -6,7 +6,6 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'app_fonts.dart';
 import 'app_frame.dart';
 
 import 'package:astruct/app_state.dart';

@@ -83,7 +83,9 @@ class CoverField {
     this.plasterMm = 0,
     this.plasterType = PlasterType.none,
     this.aggregate = AggregateType.carbonate,
-    this.fireHours = 2,
+    // The app's own two hours, for a member built with no project behind it.
+    // The project's path passes its period, or null when it set none.
+    this.fireHours = CoverInputs.firePeriodHours,
     this.exposure,
   });
 
@@ -111,7 +113,7 @@ class CoverField {
   /// siliceous slab asks 30 mm where the others ask 25, so a row that printed
   /// one number for both would be wrong for half the buildings.
   final AggregateType aggregate;
-  final double fireHours;
+  final double? fireHours;
 
   /// The exposure class the durability value was read for, when one has been.
   final ExposureClass? exposure;
@@ -167,6 +169,10 @@ class CoverField {
   bool get belowAbsoluteMinimum => mm < absoluteMinimumMm;
 }
 
+/// The three answers a thickness table can give: within, below, or nothing to
+/// compare because the print carries no row for this period.
+enum SlabThicknessState { within, below, notComputed }
+
 class CoverInputs {
   const CoverInputs({
     this.slabMm = 20,
@@ -189,7 +195,9 @@ class CoverInputs {
     this.slabThicknessMm = 140,
     this.exposure = ExposureClass.carbonation,
     this.durabilityCoverMm = 0,
-    this.fireHours = 2,
+    // The app's own two hours for a building with no project behind it; the
+    // project's path passes its period, or null when it set none.
+    this.fireHours = firePeriodHours,
     this.prestressed = false,
     this.fireProtectivePaint = false,
   });
@@ -223,7 +231,7 @@ class CoverInputs {
   final double durabilityCoverMm;
 
   /// The period the fire rows are checked at. Two hours is his default.
-  final double fireHours;
+  final double? fireHours;
 
   /// Prestressed members have their own rows, in the lower block of Table 2-5
   /// and in Table 2-7 on p 2-40. None of them is transcribed, so a prestressed
@@ -308,9 +316,15 @@ class CoverInputs {
   ];
 
   /// The period as the tables print it: 2 h, not 2.0 h.
-  String get periodText => fireHours == fireHours.roundToDouble()
-      ? fireHours.toStringAsFixed(0)
-      : fireHours.toStringAsFixed(1);
+  /// The period as it is printed, or the words for a project that has set
+  /// none. A project with no period is not a two-hour building: a fire row is
+  /// read at a period, and no period means no row applies and no fire verdict
+  /// is claimed - never the app's own two hours standing in for his.
+  String get periodText {
+    final h = fireHours;
+    if (h == null) return 'no period set';
+    return h == h.roundToDouble() ? h.toStringAsFixed(0) : h.toStringAsFixed(1);
+  }
 
   // The fire rows, by period. Only the rows that were read off the print are
   // here; where a row is not transcribed the value is zero and the card claims
@@ -335,21 +349,32 @@ class CoverInputs {
   double get _beamFireCoverMm =>
       fireHours == 2 && !beamTwoHourImpossible ? 30 : 0;
 
-  // جدول 2-28 (column, p 2-41): 40 mm at 2 h, 45 at 3 h, 50 at 4 h.
+  // جدول ٢-٢٨ (column, p 2-41): read whole on p.2-41 (PDF 69, footer «٤١-٢»).
+  // 20 at 30 min, 25 at 1 h, 35 at 1.5 h, 40 at 2 h, 45 at 3 h, 50 at 4 h.
+  // The cover row is one row for every aggregate: the aggregate grades the
+  // column's least dimension, not its cover.
   double get _columnFireCoverMm => switch (fireHours) {
+    null => 0,
+    0.5 => 20,
+    1 => 25,
+    1.5 => 35,
     2 => 40,
     3 => 45,
     4 => 50,
     _ => 0,
   };
 
-  String get _slabTableText => fireHours == 2
+  String get _slabTableText => fireHours == null
+      ? 'no fire period is set in the project, so no cover row applies'
+      : fireHours == 2
       ? 'cl 2-4-4-3-2-1, $periodText h'
       : 'no cover row is transcribed for $periodText h';
 
   String get _slabTableName => '\u2068جدول 2-25\u2069';
 
-  String get _beamTableText => beamTwoHourImpossible
+  String get _beamTableText => fireHours == null
+      ? 'no fire period is set in the project, so no cover row applies'
+      : beamTwoHourImpossible
       ? 'cl 2-4-4-3-2-2, 2 h: the 120 mm width row prints a dash at 2 h'
       : fireHours == 2
       ? 'cl 2-4-4-3-2-2, $periodText h'
@@ -358,7 +383,8 @@ class CoverInputs {
   String get _beamTableName => '\u2068جدول 2-26\u2069';
 
   String get _columnTableText => switch (fireHours) {
-    2 || 3 || 4 => 'cl 2-4-4-3-2-4, $periodText h',
+    null => 'no fire period is set in the project, so no cover row applies',
+    0.5 || 1 || 1.5 || 2 || 3 || 4 => 'cl 2-4-4-3-2-4, $periodText h',
     _ => 'no cover row is transcribed for $periodText h',
   };
 
@@ -374,6 +400,7 @@ class CoverInputs {
 
   /// جدول 2-25: the thickness a slab needs for this period.
   double get slabMinimumThicknessMm => switch (fireHours) {
+    null => 0,
     1 || 1.5 || 2 => 100,
     3 || 4 => 150,
     _ => 0,
@@ -397,8 +424,27 @@ class CoverInputs {
   bool get beamWidthOk => beamWidthMm >= beamMinimumWidthMm;
   bool get columnDimensionOk =>
       columnLeastDimensionMm >= columnMinimumLeastDimensionMm;
-  bool get slabThicknessOk =>
-      slabMinimumThicknessMm > 0 && slabThicknessMm >= slabMinimumThicknessMm;
+
+  /// What the thickness table says about the slab, in three states rather
+  /// than two.
+  ///
+  /// `slabMinimumThicknessMm` is zero where the print carries no row for the
+  /// period - not where the slab is thin. Reading that zero as "the slab is
+  /// below its minimum" is a judgement on a number nobody computed: the rule of
+  /// this file is that a condition on a value that was not computed is a
+  /// MISSING CHECK, not a refusal.
+  SlabThicknessState get slabThicknessState {
+    final min = slabMinimumThicknessMm;
+    if (min <= 0) return SlabThicknessState.notComputed;
+    return slabThicknessMm >= min
+        ? SlabThicknessState.within
+        : SlabThicknessState.below;
+  }
+
+  /// True only when the table gives a minimum and the slab meets it. Kept for
+  /// the callers that ask a yes/no question, but a caller that paints a verdict
+  /// reads [slabThicknessState]: a false here can mean "not computed".
+  bool get slabThicknessOk => slabThicknessState == SlabThicknessState.within;
 
   /// The citation, clause and table name together, for the lines that carry
   /// both.
@@ -413,9 +459,13 @@ class CoverInputs {
           'its fire rows are the lower block of \u2068جدول 2-25\u2069 and \u2068جدول 2-7\u2069, '
           'neither of which is transcribed, so no fire verdict is claimed';
     }
+    if (fireHours == null) {
+      return '${f.label} ${f.mm.toStringAsFixed(0)} mm: the project sets no fire '
+          'period, so no fire requirement applies and no fire verdict is claimed';
+    }
     if (!f.fireValueTranscribed && f.key != 'footing') {
       return '${f.label} ${f.mm.toStringAsFixed(0)} mm: no fire row is transcribed at '
-          '${fireHours.toString()} h, so no fire verdict is claimed (${f.table})';
+          '$periodText h, so no fire verdict is claimed (${f.table})';
     }
     if (!f.fireApplies) {
       return '${f.label} ${f.mm.toStringAsFixed(0)} mm: no fire requirement applies, '
@@ -522,7 +572,8 @@ class CoverInputs {
     fireProtectivePaint: fireProtectivePaint,
   );
 
-  CoverInputs withFireHours(double hours) => CoverInputs(
+  /// The same inputs at another period, or at no period at all.
+  CoverInputs withFireHours(double? hours) => CoverInputs(
     slabMm: slabMm,
     beamMm: beamMm,
     columnMm: columnMm,

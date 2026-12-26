@@ -1,7 +1,14 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/app_state.dart';
 import 'package:astruct/footings_project.dart';
+import 'package:astruct/pile_cap_engine.dart';
+import 'package:astruct/pile_cap_project.dart';
 import 'package:astruct/footing_engine.dart';
 import 'package:astruct/loads_engine.dart';
 import 'package:astruct/app_theme.dart';
@@ -195,4 +202,168 @@ void enterFootingInputs({
     ..setFoundingDepth(1.5)
     ..setMaterials(fcu: fcu, fy: fy)
     ..setServiceRatio(ServiceRatio(ratio: ratio, raw: ratio, capped: false));
+}
+
+/// The footings screen's rows, designed on the load the chain gives them now.
+///
+/// A project opened through [AppState.startProjectIfNone] seeds its footings at
+/// the moment it opens, and the loads are entered after that, so every row is
+/// designed on nothing and Pu prints 0 - a design that is a number but not this
+/// building's. Re-seeding after the loads is what puts the chain's load on the
+/// row; the soil is then written into the fresh object, which seeding replaces.
+void enterFootingsFromModel({
+  double qAllow = 250,
+  double fcu = 30,
+  double fy = 400,
+}) {
+  // Until it stops moving, and not once: the load a column carries includes
+  // its own weight, which is its length, which is the footing's thickness,
+  // which is the design the soil gives. Seeding before the soil is set designs
+  // on no thickness and the rows come back light; and the screen then says so,
+  // row by row, that the chain gives a load the row was not designed on.
+  for (var pass = 0; pass < 6; pass++) {
+    enterFootingInputs(qAllow: qAllow, fcu: fcu, fy: fy);
+    if (AppState.instance.reseedFootingsFromChain().isEmpty) break;
+  }
+  enterFootingInputs(qAllow: qAllow, fcu: fcu, fy: fy);
+}
+
+/// The whole of what a screen that designs needs, in one call.
+///
+/// A screen with no project, no survey, no loads or no cover does not design:
+/// it names what is missing. A test that asserts a figure, or records a
+/// picture, on a screen opened without these is measuring its own gap - which
+/// is how three slab masters and the hall frame master turned out to be
+/// pictures of refusals.
+void enterDesignInputs({String project = 'design'}) {
+  AppState.instance.startProjectIfNone(project);
+  enterSurvey();
+  enterCover();
+  enterLoads();
+  // The rows on the load the chain gives them, not on nothing: a project seeds
+  // its footings when it opens, which is before any fixture has entered the
+  // loads, and a row designed on nothing prints Pu 0 under a pad at the minimum
+  // size - a screen that looks designed and is not.
+  enterFootingsFromModel();
+  // The two strengths and the bar: enterCover() enters the covers, not these.
+  AppState.instance.touch('slab', 'fcu', 30.0);
+  AppState.instance.touch('slab', 'fy', 400.0);
+  AppState.instance.touch('slab', 'barDia', 10.0);
+  // The haunch: the footings screen refuses on it and the master of a footings
+  // picture that did not enter it is a picture of the refusal. 400 is the
+  // engine's own suggestion for the single footing and 300 for the combined
+  // one, which is what the app opens on.
+  AppState.instance.touch('footings', 'haunchSingle', 400.0);
+  AppState.instance.touch('footings', 'haunchCombined', 300.0);
+  // And the pile cap keeps its own object and reads nothing from AppState, so
+  // the project's two grades leave it refusing until it is given them.
+  PileCapProject.shared = PileCapProject(
+    input: const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+  );
+}
+
+/// Photographs a tall page as a stack of slices, one golden each.
+///
+/// A page photographed in one frame is a frame the run can die on: 1080 x 9600
+/// is 10.4 million pixels, and the comparison holds both images as raw bytes.
+/// On this machine that killed the process part-way through the suite, and
+/// every test after it was reported "did not complete" - seven screens that
+/// were never photographed and never compared, while the run still printed a
+/// failure count as if they had been.
+///
+/// So the page is laid out one slice tall and scrolled by an exact number of
+/// logical pixels for each slice: `jumpTo`, never `ensureVisible`, because the
+/// offset has to be the same number on every run or the golden fails at random.
+/// The slice count is part of the record: a page that grows from 8400 to 9600
+/// physical pixels shows up as another slice, not as a pixel difference in the
+/// last one, and a page that shrinks fails on the count with its name.
+/// The app's faces, and the icon font, loaded once for a whole file.
+///
+/// A golden recorded without them is a picture of a different app: the Latin
+/// face falls back to a test font, the Arabic line becomes a row of boxes, and
+/// every icon - the back arrow, the menu, the flag, the five in the bottom bar
+/// - draws as an empty square. hall_frame_golden_test loaded the two text faces
+/// and not the icons, so its three masters carry real icons and its three
+/// renders carry boxes, and the difference read as "an old golden" when it was
+/// the harness that was missing a font.
+Future<void> loadAppFonts() async {
+  const files = <String, String>{
+    'Manrope': 'assets/fonts/Manrope.ttf',
+    'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
+    'MaterialIcons': 'test/fixtures/fonts/MaterialIcons-Regular.otf',
+  };
+  for (final entry in files.entries) {
+    final file = File(entry.value);
+    if (!file.existsSync()) continue;
+    final loader = FontLoader(entry.key);
+    loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
+    await loader.load();
+  }
+}
+
+/// The viewport a slice is photographed in: set it before the app is pumped.
+///
+/// A page sized after the app has already laid out is a page that answers a
+/// question about the old size: the home measured 1402.9 pixels this way and
+/// 2107.8 when the app was built at the slice size from the first frame, so the
+/// two slices stopped in the middle of the checks. The size has to be the one
+/// the app was born in.
+void sliceViewport(
+  WidgetTester tester, {
+  double sliceHeight = 800,
+  double devicePixelRatio = 3.0,
+}) {
+  tester.view.devicePixelRatio = devicePixelRatio;
+  tester.view.physicalSize = Size(1080, sliceHeight * devicePixelRatio);
+  addTearDown(tester.view.reset);
+}
+
+Future<void> expectGoldenSlices(
+  WidgetTester tester,
+  Finder finder, {
+  required String goldenBase,
+  required int expectedSlices,
+  double sliceHeight = 800,
+}) async {
+  final scrollable = find.byType(Scrollable).first;
+  final state = tester.state<ScrollableState>(scrollable);
+
+  // The page's own height, measured from the scroll it was given, not assumed
+  // from the old master's pixel count.
+  //
+  // Measured until it stops growing: a lazy list builds what fits its viewport,
+  // so the extent it reports on the frame after a resize is short - the home
+  // read 1402.9 that way and was really 2107.8, and the two slices taken on
+  // that number stopped in the middle of the checks.
+  var pageHeight =
+      state.position.maxScrollExtent + state.position.viewportDimension;
+  for (var pass = 0; pass < 3; pass++) {
+    await tester.pumpAndSettle();
+    final next =
+        state.position.maxScrollExtent + state.position.viewportDimension;
+    if ((next - pageHeight).abs() < 0.5) break;
+    pageHeight = next;
+  }
+  // The step is the viewport the page actually got, not the height the view was
+  // asked for: the bottom bar and the system insets take 121 of the 800, so a
+  // slice of 800 at 800-pixel steps leaves a band that is never photographed.
+  final step = state.position.viewportDimension;
+  final slices = (pageHeight / step).ceil();
+  if (slices != expectedSlices) {
+    throw TestFailure(
+      '$goldenBase: the page is ${pageHeight.toStringAsFixed(1)} logical '
+      'pixels and takes $slices slices of $step, not $expectedSlices. '
+      'A page that changes height changes the number of pictures it is; record '
+      'the new count with the page, do not squeeze it into the old one.',
+    );
+  }
+
+  for (var i = 0; i < slices; i++) {
+    // The last slice stops where the page stops: an exact offset per slice, so
+    // the picture is the same every run.
+    final offset = (i * step).clamp(0.0, state.position.maxScrollExtent);
+    state.position.jumpTo(offset);
+    await tester.pumpAndSettle();
+    await expectLater(finder, matchesGoldenFile('$goldenBase.slice$i.png'));
+  }
 }

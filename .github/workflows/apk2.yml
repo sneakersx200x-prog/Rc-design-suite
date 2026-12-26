@@ -217,6 +217,26 @@ jobs:
           flutter test --reporter json --exclude-tags "golden,live" > /tmp/suite.json || true
           python3 tool/known_reds.py --from /tmp/suite.json
 
+      # A skipped suite is not a passed suite. The input exists for a preview
+      # build, and it is refused outright on a release ref: an APK that says
+      # nothing about the tests reads as an APK that was tested, and the one
+      # that shipped tonight was built with this set.
+      - name: the suite did not run
+        if: ${{ inputs.skip_tests }}
+        run: |
+          case "$GITHUB_REF" in
+            refs/tags/*|refs/heads/release/*)
+              echo "::error title=Suite skipped on a release ref::skip_tests was set on $GITHUB_REF. A release build runs the suite."
+              exit 1
+              ;;
+          esac
+          echo "::warning title=Suite skipped::skip_tests was set, so nothing tested this build. It is a preview, not a release."
+          {
+            echo "### Test suite: NOT RUN"
+            echo ""
+            echo "This build was dispatched with skip_tests, so the suite did not run. Nothing in it was tested: the APK is a preview and must not be published as a release."
+          } >> "$GITHUB_STEP_SUMMARY"
+
       # The same three guards the analyze workflow runs, here because this is
       # the workflow that produces the APK: a build must not go out over a
       # capability that lost its proof, or over a checker a merge put back.

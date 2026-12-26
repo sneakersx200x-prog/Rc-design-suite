@@ -193,6 +193,7 @@ class ReportShell {
     bool showDrawing = true,
     int sheetNumber = 1,
     int sheetCount = 1,
+    double? minDrawingHeight,
   }) => _fixedPage(
     f: f,
     lang: lang,
@@ -210,6 +211,9 @@ class ReportShell {
     showDrawing: showDrawing,
     sheetNumber: sheetNumber,
     sheetCount: sheetCount,
+    // The writer's floor travels with the page: without this line the shell
+    // took its own default and every writer's number was ignored.
+    minDrawingHeight: minDrawingHeight,
   );
 
   static pw.Page _fixedPage({
@@ -233,6 +237,17 @@ class ReportShell {
     bool showDrawing = true,
     int sheetNumber = 1,
     int sheetCount = 1,
+
+    /// The least the drawing may be given: the height at which this drawing
+    /// still prints at the smallest scale its sheet claims.
+    ///
+    /// There is no default. It was a round 90 for every sheet, and 90 is below
+    /// what a 450 mm column section needs at 1:25 - so the guard passed a
+    /// drawing into a space it could not print in. A floor that is lower than
+    /// the drawing's need is not a guard, it is a false statement, so a sheet
+    /// that draws must hand its own number in and the shell refuses to build
+    /// one that does not.
+    double? minDrawingHeight,
   }) {
     // One sheet is one page, in both languages, always.
     //
@@ -256,67 +271,187 @@ class ReportShell {
         sideMargin,
         bottomMargin,
       ),
-      build: (ctx) => pw.Stack(
-        children: [
-          pw.Positioned.fill(
-            child: pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
-              children: [
-                titleBlock(
-                  f,
-                  lang: lang,
-                  member: member,
-                  subtitle: subtitle,
-                  projectName: projectName,
-                  revision: revision,
-                  date: date,
-                  isDemo: isDemo,
-                  sheetNumber: sheetNumber,
-                  sheetCount: sheetCount,
-                ),
-                pw.SizedBox(height: 5),
-                metaStrip(f, lang, meta),
-                pw.SizedBox(height: 6),
-                ...flow,
-                pw.SizedBox(height: 4),
-                if (showDrawing) ...[
-                  heading(f, lang, 'DRAWING'),
-                  pw.SizedBox(height: 2),
-                  pw.Expanded(
-                    child: pw.LayoutBuilder(
-                      builder: (ctx, box) {
-                        final left = (box?.maxHeight ?? 0) - 22;
-                        // If the tables ever grow until nothing is left for the
-                        // drawing, the sheet fails loudly instead of pushing words
-                        // off the page the way the footer once was pushed.
-                        if (left < 90) {
-                          throw StateError(
-                            'page content does not fit: '
-                            '${left.toStringAsFixed(0)} pt left for the '
-                            'drawing on the $documentTitle sheet',
-                          );
-                        }
-                        return drawing(left);
-                      },
-                    ),
+      build: (ctx) {
+        // How much room the flow has, measured before it is laid out: the
+        // title block, the meta strip, the caption and the footer's reserve
+        // are fixed costs, and a drawing sheet also needs its heading and the
+        // ninety points the guard below will not go under. Each of these is a
+        // fresh widget, so measuring it does not touch the one on the page.
+        double heightOf(pw.Widget w) {
+          w.layout(
+            ctx,
+            pw.BoxConstraints(maxWidth: pageWidth - sideMargin * 2),
+          );
+          return w.box!.height;
+        }
+
+        final noteText = _s(lang, _cap(note));
+        final _floor = _drawingFloor(
+          showDrawing,
+          minDrawingHeight,
+          documentTitle,
+        );
+        final fixed =
+            heightOf(
+              titleBlock(
+                f,
+                lang: lang,
+                member: member,
+                subtitle: subtitle,
+                projectName: projectName,
+                revision: revision,
+                date: date,
+                isDemo: isDemo,
+                sheetNumber: sheetNumber,
+                sheetCount: sheetCount,
+              ),
+            ) +
+            5 +
+            heightOf(metaStrip(f, lang, meta)) +
+            6 +
+            4 +
+            heightOf(
+              pw.Text(noteText, style: _style(f, lang, 6.4, color: muted)),
+            ) +
+            footerReserve +
+            (showDrawing
+                ? heightOf(heading(f, lang, 'DRAWING')) +
+                      2 +
+                      _drawingFloor(
+                        showDrawing,
+                        minDrawingHeight,
+                        documentTitle,
+                      )
+                : 0);
+        final flowLimit = pageHeight - topMargin - bottomMargin - fixed;
+
+        return pw.Stack(
+          children: [
+            pw.Positioned.fill(
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  titleBlock(
+                    f,
+                    lang: lang,
+                    member: member,
+                    subtitle: subtitle,
+                    projectName: projectName,
+                    revision: revision,
+                    date: date,
+                    isDemo: isDemo,
+                    sheetNumber: sheetNumber,
+                    sheetCount: sheetCount,
                   ),
-                ] else
-                  pw.Spacer(),
-                // The caption is the last thing on the sheet and the smallest:
-                // every point it takes comes straight out of the drawing above
-                // it, so it is set at the smallest size that still reads.
-                pw.Text(
-                  _s(lang, _cap(note)),
-                  style: _style(f, lang, 6.4, color: muted),
-                ),
-                pw.SizedBox(height: footerReserve),
-              ],
+                  pw.SizedBox(height: 5),
+                  metaStrip(f, lang, meta),
+                  pw.SizedBox(height: 6),
+                  // The flow is one item, so it is laid out whole and its own
+                  // height is known before the page is painted. A table that
+                  // does not fit used to be cut here in silence: the column
+                  // broke, the rest of the rows were never laid out, and the
+                  // sheet printed as if it were complete. It throws instead.
+                  _CheckedFlow(
+                    children: [
+                      for (var i = 0; i < flow.length; i++)
+                        measure == null
+                            ? flow[i]
+                            : _Measured(
+                                'flow',
+                                i,
+                                documentTitle,
+                                sheetNumber,
+                                flow[i],
+                              ),
+                    ],
+                    limit: flowLimit,
+                    sheet: documentTitle,
+                    sheetNumber: sheetNumber,
+                  ),
+                  pw.SizedBox(height: 4),
+                  if (showDrawing) ...[
+                    heading(f, lang, 'DRAWING'),
+                    pw.SizedBox(height: 2),
+                    pw.Expanded(
+                      child: pw.LayoutBuilder(
+                        builder: (ctx, box) {
+                          final left = (box?.maxHeight ?? 0) - 22;
+                          measure?.call(
+                            'drawing',
+                            0,
+                            documentTitle,
+                            sheetNumber,
+                            PdfRect.fromPoints(
+                              const PdfPoint(0, 0),
+                              PdfPoint(left, left),
+                            ),
+                          );
+                          // If the tables ever grow until nothing is left for the
+                          // drawing, the sheet fails loudly instead of pushing words
+                          // off the page the way the footer once was pushed.
+                          if (left < _floor) {
+                            throw StateError(
+                              'page content does not fit: '
+                              '${left.toStringAsFixed(0)} pt left for the '
+                              'drawing on the $documentTitle sheet, and the '
+                              'drawing needs ${_floor.toStringAsFixed(1)} '
+                              'pt at the smallest scale it may print at',
+                            );
+                          }
+                          return drawing(left);
+                        },
+                      ),
+                    ),
+                  ] else
+                    pw.Spacer(),
+                  // The caption is the last thing on the sheet and the smallest:
+                  // every point it takes comes straight out of the drawing above
+                  // it, so it is set at the smallest size that still reads.
+                  (measure == null
+                      ? pw.Text(
+                          noteText,
+                          style: _style(f, lang, 6.4, color: muted),
+                        )
+                      : _Measured(
+                          'note',
+                          0,
+                          documentTitle,
+                          sheetNumber,
+                          pw.Text(
+                            noteText,
+                            style: _style(f, lang, 6.4, color: muted),
+                          ),
+                        )),
+                  pw.SizedBox(height: footerReserve),
+                ],
+              ),
             ),
-          ),
-          pw.Positioned(left: 0, right: 0, bottom: 0, child: footer(f, lang)),
-        ],
-      ),
+            pw.Positioned(left: 0, right: 0, bottom: 0, child: footer(f, lang)),
+          ],
+        );
+      },
     );
+  }
+
+  /// The height a drawing needs, and a refusal to guess it.
+  ///
+  /// A sheet that draws and does not say how much room its drawing needs is a
+  /// sheet whose guard would be somebody else's number - which is exactly how
+  /// the column sheet came to be refused at 87 pt by a floor of 90 that was
+  /// below its own need.
+  static double _drawingFloor(
+    bool showDrawing,
+    double? minDrawingHeight,
+    String documentTitle,
+  ) {
+    if (!showDrawing) return 0;
+    if (minDrawingHeight == null) {
+      throw StateError(
+        'the $documentTitle sheet draws and does not say how much room its '
+        'drawing needs: pass minDrawingHeight',
+      );
+    }
+    return minDrawingHeight;
   }
 
   static pw.Widget titleBlock(
@@ -540,10 +675,11 @@ class ReportShell {
           ),
         ),
     ];
-    return pw.Padding(
+    final built = pw.Padding(
       padding: pw.EdgeInsets.symmetric(vertical: vertical),
       child: pw.Row(children: arabic ? boxes.reversed.toList() : boxes),
     );
+    return measure == null ? built : _Measured('row', 0, '', 0, built);
   }
 
   static pw.Widget row(
@@ -611,7 +747,7 @@ class ReportShell {
           ),
         ),
     ];
-    return pw.Padding(
+    final built = pw.Padding(
       // An Arabic row is set in a tighter face, so its own air is smaller: at
       // the Latin padding a sheet of fifty rows outgrew the page.
       padding: pw.EdgeInsets.symmetric(vertical: arabic ? 0 : 1.6),
@@ -625,9 +761,23 @@ class ReportShell {
         children: arabic ? boxes.reversed.toList() : boxes,
       ),
     );
+    return measure == null ? built : _Measured('row', 0, '', 0, built);
   }
 
   /// His name and code. Pinned, so it prints on every sheet of every kind.
+  /// A measurement hook. When set, every flow item, the drawing's height and
+  /// the caption report their box as the page is laid out. It paints nothing
+  /// and takes no space: the hook exists so a sweep can write down where the
+  /// last row of a sheet sits, instead of guessing it from the text layer.
+  static void Function(
+    String kind,
+    int index,
+    String title,
+    int sheetNumber,
+    PdfRect box,
+  )?
+  measure;
+
   static pw.Widget footer(ReportFonts f, String lang) => pw.Column(
     crossAxisAlignment: pw.CrossAxisAlignment.start,
     children: [
@@ -654,4 +804,88 @@ class ReportShell {
       ),
     ],
   );
+}
+
+/// A widget that reports the box its child was given and then hands the paint
+/// straight to it. Zero size of its own, so the page it measures is the page
+/// the app prints.
+class _Measured extends pw.Widget {
+  _Measured(this.kind, this.index, this.title, this.sheet, this.child);
+
+  final String kind;
+  final int index;
+  final String title;
+  final int sheet;
+  final pw.Widget child;
+
+  @override
+  void layout(
+    pw.Context context,
+    pw.BoxConstraints constraints, {
+    bool parentUsesSize = false,
+  }) {
+    child.layout(context, constraints, parentUsesSize: parentUsesSize);
+    box = child.box;
+  }
+
+  @override
+  void paint(pw.Context context) {
+    super.paint(context);
+    // The parent places a child by replacing its box after layout, so the
+    // position is only final here, on the way to the paper.
+    final placed = box;
+    if (placed != null) {
+      ReportShell.measure?.call(kind, index, title, sheet, placed);
+      // The parent placed this wrapper, not the widget inside it: a flex
+      // translates the canvas to its own origin and paints its children in its
+      // own coordinates, so the child has to be told where the wrapper was
+      // put before it draws.
+      child.box = placed;
+    }
+    child.paint(context);
+  }
+}
+
+/// The flow of a sheet, laid out whole so its height can be checked against the
+/// room it has.
+///
+/// A plain column in the page breaks when a child runs past the foot: the
+/// children after it are never laid out and the page prints as if it were
+/// complete. On the Sections sheet that meant a project with twenty-eight beam
+/// lines printed its columns table and no beam table at all, with nothing said.
+/// This one lays every row out first and refuses the page when they do not fit,
+/// the way a drawing sheet already refuses when its drawing has no room.
+class _CheckedFlow extends pw.Column {
+  _CheckedFlow({
+    required super.children,
+    required this.limit,
+    required this.sheet,
+    required this.sheetNumber,
+  });
+
+  /// The height the flow may take, in points: the page's content box less the
+  /// title block, the meta strip, the caption, the footer's reserve and - on a
+  /// sheet with a drawing - the drawing's own floor.
+  final double limit;
+
+  final String sheet;
+  final int sheetNumber;
+
+  @override
+  void layout(
+    pw.Context context,
+    pw.BoxConstraints constraints, {
+    bool parentUsesSize = false,
+  }) {
+    super.layout(context, constraints, parentUsesSize: parentUsesSize);
+    final used = box?.height ?? 0;
+    if (used > limit + 0.01) {
+      throw StateError(
+        'page content does not fit: the flow on sheet $sheetNumber '
+        '($sheet) needs ${used.toStringAsFixed(1)} pt and has '
+        '${limit.toStringAsFixed(1)} pt - '
+        '${(used - limit).toStringAsFixed(1)} pt over',
+      );
+    }
+  }
 }

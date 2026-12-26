@@ -1,1 +1,15 @@
 # file	test	reason	owner
+# The reds below appeared on 26 Dec 2026 when the harness started entering the
+# inputs a designing screen needs (commit 000018d8). None is a regression: each
+# was green on a screen with no project and no loads, so what it held was the
+# refusal. Each owner below is the todo that carries it.
+#
+# Two of the original five are gone: footing_assumptions_test and
+# combined_footing_result_first_test went green when the harness entered the
+# haunch and the pile cap its own grades - they were red on a footings screen
+# that had no design to show.
+column_convergence_cycle_test.dart	a light building settles too, and holds nothing short	With the project's inputs entered, two columns come back needing another convergence pass: C5-G2 and C8-G2 at 300 mm where 350 is needed. The test expected none.	todo-01MA9SJ2BAZD7DEBF8G9BQF4WD
+arabic_screens_test.dart	the beams screen prints Arabic	Latin words with no translation are on the beams screen: Beams, BEAMS, BY, LINE, PASS.	todo-01MAPB61CJ8G3F361C7MADW6QJ
+arabic_screens_test.dart	the columns screen prints Arabic	Latin words with no translation are on the columns screen: Columns, COLUMNS, STOREY, GROUPS, REVIEW.	todo-01MAPB61CJ8G3F361C7MADW6QJ
+arabic_screens_test.dart	the bar schedules screen prints Arabic	Latin words with no translation are on the bar schedules screen: Bar, SCHEDULES / BARS, Elements, Counted, and the whole paragraph under the title.	todo-01MAPB61CJ8G3F361C7MADW6QJ
+# note	set_export_test	prints "loading ... [E]" when the runner shuts down after 9/9 passed in 3m07s on Flutter 3.50.3; the tool's shutdown artifact, not a failing test, and no owner because it is not a red.

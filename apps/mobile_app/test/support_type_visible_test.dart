@@ -15,6 +15,10 @@ String text(WidgetTester t) => t
     .join(' | ');
 
 void main() {
+  // The screen designs only with its inputs: a test that asserts a figure
+  // on a project with no loads is asserting the refusal.
+  setUp(enterDesignInputs);
+
   testWidgets('every support says what it is, and the beam can be put back', (
     t,
   ) async {

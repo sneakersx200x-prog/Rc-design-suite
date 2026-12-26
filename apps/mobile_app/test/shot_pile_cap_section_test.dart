@@ -5,6 +5,9 @@ library;
 // sits on, the column it carries, the bottom steel on its cover, and the depth.
 
 import 'package:flutter_test/flutter_test.dart';
+
+import 'golden_surface.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/design/bar_layer.dart';
 import 'package:astruct/design/pile_cap_section_drawing.dart';
@@ -22,8 +25,7 @@ void main() {
   testWidgets('the pile cap in section, from the engine numbers', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1200, 900);
-    tester.view.devicePixelRatio = 3.0;
+    goldenSurface(tester, size: const Size(1200, 900), devicePixelRatio: 3.0);
     addTearDown(tester.view.reset);
 
     final input = PileCapInput(

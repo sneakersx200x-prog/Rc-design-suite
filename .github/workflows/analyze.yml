@@ -21,11 +21,14 @@ concurrency:
   # cancelled runs and no result at all, so a push now waits its turn instead of
   # killing the run in front of it: the running job finishes and reports, and
   # the newest push follows it.
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   analyze:
     runs-on: ubuntu-latest
+    # The static checks and the changed-files-alone step only. The suite is in
+    # the two jobs below, split so that a slow half cannot bury the other.
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: apps/mobile_app
@@ -188,8 +191,6 @@ jobs:
       - name: Analyze
         run: flutter analyze --no-fatal-infos
 
-      - name: Tests
-        run: flutter test --exclude-tags "golden,live"
 
       # A test that is green in the suite and red on its own is a test leaning
       # on another one's state. One was exactly that on 24 Dec. Each test file
@@ -236,3 +237,89 @@ jobs:
       # A formatting failure must not suppress the answer to "does it compile".
       - name: Format
         run: dart format --output=none --set-exit-if-changed .
+
+  # The suite is two jobs, not one. On 26 Dec the single Tests step ran past
+  # twenty-five minutes twice and nobody could say which half was slow, because
+  # a job that is cut prints no list. Split by what the file does - a file with
+  # testWidgets pumps the framework, a file without it does not - each half
+  # reports its own duration and its own reds.
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      issues: write
+    defaults:
+      run:
+        working-directory: apps/mobile_app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/dev-tools
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: the files that do not pump a widget
+        # --reporter expanded, so the log names every test as it runs: a job
+        # that is cut off then still says how far it got.
+        run: |
+          set -o pipefail
+          files=$(grep -L 'testWidgets(' test/*_test.dart | sort)
+          echo "$(echo "$files" | wc -l) test files without a widget pump"
+          flutter test --timeout 90s --exclude-tags "golden,live" \
+            --reporter expanded $files 2>&1 | tee /tmp/test-output.txt
+      - name: report the failing tests
+        # The job log needs admin rights to read, and a red job with no name in
+        # it costs a whole night: the failing test lines go into an issue the
+        # public API can read. tee under pipefail keeps the job's exit code.
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo "run ${{ github.run_id }} on ${{ github.sha }} (unit-tests)"
+            echo '```'
+            grep -E '^[0-9]+:[0-9]+ .*\[E\]|Test failed|did not complete|^Failing tests:|^  /' /tmp/test-output.txt | head -200
+            echo '```'
+          } > /tmp/body.md
+          gh issue create --title "ci-failures run ${{ github.run_id }} unit-tests" --body-file /tmp/body.md || true
+
+  widget-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      issues: write
+    defaults:
+      run:
+        working-directory: apps/mobile_app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/dev-tools
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: the files that pump a widget
+        run: |
+          set -o pipefail
+          files=$(grep -l 'testWidgets(' test/*_test.dart | sort)
+          echo "$(echo "$files" | wc -l) test files that pump a widget"
+          flutter test --timeout 90s --exclude-tags "golden,live" \
+            --reporter expanded $files 2>&1 | tee /tmp/test-output.txt
+      - name: report the failing tests
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo "run ${{ github.run_id }} on ${{ github.sha }} (widget-tests)"
+            echo '```'
+            grep -E '^[0-9]+:[0-9]+ .*\[E\]|Test failed|did not complete|^Failing tests:|^  /' /tmp/test-output.txt | head -200
+            echo '```'
+          } > /tmp/body.md
+          gh issue create --title "ci-failures run ${{ github.run_id }} widget-tests" --body-file /tmp/body.md || true

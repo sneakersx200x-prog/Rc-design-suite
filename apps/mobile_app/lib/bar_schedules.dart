@@ -47,13 +47,22 @@ double? columnSpliceMm(
   required double? fy,
 }) {
   if (fcu == null || fy == null) return null;
-  return 1.3 *
-      developmentLengthMm(
-        phiMm: barMm,
-        fy: fy,
-        fcu: fcu,
-        surface: BarSurface.deformed,
-      );
+  // L_d is the printed table (4-9) on p.4-53 while fy <= 500: its footnote
+  // sends Eq [4-66] to fy above 500, and γ_c is now read (1.50, Eq [3-15-a],
+  // printed p.3-5), so the two agree - 55.9φ from the equation against 55φ in
+  // the table at fcu 25. The 1.3 is not part of L_d: it is the code's factor on
+  // the SPLICE where the section holds under twice what is required, item ج on
+  // printed 4-58, and a column joint splices every bar at one section.
+  final double? ld = lapTableGoverns(fy)
+      ? lapLengthTable9Mm(fcu: fcu, fy: fy, diaMm: barMm)
+      : developmentLengthMm(
+          phiMm: barMm,
+          fy: fy,
+          fcu: fcu,
+          surface: BarSurface.deformed,
+        );
+  if (ld == null) return null;
+  return 1.3 * ld;
 }
 
 /// The bend diameter the hook table gives, printed 4-52: 4 phi for steel 240,
@@ -550,6 +559,20 @@ List<ElementSchedule> beamElementSchedules(
     );
 
     final spacing = d.stirrupSpacingMm;
+    // No spacing means no row used to be added at all, so a footing whose
+    // links the design did not detail lost its link row and looked like a
+    // footing with no links rather than one nobody counted.
+    if (!(spacing > 0 && d.stirrupBarMm > 0)) {
+      rows.add(
+        BarScheduleRow.uncounted(
+          mark: 'LINKS',
+          role: 'links',
+          cannotCount:
+              'the design gave no link spacing for this footing, so there is '
+              'no link layout to schedule',
+        ),
+      );
+    }
     if (spacing > 0 && d.stirrupBarMm > 0) {
       final positions = (spanMm / spacing).ceil() + 1;
       // A four-branch web is detailed as two closed links at each position, so

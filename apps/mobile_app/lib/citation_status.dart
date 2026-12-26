@@ -173,8 +173,13 @@ const Map<String, String> kCitationStanding = {
   '6-2-2-2': 'workbook',
   '6-2-2-3': 'workbook',
   '6-2-2-4': 'workbook',
-  '6-2-2-5': 'workbook',
-  '6-2-3': 'pending',
+  // ٦-٢-٢-٥ is not printed. p.6-15 carries 6-2-2-3, 6-2-2-4 «ملاحظات عامة»,
+  // and then 6-2-3 «البلاطات ذات الأعصاب والفراغات» - the waffle clause. The
+  // number came from the workbook, which calls the waffle clause by it; the
+  // print does not, and the index row for p.6-15 has the three headings that
+  // are there. Removed rather than marked absent: a key in this map is a
+  // clause number, and this is not one.
+  '6-2-3': 'verified',
   '6-2-3-1-2-2': 'absent',
   '6-2-3-1-2-4': 'absent',
   '6-2-4': 'verified',

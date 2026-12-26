@@ -12,10 +12,10 @@
 // a design, and nothing on the screen calls them anything else.
 import 'dart:convert';
 
+import 'building_chain.dart';
 import 'building_model.dart';
 import 'column_engine.dart';
 import 'footing_engine.dart';
-import 'load_chain.dart';
 import 'loads_engine.dart';
 
 class FootingColumn {
@@ -31,6 +31,8 @@ class FootingColumn {
     this.momentsEntered = true,
     this.frameMxKNm,
     this.frameMyKNm,
+    this.momentsFromFrame = false,
+    this.puKnown = true,
   });
 
   final String code;
@@ -84,6 +86,20 @@ class FootingColumn {
     return parts.join(' · ');
   }
 
+  /// Whether the two moments are the frame's: the joint moment the column
+  /// design gives that column at its base. Not his number, so a redesign may
+  /// refresh it, and not a zero, so the row must not call itself axial-only.
+  bool momentsFromFrame;
+
+  /// False when the row came from the model before the loads existed: the
+  /// column is real and its code is real, and its axial load is not computed
+  /// yet. The screen shows the row and says so, rather than hiding the column
+  /// or printing a zero that reads as a load.
+  bool puKnown;
+
+  /// A row with a moment, from either source, is not an axial-only row.
+  bool get hasMoments => momentsEntered || momentsFromFrame;
+
   FootingInput toInput() => FootingInput(
     code: code,
     type: type,
@@ -121,23 +137,37 @@ class FootingsProject {
   /// chain says carries 481.99), and a footing designed on an example is a
   /// footing designed on the wrong number.
   ///
-  /// The moment comes from the analysis when there is one. [frameMoments] is
-  /// the frame's first-storey moment for each column, and the row starts on it:
-  /// a footing designed on a zero because nobody had typed a moment is a
-  /// footing sized for a building with no frame, and the engine has the number.
-  /// Where the map has no entry - no analysis ran, or the analysis refused that
-  /// column - the row is marked as not having a moment instead of carrying a
-  /// zero that reads like one.
+  /// [columnDesign] is the settled design the columns screen and the report
+  /// print. With it, each row takes the section that design adopted for the
+  /// bottom group and the joint moment the frame gives that column at its base:
+  /// without it every footing is the model's one provisional 500 and every
+  /// footing is concentric, which is a footing designed on less than it carries.
+  /// A design that has not settled is not passed in at all - its moments come
+  /// from sections it no longer adopts - and the rows then say the moments are
+  /// missing instead of carrying a zero that reads like one.
+  ///
+  /// One design owns the section and the moment together. The frame's number
+  /// reaches the row through this design's base moment and nowhere else: a
+  /// second wiring for the same moment is how a footing drawing came to show a
+  /// different column than the column screen for the same corner.
   factory FootingsProject.fromModel(
     BuildingModel model,
-    LoadChain chain, {
-    Map<String, ({double? mx, double? my})> frameMoments = const {},
+    BuildingChain chain, {
+    ColumnsDesign? columnDesign,
+    bool puKnown = true,
   }) {
     final rows = <FootingColumn>[];
     for (final c in model.columns) {
-      final perFloor = chain.arrivingAt(c.id).fold(0.0, (a, l) => a + l.loadKN);
-      final frame = frameMoments[c.id];
-      final hasFrame = frame?.mx != null || frame?.my != null;
+      final group = columnDesign == null
+          ? null
+          : _bottomGroup(columnDesign, '${c.id}-G1');
+      final section = group == null || group.bMm <= 0
+          ? model.columnSideM * 1000
+          : group.bMm;
+      // What the column carries at its base: every storey's own share that
+      // stands on it, plus the column itself once. `arrivingAt` was the
+      // one-floor question; on a building the answer is `baseLoadOf`.
+      final base = chain.baseLoadOf(c.id);
       rows.add(
         FootingColumn(
           code: c.id,
@@ -146,18 +176,23 @@ class FootingsProject {
             'edge' => FootingType.edge,
             _ => FootingType.interior,
           },
-          puKN: perFloor * model.floors,
-          columnBMm: model.columnSideM * 1000,
-          columnHMm: model.columnSideM * 1000,
-          // The analysis value is the starting value, not a suggestion beside
-          // an empty box: the footing the screen opens on is the one the frame
-          // asks for. Both numbers are kept, so the row can show the frame's
-          // beside whatever he types over it.
-          mxKNm: frame?.mx ?? 0,
-          myKNm: frame?.my ?? 0,
-          momentsEntered: hasFrame,
-          frameMxKNm: frame?.mx,
-          frameMyKNm: frame?.my,
+          puKN: base,
+          columnBMm: section,
+          columnHMm: group == null || group.hMm <= 0
+              ? model.columnSideM * 1000
+              : group.hMm,
+          // The moment at the foundation, from the frame's own base moment: the
+          // joint moment one floor up is not what the ground takes.
+          mxKNm: group == null ? 0 : group.mxBaseKNm,
+          myKNm: group == null ? 0 : group.myBaseKNm,
+          puKnown: puKnown,
+          momentsEntered: false,
+          momentsFromFrame: group != null,
+          // The frame's own number for the same joint, kept beside the one
+          // in use so the row can say when his is below it. It comes from
+          // the same settled design: one design, one moment, two uses.
+          frameMxKNm: group?.mxBaseKNm,
+          frameMyKNm: group?.myBaseKNm,
         ),
       );
     }
@@ -371,6 +406,9 @@ class FootingsProject {
         // Whether the two moments are his. A row saved without this flag would
         // come back claiming a zero moment it never had.
         'moments': c.momentsEntered,
+        // And whether they are the frame's, which is not the same thing: a
+        // derived moment is refreshed by a redesign, his is not.
+        'frameMoments': c.momentsFromFrame,
         'dowels': c.dowelCount,
       },
   ];
@@ -482,6 +520,7 @@ class FootingsProject {
           // Absent means the file predates the flag, and its moments were
           // typed by him: that is what the old screen only let him do.
           momentsEntered: (e['moments'] as bool?) ?? true,
+          momentsFromFrame: (e['frameMoments'] as bool?) ?? false,
         ),
       );
     }
@@ -507,7 +546,11 @@ class FootingsProject {
     if (dowelCount != null) c.dowelCount = dowelCount;
     if (type != null) c.type = type;
     // A moment he types is his, and the row stops calling itself axial only.
-    if (mxKNm != null || myKNm != null) c.momentsEntered = true;
+    // It also stops being the frame's: his number wins over the derived one.
+    if (mxKNm != null || myKNm != null) {
+      c.momentsEntered = true;
+      c.momentsFromFrame = false;
+    }
   }
 
   /// A two-by-two grid: four interior columns, two edge, one corner, with the
@@ -555,25 +598,12 @@ class FootingsProject {
   ];
 }
 
-/// The frame's first-storey moment for each column, by column id, in the shape
-/// [FootingsProject.fromModel] takes.
-///
-/// One entry per location, read from its bottom group only: the footing sits
-/// under the first storey, and a group higher up carries a different joint's
-/// moment. A column the analysis did not reach gets no entry, so its footing
-/// row opens with no moment rather than with a zero.
-Map<String, ({double? mx, double? my})> frameBaseMomentsFromDesign(
-  ColumnsDesign design,
-) {
-  final out = <String, ({double? mx, double? my})>{};
+/// The column design's row for one column and group, or null when the design
+/// has none for it. The design numbers its rows 'C8-G1', the same code the
+/// columns screen prints, so the footing and the column card name one member.
+ColumnGroupResult? _bottomGroup(ColumnsDesign design, String code) {
   for (final g in design.groups) {
-    if (g.group != 1) continue;
-    final cut = g.code.lastIndexOf('-');
-    final id = cut <= 0 ? g.code : g.code.substring(0, cut);
-    out[id] = (
-      mx: FootingsProject.firstStoreyFrameMoment(g.mxByStoreyKNm),
-      my: FootingsProject.firstStoreyFrameMoment(g.myByStoreyKNm),
-    );
+    if (g.code == code) return g;
   }
-  return out;
+  return null;
 }

@@ -351,6 +351,7 @@ class BeamPdfReport {
         pw.SizedBox(height: 6),
         _verdict(f),
       ],
+      minDrawingHeight: minDrawingHeight,
       drawing: (height) => pw.CustomPaint(
         size: PdfPoint(
           ReportShell.pageWidth - 2 * ReportShell.sideMargin,
@@ -457,6 +458,23 @@ class BeamPdfReport {
         ],
       ),
     );
+  }
+
+  /// The smallest scale the beam section prints at: 1:60.
+  ///
+  /// Measured on the set: the beam pages print their sections at 1:43 to
+  /// 1:73 - a 700 mm section in 119 pt, a 500 mm one in 105 pt, a 650 mm one
+  /// in 105 pt - so a floor at 1:50 or 1:60 would refuse pages that print
+  /// today. 1:80 is the coarsest the sheet may print at: a 650 mm section
+  /// needs 103.0 pt at it, inside the 105 pt its tightest page has.
+  static const double smallestScale = 1 / 80;
+
+  /// The height the section needs at [smallestScale]: its depth at that scale
+  /// plus the 40 pt pad the drawing keeps above and below.
+  double get minDrawingHeight {
+    const ptPerMm = 2.834645669;
+    const pad = 40.0;
+    return design.depthMm * smallestScale * ptPerMm + 2 * pad;
   }
 
   void _section(PdfGraphics canvas, PdfPoint size, pw.Document doc) {

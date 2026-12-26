@@ -16,7 +16,10 @@ void main() {
         BuildingModel(),
         _config,
         const {},
-        const {},
+        // The section map is left null, as the app leaves it: an explicitly
+        // empty map says "this design has no sections", and the frame refuses
+        // it by name. Null says "the design's own sections, from the start".
+        null,
       );
       expect(design.groups, isNotEmpty);
       for (final g in design.groups) {
@@ -42,7 +45,7 @@ void main() {
 
   test('the check fails when one group is forced one grid step down, and passes again when restored', () {
     final model = BuildingModel();
-    final base = modelColumnDesign(model, _config, const {}, const {});
+    final base = modelColumnDesign(model, _config, const {}, null);
     // Pick a row whose demand asks for its published size, so one step down is
     // one step short of its demand.
     final target = base.groups.firstWhere(
@@ -55,7 +58,7 @@ void main() {
     final forced = modelColumnDesign(model, _config, {
       '${target.code}:b': b,
       '${target.code}:h': h,
-    }, const {});
+    }, null);
     final row = forced.groups.firstWhere((g) => g.code == target.code);
 
     expect(row.bMm, b, reason: 'the override must reach the published size');
@@ -76,7 +79,7 @@ void main() {
     );
 
     // Restoring the engine's own size restores the pass.
-    final restored = modelColumnDesign(model, _config, const {}, const {});
+    final restored = modelColumnDesign(model, _config, const {}, null);
     expect(
       restored.groups
           .firstWhere((g) => g.code == target.code)
@@ -89,14 +92,14 @@ void main() {
     // A section that carries its axial load can still be one grid step short of
     // the size its own demand asks for, and the check has to say so.
     final model = BuildingModel();
-    final base = modelColumnDesign(model, _config, const {}, const {});
+    final base = modelColumnDesign(model, _config, const {}, null);
     final target = base.groups.firstWhere(
       (g) => g.requiredBAtSizeMm == g.bMm && g.bMm - 50 >= _config.minDimMm,
     );
     final forced = modelColumnDesign(model, _config, {
       '${target.code}:b': target.bMm - 50,
       '${target.code}:h': target.hMm - 50,
-    }, const {});
+    }, null);
     final row = forced.groups.firstWhere((g) => g.code == target.code);
     expect(
       row.axialUtil,

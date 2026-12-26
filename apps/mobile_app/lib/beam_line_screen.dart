@@ -42,12 +42,11 @@ class BeamVerdictStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final status = switch (verdict.verdict) {
-      BeamVerdict.pass => ElementStatus.working,
-      BeamVerdict.review => ElementStatus.review,
-      BeamVerdict.fail => ElementStatus.fail,
-      BeamVerdict.inputBlocked => ElementStatus.invalid,
-    };
+    final status = beamElementStatus(
+      verdict.verdict,
+      // Nothing computes a beam's deflection yet: see beamElementStatus.
+      deflectionComputed: false,
+    );
     final c = status.colour(context);
     final chip = Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),

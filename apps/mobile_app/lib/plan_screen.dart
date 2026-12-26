@@ -246,9 +246,56 @@ class PlanScreenState extends State<PlanScreen> {
       // he draws on does not show.
       drawnColumns: appModel.drawnColumns,
       drawnBeams: appModel.drawnBeams,
-      openings: _appliedOpenings,
+      // The walls he drew on the sheet. The 3D draws a box per wall from this
+      // list and from nothing else, so a model that leaves it out is a building
+      // with no walls however many he drew. The drawing is read first and the
+      // project's own wall rows are the fallback, for a project whose walls were
+      // entered on the walls screen and never drawn.
+      walls: _drawnWalls(appModel.walls),
+      // The holes in the floor, drawn on the sheet beside the site's openings:
+      // a plan that cuts a hole the 3D fills in is two buildings.
+      openings: [..._appliedOpenings, ..._drawnHoles],
     );
   }
+
+  /// The walls of the drawing, as the 3D wants them: a line, its thickness and
+  /// the height it stands to.
+  ///
+  /// The drawing carries no height of its own. It takes the height of the row it
+  /// already owns on the walls screen, so a wall he raised there is drawn at
+  /// that height; a wall with no row yet takes the storey height, which is the
+  /// height a wall drawn on this building stands to.
+  List<WallNode>? _drawnWalls(List<WallNode>? fallback) {
+    final storeyH = parseNumber(_storey.text) ?? 3.1;
+    final held = <String, double>{
+      for (final w in fallback ?? const <WallNode>[]) w.id: w.heightM,
+    };
+    final out = <WallNode>[
+      for (final r in _drawn.walls)
+        WallNode(
+          id: r.id,
+          x0: r.a.dx,
+          y0: r.a.dy,
+          x1: r.b.dx,
+          y1: r.b.dy,
+          thicknessM: r.thicknessM,
+          heightM: (r.storeId != null ? held[r.storeId] : null) ?? storeyH,
+        ),
+    ];
+    if (out.isNotEmpty) return out;
+    return fallback;
+  }
+
+  /// The holes drawn on the sheet, as polygons on the plan.
+  List<List<SitePoint>> get _drawnHoles => [
+    for (final o in _drawn.openings)
+      [
+        SitePoint(o.a.dx, o.a.dy),
+        SitePoint(o.b.dx, o.a.dy),
+        SitePoint(o.b.dx, o.b.dy),
+        SitePoint(o.a.dx, o.b.dy),
+      ],
+  ];
 
   void _add(List<TextEditingController> list, double v) {
     setState(
