@@ -124,6 +124,34 @@ void main() {
     expect(rowNow().puKN, greaterThan(rowBefore.puKN));
   });
 
+  test('a wider footing does not move the column\'s load', () {
+    enterEverything();
+    FootingsProject.shared
+      ..setAllowableBearing(250)
+      ..setFoundingDepth(1.5);
+    AppState.instance.seedFootingsFromModel();
+    AppState.instance.loadChain;
+
+    FootingResult c1() => FootingsProject.shared.design().results.firstWhere(
+      (r) => r.code == 'C1',
+    );
+    final small = (c1().sizeBM, c1().sizeLM, c1().thicknessMm, c1().puKN);
+
+    // A third of the allowable pressure: the footing has to be much bigger.
+    FootingsProject.shared.setAllowableBearing(120);
+    AppState.instance.loadChain;
+    final wide = (c1().sizeBM, c1().sizeLM, c1().thicknessMm, c1().puKN);
+
+    // The area moves - that is what the allowable pressure buys.
+    expect(wide.$1 * wide.$2, greaterThan(small.$1 * small.$2 * 2));
+    // The thickness does not: it comes from the punching and shear at the
+    // column, which this load does not change, not from the pressure.
+    expect(wide.$3, small.$3);
+    // And so the column's length does not move, and neither does its weight:
+    // the row carries the column's base load, not the footing's area.
+    expect(wide.$4, closeTo(small.$4, 1e-9));
+  });
+
   test('a row he typed a load into is not touched', () {
     enterEverything();
     FootingsProject.shared
