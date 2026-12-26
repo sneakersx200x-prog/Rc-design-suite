@@ -1,3 +1,24 @@
+
+/// WHY A GOLDEN OF A WIDGET IN A LIST IS NOT A PICTURE OF THE WIDGET
+///
+/// The tie block measures 913 pixels tall at one moment and 760 at another,
+/// because it lives in a lazy list: its height depends on what the viewport
+/// has built. `matchesGoldenFile` on that widget photographs the nearest
+/// repaint boundary, which is the viewport, so the frame is the part of the
+/// block the viewport happened to show - and nothing says so, because the
+/// block never measured its full self.
+///
+/// Measured, three ways, on that one block: surface from `getSize` at dpr 1
+/// gave 320x760; at the test's dpr it re-flowed to 240x1161; keeping the width
+/// and growing the height gave 320x760 again, because the block measured 760
+/// that time. A surface set from a measurement is a measurement of the wrong
+/// thing.
+///
+/// The way out is to make the widget its own repaint boundary before the
+/// picture (`RenderRepaintBoundary.toImage` on it), so the frame is the layer
+/// the widget painted rather than the slice of viewport it occupied. Until a
+/// golden does that, assume any golden of a widget inside a scrollable is a
+/// crop, and check its height against the widget's.
 import 'dart:ui' show Size;
 
 import 'package:flutter/foundation.dart';
