@@ -55,6 +55,7 @@ class BeamDesignInputs {
     this.mildSteel,
     this.section,
     this.concreteModulusMpa,
+    this.sustainedLiveFraction,
     this.elementLabel = '',
   });
 
@@ -68,6 +69,12 @@ class BeamDesignInputs {
   /// Ec in N/mm2. The app has no source for it yet, so it is null and the crack
   /// check refuses by name instead of using 4400 sqrt(fcu).
   final double? concreteModulusMpa;
+
+  /// The share of the live load that is sustained, for the long-term
+  /// deflection. Null is the code's own position: it names "the permanent part
+  /// of the live loads" and prints no value for it, so it is the designer's and
+  /// the long-term term is not computed without it.
+  final double? sustainedLiveFraction;
 
   /// Which element this is, so a refusal names the beam to go and set rather
   /// than saying "exposure missing" somewhere on a building.
@@ -231,6 +238,8 @@ class BeamDesign {
     this.serviceMomentKNm = 0,
     this.serviceHoggingKNm = 0,
     this.crackLine = '',
+    this.deflectionLine = '',
+    this.deflectionComputed = false,
     this.asPrimePosMm2 = 0,
     this.asPrimeNegMm2 = 0,
     this.reliesOnCompressionSteel = false,
@@ -256,6 +265,12 @@ class BeamDesign {
 
   /// The crack check of cl. 4-3-2, or the reason it did not run.
   final String crackLine;
+
+  /// The deflection check, or the reason it did not run, and whether it ran.
+  /// A beam whose checks pass and whose deflection was never computed is
+  /// PARTIAL on the screen, and this is the flag that says so.
+  final String deflectionLine;
+  final bool deflectionComputed;
 
   final double depthMm;
   final double asPosMm2, asNegMm2, asMinMm2;
@@ -390,6 +405,8 @@ BeamDesign designBeamLine(
   BeamDesignInputs inp, {
   double serviceMomentKNm = 0,
   double serviceHoggingKNm = 0,
+  String deflectionLine = '',
+  bool deflectionComputed = false,
 }) {
   final mu = inp.momentOverrideKNm ?? result.designMoment;
   // The design shear is what arrives from one side at the face of the column,
@@ -863,6 +880,8 @@ BeamDesign designBeamLine(
     serviceMomentKNm: serviceMomentKNm,
     serviceHoggingKNm: serviceHoggingKNm,
     crackLine: _crackRefusal(inp),
+    deflectionLine: deflectionLine,
+    deflectionComputed: deflectionComputed,
     depthMm: bestDepth,
     asPosMm2: chosen.asPos,
     // The area, not the moment. This line once passed the moment through as

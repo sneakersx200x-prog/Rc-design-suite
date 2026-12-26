@@ -36,16 +36,26 @@ import 'report/report_action.dart';
 /// The line's verdict, in one vocabulary: the word the list screen shows and
 /// the reason the check gave, side by side.
 class BeamVerdictStrip extends StatelessWidget {
-  const BeamVerdictStrip({super.key, required this.verdict});
+  const BeamVerdictStrip({
+    super.key,
+    required this.verdict,
+    this.deflectionComputed = false,
+  });
 
   final BeamVerdictResult verdict;
+
+  /// Whether the engine computed this beam's deflection. False is PARTIAL, not
+  /// a pass: an absent check looks exactly like a passing one.
+  final bool deflectionComputed;
 
   @override
   Widget build(BuildContext context) {
     final status = beamElementStatus(
       verdict.verdict,
-      // Nothing computes a beam's deflection yet: see beamElementStatus.
-      deflectionComputed: false,
+      // The engine carries the flag and the reason: a beam whose deflection was
+      // not computed is PARTIAL, and the line beside the badge names the input
+      // that is missing.
+      deflectionComputed: deflectionComputed,
     );
     final c = status.colour(context);
     final chip = Container(
@@ -519,7 +529,10 @@ class BeamLineScreen extends StatelessWidget {
           // A line that could not be designed must not open on a screen that
           // looks like it was, and a question the engineer has to answer is
           // said in the words of the check that asked it.
-          BeamVerdictStrip(verdict: beamVerdictOf(lineDesign)),
+          BeamVerdictStrip(
+            verdict: beamVerdictOf(lineDesign),
+            deflectionComputed: lineDesign.design.deflectionComputed,
+          ),
           const SizedBox(height: 10),
           BeamDiagramCard(
             name: 'Beam ${line.name}',

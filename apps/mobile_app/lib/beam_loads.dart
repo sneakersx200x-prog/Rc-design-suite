@@ -383,6 +383,24 @@ BeamLineDesign? designBeamLineWithLoads(
       hoggingOverrideKNm: envelope.designHoggingKNm,
       saggingOverrideKNm: envelope.designSaggingKNm,
     );
+    // The deflection, in the engine rather than on the screen. Two of its
+    // inputs are not held by this project, and each one is named rather than
+    // filled: Ec has no page behind it in this tree, and the sustained share of
+    // the live load is the code's own "permanent part" with no value printed.
+    // Until both arrive the beam is PARTIAL, not WORKING, and the line says
+    // which number is missing.
+    final deflectionLine = usedInputs.concreteModulusMpa == null
+        ? 'REVIEW | beam line ${line.name}: deflection not computed. Ec '
+            '(N/mm2) has no source in the app yet (BeamDesignInputs'
+            '.concreteModulusMpa), and it is not defaulted to 4400 sqrt(fcu)'
+        : usedInputs.sustainedLiveFraction == null
+            ? 'REVIEW | beam line ${line.name}: deflection not computed. The '
+                'sustained share of the live load is not held '
+                '(BeamDesignInputs.sustainedLiveFraction); the code names it and '
+                'prints no value, so it is the designer\'s'
+            : 'REVIEW | beam line ${line.name}: deflection not computed. The '
+                'inputs are held, and the call is not wired yet';
+    final deflectionComputed = false;
     d = designBeamLine(
       r,
       usedInputs,
@@ -390,6 +408,8 @@ BeamLineDesign? designBeamLineWithLoads(
       // solve beside it run on the same spans with the same self weight.
       serviceMomentKNm: serviceResult?.maxSagging.abs() ?? 0,
       serviceHoggingKNm: serviceResult?.maxHogging.abs() ?? 0,
+      deflectionLine: deflectionLine,
+      deflectionComputed: deflectionComputed,
     );
     if (d.depthMm <= 0) break;
     depthMm = d.depthMm;
