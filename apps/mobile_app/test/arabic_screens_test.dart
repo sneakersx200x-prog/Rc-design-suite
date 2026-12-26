@@ -146,6 +146,10 @@ Future<void> _loadFonts() async {
 }
 
 void main() {
+  // The screen designs only with its inputs: a test that asserts a figure
+  // on a project with no loads is asserting the refusal.
+  setUp(enterDesignInputs);
+
   setUpAll(_loadFonts);
 
   setUp(() {

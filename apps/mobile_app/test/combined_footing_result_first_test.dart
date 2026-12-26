@@ -44,6 +44,10 @@ Future<void> _pump(
 }
 
 void main() {
+  // The screen designs only with its inputs: a test that asserts a figure
+  // on a project with no loads is asserting the refusal.
+  setUp(enterDesignInputs);
+
   testWidgets(
     'the strip is above the first section, and names the worst ratio',
     (tester) async {
