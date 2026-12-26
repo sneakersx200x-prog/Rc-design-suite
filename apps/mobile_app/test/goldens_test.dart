@@ -133,8 +133,9 @@ void main() {
     await _loadFonts();
   });
 
-  // The home is 1403 logical pixels tall at this width: two slices of 800, the
-  // second one short. The count is the record - see expectGoldenSlices.
+  // The home is 1402.9 logical pixels tall and its viewport is 679, so it is
+  // three slices, the last one short. The count is the record - see
+  // expectGoldenSlices.
   testWidgets('home screen, full page', (tester) async {
     sliceViewport(tester);
     await pumpHome(tester);
@@ -142,7 +143,7 @@ void main() {
       tester,
       find.byType(RcDesignSuiteApp),
       goldenBase: 'goldens/home_screen_full',
-      expectedSlices: 2,
+      expectedSlices: 3,
     );
   });
 
@@ -168,7 +169,7 @@ void main() {
       tester,
       find.byType(RcDesignSuiteApp),
       goldenBase: 'goldens/slab_screen_full',
-      expectedSlices: 4,
+      expectedSlices: 5,
     );
   });
 

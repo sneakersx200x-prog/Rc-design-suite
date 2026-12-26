@@ -316,11 +316,15 @@ Future<void> expectGoldenSlices(
     if ((next - pageHeight).abs() < 0.5) break;
     pageHeight = next;
   }
-  final slices = (pageHeight / sliceHeight).ceil();
+  // The step is the viewport the page actually got, not the height the view was
+  // asked for: the bottom bar and the system insets take 121 of the 800, so a
+  // slice of 800 at 800-pixel steps leaves a band that is never photographed.
+  final step = state.position.viewportDimension;
+  final slices = (pageHeight / step).ceil();
   if (slices != expectedSlices) {
     throw TestFailure(
       '$goldenBase: the page is ${pageHeight.toStringAsFixed(1)} logical '
-      'pixels and takes $slices slices of $sliceHeight, not $expectedSlices. '
+      'pixels and takes $slices slices of $step, not $expectedSlices. '
       'A page that changes height changes the number of pictures it is; record '
       'the new count with the page, do not squeeze it into the old one.',
     );
@@ -329,7 +333,7 @@ Future<void> expectGoldenSlices(
   for (var i = 0; i < slices; i++) {
     // The last slice stops where the page stops: an exact offset per slice, so
     // the picture is the same every run.
-    final offset = (i * sliceHeight).clamp(0.0, state.position.maxScrollExtent);
+    final offset = (i * step).clamp(0.0, state.position.maxScrollExtent);
     state.position.jumpTo(offset);
     await tester.pumpAndSettle();
     await expectLater(
