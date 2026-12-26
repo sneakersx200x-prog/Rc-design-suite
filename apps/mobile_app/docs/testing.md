@@ -63,3 +63,19 @@ counted as pixels is a defect nobody is looking at.
 The two lists are not meant to be equal - a file may hold both kinds - but a
 file in the second list and not the first is rule 3 broken, and a file in the
 first whose tests never reach `matchesGoldenFile` is rule 2 broken.
+
+## When the compiler exits unexpectedly, look at the memory
+
+`flutter test` printing `The Dart compiler exited unexpectedly` while
+`flutter analyze` is clean is not a code defect: the front-end compiler was
+killed. This box has 2 GB, and a `flutter_tester` left behind by an earlier run
+holds enough of it that the next compile dies. Measured on 26 Dec: one stale
+`flutter_tester` at 12 % of memory, `free` at zero, `stair_pdf_thickness_test`
+failing to load; killed it, 1.4 GB free, the same file green 3/3 with no code
+change.
+
+So: before calling a test red, check `free -m` and `ps aux --sort=-%mem`, and
+clear a stale `flutter_tester`. A test that never compiled is not a result.
+
+Do not write `pkill -f flutter_tester` in the same command as the test run: the
+pattern matches the shell's own command line and kills the run.
