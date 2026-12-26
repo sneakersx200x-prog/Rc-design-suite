@@ -235,6 +235,7 @@ jobs:
             exit 1
           }
           python3 tool/tree_regression.py
+          python3 tool/tree_regression.py --selftest
 
       # Whitespace last, on purpose. This step used to run before analyze, and a
       # merge that left one file unformatted turned four runs red at the format

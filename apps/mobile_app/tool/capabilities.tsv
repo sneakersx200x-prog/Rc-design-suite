@@ -20,20 +20,19 @@ module.analysis	module	Analysis	lib/analysis_screen.dart	test/screens_from_home_
 module.influence	module	Influence	lib/influence/influence_screen.dart	test/screens_from_home_test.dart::walk:InfluenceScreen; test/influence_load_drawing_test.dart::a point load: its position and its size come from P and x	proven
 module.reports	module	Reports	lib/reports_screen.dart	test/screens_from_home_test.dart::walk:ReportsScreen; test/engine_screens_no_crash_test.dart::${entry.key} opens on an empty project	proven
 module.autocad	module	AutoCAD drawings	lib/cad_screen.dart	test/cad_screen_test.dart::the page lists the sheets of the open project	proven
-page.tools	module	Tools	lib/tools_screen.dart	test/tools_screen_test.dart::the section is reachable from the home page	proven
-page.loads	module	Loads	lib/loads_screen.dart	test/screens_from_home_test.dart::walk:LoadsScreen; test/loads_screen_saved_values_test.dart::the Loads screen opens on the project\'s loads	proven
-page.wind	module	Wind	lib/wind_screen.dart	test/screens_from_home_test.dart::walk:WindScreen; test/wind_result_first_test.dart::the page opens on its numbers, above the list of what is missing	proven
-page.seismic	module	Seismic	lib/seismic_screen.dart	test/screens_from_home_test.dart::walk:SeismicScreen; test/seismic_screen_test.dart::the caveat is above the answer, its sentence one tap behind	proven
-page.slabs	module	Slabs	lib/slab_screen.dart	test/screens_from_home_test.dart::walk:SlabScreen; test/slabs_screen_test.dart::the one slabs screen opens on the panel list	proven
-page.bars	module	Bars	lib/bar_schedules_screen.dart	test/screens_from_home_test.dart::walk:BarSchedulesScreen; test/bar_schedule_chain_test.dart::every element is the sum of its rows, and the set is the sum of its elements	proven
-page.inputs	module	Inputs	lib/inputs_screen.dart	test/screens_from_home_test.dart::walk:InputsScreen; test/inputs_cover_controls_test.dart::the period, the exposure class and the prestressed flag are editable	proven
-page.model	module	Model	lib/plan_screen.dart	test/screens_from_home_test.dart::walk:PlanScreen; test/plan_column_judge_test.dart::a column placed on the plan stands there in the model and in the 3D	proven
-page.charts	module	Charts	lib/charts_screen.dart	test/screens_from_home_test.dart::walk:ChartsScreen; test/charts_hit_test.dart::every control is reachable at 360x640, text $scale	proven
-page.geotech	module	Geotech	lib/geotech_screen.dart	test/screens_from_home_test.dart::walk:GeotechScreen; test/geotech_sample_test.dart::a sample hole says it is a sample, and his own does not	proven
-page.aggregate	module	Aggregate	lib/aggregate_screen.dart	test/screens_from_home_test.dart::walk:AggregateScreen; test/aggregate_screen_red_test.dart::a clear spacing under the minimum is red on the screen	proven
-page.building	module	Building	lib/building_screen.dart	test/screens_from_home_test.dart::walk:BuildingScreen; test/building_view_follows_model_test.dart::a changed model redraws the building	proven
-page.combined-footing	module	Combined footing	lib/combined_footing_screen.dart	test/screens_from_home_test.dart::walk:CombinedFootingScreen; test/combined_footing_result_first_test.dart::the strip is above the first section, and names the worst ratio	proven
-page.ribbed	module	Hollow block	lib/ribbed_screen.dart	test/screens_from_home_test.dart::walk:RibbedScreen; test/ribbed_screen_test.dart::no panel: refused, and the inputs it names are listed	proven
+module.tools	module	Tools	lib/tools_screen.dart	test/tools_screen_test.dart::the section is reachable from the home page	proven
+module.loads	module	Loads	lib/loads_screen.dart	test/screens_from_home_test.dart::walk:LoadsScreen; test/loads_screen_saved_values_test.dart::the Loads screen opens on the project\'s loads	proven
+module.wind	module	Wind	lib/wind_screen.dart	test/screens_from_home_test.dart::walk:WindScreen; test/wind_result_first_test.dart::the page opens on its numbers, above the list of what is missing	proven
+module.seismic	module	Seismic	lib/seismic_screen.dart	test/screens_from_home_test.dart::walk:SeismicScreen; test/seismic_screen_test.dart::the caveat is above the answer, its sentence one tap behind	proven
+module.bar-schedules	module	Bar schedules	lib/bar_schedules_screen.dart	test/screens_from_home_test.dart::walk:BarSchedulesScreen; test/bar_schedule_chain_test.dart::every element is the sum of its rows, and the set is the sum of its elements	proven
+module.inputs	module	Inputs	lib/inputs_screen.dart	test/screens_from_home_test.dart::walk:InputsScreen; test/inputs_cover_controls_test.dart::the period, the exposure class and the prestressed flag are editable	proven
+module.plan	module	Plan	lib/plan_screen.dart	test/screens_from_home_test.dart::walk:PlanScreen; test/plan_column_judge_test.dart::a column placed on the plan stands there in the model and in the 3D	proven
+module.charts	module	Charts	lib/charts_screen.dart	test/screens_from_home_test.dart::walk:ChartsScreen; test/charts_hit_test.dart::every control is reachable at 360x640, text $scale	proven
+module.geotech	module	Geotech	lib/geotech_screen.dart	test/screens_from_home_test.dart::walk:GeotechScreen; test/geotech_sample_test.dart::a sample hole says it is a sample, and his own does not	proven
+module.aggregate	module	Aggregate	lib/aggregate_screen.dart	test/screens_from_home_test.dart::walk:AggregateScreen; test/aggregate_screen_red_test.dart::a clear spacing under the minimum is red on the screen	proven
+module.building	module	The building	lib/building_screen.dart	test/screens_from_home_test.dart::walk:BuildingScreen; test/building_view_follows_model_test.dart::a changed model redraws the building	proven
+module.combined-footing	module	Combined footing	lib/combined_footing_screen.dart	test/screens_from_home_test.dart::walk:CombinedFootingScreen; test/combined_footing_result_first_test.dart::the strip is above the first section, and names the worst ratio	proven
+module.ribbed	module	Hollow block	lib/ribbed_screen.dart	test/screens_from_home_test.dart::walk:RibbedScreen; test/ribbed_screen_test.dart::no panel: refused, and the inputs it names are listed	proven
 screen.assistant	screen	AssistantScreen	lib/assistant/assistant_screen.dart	test/assistant_and_feedback_screens_test.dart::the assistant draws the step, and withholds a clause nobody read	proven
 screen.design_project_data_screen	screen	ProjectDataScreen	lib/design/project_data_screen.dart	test/project_data_screen_opens_test.dart::the sheet opens on the project, and an empty field reads missing	proven
 screen.feedback	screen	FeedbackScreen	lib/feedback/feedback_screen.dart	test/assistant_and_feedback_screens_test.dart::the reports page shows the reports that were saved	proven
@@ -89,7 +88,7 @@ check.screens-open-empty	check	every designing screen opens on a project that ho
 tool.tests-alone	tool	a changed test file passes on its own	tool/tests_alone.sh	tool/tests_alone.sh	proven
 screen.start_screen	screen	StartScreen	lib/design/start_screen.dart	test/start_screen_test.dart::the button works from the first frame, mid opening; test/start_screen_test.dart::with animations off there is no turn	proven
 page.plan_editor	module	Plan editor	lib/plan_editor/plan_editor_screen.dart	test/plan_editor_writes_store_test.dart::the drawing is there when the screen is opened again; test/plan_editor_members_test.dart::a beam drawn on the screen is a member row, not a wall	proven
-page.panelled	module	Panelled beams	lib/panelled_screen.dart	test/panelled_screen_test.dart::the sheet renders and carries its sources	proven
+module.panelled	module	Panelled	lib/panelled_screen.dart	test/panelled_screen_test.dart::the sheet renders and carries its sources	proven
 screen.dashboard	screen	Dashboard	lib/design/dashboard_screen.dart	test/dashboard_screen_test.dart::the dashboard reads one building, and the module list opens	proven
 screen.climate_screen	screen	ClimateScreen	lib/climate_screen.dart	test/place_screen_test.dart::the menu opens the region screen, and Cairo answers from the tables	proven
 tool.test-state	tool	a test file resets the shared state it touches	tool/test_state.py	tool/test_state.py	proven
@@ -101,3 +100,12 @@ check.frame-loads	check	every beam of the grid carries its own line of load	lib/
 check.project-actions	check	a project is created, renamed and deleted on the list	lib/projects_screen.dart	test/projects_actions_flow_test.dart::RENAME: the new name is on the row and in the store	proven
 check.about-lines	check	the About page shows the four lines, in Arabic	lib/ownership.dart	test/ownership_test.dart::the About surface shows all four lines, Arabic right to left	proven
 tool.number-guard-selftest	tool	the number reader, checked against the lines that broke it	tool/number_guard.py	tool/number_guard.py	proven
+module.project-data	module	Project data	lib/design/project_data_screen.dart	test/project_data_screen_opens_test.dart::the sheet opens on the project, and an empty field reads missing	proven
+module.place	module	The place	lib/climate_screen.dart	test/place_screen_test.dart::the menu opens the region screen, and Cairo answers from the tables	proven
+module.layout	module	Layout	lib/layout_screen.dart	test/screens_from_home_test.dart::walk:LayoutScreen; test/engine_screens_no_crash_test.dart::${entry.key} opens on an empty project	proven
+module.frame	module	Frame	lib/influence/influence_screen.dart	test/screens_from_home_test.dart::walk:InfluenceScreen; test/influence_load_drawing_test.dart::a point load: its position and its size come from P and x	proven
+module.frame-loads	module	Frame loads	lib/frame_loads_screen.dart	test/screens_from_home_test.dart::walk:FrameLoadsScreen; test/engine_screens_no_crash_test.dart::${entry.key} opens on an empty project	proven
+module.straining-actions	module	Straining actions	lib/frame_actions_screen.dart	test/screens_from_home_test.dart::walk:FrameActionsScreen; test/project_without_loads_test.dart::a project with nothing entered opens without throwing	proven
+module.projects	module	Projects	lib/projects_screen.dart	test/screens_from_home_test.dart::walk:ProjectsScreen; test/no_project_dialog_test.dart::the PDF button offers the way to a project	proven
+module.settings	module	Settings	lib/settings_screen.dart	test/screens_from_home_test.dart::walk:SettingsScreen; test/language_switch_keeps_state_test.dart::the screen keeps its state across a language switch	proven
+module.about	module	About	lib/ownership.dart	test/screens_from_home_test.dart::walk:AboutScreen; test/app_name_test.dart::the app calls itself ASTRUCT	proven

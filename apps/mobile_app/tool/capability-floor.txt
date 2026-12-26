@@ -1,12 +1,14 @@
 # The floor: what the register holds today, so a merge cannot quietly drop it.
 #
 # rows: capabilities in tool/capabilities.tsv. Adding a capability raises it;
-#       the gate fails when the count falls below this number.
+#       the gate fails when the count falls below this number. It is the
+#       count in the file, not a round number: 105 rows on 26 Dec, after the
+#       gate began reading module_nav.dart's 39 doors.
 # gaps: capabilities with no proof. This may only fall. It is four today, each
 #       with its reason in tool/capability-gaps.tsv.
 #
 # Moving either number is a commit of its own, and the message says why.
-rows=79
+rows=105
 gaps=4
 # Engineering numbers in tool/engineering-literals.tsv whose source is still
 # `bare`. The list only falls: a new number that decides something fails.

@@ -92,6 +92,36 @@ head in the same sentence as the verdict:
 It prints `gate state on origin/train (c00a4c32): green` or `RED`, after running
 the gate, its selftest, the tree regression and the test-state check.
 
+## The catalog is the file the drawer draws
+
+The gate reads the doors from `lib/design/module_nav.dart`, and from nothing
+else. It read `lib/design/home_premium.dart` until 26 Dec, and by then the app
+had moved its catalogue: `module_nav.dart` carried 39 `NavEntry` and the old file
+kept a design-page list of its own, so the gate was checking a grid the drawer no
+longer drew. Twenty-three doors were outside it. A module added there neither
+passed nor failed, and a module taken out of the drawer went on being counted.
+
+One `NavEntry` is an id, a title, a group, an ink and a builder:
+
+    NavEntry(
+      'beams',
+      'Beams',
+      NavGroup.modules,
+      ModuleInk.beams,
+      (_) => const BeamsScreen(),
+      blurb: 'Flexure, shear, stirrups',
+    ),
+
+so the row id is `module.<id>` and it must name the class the builder opens.
+When the file is not in the tree the gate stops with `the catalog moved, and this
+gate is reading a tree it does not know` rather than reading an older file: a
+gate that falls back reports green about code nobody ships.
+
+Two things follow. A new module is a row in the same commit that adds it. And
+when the catalogue moves, the rows move with it: `page.slabs` became
+`module.slabs`, `page.model` became `module.plan`, and the register kept one row
+per door instead of two for the same screen.
+
 ## The rule this guard earned on ci39
 
 **A guard that reads code or text needs a test on the reader, on edge cases, not
@@ -102,7 +132,11 @@ time: the rules were right, the reader was wrong. A reader that misreads says
 "all clear" or "everything is lost", and both are worse than no guard.
 
 The reader is tested by `python3 tool/number_guard.py --selftest`: six cases,
-each one a line of Dart that broke it or would have.
+each one a line of Dart that broke it or would have. The gate's own reader of
+the catalog is tested the same way, in `python3 tool/capability_gate.py
+--selftest`: an entry with no builder, an entry whose builder `lib/` does not
+declare, a title with an apostrophe in it (read whole, and paired with its own
+id), and the catalog file not being there at all (it stops, it does not pass).
 
 | case | what it holds |
 | --- | --- |

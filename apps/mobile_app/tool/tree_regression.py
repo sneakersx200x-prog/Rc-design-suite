@@ -32,6 +32,18 @@ APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.path.dirname(os.path.dirname(APP))
 LINE_LOSS = 20
 
+# Files a tool in this tree writes. They are checked by regenerating them, not
+# by counting lines: a ledger is a function of the code and of its reader, so it
+# shrinks when the reader gets better. On 26 Dec the number reader learned that
+# `1e-9` is one number, 49 rows for a `9` nobody decided left
+# engineering-literals.tsv, and the line count read that correct cleanup as a
+# merge that lost 49 rows. The capability gate still refuses a ledger row that
+# outlives its number, so the file cannot rot while this check is quiet.
+GENERATED = {
+    'apps/mobile_app/tool/engineering-literals.tsv':
+        ('tool/number_guard.py', '--ledger'),
+}
+
 
 def git(*args):
     return subprocess.run(('git',) + args, cwd=REPO, capture_output=True, text=True,
@@ -65,6 +77,13 @@ def _repo(root, name, when):
     with open(os.path.join(path, 'apps', 'mobile_app', 'tool', 'ledger.tsv'),
               'w', encoding='utf-8') as fh:
         fh.write('a\t1\n')
+    with open(os.path.join(path, 'apps', 'mobile_app', 'tool', 'number_guard.py'),
+              'w', encoding='utf-8') as fh:
+        fh.write("import os, sys\n"
+                 "here = os.path.dirname(os.path.abspath(__file__))\n"
+                 "open(os.path.join(here, 'engineering-literals.tsv'), 'w',\n"
+                 "     encoding='utf-8').write('a\\t1\\n')\n"
+                 "sys.exit(0)\n")
     _sh(path, 'git', 'init', '-q', '-b', 'train')
     _commit(path, when, 'train: the ledger starts')
     return path
@@ -122,10 +141,68 @@ def selftest():
             print('selftest FAILED: a branch older than train passed')
             ok = False
 
+        # Case 3: a generated file that shrank because its generator writes
+        # less now, and matches what the generator writes. That is a cleanup
+        # and must not be read as a merge that lost rows.
+        big = ''.join('r%d\t%d\n' % (i, i) for i in range(30))
+        generated = os.path.join('apps', 'mobile_app', 'tool',
+                                 'engineering-literals.tsv')
+
+        c = _repo(root, 'generated', 1_700_000_000)
+        with open(os.path.join(c, generated), 'w', encoding='utf-8') as fh:
+            fh.write(big)
+        _commit(c, 1_700_000_050, 'train: thirty rows')
+        _sh(c, 'git', 'checkout', '-q', '-b', 'work')
+        with open(os.path.join(c, generated), 'w', encoding='utf-8') as fh:
+            fh.write('a\t1\n')
+        _commit(c, 1_700_000_200, 'work: the reader learned and the rows left')
+        if _run(c) != 0:
+            print('selftest FAILED: a generated file that matches its generator '
+                  'was called a merge regression')
+            ok = False
+
+        # Case 4: the same shrink, but the file is not what the generator
+        # writes. That one is a merge, and it must still fail.
+        d = _repo(root, 'generated-stale', 1_700_000_000)
+        with open(os.path.join(d, generated), 'w', encoding='utf-8') as fh:
+            fh.write(big)
+        _commit(d, 1_700_000_050, 'train: thirty rows')
+        _sh(d, 'git', 'checkout', '-q', '-b', 'work')
+        with open(os.path.join(d, generated), 'w', encoding='utf-8') as fh:
+            fh.write('a\t1\nb\t2\n')
+        _commit(d, 1_700_000_200, 'work: a copy its generator does not write')
+        if _run(d) == 0:
+            print('selftest FAILED: a generated file that its generator does not '
+                  'write passed')
+            ok = False
+
     if ok:
-        print('selftest: ok, a newer copy passes and an older copy fails')
+        print('selftest: ok, a newer copy passes, an older copy fails, and a '
+              'generated file is checked by regenerating it')
         return 0
     return 1
+
+
+def _regenerated(path):
+    """True when the file on disk is exactly what its generator writes.
+
+    The generator is run on the working copy and the copy is put back
+    afterwards, byte for byte, so this check never leaves the tree changed.
+    """
+    script, flag = GENERATED[path]
+    full = os.path.join(REPO, path)
+    with open(full, 'rb') as fh:
+        before = fh.read()
+    try:
+        done = _sh(APP, sys.executable, os.path.join(APP, script), flag)
+        if done.returncode != 0:
+            return False
+        with open(full, 'rb') as fh:
+            after = fh.read()
+        return after == before
+    finally:
+        with open(full, 'wb') as fh:
+            fh.write(before)
 
 
 def main(argv):
@@ -163,6 +240,7 @@ def main(argv):
 
     failures = []
     checked = 0
+    checked_generated = []
     for path in watched:
         if path not in train:
             continue  # new work: train has never seen it
@@ -182,6 +260,9 @@ def main(argv):
             continue
 
         lost = old.count(b'\n') - mine.count(b'\n')
+        if lost >= LINE_LOSS and path in GENERATED and _regenerated(path):
+            checked_generated.append(path)
+            continue
         if lost >= LINE_LOSS:
             failures.append('%s: %d lines fewer than %s (%d against %d). A '
                             'merge put an older copy back.'
@@ -216,6 +297,9 @@ def main(argv):
         for f in failures:
             print('  !! ' + f)
         return 1
+    if checked_generated:
+        print('  regenerated and compared, not counted: %s'
+              % ', '.join(checked_generated))
     print('tree regression: %d files under tool/ are not behind %s'
           % (checked, ref))
     return 0
