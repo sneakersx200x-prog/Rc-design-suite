@@ -952,6 +952,26 @@ class _ColumnScreenState extends State<ColumnScreen> {
             textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
             style: line,
           ),
+          // The sheet halves the joint moment for every group but the last.
+          // That halving is not the design's any more - the frame already
+          // distributed the moment - but the number is printed here so the two
+          // can be read side by side, and the difference is stated rather than
+          // left for the reader to work out.
+          if ((g.mxSheetKNm - g.mxKNm).abs() > 0.05 ||
+              (g.mySheetKNm - g.myKNm).abs() > 0.05)
+            Text(
+              trf(
+                'The sheet halves it for a group that is not the last: Mx {0}, '
+                'My {1} kN·m - the design uses the whole moment.',
+                [
+                  sym(g.mxSheetKNm.toStringAsFixed(1)),
+                  sym(g.mySheetKNm.toStringAsFixed(1)),
+                ],
+              ),
+              textAlign: TextAlign.start,
+              textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+              style: line,
+            ),
           Text(
             trf('His sheet, beam-end moment: Mx {0}, My {1} kN·m.', [
               sym(his.mx.toStringAsFixed(1)),

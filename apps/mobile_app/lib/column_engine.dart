@@ -592,6 +592,8 @@ class ColumnGroupResult {
     required this.momentFactor,
     required this.mxKNm,
     required this.myKNm,
+    this.mxSheetKNm = 0,
+    this.mySheetKNm = 0,
     this.mxByStoreyKNm = const [],
     this.myByStoreyKNm = const [],
     this.mxBaseKNm = 0,
@@ -669,6 +671,14 @@ class ColumnGroupResult {
   final double momentFactor;
   final double mxKNm;
   final double myKNm;
+
+  /// The same moment halved the way the sheet halves it, for every group but
+  /// the last. The design does not use it - the frame already distributed the
+  /// moment to the joint, and halving again is a second distribution the code
+  /// does not ask for - but the sheet's number is printed beside the design's
+  /// so a reader comparing the two can see where they part and by how much.
+  final double mxSheetKNm;
+  final double mySheetKNm;
 
   /// The joint moment at each storey, bottom first, from the plane frame, so a
   /// group covering several floors shows what each floor gives.
@@ -1238,7 +1248,15 @@ class ColumnsDesign {
       // column was designed on half its moment. The sheet's half is kept
       // beside it as [sheetShare] and printed on the comparison line, so a
       // reader can still see where the sheet's number came from.
+      // The moment here is the column's own member moment out of the frame,
+      // already distributed to the joint, so it is used whole. It used to be
+      // halved for every group but the last, and the halving was a second
+      // distribution on top of the frame's: on twelve of twenty-four rows the
+      // column was designed on half its moment. The sheet's half is kept
+      // beside it as [sheetShare] and printed on the comparison line, so a
+      // reader can still see where the sheet's number came from.
       const share = 1.0;
+      final sheetShare = i + 1 == ng ? 1.0 : 0.5;
       final own = groupMoment(i);
       if (own == null) return const [];
       final mx = own.mx;
@@ -1486,6 +1504,8 @@ class ColumnsDesign {
           storeyLoadKN: storeyLoad[i],
           momentFactor: factor,
           mxKNm: mx,
+          mxSheetKNm: mx * sheetShare,
+          mySheetKNm: my * sheetShare,
           mxByStoreyKNm: loc.mxByStoreyKNm,
           myByStoreyKNm: loc.myByStoreyKNm,
           mxBaseKNm: loc.mxBaseKNm,
