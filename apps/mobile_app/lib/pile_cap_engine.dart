@@ -1,4 +1,5 @@
 import 'crack_width.dart';
+
 import 'dart:math' as math;
 
 import 'l10n.dart';
@@ -447,11 +448,13 @@ class PileCapDesign {
     fs = momentService * 1e6 / (asProvidedX * 0.9 * flexureDepth);
     epsSm = fs / 200000;
     if (i.msXKnm == null) {
-      crackLine = 'REVIEW | crack width not checked: the service moment of this '
+      crackLine =
+          'REVIEW | crack width not checked: the service moment of this '
           'cap is not entered, and it is not derived from the ultimate one by a '
           'factor (PileCapInput.msXKnm)';
     } else if (i.crackSection == null) {
-      crackLine = 'REVIEW | crack width not checked: the exposure section of '
+      crackLine =
+          'REVIEW | crack width not checked: the exposure section of '
           'this cap is not set (PileCapInput.crackSection, Table 4-11 of '
           'cl. 4-3-2-2). Set it; the mildest section is not assumed';
     } else {
@@ -472,7 +475,8 @@ class PileCapDesign {
         crackRatio = wk / r.wMaxMm;
         crackLine = cw.crackLine(r);
       } on StateError catch (e) {
-        crackLine = 'REVIEW | crack width not checked: ${e.message} '
+        crackLine =
+            'REVIEW | crack width not checked: ${e.message} '
             '(PileCapInput.ecMpa)';
       }
     }
@@ -631,13 +635,7 @@ class PileCapDesign {
   late final bool bottomMatClearOkX, bottomMatClearOkY;
   bool get bottomMatClearOk => bottomMatClearOkX && bottomMatClearOkY;
 
-  late final double asPerMetre,
-      aCef,
-      rhoR,
-      sRm,
-      momentService,
-      fs,
-      epsSm;
+  late final double asPerMetre, aCef, rhoR, sRm, momentService, fs, epsSm;
 
   double wk = 0, crackRatio = 0;
 
@@ -708,6 +706,7 @@ class PileCapDesign {
   bool get shearOk => shearRatioX <= 1 && shearRatioY <= 1;
   bool get bearingOk => bearingRatio <= 1;
   bool get anchorageOk => anchorageRatio <= 1;
+
   /// The crack check passes only when it ran and passed. A refusal is not a
   /// pass and not a failure: it is a check nobody has made.
   bool get crackOk => crackLine.startsWith('PASS');
@@ -985,6 +984,10 @@ class PileCapResult {
 
   /// The crack check of cl. 4-3-2-2 for this cap, or the reason it did not run.
   final String crackLine;
+
+  /// Whether the crack check passed. A line that opens with REVIEW is a check
+  /// that did not run, and it is not a pass.
+  bool get crackOk => crackLine.isNotEmpty && !crackLine.startsWith('REVIEW');
 
   int get overLimit =>
       checks.where((c) => c.verdict == CapVerdict.overLimit).length;
