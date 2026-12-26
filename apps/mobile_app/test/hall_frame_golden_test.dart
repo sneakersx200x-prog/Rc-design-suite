@@ -1,8 +1,6 @@
 @Tags(['golden'])
 library;
 
-import 'dart:io';
-
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,20 +9,6 @@ import 'package:astruct/influence/influence_screen.dart';
 import 'package:astruct/app_state.dart';
 
 import 'app_frame.dart';
-
-Future<void> _loadFonts() async {
-  const files = {
-    'Manrope': 'assets/fonts/Manrope.ttf',
-    'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
-  };
-  for (final entry in files.entries) {
-    final file = File(entry.value);
-    if (!file.existsSync()) continue;
-    final loader = FontLoader(entry.key);
-    loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
-    await loader.load();
-  }
-}
 
 Widget _wrap(Widget child) {
   final p = Palette.dark;
@@ -66,7 +50,22 @@ Future<void> _tapEither(
 }
 
 void main() {
-  setUpAll(_loadFonts);
+  setUpAll(loadAppFonts);
+
+  // The hall frame tab draws its pickers only when the project carries the two
+  // strengths it needs; without them it says "The detail needs fcu and fy from
+  // the project" and there is nothing to pick. The tests below tap those
+  // pickers, so the project has to be there first.
+  setUp(() {
+    final p = AppState.instance.startProjectIfNone('hall frame');
+    p.setValue('slab', 'fcu', 30.0);
+    p.setValue('slab', 'fy', 400.0);
+    // And the loads, or the analysis block on this tab draws a screenful of
+    // zeros: the tab computes from the beam's load, and a project with no load
+    // is a beam carrying nothing. A refusal would be better than zeros; until
+    // the screen says so, the harness enters what the numbers come from.
+    enterLoads();
+  });
 
   // The hall frame tab draws its pickers only when the project carries the two
   // strengths it needs; without them it says "The detail needs fcu and fy from
