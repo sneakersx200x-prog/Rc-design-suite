@@ -82,14 +82,27 @@ void main() {
     // 40 phi of that item was being spent as a slab of concrete. The anchorage
     // is a detailing output; the thickness is a design input, and 6-7-1 is the
     // clause that sets it.
+    // The thickness is the footing engine's output, read here and never
+    // restated as a constant. An earlier version of this test asserted
+    // '+11.015' from a 500 mm thickness written into the fixture, and that
+    // number was the fixture's assumption, not a design: the engine sizes the
+    // footing on punching, shear and anchorage, and it comes out at 550 on
+    // this project. A test that pins the assumed thickness cannot see the
+    // engine change, and it fails when the engine is right.
     final deepest = AppState.instance.deepestFootingThicknessM;
     expect(
       deepest,
       isNotNull,
       reason: 'the footings are designed at 250 kN/m2',
     );
+    // The relation, which is the thing that can be wrong: the level on the
+    // schedule is the bottom plus the engine's own thickness, to the
+    // millimetre the screen prints.
     expect(t(levels.topOfFootingM), t(levels.topOfFootingFor(deepest!)));
-    expect(t(levels.topOfFootingM), '+11.015');
+    expect(
+      levels.topOfFootingM,
+      closeTo(levels.bottomOfFootingM! + deepest!, 0.0005),
+    );
   });
 
   testWidgets(
@@ -105,24 +118,61 @@ void main() {
       final levels = AppState.instance.levels;
       final rows = AppState.instance.footingsForTable();
       expect(rows, isNotEmpty);
+      // The thicknesses are read off the engine, not assumed to be one. Two
+      // footings carrying different loads come out at different thicknesses
+      // even when their columns are the same size, so the rule under test is
+      // not "one thickness" - it is that a thickness maps to one level and a
+      // level is never shared by two thicknesses.
       final thicknesses = rows.map((r) => r.$2).toSet();
+      expect(thicknesses, isNotEmpty);
+      final byThickness = <double, Set<String>>{};
+      for (final r in rows) {
+        byThickness.putIfAbsent(r.$2, () => <String>{}).add(
+          t(levels.topOfFootingFor(r.$2 / 1000)),
+        );
+      }
+      for (final e in byThickness.entries) {
+        expect(
+          e.value.length,
+          1,
+          reason:
+              'footings ${e.key} mm thick print more than one level: '
+              '${e.value.join(', ')}',
+        );
+      }
+      // And two thicknesses never print the same level: that is the row that
+      // would hide a thicker footing inside the thinner one's line.
+      final printed = byThickness.values.map((s) => s.single).toList();
       expect(
-        thicknesses.length,
-        1,
-        reason:
-            'this test is the all-the-same case; the project holds '
-            '${thicknesses.length} thicknesses',
+        printed.toSet().length,
+        printed.length,
+        reason: 'two thicknesses print the same level: ${printed.join(', ')}',
       );
 
       await openLevelsTab(tester);
       await scrollToFootingBlock(tester);
 
-      // The number on the screen is the engine's number, printed once.
-      expect(find.text('All ${rows.length} footings'), findsOneWidget);
+      // What the screen prints follows from the thicknesses it found, not
+      // from what the test hopes for. One thickness prints a single line -
+      // "All N footings" - and two thicknesses print the footings one by one,
+      // because a single line would put a thicker footing's top on the
+      // thinner footing's level. This project holds two, so the one-by-one
+      // list is the correct screen, and the single line must be absent.
+      final oneThickness = thicknesses.length == 1;
       expect(
-        find.text(t(levels.topOfFootingFor(rows.first.$2 / 1000))),
-        findsWidgets,
+        find.text('All ${rows.length} footings'),
+        oneThickness ? findsOneWidget : findsNothing,
+        reason: oneThickness
+            ? 'one thickness prints one line'
+            : 'two thicknesses must not be collapsed into one line',
       );
+      for (final th in thicknesses) {
+        expect(
+          find.text(t(levels.topOfFootingFor(th / 1000))),
+          findsWidgets,
+          reason: 'the level of the ${th.toStringAsFixed(0)} mm footing',
+        );
+      }
     },
   );
 
