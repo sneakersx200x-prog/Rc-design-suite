@@ -47,6 +47,13 @@ double? columnSpliceMm(
   required double? fy,
 }) {
   if (fcu == null || fy == null) return null;
+  // STILL ON THE EQUATION PATH, AND THAT IS A KNOWN GAP. While fy <= 500 the
+  // printed table (4-9) on p.4-53 governs L_d - its footnote sends Eq [4-66] to
+  // fy above 500 - and this row keeps the equation until the gamma_c the
+  // equation stands on is read (recorded as unconfirmed in
+  // development_length.dart). `lapLengthTable9Mm` is ready and tested; switching
+  // this row to it changes a printed length, and a number does not move before
+  // the reading it rests on exists.
   return 1.3 *
       developmentLengthMm(
         phiMm: barMm,
