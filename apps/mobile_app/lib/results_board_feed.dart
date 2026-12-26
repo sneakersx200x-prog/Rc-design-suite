@@ -15,6 +15,8 @@ import 'aggregate_engine.dart';
 import 'clear_spacing.dart';
 import 'design/results_board.dart';
 import 'levels.dart';
+import 'slab_deflection.dart';
+import 'stair_detailing.dart';
 import 'load_chain.dart';
 import 'pile_cap_engine.dart';
 
@@ -159,4 +161,72 @@ BoardCheck boardRowFromChain(ChainCheck check) => BoardCheck(
 
 List<BoardCheck> boardRowsFromChain(Iterable<ChainCheck> checks) => [
   for (final c in checks) boardRowFromChain(c),
+];
+
+/// One column-dimension check, as a board row.
+///
+/// The engine compares a least dimension against a required one, so the rule is
+/// a floor and the bar is the required share of what the column has.
+BoardCheck boardRowFromColumnDimension(ColumnDimensionCheck check) => BoardCheck(
+  label: 'column ${check.line} least dimension',
+  value: '${mmText(check.leastMm)} mm',
+  minLimit: '${mmText(check.requiredMm)} mm',
+  utilisation: check.requiredMm <= 0
+      ? null
+      : check.requiredMm / check.leastMm,
+  rule: BoardRule.floor,
+  providedValue: check.leastMm,
+  requiredValue: check.requiredMm,
+  state: check.pass ? BoardState.ok : BoardState.fail,
+);
+
+List<BoardCheck> boardRowsFromColumnDimensions(
+  Iterable<ColumnDimensionCheck> checks,
+) => [for (final c in checks) boardRowFromColumnDimension(c)];
+
+/// One deflection check, as a board row.
+///
+/// A deflection is a ceiling: the computed movement must not exceed the limit,
+/// and the limit is the span over its divisor - the same number the row prints,
+/// taken from the engine rather than divided again here.
+BoardCheck boardRowFromDeflection(DeflectionCheck check) => BoardCheck(
+  label: 'deflection (${check.limit.name})',
+  value: '${check.deltaMm.toStringAsFixed(2)} mm',
+  maxLimit: '${check.allowedMm.toStringAsFixed(2)} mm',
+  utilisation: check.allowedMm <= 0 ? null : check.deltaMm / check.allowedMm,
+  rule: BoardRule.ceiling,
+  providedValue: check.deltaMm,
+  requiredValue: check.allowedMm,
+  state: check.ok ? BoardState.ok : BoardState.fail,
+  note: 'eq ${check.limit.eq}',
+);
+
+List<BoardCheck> boardRowsFromDeflections(Iterable<DeflectionCheck> checks) => [
+  for (final c in checks) boardRowFromDeflection(c),
+];
+
+/// One stair check, as a board row.
+///
+/// The stair's checks hand the board the two cells the tab prints, as words:
+/// the rule that made them already formatted both sides, and a bar drawn by
+/// re-parsing those strings would be a second computation of a number the
+/// engine decided. So the row carries the two cells and no ratio.
+BoardCheck boardRowFromStair(StairCheck check) {
+  final state = check.notApplicable
+      ? BoardState.notApplicable
+      : (check.unverified ? BoardState.review : (check.passes ? BoardState.ok : BoardState.fail));
+  return BoardCheck(
+    label: check.name,
+    value: check.value.isEmpty ? null : check.value,
+    minLimit: check.atMost || check.limit.isEmpty ? null : check.limit,
+    maxLimit: check.atMost && check.limit.isNotEmpty ? check.limit : null,
+    rule: check.atMost ? BoardRule.ceiling : BoardRule.floor,
+    state: state,
+    reason: state == BoardState.ok ? null : check.detail,
+    note: check.source.isEmpty ? null : check.source,
+  );
+}
+
+List<BoardCheck> boardRowsFromStairs(Iterable<StairCheck> checks) => [
+  for (final c in checks) boardRowFromStair(c),
 ];

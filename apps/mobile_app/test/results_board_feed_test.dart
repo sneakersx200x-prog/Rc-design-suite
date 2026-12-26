@@ -4,6 +4,8 @@ import 'package:astruct/clear_spacing.dart';
 import 'package:astruct/levels.dart';
 import 'package:astruct/load_chain.dart';
 import 'package:astruct/pile_cap_engine.dart';
+import 'package:astruct/slab_deflection.dart';
+import 'package:astruct/stair_detailing.dart';
 import 'package:astruct/design/results_board.dart';
 import 'package:astruct/results_board_feed.dart';
 
@@ -124,5 +126,66 @@ void main() {
     expect(leak.reason, contains('unaccounted'));
     // No ratio, no bar: a balance is two sides, not a share of a limit.
     expect(leak.utilisation, isNull);
+  });
+
+  test('a column dimension is a floor, and its bar is the required share', () {
+    final row = boardRowFromColumnDimension(
+      const ColumnDimensionCheck(
+        leastMm: 500,
+        requiredMm: 300,
+        pass: true,
+        line: 'C1',
+      ),
+    );
+    expect(row.state, BoardState.ok);
+    expect(row.rule, BoardRule.floor);
+    expect(row.utilisation, closeTo(0.6, 1e-9));
+    expect(row.label, contains('C1'));
+  });
+
+  test('a deflection is a ceiling, and its limit comes from the engine', () {
+    final check = DeflectionCheck(
+      deltaMm: 10.5,
+      limit: const DeflectionLimit('total', 250, '4-74'),
+      spanMm: 4725,
+    );
+    final row = boardRowFromDeflection(check);
+    expect(row.rule, BoardRule.ceiling);
+    // The limit printed is the engine's own span over its divisor, not a second
+    // division here.
+    expect(row.maxLimit, '${check.allowedMm.toStringAsFixed(2)} mm');
+    expect(row.utilisation, closeTo(10.5 / check.allowedMm, 1e-9));
+    expect(row.state, check.ok ? BoardState.ok : BoardState.fail);
+    expect(row.note, contains('4-74'));
+  });
+
+  test('a stair check keeps the engine\'s two cells and draws no bar', () {
+    final row = boardRowFromStair(
+      const StairCheck(
+        name: 'waist thickness',
+        passes: true,
+        detail: 'ok',
+        source: 'cl 6-1-2',
+        value: '140',
+        limit: '120',
+        atMost: false,
+      ),
+    );
+    expect(row.state, BoardState.ok);
+    expect(row.value, '140');
+    expect(row.minLimit, '120');
+    // The engine formatted both cells; a bar from re-parsing them would be a
+    // second computation of a number it already decided.
+    expect(row.utilisation, isNull);
+    final na = boardRowFromStair(
+      const StairCheck(
+        name: 'landing beam',
+        passes: true,
+        detail: 'no landing beam on this flight',
+        source: '',
+        notApplicable: true,
+      ),
+    );
+    expect(na.state, BoardState.notApplicable);
   });
 }
