@@ -60,9 +60,15 @@ jobs:
           # A workbook that arrives but does not match the stamp is a hard
           # failure: a wrong workbook would make the gate check the wrong thing.
           echo "$SHA  /tmp/$BUILD.xlsx" | sha256sum -c -
-          python3 tools/build_expected.py "/tmp/$BUILD.xlsx"
-          python3 tools/gate.py --graph "tools/graph/$BUILD.graph.json.gz" \
-                                --expected "tools/graph/$BUILD.expected.json.gz"
+          # Written to a scratch directory, not into the tree: the step after
+          # this one refuses a tree that is behind train, and a regenerated
+          # gzip is a different byte stream from the one committed even when
+          # the answers inside it are the same. The committed copy stays the
+          # one the tree check compares, and the gate reads the fresh one.
+          mkdir -p /tmp/graph
+          python3 tools/build_expected.py "/tmp/$BUILD.xlsx" --out-dir /tmp/graph
+          python3 tools/gate.py --graph "/tmp/graph/$BUILD.graph.json.gz" \
+                                --expected "/tmp/graph/$BUILD.expected.json.gz"
           rm -f "/tmp/$BUILD.xlsx"
           {
             echo "### Evaluator gate: passed"
