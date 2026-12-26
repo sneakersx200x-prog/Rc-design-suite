@@ -1022,6 +1022,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             y1: r.b.dy,
             thicknessM: r.thicknessM,
             heightM: (r.storeId != null ? held[r.storeId] : null) ?? storeyH,
+            floor: r.level,
           ),
       ],
       openings: [

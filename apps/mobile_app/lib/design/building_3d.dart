@@ -496,6 +496,10 @@ List<B3Box> buildBuildingBoxes(
           !shownFloors.contains(f)) {
         continue;
       }
+      // The storey the wall was drawn on, when the model says: a wall on the
+      // second storey is not a wall on the first. A model that does not say
+      // keeps the old picture, where the wall stands on every storey.
+      if (w.floor != null && w.floor != f) continue;
       final bottom = f == 0 ? 0.0 : levels[f - 1];
       final top = math.min(bottom + w.heightM, levels[f]);
       if (top <= bottom + 1e-9) continue;
