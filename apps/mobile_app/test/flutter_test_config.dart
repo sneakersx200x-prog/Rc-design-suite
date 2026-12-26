@@ -145,7 +145,14 @@ class BlankGuard extends GoldenFileComparator {
     if (Platform.environment['GOLDEN_ALLOW_DRIFT'] == '1') return;
     final File file;
     try {
-      file = File.fromUri(getTestUri(golden, null));
+      // The runner resolves a golden against the test file's directory, and the
+      // comparator it hands us knows that directory. A relative URI would be
+      // read from the process's own directory, which is not where the master is.
+      final inner = _inner;
+      final resolved = inner is LocalFileComparator
+          ? inner.basedir.resolveUri(golden)
+          : getTestUri(golden, null);
+      file = File.fromUri(resolved);
     } catch (_) {
       return; // A golden the runner addresses some other way: not ours to read.
     }
