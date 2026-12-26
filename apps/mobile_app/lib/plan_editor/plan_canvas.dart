@@ -14,6 +14,7 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../design/tokens.dart';
+import '../drawing_units.dart';
 import 'plan_doc.dart';
 import 'plan_layers.dart';
 import 'plan_legend.dart';
@@ -919,9 +920,10 @@ class PlanPainter extends CustomPainter {
 
     final tp = TextPainter(
       text: TextSpan(
-        text: metres == metres.roundToDouble()
-            ? '${metres.toStringAsFixed(0)} m'
-            : '${metres.toStringAsFixed(2)} m',
+        // The bar is measured in the same millimetres as the dimensions it
+        // sits beside: a scale that says "2 m" under a drawing that says 2000
+        // is the screen asking him to convert to read one picture.
+        text: dimTextOfMetres(metres),
         style: TextStyle(
           fontFamily: 'Manrope',
           fontFamilyFallback: const ['NotoSansArabic'],

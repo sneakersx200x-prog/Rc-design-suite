@@ -1387,7 +1387,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               }),
             ),
             chip(
-              '${_snap.gridStepM.toStringAsFixed(2)} m',
+              dimTextOfMetres(_snap.gridStepM),
               on: _snap.grid,
               onTap: () => setState(() {
                 final i = _gridSteps.indexOf(_snap.gridStepM);
@@ -1533,9 +1533,9 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     final String sizeWord = switch (_tool) {
       // The same unit as the dimensions on the sheet: a chip that says 25 cm
       // beside a dimension that says 250 is two spellings of one thickness.
-      PlanTool.wall => '${dimTextOfMetres(_wallThicknessM)} mm',
-      PlanTool.beam => '${dimTextOfMetres(_beamWidthM)} mm',
-      PlanTool.column => '${dimTextOfMetres(_columnSizeM)} mm',
+      PlanTool.wall => dimTextOfMetres(_wallThicknessM),
+      PlanTool.beam => dimTextOfMetres(_beamWidthM),
+      PlanTool.column => dimTextOfMetres(_columnSizeM),
       _ => '',
     };
 
@@ -1584,21 +1584,27 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             children: [
               _Readout(
                 label: 'X',
-                value: cursor == null ? '—' : cursor.dx.toStringAsFixed(2),
+                value: cursor == null ? '—' : dimTextOfMetres(cursor.dx),
               ),
               const SizedBox(width: 10),
               _Readout(
                 label: 'Y',
-                value: cursor == null ? '—' : cursor.dy.toStringAsFixed(2),
+                value: cursor == null ? '—' : dimTextOfMetres(cursor.dy),
               ),
               const SizedBox(width: 10),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(4),
+                  // A chip that is on says so with a light ground, and its
+                  // words are the screen's deepest ink: a near-white label on a
+                  // near-white chip is a selected state nobody can read.
+                  color: (snap?.isSnap ?? false)
+                      ? MColors.selection
+                      : Colors.transparent,
                   border: Border.all(
                     color: (snap?.isSnap ?? false)
-                        ? MColors.selection.withValues(alpha: 0.7)
+                        ? MColors.selection
                         : p.fill.withValues(alpha: 0.12),
                   ),
                 ),
@@ -1611,7 +1617,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                     letterSpacing: 1,
                     fontWeight: FontWeight.w800,
                     color: (snap?.isSnap ?? false)
-                        ? MColors.selection
+                        ? MColors.surfaceDeep
                         : p.mutedDeep,
                   ),
                 ),
@@ -1899,7 +1905,10 @@ class _Pill extends StatelessWidget {
             fontSize: 8.5,
             letterSpacing: 1.1,
             fontWeight: FontWeight.w800,
-            color: filled ? Colors.white : SheetPalette.cad.muted,
+            // The filled state is the app's near-white chip: its words are the
+            // screen's deepest ink, because white on white is a control with no
+            // label, which is the one state a man has to be able to read.
+            color: filled ? MColors.surfaceDeep : SheetPalette.cad.muted,
           ),
         ),
       ),

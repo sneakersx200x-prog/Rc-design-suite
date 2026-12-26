@@ -39,8 +39,12 @@ List<Offset>? drawnOutline(PlanDoc doc) {
     return out;
   }
 
-  final xs = lines([for (final w in walls) ...[w.a.dx, w.b.dx]]);
-  final ys = lines([for (final w in walls) ...[w.a.dy, w.b.dy]]);
+  final xs = lines([
+    for (final w in walls) ...[w.a.dx, w.b.dx],
+  ]);
+  final ys = lines([
+    for (final w in walls) ...[w.a.dy, w.b.dy],
+  ]);
   if (xs.length < 2 || ys.length < 2) return null;
 
   /// Is the point inside the walls? A ray to the right, counted: a closed run
@@ -100,8 +104,7 @@ List<Offset>? drawnOutline(PlanDoc doc) {
   // Chain the edges into loops. At a corner where four cells touch there are
   // two ways on: carry straight on when it is free, so the loop is one plan and
   // not two that pinch at a point.
-  String k(Offset p) =>
-      '${p.dx.toStringAsFixed(3)},${p.dy.toStringAsFixed(3)}';
+  String k(Offset p) => '${p.dx.toStringAsFixed(3)},${p.dy.toStringAsFixed(3)}';
   final from = <String, List<(Offset, Offset)>>{};
   for (final e in edges) {
     (from[k(e.$1)] ??= []).add(e);
@@ -165,10 +168,10 @@ List<Offset>? drawnOutline(PlanDoc doc) {
     final prev = best[(i - 1 + best.length) % best.length];
     final cur = best[i];
     final next = best[(i + 1) % best.length];
-    final sameX = (prev.dx - cur.dx).abs() < 1e-9 &&
-        (cur.dx - next.dx).abs() < 1e-9;
-    final sameY = (prev.dy - cur.dy).abs() < 1e-9 &&
-        (cur.dy - next.dy).abs() < 1e-9;
+    final sameX =
+        (prev.dx - cur.dx).abs() < 1e-9 && (cur.dx - next.dx).abs() < 1e-9;
+    final sameY =
+        (prev.dy - cur.dy).abs() < 1e-9 && (cur.dy - next.dy).abs() < 1e-9;
     if (sameX || sameY) continue;
     out.add(cur);
   }
