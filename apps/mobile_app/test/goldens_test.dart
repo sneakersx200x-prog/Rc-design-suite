@@ -23,6 +23,7 @@ import 'package:astruct/column_screen.dart';
 import 'package:astruct/projects_screen.dart';
 import 'package:astruct/project_store.dart';
 import 'package:astruct/slab_screen.dart';
+import 'package:astruct/design/hero_asset.dart';
 import 'package:astruct/design/splash_vector.dart';
 import 'package:astruct/main.dart';
 
@@ -97,6 +98,10 @@ Future<void> pumpHome(WidgetTester tester) async {
   // A test that has already put a project on the app opens straight on the
   // dashboard, with no start screen in the tree; one that has not still comes
   // through it.
+  // And the app's own two-second warm-up, which starts on the first frame:
+  // left pending, the test ends with a live timer and fails on the timer rather
+  // than on its picture. Pumped here, once, for every test that opens the app.
+  await tester.pump(const Duration(seconds: 2, milliseconds: 100));
   final start = find.byType(StartScreen);
   if (start.evaluate().isNotEmpty) {
     tester.widget<StartScreen>(start).onStart!();
@@ -224,17 +229,24 @@ void main() {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
-      await tester.runAsync(() async {
-        for (final a in ['assets/brand/mark.png', 'assets/brand/hero.jpg']) {
-          await precacheImage(
-            AssetImage(a),
-            tester.element(find.byType(Container).first),
-          );
-        }
-      });
+      // Pumped first, then decoded: precacheImage hangs the load on an
+      // element, and before the first pump there is no Container in the tree -
+      // the same defect the premium splash above was fixed for, still here.
       await tester.pumpWidget(
         appFrame(SplashVector(onStart: _noop, withPhoto: v.$2)),
       );
+      // And the plates the rotator actually shows, which are the three webp
+      // files, not the mark.png/hero.jpg pair the premium splash uses: the
+      // picture was never decoded, so the splash recorded as a black screen
+      // with its type on it.
+      await tester.runAsync(() async {
+        for (final p in HeroPlates.all) {
+          await precacheImage(
+            AssetImage(p.asset),
+            tester.element(find.byType(SplashVector)),
+          );
+        }
+      });
       await tester.pump(const Duration(milliseconds: 700));
       await expectLater(
         find.byType(SplashVector),

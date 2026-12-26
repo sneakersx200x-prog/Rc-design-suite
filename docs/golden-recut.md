@@ -234,3 +234,34 @@ Parked, and not cut, for two reasons.
 
 The thickness is 500 and not 714 on both rows, which is cl. 6-7-1 (p.6-69) and
 not the 40 phi dowel rule the master was recorded on.
+
+## `goldens_test`: the nine masters that were stale, and the two that were wrong
+
+Cut on 26 Dec 2026, each one opened against its render before it was written.
+The old home, the old header and the old wording are what these nine were
+holding; the numbers on them did not move.
+
+| master | what changed |
+| --- | --- |
+| `home_screen_full` / `home_screen_default` | the home before the dashboard: "No project yet / Create a project" against the project's own quantities (RC 40.8 m^3, steel 1830 kg, cement 83.1 t, sand 232 m^3, 12 checks computed / 12 pass). |
+| `home_premium` | the same home again, against the modules dashboard: 33 modules, 0 verified. |
+| `building_screen` | a header with a back arrow and a breadcrumb where there was a bare title; the picture, the angles and every control are the same. |
+| `panel_table_full` | wording only: "wu = 12.853 kN/m^2, carried from Loads!C34" is now "the project's own design load". 12.853, 5.0 m and 32.13 kN m/m are unchanged. |
+| `projects_tab_list` | the list is ordered by last saved, so Villa B is above Tower A, and the two dates are today's. |
+| `projects_tab_saved` | chrome and the foot nav; every line of the page is the same. |
+| `splash_vector_photo` / `splash_vector_pure` | the plate. The master was the wireframe building on the old blue plate; the splash draws the three photographic plates now. |
+
+Two more were not stale masters but **wrong** ones: `column_screen_phone` and
+`footing_screen_phone` held a picture of the **home screen**, because the tap
+that was meant to reach the module did not reach it when they were recorded. A
+master of the wrong screen is not a master with a pixel difference, and cutting
+it as one would have frozen the wrong picture. Both were photographed again as
+the screen they name.
+
+The splash pair was also a fixture defect, not a screen defect: the test called
+`precacheImage` before the first `pumpWidget` - which throws `Bad state: No
+element` and leaves the picture undecoded - and it decoded `mark.png` and
+`hero.jpg`, the old assets, while the rotator shows three webp plates. Pumping
+first and decoding `HeroPlates.all` draws the screen. A golden that is one
+colour now fails on its own, before it is compared: see
+`test/flutter_test_config.dart`.
