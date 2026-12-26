@@ -507,6 +507,12 @@ const double kBeamStiffnessFactor = 0.50;
 const double kWallStiffnessFactorUncracked = 0.70;
 const double kWallStiffnessFactorCracked = 0.35;
 
+/// The clause's 0.25 for ribs and flat slabs. No member in this frame is a slab
+/// - the floors are rigid diaphragms and the slabs are not analysed here - so
+/// this constant exists for the one place that quotes the clause's list, the
+/// seismic module's P-Delta note, to read the number rather than retype it.
+const double kSlabStiffnessFactor = 0.25;
+
 /// The column moments over the cases that break the symmetry.
 ///
 /// Under full gravity every interior joint balances: the two hogging moments
@@ -540,6 +546,13 @@ Frame3Envelope frame3Envelope(
   /// column on gravity alone.
   List<LateralCase> lateralCases = const [],
 
+  /// ECP 201 cl 8-7-1 stiffness for the columns and the beams, as fractions of
+  /// the gross section. The clause's values unless the project declares its
+  /// own; [ColumnsConfig] carries the same two and passes them here, so the
+  /// frame the design reads is solved on the stiffness the design declares.
+  double columnStiffnessFactor = kColumnStiffnessFactor,
+  double beamStiffnessFactor = kBeamStiffnessFactor,
+
   /// How much of a wall's uncracked lateral stiffness it keeps when the centre
   /// of rigidity is worked out: ECP 201 cl 8-7-1's 0.70 for an uncracked wall.
   ///
@@ -566,6 +579,8 @@ Frame3Envelope frame3Envelope(
     floorsPerGroup: floorsPerGroup,
     fcuForBeams: fcuForBeams,
     fyForBeams: fyForBeams,
+    columnStiffnessFactor: columnStiffnessFactor,
+    beamStiffnessFactor: beamStiffnessFactor,
   );
 
   for (final c in lateralCases) {

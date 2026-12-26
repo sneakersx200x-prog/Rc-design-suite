@@ -147,6 +147,14 @@ class ColumnsConfig {
     this.braced = false,
     this.lambdaBraced = 15,
     this.lambdaUnbraced = 10,
+
+    /// ECP 201 cl 8-7-1 stiffness for the frame this design is made on, as a
+    /// fraction of the gross section. The clause's values unless the project
+    /// declares its own: whether a wall is cracked, and what a building's
+    /// elements have already been through, are facts about the building.
+    this.columnStiffnessFactor = kColumnStiffnessFactor,
+    this.beamStiffnessFactor = kBeamStiffnessFactor,
+    this.wallStiffnessFactor = kWallStiffnessFactorUncracked,
     this.muMin = 0.008,
     this.muActive = 0.006,
     this.muMax = 0.04,
@@ -291,6 +299,9 @@ class ColumnsConfig {
   final bool braced;
   final double lambdaBraced;
   final double lambdaUnbraced;
+  final double columnStiffnessFactor;
+  final double beamStiffnessFactor;
+  final double wallStiffnessFactor;
   final double muMin;
   final double muActive;
   final double muMax;
@@ -1585,6 +1596,9 @@ ColumnsDesign modelColumnDesign(
       fcuForBeams: config.fcu,
       fyForBeams: config.fy,
       lateralCases: lateralCases,
+      columnStiffnessFactor: config.columnStiffnessFactor,
+      beamStiffnessFactor: config.beamStiffnessFactor,
+      wallStiffnessFactor: config.wallStiffnessFactor,
     );
     for (final m in e.moments) {
       (envelope[m.columnId] ??= <int, ColumnEnvelopeMoment>{})[m.storey] = m;

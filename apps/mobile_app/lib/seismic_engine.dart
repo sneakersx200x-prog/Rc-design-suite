@@ -19,6 +19,7 @@ import 'dart:math' as math;
 
 import 'seismic_zones.dart';
 import 'seismic_detailing.dart';
+import 'frame3_for_model.dart';
 
 /// Table (8-3) p.123: the soil class. The type (1) and type (2) rows of the
 /// same class are different numbers - class C has T_C 0.25 in type (1) and 0.6
@@ -1654,9 +1655,12 @@ extension SeismicRun on SeismicActions {
               'θ = ${_n(thetaMax, 3)} > 0.20 في الدور $thetaLevel — الكود بيطلب '
               'تحليل (P-Δ) كامل، والمعامل التقريبي 1/(1−θ) مسموح للنطاق '
               '0.10–0.20 بس. المطلوب لتحليل P-Δ: تحليل إزاحات من الدرجة التانية '
-              'على نفس النموذج بقساوة القطاعات المشروخة (8-7-1 p.134: أعمدة 0.70 · '
-              'كمرات 0.50 · بلاطات 0.25 من العطالة الكلية، ومن غير تخفيض في مساحة '
-              'القطاع)، بالأحمال الرأسية P_tot والقوى الأفقية من 8-7-3، ويتكرر '
+              'على نفس النموذج بقساوة القطاعات المشروخة (8-7-1 p.134: أعمدة '
+              '${kColumnStiffnessFactor.toStringAsFixed(2)} · كمرات '
+              '${kBeamStiffnessFactor.toStringAsFixed(2)} · بلاطات '
+              '${kSlabStiffnessFactor.toStringAsFixed(2)} من العطالة الكلية، ومن '
+              'غير تخفيض في مساحة القطاع)، بالأحمال الرأسية P_tot والقوى الأفقية '
+              'من 8-7-3، ويتكرر '
               'لحد ما الإزاحة d_r تستقر؛ وبعدها يُعاد حساب θ من الإزاحة الجديدة. '
               'الموديول عنده P_tot وV_tot لكل دور، والناقص هو الإزاحة من '
               'الدرجة التانية — مش المعامل.',
