@@ -3084,7 +3084,6 @@ const Map<String, String> _ar = {
   'DRAWING SHEET': 'لوح الرسم',
   'FLOOR': 'الدور',
   'MEMBERS': 'العناصر',
-  'Members': 'العناصر',
   'LENGTH': 'الطول',
   'ENDPOINT': 'نقطة النهاية',
   'Make a project': 'اعمل مشروع',
