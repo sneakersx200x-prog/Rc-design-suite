@@ -1552,7 +1552,13 @@ ColumnsDesign modelColumnDesign(
   // No grade, no frame: the design below refuses by name on the missing grade,
   // and a frame solved on the engine's own 30 would be a frame of another
   // building whose moments look exactly like this one's.
-  if (lateralCases.isNotEmpty && fcuForFrame != null) {
+  // The space frame is the analysis now, not only when a lateral case is
+  // passed: its gravity envelope is what distributes a joint moment between the
+  // members that meet at it. The plane frame per line gives the column the
+  // whole of its own line's joint moment, because the perpendicular beams that
+  // share it are not in that frame - the interior column read 13.6 and 21.6
+  // kNm there against the space frame's 7.5 and 5.4, on his own building.
+  if (fcuForFrame != null) {
     final e = frame3Envelope(
       model,
       fcuMpa: fcuForFrame,
