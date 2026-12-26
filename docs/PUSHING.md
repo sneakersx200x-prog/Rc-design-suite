@@ -24,3 +24,25 @@ Never print the file, never paste the token into a message, and delete both the
 askpass script and the copied file when the push is done. Push a new branch
 rather than force-pushing an existing one: a branch name is cheaper than
 somebody else's commits.
+
+## The object store: checked, and clean
+
+A clone that carries the whole history is the only one that can answer "is this
+object corrupt", and the answer has to be written down, not assumed. On
+2026-12-26 02:36 (Africa/Cairo), `git fsck --full` on the working clone
+returned **no corrupt and no missing objects**, and `git fsck --full
+--no-dangling` returned nothing either, so nothing reachable from `train` is
+damaged. What it did print were `dangling` commits, blobs and trees - the
+normal residue of rebases and `git am` sessions, not damage.
+
+If a later clone says `fatal: loose object ... is corrupt` or `not a GIT
+packfile`, run these two before believing it:
+
+```bash
+git fsck --full                 # corrupt or missing objects, anywhere
+git fsck --full --no-dangling   # the same, for what train can reach
+```
+
+If anything reachable is damaged, re-clone from `origin` rather than repairing
+in place, then confirm the new clone's head and that `git fsck --full` prints
+no `corrupt` and no `missing` line.
