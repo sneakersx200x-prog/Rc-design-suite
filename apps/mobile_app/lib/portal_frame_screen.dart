@@ -485,6 +485,17 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         hint: tr('not entered'),
         onChanged: (_) => setState(() {}),
       ),
+      // The two things this one number decides, said where it is entered: the
+      // clause that compares it, and the row in the schedule that counts what
+      // it gives. The row there names this field; the field says what it feeds.
+      _note(
+        tr(
+          'This number is what 6-8-2-2-3 (أ) compares, and what the schedule '
+          'counts the column stirrups from: leave it empty and that row has no '
+          'number.',
+        ),
+        context.palette.muted,
+      ),
     ];
 
     final problems = _problems();

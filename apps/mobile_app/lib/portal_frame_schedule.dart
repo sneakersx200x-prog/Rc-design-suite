@@ -144,8 +144,9 @@ ElementSchedule portalFrameSchedule(PortalFrameDesign d) {
         mark: 'FR-C2',
         role: 'column stirrups',
         cannotCount:
-            'the column stirrup spacing is not entered on this '
-            'screen, so the column is tied at no spacing this page can cut to',
+            'the column stirrup spacing is not entered: it is the '
+            '«Column stirrup spacing» field on the inputs stage, and '
+            '6-8-2-2-3 (أ) is the clause that compares it',
         gap: GapKind.noProjectInput,
       ),
     BarScheduleRow(
