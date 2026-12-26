@@ -116,6 +116,27 @@ Future<void> openModules(WidgetTester tester) async {
   }
 }
 
+
+/// The inputs a screen that designs needs. A screen with no loads or no cover
+/// is a screen of refusals, and a golden of it is a picture of this test's own
+/// gap - which is what three of these masters turned out to be.
+void enterDesignInputs() {
+  // A project first: every helper below writes through AppState.touch, and
+  // with no project open there is nothing to write to - which is why the first
+  // attempt at this changed nothing on the screen.
+  AppState.instance.startProjectIfNone('goldens');
+  enterSurvey();
+  enterCover();
+  enterLoads();
+  enterFootingInputs();
+  // The two strengths and the bar: enterCover() enters the covers, not these,
+  // and the slab refuses without them (f_cu not set, f_y not set, bar not set)
+  // rather than design on the app's own numbers.
+  AppState.instance.touch('slab', 'fcu', 30.0);
+  AppState.instance.touch('slab', 'fy', 400.0);
+  AppState.instance.touch('slab', 'barDia', 10.0);
+}
+
 void main() {
   // The store holds a debounce timer: a test that ends with one
   // pending fails on its own timer, not on what it tested.
@@ -155,6 +176,7 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpHome(tester);
     await openModules(tester);
+    enterDesignInputs();
     await tester.tap(find.text('Slabs'));
     await tester.pumpAndSettle();
     await expectLater(
@@ -169,6 +191,7 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpHome(tester);
     await openModules(tester);
+    enterDesignInputs();
     await tester.tap(find.text('Slabs'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('RESULTS'));
@@ -266,6 +289,7 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpHome(tester);
     await openModules(tester);
+    enterDesignInputs();
     await tester.tap(find.text('Beams'));
     await tester.pumpAndSettle();
     await expectLater(
@@ -279,6 +303,7 @@ void main() {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
+      enterDesignInputs();
       await tester.pumpWidget(appFrame(const SlabScreen()));
       await tester.pumpAndSettle();
       if (t != 'GEOMETRY') {
@@ -297,6 +322,7 @@ void main() {
       tester.view.physicalSize = const Size(1080, 2600);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
+      enterDesignInputs();
       await tester.pumpWidget(appFrame(const ColumnScreen()));
       await tester.pumpAndSettle();
       if (t != 'GROUPS') {
@@ -414,6 +440,7 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpHome(tester);
     await openModules(tester);
+    enterDesignInputs();
     await tester.tap(find.text('Columns'));
     await tester.pumpAndSettle();
     await expectLater(
@@ -428,6 +455,7 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpHome(tester);
     await openModules(tester);
+    enterDesignInputs();
     await tester.tap(find.text('Columns'));
     await tester.pumpAndSettle();
     await expectLater(
@@ -442,6 +470,7 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpHome(tester);
     await openModules(tester);
+    enterDesignInputs();
     await tester.tap(find.text('Footings'));
     await tester.pumpAndSettle();
     await expectLater(
@@ -456,6 +485,7 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpHome(tester);
     await openModules(tester);
+    enterDesignInputs();
     await tester.tap(find.text('Footings'));
     await tester.pumpAndSettle();
     await expectLater(
@@ -470,6 +500,7 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpHome(tester);
     await openModules(tester);
+    enterDesignInputs();
     await tester.tap(find.text('Pile cap').first);
     await tester.pumpAndSettle();
     await expectLater(
@@ -484,6 +515,7 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpHome(tester);
     await openModules(tester);
+    enterDesignInputs();
     // The tile list grew past the phone viewport, so a tile below the fold has
     // to be scrolled to before it can be tapped.
     await tester.scrollUntilVisible(
