@@ -20,6 +20,8 @@ import 'package:astruct/plan_editor/plan_canvas.dart';
 import 'package:astruct/plan_editor/plan_doc.dart';
 import 'package:astruct/plan_editor/plan_editor_screen.dart';
 
+import 'app_frame.dart';
+
 Future<void> _loadFonts() async {
   const fonts = {
     'Manrope': 'Manrope.ttf',
@@ -39,7 +41,10 @@ Future<void> _pump(WidgetTester tester) async {
   tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(home: PlanEditorScreen(initial: PlanDoc.empty)),
+    MaterialApp(
+      builder: appSheetScope,
+      home: PlanEditorScreen(initial: PlanDoc.empty),
+    ),
   );
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 40));

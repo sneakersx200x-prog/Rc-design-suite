@@ -655,6 +655,30 @@ class PlanDoc {
     );
   }
 
+  /// One end of a run moved, the other held.
+  ///
+  /// This is how a wall is corrected: the corner the user got wrong is the
+  /// thing they pick up, and the wall they drew stays the wall - same id, same
+  /// thickness, same storey - with one end in a new place. Drawing it again
+  /// would be a second wall, a second row in the project and a second undo.
+  ///
+  /// A run has no length of its own until it has two ends, so a run dragged
+  /// onto its own other end is refused: a zero-length wall is not a wall.
+  PlanDoc withEndpoint(String id, {required bool start, required Offset at}) {
+    final run = runById(id);
+    if (run == null) return this;
+    final moving = start ? run.a : run.b;
+    final held = start ? run.b : run.a;
+    if ((at - moving).distance < 1e-9) return this;
+    if ((at - held).distance < 1e-6) return this;
+    return _copy(
+      runs: [
+        for (final r in runs)
+          if (r.id == id) start ? r.copyWith(a: at) : r.copyWith(b: at) else r,
+      ],
+    );
+  }
+
   /// A column given a new section, held by its centre: the size is drawn in
   /// plan, so the drawing is where it is seen.
   PlanDoc withColumnSize(String id, double sizeM) {
@@ -838,6 +862,36 @@ class PlanHistory {
     _stack.add(next);
     if (_stack.length > _limit) _stack.removeAt(0);
     _index = _stack.length - 1;
+  }
+
+  /// Open a gesture: the state to come back to is recorded, and every frame of
+  /// the gesture overwrites the entry above it.
+  ///
+  /// A drag is one edit, not sixty. Pushing a frame per pointer move would fill
+  /// the stack with a drag the user has to undo sixty times, and never pushing
+  /// would leave him no way back at all.
+  void liveBegin() {
+    final d = doc;
+    if (_index < _stack.length - 1) {
+      _stack.removeRange(_index + 1, _stack.length);
+    }
+    _stack.add(d);
+    if (_stack.length > _limit) _stack.removeAt(0);
+    _index = _stack.length - 1;
+  }
+
+  /// Replace the state the open gesture has reached.
+  void live(PlanDoc next) {
+    _stack[_index] = next;
+  }
+
+  /// Close the gesture. A gesture that moved nothing leaves no entry, so undo
+  /// still takes one tap per edit.
+  void liveEnd() {
+    if (_index > 0 && identical(_stack[_index], _stack[_index - 1])) {
+      _stack.removeAt(_index);
+      _index--;
+    }
   }
 
   bool undo() {

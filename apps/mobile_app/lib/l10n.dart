@@ -17,6 +17,14 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (ب), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  'Reset the view': 'رجّع المنظر',
+  // The key's beam line, in two parts: the word, and the sentence under it.
+  'you drew it · the Beams screen designs it':
+      'إنت رسمتها · شاشة الكمرات هي اللي بتصممها',
+  // Two strings the plan screen asked for and the dictionary did not have, so
+  // they printed in English on an Arabic screen.
+  'the project could not be created: the drawing is still only here':
+      'المشروع ما اتعملش: الرسمة لسه هنا بس',
   'Bar lengths carry the anchorage of cl. 4-2-5-3-a (p.4-54): Ld + 0.30 d at each end that terminates, with Ld from eqs [4-66] and [4-67] (p.4-50, p.4-51) and the As(required)/As(provided) reduction of p.4-51 item z. No lap is added: this beam is carried in one length, and a lap in a member in axial tension is not offered at all, because p.4-58 item e forbids it.': 'أطوال الأسياخ بتحمل تماسك البند ٤-٢-٥-٣-أ (ص.٤-٥٤): Ld + ٠٫٣٠d عند كل طرف بيتوقف، وLd من المعادلتين [٤-٦٦] و[٤-٦٧] (ص.٤-٥٠، ص.٤-٥١) مع تخفيض نسبة As المطلوبة إلى As المقدمة في ص.٤-٥١ بند ز. مفيش تراكب مضاف: الكمرة دي متحمّلة في طول واحد، والتراكب في عنصر معرض لشد محوري مش مطروح خالص، لأن ص.٤-٥٨ بند هـ بيمنعه.',
   'Table (8-2-b) p.119 prints more than one zone for this governorate, and the choice inside it is the site\'s. The calculation here is on the a_g typed from the map (figure 8-1 p.118).': 'الجدول (8-2-b) ص.119 بيطبع أكتر من منطقة للمحافظة دي، والاختيار جواها للموقع نفسه. والحساب هنا على a_g المكتوبة من الخريطة (شكل 8-1 ص.118).',
   'The a_g typed in governs, and table (8-2-a) p.116 prints a different value for this governorate. Both are shown because the difference is the engineer\'s decision: the typed number is the site reading, the table is the governorate value.': 'a_g المكتوبة هي اللي بتحكم، والجدول (8-2-a) ص.116 بيطبع قيمة تانية للمحافظة دي. والاتنين معروضين لأن الفرق قرار المهندس: الرقم المكتوب قراءة الموقع، والجدول قيمة المحافظة.',
@@ -3091,29 +3099,36 @@ const Map<String, String> _ar = {
   '45 deg trapezoid {0} m2': 'شبه منحرف 45° {0} m2',
   ' of {0} m2 net, {1} m2 opening': ' من {0} m2 صافي، {1} m2 فتحة',
   'The column\'s own weight': 'وزن العمود نفسه',
-  'its section x its whole length, counted once': 'مقطعه × طوله الكامل، محسوب مرة واحدة',
-  'the beam ends arriving here, their shares added': 'أطراف الكمرات اللي بتوصل هنا، بحصصها مجموعة',
+  'its section x its whole length, counted once':
+      'مقطعه × طوله الكامل، محسوب مرة واحدة',
+  'the beam ends arriving here, their shares added':
+      'أطراف الكمرات اللي بتوصل هنا، بحصصها مجموعة',
   'ITS OWN VALUE': 'قيمتها هي',
   'MATCHES THE CHAIN': 'مطابقة للسلسلة',
   'NO LOAD AT ALL': 'مفيش حمل خالص',
   'NOT CHECKED': 'مش متفحص',
   'in equals out': 'الداخل يساوي الخارج',
   'every beam and column in the middle: what arrives also leaves, and each edge is counted once': 'كل كمرة وكل عمود في النص: اللي بيدخل بيخرج برضه، وكل وصلة بتتحسب مرة واحدة',
-  'every element that takes a load hands it on, and each edge has a next one': 'كل عنصر بياخد حمل بيسلّمه، وكل وصلة ليها اللي بعدها',
-  'nothing carries it: the load reaches no soil from here': 'مفيش حاجة بتكمّله: الحمل مش بيوصل تربة من هنا',
+  'every element that takes a load hands it on, and each edge has a next one':
+      'كل عنصر بياخد حمل بيسلّمه، وكل وصلة ليها اللي بعدها',
+  'nothing carries it: the load reaches no soil from here':
+      'مفيش حاجة بتكمّله: الحمل مش بيوصل تربة من هنا',
   'nothing arrives, nothing leaves': 'مفيش داخل ومفيش خارج',
   'nothing: this is where the load starts': 'ولا حاجة: هنا الحمل بيبدأ',
   'no cut': 'مفيش قطع',
   'no design load': 'مفيش حمل تصميمي',
-  'the Loads screen has a box empty, so there is no design load': 'في شاشة الأحمال خانة فاضية، فمفيش حمل تصميمي',
+  'the Loads screen has a box empty, so there is no design load':
+      'في شاشة الأحمال خانة فاضية، فمفيش حمل تصميمي',
   'the soil takes the floors plus the columns\' own weight; the slabs are the floors alone, so the gap is the columns': 'التربة بتاخد الأدوار زايد وزن الأعمدة نفسها؛ والبلاطات هي الأدوار لوحدها، فالفرق هو الأعمدة',
-  'every column, section x its own length x 25 kN/m3, counted once at the base': 'كل عمود، مقطعه × طوله × 25 kN/m3، محسوب مرة واحدة عند القاعدة',
+  'every column, section x its own length x 25 kN/m3, counted once at the base':
+      'كل عمود، مقطعه × طوله × 25 kN/m3، محسوب مرة واحدة عند القاعدة',
   'thickness {0}': 'سُمك {0}',
   'Columns\' own weight, {0} columns': 'وزن الأعمدة نفسها، {0} عمود',
   'every footing, {0} floors': 'كل قاعدة، {0} أدوار',
   'slabs over {0} floors + columns\' weight, less what the soil and the columns with no footing take': 'البلاطات على {0} دور + وزن الأعمدة، ناقص اللي التربة والأعمدة اللي من غير قاعدة بياخدوه',
   'the chain gives {0} kN; the footings screen shows no load for this column, so the two cannot be compared': 'السلسلة بتدي {0} kN؛ وشاشة القواعد مش بتعرض حمل للعمود ده، فالاتنين مش ينفع يتقارنوا',
-  'the chain gives {0} kN; the footings screen\'s own figure differs by {1} kN': 'السلسلة بتدي {0} kN؛ ورقم شاشة القواعد بيفرق بـ {1} kN',
+  'the chain gives {0} kN; the footings screen\'s own figure differs by {1} kN':
+      'السلسلة بتدي {0} kN؛ ورقم شاشة القواعد بيفرق بـ {1} kN',
   '{0} via {1}': '{0} عبر {1}',
   '{0} dead + {1} live': '{0} ميت + {1} حي',
   'not computed: {0}': 'مش محسوب: {0}',
@@ -3240,14 +3255,24 @@ const Map<String, String> _ar = {
   'ALL DIMENSIONS IN mm · tap for what this screen does not do yet':
       'كل الأبعاد بالمليمتر · اضغط تشوف اللي الشاشة دي لسه مش بتعمله',
   'ALL DIMENSIONS IN mm · NOT IN THIS BUILD: slabs · stairs · chained dimensions · properties · DXF and PDF out of this drawing': 'كل الأبعاد بالمليمتر · مش في البيلد ده: بلاطات · سلالم · أبعاد متسلسلة · خصائص · DXF و PDF من الرسمة دي',
+
+  'BEAM above slab · you drew it: the Beams screen designs it':
+      'كمرة فوق البلاطة · إنت رسمتها: شاشة الكمرات هي اللي بتصممها',
+  'ALL DIMENSIONS IN mm · NOT IN THIS BUILD: slabs · stairs · chained dimensions · properties · PDF out of this drawing': 'كل الأبعاد بالمليمتر · مش في البيلد ده: بلاطات · سلالم · أبعاد متسلسلة · خصائص · PDF من الرسمة دي',
+  'the frame holds one beam width, and the members you drew are {0} mm and {1} mm':
+      'الإطار شايل عرض كمرة واحد، واللي رسمته {0} مم و{1} مم',
+  'the frame now builds {0} mm beams, from the one you drew':
+      'الإطار بقى بيبني كمرات {0} مم، من اللي رسمته',
+  'saved: the drawing is now in the project {0}':
+      'اتحفظ: الرسمة بقت في المشروع {0}',
+  '{0} mm square': 'مربع {0} مم',
   'no project open: the wall is not saved yet':
       'مفيش مشروع مفتوح: الحيطة مش محفوظة',
   'no project open: the column is not saved yet':
       'مفيش مشروع مفتوح: العمود مش محفوظ',
   'no project open: the member is not saved yet':
       'مفيش مشروع مفتوح: العنصر مش محفوظ',
-  "THE BUILDING'S WALLS · project and sheet":
-      'حيطان المبنى · من المشروع والشيت',
+  "THE BUILDING'S WALLS · project and sheet": 'حوائط المبنى · المشروع والشيت',
   'walls': 'حيطة',
   'columns': 'عمود',
   'USE THE DRAWN COLUMNS': 'استخدم أعمدة الرسم',

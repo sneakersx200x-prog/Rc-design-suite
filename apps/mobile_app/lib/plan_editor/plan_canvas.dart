@@ -21,6 +21,8 @@ import 'plan_layers.dart';
 import 'plan_legend.dart';
 import '../l10n.dart' show tr;
 import 'plan_geometry.dart';
+import 'plan_axes.dart';
+import 'plan_joints.dart';
 
 /// What a finger does on the canvas.
 enum PlanTool { select, wall, beam, column, opening, erase }
@@ -100,6 +102,12 @@ class PlanCanvas extends StatefulWidget {
     this.snap,
     this.slab,
     this.selectedId,
+    this.onDragBegin,
+    this.onDragTo,
+    this.onDragEnd,
+    this.onHandleBegin,
+    this.onHandleTo,
+    this.onHandleEnd,
     this.showGrid = true,
     this.hidden = const <PlanLayer>{},
   });
@@ -114,6 +122,24 @@ class PlanCanvas extends StatefulWidget {
   final Offset? anchor;
   final Offset? cursor;
   final SnapHit? snap;
+
+  /// A selected member dragged under the finger, in model metres.
+  ///
+  /// The canvas reports the finger; the screen owns the drawing, so it decides
+  /// what moved and by how much. The gesture is reported as a whole - begin,
+  /// move, end - so one drag costs one undo.
+  final void Function(String id, Offset model)? onDragBegin;
+  final void Function(Offset model)? onDragTo;
+  final VoidCallback? onDragEnd;
+
+  /// The end of a member picked up, in model metres.
+  ///
+  /// A drawing is corrected at its corners: the wall stays the wall, and one
+  /// end of it goes where the finger puts it. It is a gesture of its own -
+  /// begin, move, end - so the correction costs one undo, not one per frame.
+  final void Function(String id, bool start, Offset model)? onHandleBegin;
+  final void Function(Offset model)? onHandleTo;
+  final VoidCallback? onHandleEnd;
 
   /// The project's slab outline in model metres, when the project has one: the
   /// area the chain solves, drawn so a hole has an edge to be put in.
@@ -145,6 +171,13 @@ class _PlanCanvasState extends State<PlanCanvas> {
   int _downAt = 0;
   PlanViewport? _panFrom;
 
+  /// The member the finger picked up, while it is still held.
+  String? _dragId;
+
+  /// The member whose end is held, and which end: the handle a corner drag is
+  /// working on. Null when the gesture is a whole-member drag.
+  String? _handleId;
+
   double _pinchDist = 0;
   Offset _pinchFocal = Offset.zero;
   PlanViewport? _pinchFrom;
@@ -172,11 +205,62 @@ class _PlanCanvasState extends State<PlanCanvas> {
       _downPos = e.localPosition;
       _dragged = false;
       _panFrom = null;
+      _dragId = null;
       _downAt = DateTime.now().microsecondsSinceEpoch;
+      // In SELECT a finger that lands on a member picks it up: dragging it is
+      // how a drawing is adjusted, and the alternative - four arrow buttons a
+      // quarter metre at a time - is not adjusting, it is retyping.
+      if (widget.tool == PlanTool.select && widget.onDragBegin != null) {
+        final model = widget.viewport.toModel(e.localPosition);
+        final tolM = 16 / widget.viewport.pxPerM;
+        // A corner is inside the member it belongs to, so the corner is asked
+        // first: a finger on the end of a wall is correcting the wall, not
+        // sliding the whole of it.
+        final corner = widget.onHandleBegin == null
+            ? null
+            : _cornerAt(model, tolM * 1.15);
+        if (corner != null) {
+          _handleId = corner.$1;
+          widget.onHandleBegin!(corner.$1, corner.$2, model);
+        } else {
+          final hit = widget.doc.hitTest(model, tolM: tolM);
+          if (hit != null) {
+            _dragId = hit.id;
+            widget.onDragBegin!(hit.id, model);
+          }
+        }
+      }
     } else if (_pointers.length == 2) {
+      _dragId = null;
       _beginPinch();
     }
     _report(e.localPosition);
+  }
+
+  /// The end of a member within [tolM] of [p], and which end it is: the corner
+  /// a finger has landed on, or null when it landed on the member's body.
+  ///
+  /// The nearest corner wins, and a wall that is selected wins over one that is
+  /// not, so a corner shared by two walls is corrected on the wall the user is
+  /// working on.
+  (String, bool)? _cornerAt(Offset p, double tolM) {
+    (String, bool)? best;
+    var bestD = tolM;
+    for (final r in widget.doc.runs) {
+      if (widget.hidden.contains(r.layer)) continue;
+      final bonus = r.id == widget.selectedId ? -0.02 : 0;
+      final da = (r.a - p).distance + bonus;
+      final db = (r.b - p).distance + bonus;
+      if (da < bestD) {
+        bestD = da;
+        best = (r.id, true);
+      }
+      if (db < bestD) {
+        bestD = db;
+        best = (r.id, false);
+      }
+    }
+    return best;
   }
 
   void _onMove(PointerMoveEvent e) {
@@ -201,6 +285,17 @@ class _PlanCanvasState extends State<PlanCanvas> {
     if (_downPos != null && (e.localPosition - _downPos!).distance > 5)
       _dragged = true;
 
+    if (_handleId != null) {
+      widget.onHandleTo?.call(widget.viewport.toModel(e.localPosition));
+      _report(e.localPosition);
+      return;
+    }
+    if (_dragId != null) {
+      widget.onDragTo?.call(widget.viewport.toModel(e.localPosition));
+      _report(e.localPosition);
+      return;
+    }
+
     if (_drawingCursor) {
       // The finger is the cursor: the rubber band follows it and the next tap
       // lands where it left off. Panning with one finger would make the point
@@ -221,6 +316,24 @@ class _PlanCanvasState extends State<PlanCanvas> {
     _pointers.remove(e.pointer);
 
     if (_pointers.isEmpty) {
+      if (_handleId != null) {
+        _handleId = null;
+        widget.onHandleEnd?.call();
+        _downPos = null;
+        _dragged = false;
+        _panFrom = null;
+        _pinchFrom = null;
+        return;
+      }
+      if (_dragId != null) {
+        _dragId = null;
+        widget.onDragEnd?.call();
+        _downPos = null;
+        _dragged = false;
+        _panFrom = null;
+        _pinchFrom = null;
+        return;
+      }
       final heldMs = (DateTime.now().microsecondsSinceEpoch - _downAt) / 1000;
       if (wasSingle && !_dragged && heldMs < 700) {
         widget.onPlace(widget.viewport.toModel(pos));
@@ -377,6 +490,7 @@ class PlanPainter extends CustomPainter {
     _walls(canvas);
     _columns(canvas);
     _openings(canvas);
+    _corners(canvas);
     _dimensions(canvas, size);
     _pending(canvas);
     _scaleBar(canvas, size);
@@ -434,22 +548,72 @@ class PlanPainter extends CustomPainter {
     }
   }
 
+  /// The set-out axes: the grid lines a wall or a column of this sheet lies
+  /// along, named the way a drawing names them - letters one way, numbers the
+  /// other. The line runs across the sheet and its name sits in a bubble at the
+  /// edge, so the name is where the reader looks for it whatever the zoom.
   void _axes(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = MColors.selection.withValues(alpha: 0.22)
-      ..strokeWidth = 1.2;
-    final o = viewport.toScreen(Offset.zero);
-    if (o.dy >= 0 && o.dy <= size.height) {
-      canvas.drawLine(Offset(0, o.dy), Offset(size.width, o.dy), paint);
+    final axes = PlanAxes.of(doc, gridStepM: settings.gridStepM);
+    if (axes.isEmpty) return;
+    final line = Paint()
+      ..color = palette.mutedDeep.withValues(alpha: 0.5)
+      ..strokeWidth = 1;
+    final fill = Paint()..color = palette.ground;
+    final ring = Paint()
+      ..color = palette.mutedDeep.withValues(alpha: 0.75)
+      ..strokeWidth = 1
+      ..style = PaintingStyle.stroke;
+    const r = 8.0;
+    void bubble(Offset c, String label) {
+      canvas.drawCircle(c, r, fill);
+      canvas.drawCircle(c, r, ring);
+      canvas.save();
+      canvas.translate(c.dx, c.dy);
+      _text(canvas, label, palette.mutedDeep, MTypeDrawing.dim);
+      canvas.restore();
     }
-    if (o.dx >= 0 && o.dx <= size.width) {
-      canvas.drawLine(Offset(o.dx, 0), Offset(o.dx, size.height), paint);
+
+    for (final a in axes.vertical) {
+      final sx = viewport.toScreen(Offset(a.at, 0)).dx;
+      if (sx < -r || sx > size.width + r) continue;
+      _dashed(
+        canvas,
+        Offset(sx, 0),
+        Offset(sx, size.height),
+        line,
+        dash: 9,
+        gap: 5,
+      );
+      bubble(
+        Offset(sx.clamp(r + 1, math.max(r + 1, size.width - r - 1)), r + 2),
+        a.label,
+      );
+    }
+    for (final a in axes.horizontal) {
+      final sy = viewport.toScreen(Offset(0, a.at)).dy;
+      if (sy < -r || sy > size.height + r) continue;
+      _dashed(
+        canvas,
+        Offset(0, sy),
+        Offset(size.width, sy),
+        line,
+        dash: 9,
+        gap: 5,
+      );
+      bubble(
+        Offset(r + 2, sy.clamp(r + 1, math.max(r + 1, size.height - r - 1))),
+        a.label,
+      );
     }
   }
 
-  Path _wallPath(PlanRun w, {double? thicknessM}) {
-    final a = viewport.toScreen(w.a);
-    final b = viewport.toScreen(w.b);
+  Path _wallPath(PlanRun w, {double? thicknessM, bool joints = true}) {
+    // The drawn box is the wall after its joints: two boxes meeting at a
+    // corner cross inside concrete that is poured as one piece, and the lines
+    // that cross are lines a fixer has to disbelieve.
+    final ends = joints ? PlanJoints.of(doc, w) : (a: w.a, b: w.b);
+    final a = viewport.toScreen(ends.a);
+    final b = viewport.toScreen(ends.b);
     final d = b - a;
     final len = d.distance;
     if (len < 1e-6) return Path();
@@ -525,6 +689,32 @@ class PlanPainter extends CustomPainter {
         ..strokeWidth = 0.9;
       canvas.drawLine(r.topLeft, r.bottomRight, diag);
       canvas.drawLine(r.topRight, r.bottomLeft, diag);
+    }
+  }
+
+  /// The two ends of the picked member, drawn as the squares a finger takes
+  /// hold of.
+  ///
+  /// Without them the corner drag is a gesture nobody can find: the drawing
+  /// answers a finger on its end, and nothing on the sheet says so. They are
+  /// drawn for the picked member only, because a drawing covered in handles is
+  /// a drawing nobody can read.
+  void _corners(Canvas canvas) {
+    final id = selectedId;
+    if (id == null) return;
+    final run = doc.runs.where((r) => r.id == id).firstOrNull;
+    if (run == null) return;
+    if (hidden.contains(run.layer)) return;
+    final fill = Paint()..color = palette.ground;
+    final edge = Paint()
+      ..color = MColors.selection
+      ..strokeWidth = 1.4
+      ..style = PaintingStyle.stroke;
+    for (final p in [run.a, run.b]) {
+      final c = viewport.toScreen(p);
+      final r = Rect.fromCenter(center: c, width: 9, height: 9);
+      canvas.drawRect(r, fill);
+      canvas.drawRect(r, edge);
     }
   }
 
@@ -982,56 +1172,59 @@ class PlanPainter extends CustomPainter {
   void _legend(Canvas canvas, Size size) {
     final entries = planLegend(doc, hasSlab: slab != null);
     if (entries.isEmpty) return;
-    const rowH = 13.0;
-    final x0 = 12.0;
-    var y = size.height - 30 - rowH * entries.length;
-    // The key is read while drawing, so it cannot share a surface with the
-    // grid: lines ran straight through the words and the key stopped being a
-    // key. It sits on its own patch of the sheet, the way a key is printed on
-    // a drawing.
+    // A key is read, not measured: its words are the sheet's reading size
+    // (9.5), not the drawing's 7.5. Arabic at 7.5 on a 360 px screen is not
+    // small text, it is unreadable text, and a key nobody reads is a key that
+    // is not there.
+    //
+    // The family and its Arabic fallback are written here, not taken from the
+    // theme: a painter draws with the style it is handed and inherits nothing,
+    // and the first version of this change dropped them - every word in the key
+    // came out as an empty box, which is exactly the defect a render finds and
+    // a passing test does not.
+    final scale = MTypeSheet.forPalette(palette);
+    TextStyle line(bool lead) => scale.unit.copyWith(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: const ['NotoSansArabic'],
+      fontWeight: lead ? FontWeight.w600 : FontWeight.w500,
+      color: lead ? palette.mutedDeep.withValues(alpha: 0.9) : palette.muted,
+    );
+    const x0 = 12.0;
+    const gutter = 6.0;
+    const symbolW = 18.0;
+    final textLeft = x0 + symbolW + gutter;
+    // The key never runs off the sheet: the sentence wraps inside the panel it
+    // is drawn in, and the panel is never wider than the sheet.
+    final textMax = math.max(40.0, size.width - textLeft - 10);
+    final rows =
+        <({PlanLegendEntry e, TextPainter lead, TextPainter? detail})>[];
+    var totalH = 6.0;
     var widest = 0.0;
     for (final e in entries) {
-      final tp = TextPainter(
-        text: TextSpan(
-          text: tr(e.label),
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
-            fontSize: 8,
-            fontWeight: FontWeight.w600,
-            letterSpacing: planTracking(0.2),
-          ),
-        ),
-        // The key is a sentence in the reader's language. Laid out LTR, an
-        // Arabic label reorders its own punctuation: «إنت رسمتها: شاشة الكمرات»
-        // came out «إ:ت رسمتها؛ شاشة الكمرات», which reads as two strings run
-        // together and is not a sentence in any language.
-        textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
-      )..layout();
-      var row = tp.width;
-      if (e.note != null) {
-        final nt = TextPainter(
-          text: TextSpan(
-            text: tr(e.note!),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 7,
-              fontWeight: FontWeight.w500,
-              letterSpacing: planTracking(0.2),
-            ),
-          ),
-          textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
-        )..layout();
-        row += 6 + nt.width;
+      final lead = TextPainter(
+        text: TextSpan(text: tr(e.label), style: line(true)),
+        textDirection: TextDirection.ltr,
+      )..layout(maxWidth: textMax);
+      TextPainter? detail;
+      if (e.detail != null) {
+        detail = TextPainter(
+          text: TextSpan(text: tr(e.detail!), style: line(false)),
+          textDirection: TextDirection.ltr,
+        )..layout(maxWidth: textMax);
       }
-      if (row > widest) widest = row;
+      widest = math.max(widest, math.max(lead.width, detail?.width ?? 0));
+      totalH += lead.height + (detail == null ? 0 : detail.height) + 4;
+      rows.add((e: e, lead: lead, detail: detail));
     }
+    final panelW = math.min(
+      symbolW + gutter + widest + 12,
+      size.width - x0 - 2,
+    );
     final panel = Rect.fromLTWH(
       x0 - 6,
-      y - 5,
-      math.min(18 + 8 + widest + 14, size.width - x0 - 2),
-      rowH * entries.length + 8,
+      size.height - 30 - totalH,
+      panelW,
+      totalH,
     );
     canvas.drawRRect(
       RRect.fromRectAndRadius(panel, const Radius.circular(4)),
@@ -1044,15 +1237,17 @@ class PlanPainter extends CustomPainter {
         ..strokeWidth = 1
         ..color = palette.fill.withValues(alpha: 0.10),
     );
-    for (final e in entries) {
+    var y = panel.top + 4;
+    for (final row in rows) {
+      final e = row.e;
+      final mid = y + row.lead.height / 2;
       final ink = palette.mutedDeep.withValues(alpha: 0.9);
       final paint = Paint()
         ..color = ink
         ..strokeWidth = 1.1
         ..style = PaintingStyle.stroke;
       final left = x0;
-      final right = x0 + 18;
-      final mid = y + rowH / 2;
+      final right = x0 + symbolW;
       switch (e.symbol) {
         case PlanLegendSymbol.wall:
           canvas.drawLine(
@@ -1110,44 +1305,16 @@ class PlanPainter extends CustomPainter {
           canvas.drawLine(r.topLeft, r.bottomRight, paint);
           canvas.drawLine(r.topRight, r.bottomLeft, paint);
       }
-      final tp = TextPainter(
-        text: TextSpan(
-          text: tr(e.label),
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
-            fontSize: 7.5,
-            fontWeight: FontWeight.w600,
-            letterSpacing: planTracking(0.5),
-            color: ink,
-          ),
-        ),
-        // The same direction the measurement used, or the panel is sized for
-        // one layout and filled with another.
-        textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
-      )..layout();
-      tp.paint(canvas, Offset(right + 6, mid - tp.height / 2));
-      if (e.note != null) {
-        final nt = TextPainter(
-          text: TextSpan(
-            text: tr(e.note!),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 7,
-              fontWeight: FontWeight.w500,
-              letterSpacing: planTracking(0.2),
-              color: ink.withValues(alpha: 0.65),
-            ),
-          ),
-          textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
-        )..layout();
-        nt.paint(
-          canvas,
-          Offset(right + 6 + tp.width + 6, mid - nt.height / 2),
-        );
+      row.lead.paint(canvas, Offset(textLeft, y));
+      var next = y + row.lead.height;
+      if (row.detail != null) {
+        // The sentence under the word: the same reading size, a quieter ink.
+        // Hierarchy by ink, not by size - a sentence in Arabic under 9.5 is the
+        // thing this key just stopped doing.
+        row.detail!.paint(canvas, Offset(textLeft, next));
+        next += row.detail!.height;
       }
-      y += rowH;
+      y = next + 4;
     }
   }
 

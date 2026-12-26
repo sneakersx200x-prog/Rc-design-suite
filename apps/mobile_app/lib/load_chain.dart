@@ -881,10 +881,7 @@ class LoadChain {
         final scale = area == 0 ? 0.0 : net / area;
         final holeNote = openings.isEmpty
             ? ''
-            : trf(' of {0} m2 net, {1} m2 opening', [
-                _f(net),
-                _f(area - net),
-              ]);
+            : trf(' of {0} m2 net, {1} m2 opening', [_f(net), _f(area - net)]);
 
         void addPanelShare(String beam, double grossShare, String basis) {
           final areaShare = grossShare * scale;

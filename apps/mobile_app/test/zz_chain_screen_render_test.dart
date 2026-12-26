@@ -10,6 +10,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/load_chain_screen.dart';
 import 'package:astruct/project_store.dart';
+import 'package:astruct/design/tokens.dart';
+
+/// The scope above the navigator, as the app root installs it. A MaterialApp
+/// `home:` wrap sits below the navigator, so a screen pushed as a route would
+/// have no palette and the sheet would assert.
+Widget _scope(Widget home) => MaterialApp(
+  builder: (context, child) => SheetScope(
+    palette: SheetPalette.dark,
+    child: child ?? const SizedBox.shrink(),
+  ),
+  home: home,
+);
 
 Future<void> _loadFonts() async {
   for (final e in {
@@ -60,12 +72,7 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      const MaterialApp(
-        debugShowCheckedModeBanner: false,
-        home: LoadChainScreen(),
-      ),
-    );
+    await tester.pumpWidget(_scope(const LoadChainScreen()));
     await tester.pump(const Duration(milliseconds: 200));
     await expectLater(
       find.byType(LoadChainScreen),

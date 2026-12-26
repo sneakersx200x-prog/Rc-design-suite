@@ -156,7 +156,7 @@ void main() {
     await tester.pumpWidget(appFrame(const LoadChainScreen()));
     await tester.pumpAndSettle();
 
-    final chain = AppState.instance.loadChain;
+    final chain = AppState.instance.buildingChain.storeys[0].chain;
     // C1's own numbers, as the chain computed them.
     final paths = chain.pathsTo('C1');
     final area = paths.fold(0.0, (a, p) => a + p.areaM2);

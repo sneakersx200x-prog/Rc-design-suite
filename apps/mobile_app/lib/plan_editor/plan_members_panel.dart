@@ -157,9 +157,9 @@ class _PlanMembersPanelState extends State<PlanMembersPanel> {
     final columns = widget.doc.columns;
     final openings = widget.doc.openings;
     return Container(
-      margin: const EdgeInsets.fromLTRB(10, 4, 10, 0),
+      margin: const EdgeInsets.fromLTRB(MSpace.sm, MSpace.xs, MSpace.sm, 0),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(MRadius.sm),
         color: p.fill.withValues(alpha: 0.035),
         border: Border.all(color: p.fill.withValues(alpha: 0.12)),
       ),
@@ -177,7 +177,12 @@ class _PlanMembersPanelState extends State<PlanMembersPanel> {
                   )
                 : ListView(
                     controller: _scroll,
-                    padding: const EdgeInsets.fromLTRB(4, 0, 4, 2),
+                    padding: const EdgeInsets.fromLTRB(
+                      MSpace.xs,
+                      0,
+                      MSpace.xs,
+                      2,
+                    ),
                     children: [
                       // The list is the building, storey by storey: the sheet
                       // shows one floor and the list says which floor each
@@ -222,12 +227,17 @@ class _PlanMembersPanelState extends State<PlanMembersPanel> {
   }
 
   Widget _header(SheetPalette p, int w, int b, int c) => Padding(
-    padding: const EdgeInsets.fromLTRB(9, 6, 9, 4),
+    padding: const EdgeInsets.fromLTRB(
+      MSpace.sm,
+      MSpace.xs + 2,
+      MSpace.sm,
+      MSpace.xs,
+    ),
     child: Row(
       children: [
         Text(
           tr('MEMBERS'),
-          style: _meta(p, p.mutedDeep).copyWith(letterSpacing: 1.4),
+          style: MTypeSheet.forPalette(p).eyebrow.copyWith(color: p.mutedDeep),
         ),
         const Spacer(),
         // The counts say what they count: a bare "2 / 0 / 0" beside a storey
@@ -241,13 +251,13 @@ class _PlanMembersPanelState extends State<PlanMembersPanel> {
   Widget _levelHeader(SheetPalette p, int l) {
     final on = l == widget.level;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 6, 2, 3),
+      padding: const EdgeInsets.fromLTRB(2, MSpace.xs + 2, 2, 3),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(3),
+              borderRadius: BorderRadius.circular(MRadius.sm),
               color: on ? MColors.review : Colors.transparent,
               border: Border.all(
                 color: on ? MColors.review : p.fill.withValues(alpha: 0.18),
@@ -286,7 +296,7 @@ class _PlanMembersPanelState extends State<PlanMembersPanel> {
         margin: const EdgeInsets.only(bottom: 1),
         padding: const EdgeInsets.symmetric(horizontal: 6),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(5),
+          borderRadius: BorderRadius.circular(MRadius.sm),
           color: on ? MColors.review.withValues(alpha: 0.16) : null,
           border: Border(
             left: BorderSide(
@@ -314,10 +324,13 @@ class _PlanMembersPanelState extends State<PlanMembersPanel> {
             ),
             Text(
               right,
-              style: _meta(
-                p,
-                on ? MColors.review : p.inkSoft,
-              ).copyWith(fontWeight: FontWeight.w600),
+              style: _meta(p, on ? MColors.review : p.inkSoft).copyWith(
+                fontWeight: FontWeight.w600,
+                // The app's numbers are set in tabular figures so the digits
+                // line up down a column: a list of lengths read as a column of
+                // numbers, not as a ragged right edge.
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ],
         ),
@@ -330,7 +343,12 @@ class _PlanMembersPanelState extends State<PlanMembersPanel> {
     final m = _selectedMetres;
     final on = id != null && m != null;
     return Container(
-      padding: const EdgeInsets.fromLTRB(9, 5, 9, 6),
+      padding: const EdgeInsets.fromLTRB(
+        MSpace.sm,
+        MSpace.xs + 1,
+        MSpace.sm,
+        MSpace.xs + 2,
+      ),
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: p.fill.withValues(alpha: 0.10))),
       ),
@@ -375,13 +393,13 @@ class _PlanMembersPanelState extends State<PlanMembersPanel> {
                   filled: true,
                   fillColor: p.ground,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(5),
+                    borderRadius: BorderRadius.circular(MRadius.sm),
                     borderSide: BorderSide(
                       color: p.fill.withValues(alpha: 0.18),
                     ),
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(5),
+                    borderRadius: BorderRadius.circular(MRadius.sm),
                     borderSide: BorderSide(
                       color: p.fill.withValues(alpha: 0.18),
                     ),
@@ -424,7 +442,7 @@ class _PlanMembersPanelState extends State<PlanMembersPanel> {
           height: 26,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(5),
+            borderRadius: BorderRadius.circular(MRadius.sm),
             color: p.fill.withValues(alpha: 0.07),
             border: Border.all(color: p.fill.withValues(alpha: 0.16)),
           ),
@@ -438,11 +456,13 @@ class _PlanMembersPanelState extends State<PlanMembersPanel> {
         ),
       );
 
-  TextStyle _meta(SheetPalette p, Color c) => TextStyle(
-    fontFamily: 'Manrope',
-    fontFamilyFallback: const ['NotoSansArabic'],
-    fontSize: 9,
-    letterSpacing: 0.3,
-    color: c,
-  );
+  /// The panel's small text, from the sheet's own scale.
+  ///
+  /// It used to set 9 and 0.3 here, so a storey chip on this panel was a
+  /// different size from the same chip on the chain screen. The scale owns the
+  /// size, the weight and the letter spacing; the caller owns only the ink,
+  /// because the same level is drawn in four different colours on this panel
+  /// (a member, a unit, a muted count, the review amber).
+  TextStyle _meta(SheetPalette p, Color c) =>
+      MTypeSheet.forPalette(p).meta.copyWith(color: c);
 }

@@ -76,7 +76,9 @@ void main() {
         demand: 1200,
         capacity: 1500,
         unit: 'kN',
-        note: v == CapVerdict.notComputed ? 'the pile load is not computed' : null,
+        note: v == CapVerdict.notComputed
+            ? 'the pile load is not computed'
+            : null,
       ),
     );
     expect(row(CapVerdict.withinLimit).state, BoardState.ok);
@@ -91,24 +93,28 @@ void main() {
     expect(row(CapVerdict.withinLimit).utilisation, closeTo(0.8, 1e-9));
   });
 
-  test('clear spacing is a floor, and a reviewed requirement is not computed', () {
-    const ok = ClearSpacingCheck(clearMm: 30, barMm: 16, aggregateMm: 20);
-    final row = boardRowFromClearSpacing(ok, label: 'top bars');
-    expect(row.label, 'top bars');
-    expect(row.rule, BoardRule.floor);
-    expect(row.state, ok.pass ? BoardState.ok : BoardState.fail);
-    // The bar is the required gap over the one the steel leaves.
-    if (!ok.requirement.review) {
-      expect(
-        row.utilisation,
-        closeTo(ok.requirement.requiredMm / 30, 1e-9),
-      );
-    }
-  });
+  test(
+    'clear spacing is a floor, and a reviewed requirement is not computed',
+    () {
+      const ok = ClearSpacingCheck(clearMm: 30, barMm: 16, aggregateMm: 20);
+      final row = boardRowFromClearSpacing(ok, label: 'top bars');
+      expect(row.label, 'top bars');
+      expect(row.rule, BoardRule.floor);
+      expect(row.state, ok.pass ? BoardState.ok : BoardState.fail);
+      // The bar is the required gap over the one the steel leaves.
+      if (!ok.requirement.review) {
+        expect(row.utilisation, closeTo(ok.requirement.requiredMm / 30, 1e-9));
+      }
+    },
+  );
 
   test('a level check that cannot be made is not computed, not a review', () {
     BoardCheck row(bool? ok) => boardRowFromLevel(
-      LevelCheck(name: 'ground floor level', ok: ok, detail: 'the datum is not entered'),
+      LevelCheck(
+        name: 'ground floor level',
+        ok: ok,
+        detail: 'the datum is not entered',
+      ),
     );
     expect(row(true).state, BoardState.ok);
     expect(row(false).state, BoardState.fail);
@@ -116,20 +122,33 @@ void main() {
     expect(row(null).reason, contains('datum'));
   });
 
-  test('a chain balance carries both sides, and fails outside the tolerance', () {
-    final ok = boardRowFromChain(
-      const ChainCheck(elementId: 'C5', inKN: 496.513, outKN: 496.513, note: 'the column'),
-    );
-    expect(ok.state, BoardState.ok);
-    expect(ok.value, contains('in'));
-    final leak = boardRowFromChain(
-      const ChainCheck(elementId: 'C5', inKN: 496.5, outKN: 400.0, note: '96.5 kN unaccounted'),
-    );
-    expect(leak.state, BoardState.fail);
-    expect(leak.reason, contains('unaccounted'));
-    // No ratio, no bar: a balance is two sides, not a share of a limit.
-    expect(leak.utilisation, isNull);
-  });
+  test(
+    'a chain balance carries both sides, and fails outside the tolerance',
+    () {
+      final ok = boardRowFromChain(
+        const ChainCheck(
+          elementId: 'C5',
+          inKN: 496.513,
+          outKN: 496.513,
+          note: 'the column',
+        ),
+      );
+      expect(ok.state, BoardState.ok);
+      expect(ok.value, contains('in'));
+      final leak = boardRowFromChain(
+        const ChainCheck(
+          elementId: 'C5',
+          inKN: 496.5,
+          outKN: 400.0,
+          note: '96.5 kN unaccounted',
+        ),
+      );
+      expect(leak.state, BoardState.fail);
+      expect(leak.reason, contains('unaccounted'));
+      // No ratio, no bar: a balance is two sides, not a share of a limit.
+      expect(leak.utilisation, isNull);
+    },
+  );
 
   test('a column dimension is a floor, and its bar is the required share', () {
     final row = boardRowFromColumnDimension(
@@ -192,32 +211,38 @@ void main() {
     expect(na.state, BoardState.notApplicable);
   });
 
-  test('the joint keeps five outcomes apart, and advisory is not a failure', () {
-    BoardCheck row(FrameJointCheckState st) => boardRowFromFrameJoint(
-      FrameJointCheck(
-        key: 'j1',
-        item: 'a',
-        text: 'the hoop spacing',
-        state: st,
-        note: 'the column bar diameter is not entered',
-        value: 100,
-        limit: 150,
-        unit: 'mm',
-        atMost: true,
-      ),
-    );
-    expect(row(FrameJointCheckState.passed).state, BoardState.ok);
-    expect(row(FrameJointCheckState.failed).state, BoardState.fail);
-    // The clause prefers it. A recommendation not met is not a failed design.
-    expect(row(FrameJointCheckState.advisory).state, BoardState.review);
-    // Not asked of this member is not a pass.
-    expect(row(FrameJointCheckState.notAsked).state, BoardState.notApplicable);
-    final nc = row(FrameJointCheckState.notComputed);
-    expect(nc.state, BoardState.notComputed);
-    expect(nc.reason, contains('bar diameter'));
-    // A spacing is a ceiling.
-    expect(row(FrameJointCheckState.passed).rule, BoardRule.ceiling);
-  });
+  test(
+    'the joint keeps five outcomes apart, and advisory is not a failure',
+    () {
+      BoardCheck row(FrameJointCheckState st) => boardRowFromFrameJoint(
+        FrameJointCheck(
+          key: 'j1',
+          item: 'a',
+          text: 'the hoop spacing',
+          state: st,
+          note: 'the column bar diameter is not entered',
+          value: 100,
+          limit: 150,
+          unit: 'mm',
+          atMost: true,
+        ),
+      );
+      expect(row(FrameJointCheckState.passed).state, BoardState.ok);
+      expect(row(FrameJointCheckState.failed).state, BoardState.fail);
+      // The clause prefers it. A recommendation not met is not a failed design.
+      expect(row(FrameJointCheckState.advisory).state, BoardState.review);
+      // Not asked of this member is not a pass.
+      expect(
+        row(FrameJointCheckState.notAsked).state,
+        BoardState.notApplicable,
+      );
+      final nc = row(FrameJointCheckState.notComputed);
+      expect(nc.state, BoardState.notComputed);
+      expect(nc.reason, contains('bar diameter'));
+      // A spacing is a ceiling.
+      expect(row(FrameJointCheckState.passed).rule, BoardRule.ceiling);
+    },
+  );
 
   test('a ribbed span that cannot be built fails, and says why', () {
     final bad = boardRowFromRibbedSpan(

@@ -64,7 +64,7 @@ void main() {
       ),
     );
 
-    final before = AppState.instance.loadChain;
+    final before = AppState.instance.buildingChain.storeys[0].chain;
     expect(before.noPathKN, greaterThan(0));
     // Before any row exists there is no footing thickness, so there is no
     // column length, so the chain carries no column self weight: what the
@@ -117,7 +117,7 @@ void main() {
     await tester.tap(button.first);
     await tester.pumpAndSettle();
 
-    final after = AppState.instance.loadChain;
+    final after = AppState.instance.buildingChain.storeys[0].chain;
     // One footing per column, and nothing reaching no soil any more.
     expect(after.footings.length, 12);
     expect(after.noPathKN, closeTo(0, 1e-9));

@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/app_state.dart';
-import 'package:astruct/building_chain.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/footings_project.dart';
+import 'package:astruct/building_chain.dart';
 import 'package:astruct/load_chain.dart';
 import 'package:astruct/loads_engine.dart';
 
@@ -31,10 +31,7 @@ void main() {
       floors: 5,
     );
     final chain = BuildingChain.build(model);
-    final project = FootingsProject.fromModel(
-      model,
-      BuildingChain.build(model),
-    );
+    final project = FootingsProject.fromModel(model, chain);
 
     expect(project.seededFromModel, isTrue);
     expect(project.columns.length, model.columns.length); // 12
@@ -74,8 +71,6 @@ void main() {
     // An interior column takes more than a corner does: C5 is an interior
     // support of two lines, and the chain's own edges give its load.
     final c5 = project.columns.firstWhere((c) => c.code == 'C5');
-    // On a building the question is what the column carries at its base: every
-    // storey's own share that stands on it, plus the column once.
     final chainBase = chain.baseLoadOf('C5');
     expect(c5.puKN, closeTo(chainBase, 1e-9));
     expect(c5.puKN, greaterThan(c1.puKN));

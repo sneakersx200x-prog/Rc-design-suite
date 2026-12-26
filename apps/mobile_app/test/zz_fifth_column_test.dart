@@ -15,6 +15,18 @@ import 'package:astruct/plan_editor/plan_canvas.dart';
 import 'package:astruct/plan_editor/plan_editor_screen.dart';
 import 'package:astruct/plan_screen.dart';
 import 'package:astruct/project_store.dart';
+import 'package:astruct/design/tokens.dart';
+
+/// The scope above the navigator, as the app root installs it. A MaterialApp
+/// `home:` wrap sits below the navigator, so a screen pushed as a route would
+/// have no palette and the sheet would assert.
+Widget _scope(Widget home) => MaterialApp(
+  builder: (context, child) => SheetScope(
+    palette: SheetPalette.dark,
+    child: child ?? const SizedBox.shrink(),
+  ),
+  home: home,
+);
 
 Future<void> _loadFonts() async {
   for (final e in {
@@ -75,7 +87,7 @@ void main() {
     tester.view.physicalSize = const Size(1080, 3400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(home: PlanScreen()));
+    await tester.pumpWidget(_scope(const PlanScreen()));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
     await _scrollTo(tester, 'ارسم المسقط');

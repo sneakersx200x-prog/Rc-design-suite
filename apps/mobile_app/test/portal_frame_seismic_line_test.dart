@@ -54,7 +54,11 @@ Future<void> _open(WidgetTester t, {required bool seismic}) async {
   p.setValue('slab', 'fcu', 35.0);
   p.setValue('slab', 'fy', 420.0);
   if (seismic) {
-    p.setValue(kSeismicModule, kSeismicInputKey, encodeSeismicInput(_building()));
+    p.setValue(
+      kSeismicModule,
+      kSeismicInputKey,
+      encodeSeismicInput(_building()),
+    );
   }
   // 360 dp, which is where he reads it: the line has to fit on his phone.
   t.view.physicalSize = const Size(1080, 2400);
@@ -116,39 +120,41 @@ void main() {
     expect(find.textContaining('حالة زلازل'), findsNothing);
   });
 
-  testWidgets('one frame: the whole storey force is on it, and the line says so', (
-    t,
-  ) async {
-    await _open(t, seismic: true);
-    final text = _text(await _line(t));
-    // The force is the building's and the count is one: the sentence names the
-    // force and asks for the count rather than dividing by a number nobody gave.
-    expect(text, contains('kN أفقي على الكمرة'));
-    expect(text, contains('القوة كلها على الإطار ده'));
-    expect(text, contains('دفع القاعدة'));
-    expect(text, contains('إجهاد العمود'));
-    expect(text, isNot(contains('على المبنى')));
-  });
+  testWidgets(
+    'one frame: the whole storey force is on it, and the line says so',
+    (t) async {
+      await _open(t, seismic: true);
+      final text = _text(await _line(t));
+      // The force is the building's and the count is one: the sentence names the
+      // force and asks for the count rather than dividing by a number nobody gave.
+      expect(text, contains('kN أفقي على الكمرة'));
+      expect(text, contains('القوة كلها على الإطار ده'));
+      expect(text, contains('دفع القاعدة'));
+      expect(text, contains('إجهاد العمود'));
+      expect(text, isNot(contains('على المبنى')));
+    },
+  );
 
-  testWidgets('four frames: the force is divided, and the line names the count', (
-    t,
-  ) async {
-    await _open(t, seismic: true);
-    await t.tap(find.text('المدخلات').first);
-    await t.pumpAndSettle();
-    await _typeInto(t, 'عدد الإطارات المقاومة في الاتجاه ده', '4');
-    await t.tap(find.text('الفحوص').first);
-    await t.pumpAndSettle();
-    final text = _text(await _line(t));
-    expect(text, contains('على المبنى'));
-    expect(text, contains('منها'));
-    expect(text, contains('عدد الإطارات المقاومة: 4'));
-    // The share in the sentence is the building's force over four, read back
-    // from the sentence itself rather than recomputed here.
-    final numbers = RegExp(r'[0-9]+\.[0-9]+')
-        .allMatches(text)
-        .map((m) => double.parse(m.group(0)!))
-        .toList();
-    expect(numbers[1], closeTo(numbers[0] / 4, 0.06));
-  });
+  testWidgets(
+    'four frames: the force is divided, and the line names the count',
+    (t) async {
+      await _open(t, seismic: true);
+      await t.tap(find.text('المدخلات').first);
+      await t.pumpAndSettle();
+      await _typeInto(t, 'عدد الإطارات المقاومة في الاتجاه ده', '4');
+      await t.tap(find.text('الفحوص').first);
+      await t.pumpAndSettle();
+      final text = _text(await _line(t));
+      expect(text, contains('على المبنى'));
+      expect(text, contains('منها'));
+      expect(text, contains('عدد الإطارات المقاومة: 4'));
+      // The share in the sentence is the building's force over four, read back
+      // from the sentence itself rather than recomputed here.
+      final numbers = RegExp(r'[0-9]+\.[0-9]+')
+          .allMatches(text)
+          .map((m) => double.parse(m.group(0)!))
+          .toList();
+      expect(numbers[1], closeTo(numbers[0] / 4, 0.06));
+    },
+  );
 }

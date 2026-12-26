@@ -899,6 +899,24 @@ class Building3DPainter extends CustomPainter {
       return (dx * rx + dy * ry + z * rz, dx * ux + dy * uy + z * uz);
     }
 
+    // The inverse at z = 0, from the same coefficients: two linear equations in
+    // dx and dy, solved rather than approximated, so the point under the finger
+    // is the point the finger is on.
+    (double, double)? unproj(double px, double py) {
+      if (legacy) {
+        final a = px / _legacyCos;
+        final b = py / _legacySin;
+        final rxp = (a + b) / 2, ryp = (b - a) / 2;
+        final ax = rxp - ccx, by = ryp - ccy;
+        return (ax * cs + by * sn + ccx, -ax * sn + by * cs + ccy);
+      }
+      final det = rx * uy - ry * ux;
+      if (det.abs() < 1e-9) return null;
+      final dx = (px * uy - py * ry) / det;
+      final dy = (py * rx - px * ux) / det;
+      return (dx + ccx, dy + ccy);
+    }
+
     // The frame. At the default pitch it is measured from the top corners, as
     // it always was, so the default picture is unchanged; off that pitch the
     // soffits and the foot of the building are in the frame too, or a view from
@@ -931,7 +949,24 @@ class Building3DPainter extends CustomPainter {
     final ox = size.width / 2 - (minX + maxX) / 2 * scale + pan.dx;
     final oy = size.height / 2 - (minY + maxY) / 2 * scale + pan.dy;
 
-    return B3Fit._(proj, scale, ox, oy, bx0, bx1, by0, by1, ex, ey, ez);
+    return B3Fit._(proj, unproj, scale, ox, oy, bx0, bx1, by0, by1, ex, ey, ez);
+  }
+
+  /// Where a plan point is drawn. The forward half of [planAt], public so a
+  /// test can project a point and invert it back.
+  Offset? projectAt(double x, double y, double z, Size size) {
+    if (boxes.isEmpty) return null;
+    return _fit(size).at(x, y, z);
+  }
+
+  /// The plan point under a screen point, on the ground plane.
+  ///
+  /// Used by a drag: the picture is a projection, and moving a member by the
+  /// finger's pixels instead of by the plan they cover would move it by a
+  /// different distance at every zoom and every pitch.
+  Offset? planAt(Offset local, Size size) {
+    if (boxes.isEmpty) return null;
+    return _fit(size).atGround(local);
   }
 
   @override
@@ -1671,6 +1706,7 @@ enum BuildingView { isometric, plan }
 class B3Fit {
   const B3Fit._(
     this._proj,
+    this._unproj,
     this.scale,
     this.ox,
     this.oy,
@@ -1684,6 +1720,9 @@ class B3Fit {
   );
 
   final (double, double) Function(double x, double y, double z) _proj;
+
+  /// The inverse of [_proj] on the ground plane: what a screen point covers.
+  final (double, double)? Function(double px, double py) _unproj;
   final double scale, ox, oy;
   final double bx0, bx1, by0, by1;
 
@@ -1693,6 +1732,17 @@ class B3Fit {
   Offset at(double x, double y, double z) {
     final (px, py) = _proj(x, y, z);
     return Offset(ox + px * scale, oy + py * scale);
+  }
+
+  /// The plan point under a screen point, on the ground plane.
+  ///
+  /// A finger that moves 40 px on the ground has to move a member by the plan
+  /// distance those 40 px cover, not by 40 px of finger: the picture is a
+  /// projection, so a drag needs its inverse. Null when the camera looks along
+  /// the plane, where the inverse does not exist.
+  Offset? atGround(Offset screen) {
+    final q = _unproj((screen.dx - ox) / scale, (screen.dy - oy) / scale);
+    return q == null ? null : Offset(q.$1, q.$2);
   }
 }
 

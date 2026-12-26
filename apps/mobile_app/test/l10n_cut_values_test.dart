@@ -72,7 +72,9 @@ void main() {
       final last = _lastWord(value);
       if (last.isEmpty) continue;
       if (_dangling.contains(last)) {
-        cut.add('…${value.length > 60 ? value.substring(value.length - 60) : value}  <== ${entry.key}');
+        cut.add(
+          '…${value.length > 60 ? value.substring(value.length - 60) : value}  <== ${entry.key}',
+        );
       }
     }
     // ignore: avoid_print

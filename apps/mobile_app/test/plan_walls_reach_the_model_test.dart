@@ -6,6 +6,8 @@ import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_store.dart';
 import 'package:astruct/design/system/tokens.dart';
 
+import 'app_frame.dart';
+
 import 'dart:ui' show Size, Brightness;
 
 import 'package:material_ui/material_ui.dart' as mui;
@@ -63,6 +65,9 @@ void main() {
       mui.MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: buildAstructTheme(Brightness.light),
+        // The palette the app root publishes above the navigator, in the
+        // brightness this harness hands the theme.
+        builder: appSheetScope,
         home: const PlanScreen(),
       ),
     );

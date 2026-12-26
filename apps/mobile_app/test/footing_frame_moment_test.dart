@@ -15,6 +15,7 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/footings_project.dart';
 import 'package:astruct/building_chain.dart';
+import 'package:astruct/load_chain.dart';
 
 import 'full_project_fixture.dart';
 

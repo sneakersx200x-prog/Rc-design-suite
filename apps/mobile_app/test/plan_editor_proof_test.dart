@@ -12,6 +12,8 @@ import 'package:astruct/plan_editor/plan_geometry.dart';
 import 'package:astruct/plan_editor/plan_doc.dart';
 import 'package:astruct/plan_editor/plan_editor_screen.dart';
 
+import 'app_frame.dart';
+
 // The four things that were said to be done and had never been seen: a column
 // in one tap, the snap on a wall's middle and on the grid, the dimension on the
 // sheet while a wall is being drawn, and undo and redo. Each one is a render of
@@ -45,7 +47,14 @@ Future<void> _pump(WidgetTester tester, PlanDoc doc) async {
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(MaterialApp(home: PlanEditorScreen(initial: doc)));
+  await tester.pumpWidget(
+    MaterialApp(
+      // The app root publishes the sheet's palette above the navigator; a
+      // harness that does not is a screen no user ever sees.
+      builder: appSheetScope,
+      home: PlanEditorScreen(initial: doc),
+    ),
+  );
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 40));
   await tester.pump(const Duration(milliseconds: 40));

@@ -19,6 +19,7 @@ import 'package:astruct/plan_editor/plan_canvas.dart';
 import 'package:astruct/plan_editor/plan_doc.dart';
 import 'package:astruct/plan_editor/plan_editor_screen.dart';
 import 'package:astruct/plan_editor/plan_members_panel.dart';
+import 'package:astruct/design/tokens.dart';
 
 Future<void> _loadFonts() async {
   const fonts = {
@@ -43,6 +44,10 @@ Future<void> _pump(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
+      builder: (context, child) => SheetScope(
+        palette: SheetPalette.dark,
+        child: child ?? const SizedBox.shrink(),
+      ),
       home: PlanEditorScreen(initial: PlanDoc.empty, onChanged: onChanged),
     ),
   );

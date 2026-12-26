@@ -308,10 +308,7 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
                       '1.4',
                       chain.loads!.totalDeadKnm2!.toStringAsFixed(3),
                     ),
-                    sizePair(
-                      '1.6',
-                      chain.loads!.liveKnm2!.toStringAsFixed(3),
-                    ),
+                    sizePair('1.6', chain.loads!.liveKnm2!.toStringAsFixed(3)),
                   ]),
           ),
           SheetValue(
@@ -759,9 +756,7 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
         unit: 'kN',
         source: chain.arealKNm2 == null
             ? 'no design load'
-            : trf('area x {0} kN/m2', [
-                chain.arealKNm2!.toStringAsFixed(3),
-              ]),
+            : trf('area x {0} kN/m2', [chain.arealKNm2!.toStringAsFixed(3)]),
       ),
       const SizedBox(height: 6),
       const SectionLabel('Which beams take it', trailing: 'EDGES'),
