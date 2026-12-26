@@ -273,6 +273,9 @@ class DrawnColumn {
 
 enum OpeningKind { lightwell, stair, shaft }
 
+/// The concrete's own weight, kN/m3, where a section's own weight is taken.
+const double kConcreteKnm3 = 25.0;
+
 class BuildingModel {
   BuildingModel({
     List<double>? xSpans,
@@ -480,6 +483,47 @@ class BuildingModel {
   /// True only when no line could be sized and the provisional 700 mm is what
   /// is being drawn, so a screen can say which it is showing.
   bool get beamDepthIsProvisional => beamDepthPerLine.isEmpty;
+
+  /// The depth each line was designed to, in metres, by line name.
+  ///
+  /// The chain and the frame both need this and neither may build its own: the
+  /// frame used to weigh every line at the deepest line's depth, and the two
+  /// numbers ended up 61% apart on the same building.
+  Map<String, double> get beamDepthPerLineM => {
+    for (final e in beamDepthPerLine.entries) e.key: e.value / 1000,
+  };
+
+  /// One beam line's own weight, in kN per metre of its length.
+  ///
+  /// The depth is the line's own, from the design that sized it, and a line the
+  /// design could not size falls back to the provisional depth. The slab is
+  /// deducted: the floor already carries that concrete, and taking the full
+  /// depth puts it in twice.
+  ///
+  /// One law, called by the frame and by the chain. Two copies of this
+  /// arithmetic is how the frame came to weigh every line at the deepest line's
+  /// depth with no slab deducted - 406.9 kN of beam a floor against the chain's
+  /// 252.375 - and every joint load and column moment sits on that number.
+  double beamSelfWeightKnm(
+    String lineName, {
+    Map<String, double>? depthPerLineM,
+  }) =>
+      beamSelfWeightKnmAtDepth((depthPerLineM?[lineName] ?? beamDepthM) * 1000);
+
+  /// The same law for a depth that is not a line's: the beam design sizes its
+  /// own section in a loop, and the weight of the depth it is trying has to be
+  /// the weight the chain and the frame will use for the depth it settles on.
+  double beamSelfWeightKnmAtDepth(double depthMm) {
+    final net = depthMm / 1000 - slabThicknessM;
+    return net <= 0 ? 0 : beamWidthM * net * kConcreteKnm3;
+  }
+
+  /// The net depth below the slab, in metres, for one line.
+  double beamNetDepthM(String lineName, {Map<String, double>? depthPerLineM}) {
+    final depthM = depthPerLineM?[lineName] ?? beamDepthM;
+    final net = depthM - slabThicknessM;
+    return net <= 0 ? 0 : net;
+  }
 
   /// The slab thickness, his to set. It opens on the 140 mm his 3D summary
   /// block states.

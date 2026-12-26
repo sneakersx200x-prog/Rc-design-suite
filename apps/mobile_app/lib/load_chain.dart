@@ -896,9 +896,7 @@ class LoadChain {
     // The depth is the net depth below the slab. The slab's own weight is
     // already in the areal load, and the part of the beam that sits inside the
     // slab is slab: taking the full depth would put that concrete in twice.
-    final depthPerLine = <String, double>{
-      for (final e in model.beamDepthPerLine.entries) e.key: e.value / 1000,
-    };
+    final depthPerLine = model.beamDepthPerLineM;
     var beamWeightTotal = 0.0;
     var wallTotal = 0.0;
 
@@ -908,11 +906,13 @@ class LoadChain {
       double spanM, {
       required bool exterior,
     }) {
-      final depth = depthPerLine[lineName] ?? model.beamDepthM;
-      final net = math.max(depth - model.slabThicknessM, 0.0);
-      final own = includeBeamWeight
-          ? model.beamWidthM * net * concreteKnm3 * spanM
+      // One law for a beam's own weight, shared with the frame: the line's own
+      // depth, the slab deducted. This used to be written out here as well.
+      final knm = includeBeamWeight
+          ? model.beamSelfWeightKnm(lineName, depthPerLineM: depthPerLine)
           : 0.0;
+      final own = knm * spanM;
+      final net = model.beamNetDepthM(lineName, depthPerLineM: depthPerLine);
       if (own > 0) {
         beamWeightTotal += own;
         links.add(

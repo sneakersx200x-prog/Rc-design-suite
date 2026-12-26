@@ -251,7 +251,11 @@ double _tributary(double here, List<double> lines) {
 /// lost or doubled panel, and the two cases have to be told apart by size.
 FrameLoadResult computeFrameLoads(BuildingModel model, FrameLoadInputs inputs) {
   final xs = model.xLines, ys = model.yLines;
-  final beamSelfKnm = model.beamWidthM * model.beamDepthM * 25.0;
+  // Each line's own weight, from its own designed depth with the slab deducted.
+  // This was one number for every line - the deepest line's depth, no slab
+  // deducted - and it made the frame's beam 406.9 kN a floor where the chain
+  // carries 252.375.
+  final depthPerLine = model.beamDepthPerLineM;
   final lines = <FrameLoadLine>[];
   // The share is taken on the unfactored loads and factored here, so the
   // factors on the screen stay live inputs: change one and every line moves.
@@ -259,6 +263,10 @@ FrameLoadResult computeFrameLoads(BuildingModel model, FrameLoadInputs inputs) {
   final liveFrac = totalKnm2 <= 0 ? 0.0 : inputs.liveKnm2 / totalKnm2;
 
   for (final beamLine in model.beamLines) {
+    final beamSelfKnm = model.beamSelfWeightKnm(
+      beamLine.name,
+      depthPerLineM: depthPerLine,
+    );
     final alongX = beamLine.name.startsWith('X');
     final index = int.tryParse(beamLine.name.substring(1)) ?? 1;
     final exterior = alongX
