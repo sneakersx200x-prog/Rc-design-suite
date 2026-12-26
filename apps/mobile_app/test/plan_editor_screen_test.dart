@@ -4,6 +4,8 @@ import 'package:astruct/plan_editor/plan_canvas.dart';
 import 'package:astruct/plan_editor/plan_doc.dart';
 import 'package:astruct/plan_editor/plan_editor_screen.dart';
 
+import 'app_frame.dart';
+
 // The editor is a drawing sheet, so the tests drive it the way a hand does:
 // a tap is a point, two taps are a wall, and what the screen did is read off
 // the document it handed the canvas.
@@ -18,6 +20,8 @@ Future<void> pumpEditor(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
+      // The sheet's palette is published above the navigator by the app root.
+      builder: appSheetScope,
       home: PlanEditorScreen(
         initial: initial ?? PlanDoc.empty,
         onChanged: onChanged,

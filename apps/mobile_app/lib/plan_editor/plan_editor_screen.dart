@@ -1453,11 +1453,18 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // The bar sits on the sheet, and the sheet is black whatever
+                // theme the rest of the app is in. Its type comes from the
+                // sheet's palette for that reason: read from the app's, a light
+                // theme draws the title in the page's ink on a black bar, which
+                // is a title nobody can see.
                 Text(
                   tr('Plan'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: _manrope(MTypeSheet.of(context).screen),
+                  style: _manrope(
+                    MTypeSheet.forPalette(p).screen.copyWith(color: p.ink),
+                  ),
                 ),
                 const SizedBox(height: 2),
                 // A sheet about precision cannot open with a cut-off word: the
@@ -1469,7 +1476,9 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   child: Text(
                     tr('DRAWING SHEET'),
                     maxLines: 1,
-                    style: _manrope(MTypeSheet.of(context).eyebrow),
+                    style: _manrope(
+                      MTypeSheet.forPalette(p).eyebrow.copyWith(color: p.muted),
+                    ),
                   ),
                 ),
               ],

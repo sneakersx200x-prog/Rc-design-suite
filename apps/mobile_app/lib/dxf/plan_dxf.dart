@@ -20,6 +20,7 @@ import 'dart:ui' show Offset;
 
 import '../plan_editor/plan_doc.dart';
 import '../plan_editor/plan_axes.dart';
+import '../plan_editor/plan_joints.dart';
 import 'column_dxf.dart' show DxfLayers, addElementLayers;
 import 'dxf_document.dart';
 import '../app_identity.dart';
@@ -176,7 +177,10 @@ class PlanDxf {
     double Function(double) x,
     double Function(double) y,
   ) {
-    final a = w.a, b = w.b;
+    // The drawn outline is the wall after its joints, so the corner in the
+    // file is one body and not two boxes crossing.
+    final ends = PlanJoints.of(doc, w);
+    final a = ends.a, b = ends.b;
     final len = (b - a).distance;
     if (len < 1e-6) return;
     // The unit normal, so the face is the wall's own thickness on both sides of

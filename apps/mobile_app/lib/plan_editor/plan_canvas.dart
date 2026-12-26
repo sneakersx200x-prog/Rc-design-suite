@@ -22,6 +22,7 @@ import 'plan_legend.dart';
 import '../l10n.dart' show tr;
 import 'plan_geometry.dart';
 import 'plan_axes.dart';
+import 'plan_joints.dart';
 
 /// What a finger does on the canvas.
 enum PlanTool { select, wall, beam, column, opening, erase }
@@ -606,9 +607,13 @@ class PlanPainter extends CustomPainter {
     }
   }
 
-  Path _wallPath(PlanRun w, {double? thicknessM}) {
-    final a = viewport.toScreen(w.a);
-    final b = viewport.toScreen(w.b);
+  Path _wallPath(PlanRun w, {double? thicknessM, bool joints = true}) {
+    // The drawn box is the wall after its joints: two boxes meeting at a
+    // corner cross inside concrete that is poured as one piece, and the lines
+    // that cross are lines a fixer has to disbelieve.
+    final ends = joints ? PlanJoints.of(doc, w) : (a: w.a, b: w.b);
+    final a = viewport.toScreen(ends.a);
+    final b = viewport.toScreen(ends.b);
     final d = b - a;
     final len = d.distance;
     if (len < 1e-6) return Path();
