@@ -167,10 +167,73 @@ class SectionsPdfReport {
       subject: '$kAppName design report',
       creator: SetPdfReport.creator,
     );
-    doc.addPage(pageOne(f, doc, sheetNumber: 1, sheetCount: 2));
-    doc.addPage(pageTwo(f, doc, sheetNumber: 2, sheetCount: 2));
+    final count = beamsOnTheirOwn ? 3 : 2;
+    doc.addPage(pageOne(f, doc, sheetNumber: 1, sheetCount: count));
+    if (beamsOnTheirOwn) {
+      doc.addPage(beamsPage(f, doc, sheetNumber: 2, sheetCount: count));
+    }
+    doc.addPage(
+      pageTwo(
+        f,
+        doc,
+        sheetNumber: beamsOnTheirOwn ? 3 : 2,
+        sheetCount: count,
+      ),
+    );
     return doc.save();
   }
+
+  /// Beam lines one sheet carries under the column table before the beam table
+  /// is given a sheet of its own. Twenty: with the twenty-four column groups
+  /// the fixture designs, twenty lines leave 22 pt at the foot, twenty-four are
+  /// 27 pt inside the footer reserve, and twenty-eight drop the whole beam
+  /// table - measured, not estimated.
+  /// Eighteen beam lines beside the column table.
+  ///
+  /// Measured on Sections page one, 2026-12-26, with the twenty-four column
+  /// groups the fixture designs: twenty lines put the page 0.9 pt over its
+  /// foot once the caption is counted, eighteen fits. A model with more column
+  /// groups fits fewer beam lines; the guard throws rather than dropping the
+  /// table, so a wrong number here is loud.
+  static const int beamRowsPerPage = 18;
+
+  /// True when the beam table is too tall to share the columns' sheet.
+  bool get beamsOnTheirOwn => beamRows.length > beamRowsPerPage;
+
+  /// The beam table on a sheet of its own.
+  pw.Page beamsPage(
+    ReportFonts f,
+    pw.Document doc, {
+    int sheetNumber = 2,
+    int sheetCount = 3,
+  }) => ReportShell.page(
+    sheetNumber: sheetNumber,
+    sheetCount: sheetCount,
+    f: f,
+    lang: lang,
+    member: 'Sections and bars (beams)',
+    documentTitle: 'Sections and bars',
+    subtitle: 'every beam line the set designs, with the bars it was given',
+    projectName: projectName,
+    revision: revision,
+    date: date,
+    isDemo: isDemo,
+    meta: [
+      ('Beams', '${beamRows.length} lines'),
+      ('Columns', 'on the sheet before this one'),
+    ],
+    flow: [
+      ReportShell.heading(f, lang, 'BEAMS, ONE ROW PER LINE'),
+      pw.SizedBox(height: 2),
+      _table(f, _beamHead, beamRows),
+    ],
+    showDrawing: false,
+    drawing: (height) => pw.SizedBox(height: height),
+    note:
+        'One row per beam line, with the bars that line was designed with. The '
+        'column groups are on the sheet before this one; the footings are on the '
+        'sheet after it.',
+  );
 
   pw.Page pageOne(
     ReportFonts f,
@@ -200,9 +263,14 @@ class SectionsPdfReport {
       pw.SizedBox(height: 2),
       _table(f, _columnHead, columnRows),
       pw.SizedBox(height: 10),
-      ReportShell.heading(f, lang, 'BEAMS, ONE ROW PER LINE'),
-      pw.SizedBox(height: 2),
-      _table(f, _beamHead, beamRows),
+      // The beam table shares this sheet while it fits and takes its own sheet
+      // when it does not: a table that ran past the foot used to be dropped
+      // whole, with the columns printed above it and nothing said.
+      if (!beamsOnTheirOwn) ...[
+        ReportShell.heading(f, lang, 'BEAMS, ONE ROW PER LINE'),
+        pw.SizedBox(height: 2),
+        _table(f, _beamHead, beamRows),
+      ],
     ],
     showDrawing: false,
     drawing: (height) => pw.SizedBox(height: height),

@@ -116,6 +116,32 @@ SetPdfReport setForModel(
   // question of the same object, and none of them unwraps a null.
   final capDesign = PileCapDesign.tryFrom(PileCapProject.shared.designInput);
 
+  // The bill, built once. Its sheet count is what the member declares and its
+  // pages are what the member prints, so the cover cannot promise a sheet the
+  // bill does not carry.
+  final boq = BoqPdfReport(
+    lang: lang,
+    projectName: projectName,
+    revision: revision,
+    date: date,
+    isDemo: isDemo,
+    footings: footingsForModel(model, config: footingsConfigFromAppState()),
+    columns: columns.design,
+    schedule: withSlabs ?? schedule ?? const BarSchedule(rows: [], note: ''),
+    pileCap: pileCapIsSet()
+        ? PileCapDesign.tryFrom(PileCapProject.shared.designInput)
+        : null,
+    combined: combinedFootingIsSet()
+        ? CombinedFootingProject.shared.design()
+        : null,
+    wallCount: walls.length,
+    storeys: model.floors,
+    overallHeightM: model.heightM,
+    columnLocations: columns.design.byLocation.length,
+    columnGroups: columns.design.groups.length,
+    beamLineCount: model.beamLines.length,
+  );
+
   return SetPdfReport(
     lang: lang,
     projectName: projectName,
@@ -135,10 +161,16 @@ SetPdfReport setForModel(
       ),
       ReportMember(
         title: 'Inputs and loads',
-        count: 2,
-        verdicts: const [
+        // Two sheets, and a third when the beam-line tables are too tall to
+        // share the loads' sheet - the same threshold the writer splits on.
+        count: 2 + (beams.length > InputsPdfReport.lineRowsPerPage ? 1 : 0),
+        verdicts: [
           'ARITHMETIC: the inputs every sheet in this set was designed with',
           'ARITHMETIC: the loads the beams were designed against, with their parts',
+          // One verdict per sheet, or the cover's count is a guess: the third
+          // sheet carries the same designs' line loads, moment and shear.
+          if (beams.length > InputsPdfReport.lineRowsPerPage)
+            'ARITHMETIC: the load every beam line was designed against, moment and shear',
         ],
         page: (f, doc, first, total) => [
           InputsPdfReport(
@@ -197,6 +229,28 @@ SetPdfReport setForModel(
             lines: beams,
             movedOn: movedOn,
           ).loadsPage(f, doc, sheetNumber: first + 1, sheetCount: total),
+          if (beams.length > InputsPdfReport.lineRowsPerPage)
+            InputsPdfReport(
+              lang: lang,
+              projectName: projectName,
+              revision: revision,
+              date: date,
+              isDemo: isDemo,
+              columns: columns.design.config,
+              beam: beams.isEmpty
+                  ? BeamDesignInputs(fcu: slab.fcu ?? 0, fy: slab.fy ?? 0)
+                  : beams.first.design.inputs,
+              footings: footingsForModel(
+                model,
+                config: footingsConfigFromAppState(),
+              ).config,
+              wall: wallConfig ?? wallConfigFromAppState(),
+              covers: covers,
+              slab: slab,
+              loads: model.loads,
+              lines: beams,
+              movedOn: movedOn,
+            ).linesPage(f, doc, sheetNumber: first + 2, sheetCount: total),
         ],
       ),
       ReportMember(
@@ -610,61 +664,30 @@ SetPdfReport setForModel(
       ),
       ReportMember(
         title: 'Bill of quantities',
-        count: 1,
-        verdicts: const [
+        // One sheet while the priced lines fit, more when they do not: the
+        // count comes from the bill's own split.
+        count: boq.sheetCount,
+        verdicts: [
           'ARITHMETIC: summed from the designs in this set, each line naming its sheets',
+          // One verdict per sheet: the second sheet carries the rest of the
+          // same lines, and the cover counts sheets, not members.
+          if (boq.sheetCount > 1)
+            'ARITHMETIC: the rest of the bill, each line still naming its sheets',
         ],
-        page: (f, doc, first, total) => [
-          BoqPdfReport(
-            lang: lang,
-            projectName: projectName,
-            revision: revision,
-            date: date,
-            isDemo: isDemo,
-            footings: footingsForModel(
-              covers: covers,
-              model,
-              config: footingsConfigFromAppState(),
-            ),
-            columns: convergeColumns(
-              model,
-              overrides: AppState.instance.columnOverrides,
-              config: columnsConfig,
-            ).design,
-            schedule:
-                withSlabs ?? schedule ?? const BarSchedule(rows: [], note: ''),
-            // The project's own cap and combined footing, or null. These were
-            // the engines' samples - a 200 kPa cap and a 30/400 footing that
-            // belonged to no project - printed as priced concrete and steel
-            // lines under a bill headed with this building's name. A bill with
-            // a sample in it is a bill for a building nobody has: the page now
-            // prints one line naming what is missing, and prices nothing for it.
-            pileCap: pileCapIsSet()
-                ? PileCapDesign.tryFrom(PileCapProject.shared.designInput)
-                : null,
-            combined: combinedFootingIsSet()
-                ? CombinedFootingProject.shared.design()
-                : null,
-            wallCount: walls.length,
-            storeys: model.floors,
-            overallHeightM: model.heightM,
-            columnLocations: convergeColumns(
-              model,
-              overrides: AppState.instance.columnOverrides,
-              config: columnsConfig,
-            ).design.byLocation.length,
-            columnGroups: convergeColumns(
-              model,
-              overrides: AppState.instance.columnOverrides,
-              config: columnsConfig,
-            ).design.groups.length,
-            beamLineCount: model.beamLines.length,
-          ).page(f, doc, sheetNumber: first, sheetCount: total),
-        ],
+        page: (f, doc, first, total) =>
+            boq.pages(f, doc, first: first, total: total),
       ),
       ReportMember(
         title: 'Sections and bars',
-        count: 2,
+        // Two sheets, and a third when the beam table is too tall to share the
+        // columns' sheet: the count is what the footers and the cover print, so
+        // it is read off the same threshold the writer splits on.
+        count:
+            2 +
+            (((withSlabs ?? schedule)?.rows.length ?? 0) >
+                    SectionsPdfReport.beamRowsPerPage
+                ? 1
+                : 0),
         verdicts: const [
           'ARITHMETIC: every column group and beam line with its own bars',
           'ARITHMETIC: every footing, and the families that choose no bar',
@@ -689,7 +712,19 @@ SetPdfReport setForModel(
           );
           return [
             sections.pageOne(f, doc, sheetNumber: first, sheetCount: total),
-            sections.pageTwo(f, doc, sheetNumber: first + 1, sheetCount: total),
+            if (sections.beamsOnTheirOwn)
+              sections.beamsPage(
+                f,
+                doc,
+                sheetNumber: first + 1,
+                sheetCount: total,
+              ),
+            sections.pageTwo(
+              f,
+              doc,
+              sheetNumber: first + (sections.beamsOnTheirOwn ? 2 : 1),
+              sheetCount: total,
+            ),
           ];
         },
       ),

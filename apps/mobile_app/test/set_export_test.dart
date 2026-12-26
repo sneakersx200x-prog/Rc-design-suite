@@ -403,10 +403,17 @@ void _inputsAndLoads() {
     // The loads page: the factored areal figure, and one row per beam line with
     // the load the design was made against. The engine is the source, so the
     // number on the page must equal the number the design carries.
+    // The line tables have their own sheet above six beam lines, so the rows
+    // are read off whichever page carries them: the check is on the paper, not
+    // on a page number that moves when the sheet is split.
     expect(pages[2], contains('Factored areal load'));
     final lines = model.beamLines;
+    final linePage = pages.firstWhere(
+      (p) => p.contains('EACH BEAM LINE'),
+      orElse: () => pages[2],
+    );
     for (final line in lines.take(3)) {
-      expect(pages[2], contains(line.name));
+      expect(linePage, contains(line.name));
     }
     final first = designBeamLineWithLoads(
       model,
@@ -419,7 +426,7 @@ void _inputsAndLoads() {
     )!;
     final printed = first.designLoadKNm.toStringAsFixed(3);
     expect(
-      pages[2],
+      linePage,
       contains(printed),
       reason:
           'the page must print the load the design was made against, '
