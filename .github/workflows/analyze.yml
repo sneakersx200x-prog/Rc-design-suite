@@ -246,6 +246,9 @@ jobs:
   unit-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    permissions:
+      contents: read
+      issues: write
     defaults:
       run:
         working-directory: apps/mobile_app
@@ -266,11 +269,29 @@ jobs:
           files=$(grep -L 'testWidgets(' test/*_test.dart | sort)
           echo "$(echo "$files" | wc -l) test files without a widget pump"
           flutter test --timeout 90s --exclude-tags "golden,live" \
-            --reporter expanded $files
+            --reporter expanded $files 2>&1 | tee /tmp/test-output.txt
+      - name: report the failing tests
+        # The job log needs admin rights to read, and a red job with no name in
+        # it costs a whole night: the failing test lines go into an issue the
+        # public API can read. tee under pipefail keeps the job's exit code.
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo "run ${{ github.run_id }} on ${{ github.sha }} (unit-tests)"
+            echo '```'
+            grep -E '^[0-9]+:[0-9]+ .*\[E\]|Test failed|did not complete|^Failing tests:|^  /' /tmp/test-output.txt | head -200
+            echo '```'
+          } > /tmp/body.md
+          gh issue create --title "ci-failures run ${{ github.run_id }} unit-tests" --body-file /tmp/body.md || true
 
   widget-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    permissions:
+      contents: read
+      issues: write
     defaults:
       run:
         working-directory: apps/mobile_app
@@ -289,4 +310,16 @@ jobs:
           files=$(grep -l 'testWidgets(' test/*_test.dart | sort)
           echo "$(echo "$files" | wc -l) test files that pump a widget"
           flutter test --timeout 90s --exclude-tags "golden,live" \
-            --reporter expanded $files
+            --reporter expanded $files 2>&1 | tee /tmp/test-output.txt
+      - name: report the failing tests
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo "run ${{ github.run_id }} on ${{ github.sha }} (widget-tests)"
+            echo '```'
+            grep -E '^[0-9]+:[0-9]+ .*\[E\]|Test failed|did not complete|^Failing tests:|^  /' /tmp/test-output.txt | head -200
+            echo '```'
+          } > /tmp/body.md
+          gh issue create --title "ci-failures run ${{ github.run_id }} widget-tests" --body-file /tmp/body.md || true
