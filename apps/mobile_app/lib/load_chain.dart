@@ -650,6 +650,12 @@ class LoadChain {
     List<ChainFooting> footings = const [],
     List<SlabOpening> openings = const [],
 
+    /// The storey whose slab this chain solves. A hole on the fourth floor is
+    /// not a hole in the ground floor's slab, and counting it there solves a
+    /// slab nobody drew - in the direction that matters, a slab with a hole it
+    /// does not have gets less steel.
+    int level = 0,
+
     /// The length of each column from the top of its footing to the floor it
     /// carries, by column id, in metres. Empty means the self weight is not
     /// counted, and the chain says so rather than adding a zero.
@@ -724,12 +730,16 @@ class LoadChain {
     var panelArea = 0.0;
     var openingArea = 0.0;
     final netAreaOf = <String, double>{};
+    final onThisLevel = [
+      for (final o in openings)
+        if (o.level == level) o,
+    ];
     for (var i = 0; i < nx; i++) {
       for (var j = 0; j < ny; j++) {
         final id = 'S${i * ny + j + 1}';
         final gross = model.xSpans[i] * model.ySpans[j];
         var holes = 0.0;
-        for (final o in openings) {
+        for (final o in onThisLevel) {
           holes += o.areaWithin(xs[i], ys[j], xs[i + 1], ys[j + 1]);
         }
         if (holes > gross) holes = gross;

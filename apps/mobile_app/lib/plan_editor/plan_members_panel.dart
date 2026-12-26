@@ -230,7 +230,9 @@ class _PlanMembersPanelState extends State<PlanMembersPanel> {
           style: _meta(p, p.mutedDeep).copyWith(letterSpacing: 1.4),
         ),
         const Spacer(),
-        Text('$w / $b / $c', style: _meta(p, p.mutedDeep)),
+        // The counts say what they count: a bare "2 / 0 / 0" beside a storey
+        // strip reads as two storeys, and it is two walls.
+        Text('${w}W · ${b}B · ${c}C', style: _meta(p, p.mutedDeep)),
       ],
     ),
   );

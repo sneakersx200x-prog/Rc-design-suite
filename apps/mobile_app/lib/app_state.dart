@@ -739,7 +739,11 @@ class AppState {
       footings: footings,
       columnLengthsM: lengths,
       loads: loads,
+      // The chain solves one floor's slab, and the holes it takes out are that
+      // floor's. A hole on another storey is that storey's slab, and it is
+      // counted when that storey's slab is solved.
       openings: openings,
+      level: 0,
       // The wall is one input on the Loads screen - a weight per square metre
       // and a height - and the chain, the beams and the frame all read the
       // product. The height falls back to the levels when the input is zero.

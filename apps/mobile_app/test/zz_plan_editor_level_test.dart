@@ -17,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/app_state.dart';
 import 'package:astruct/design/building_3d.dart';
+import 'package:astruct/load_chain.dart';
 import 'package:astruct/plan_editor/plan_canvas.dart';
 import 'package:astruct/plan_editor/plan_doc.dart';
 import 'package:astruct/plan_editor/plan_editor_screen.dart';
@@ -77,6 +78,10 @@ void main() {
       floors: 3,
       storeyHeightM: 3.0,
     );
+    for (final k in ['finishes', 'plaster', 'partitions', 'extra']) {
+      AppState.instance.setLoad(k, 1.0);
+    }
+    AppState.instance.setLoad('live', 2.0);
   });
 
   tearDown(() async {
@@ -115,11 +120,10 @@ void main() {
     // The drawing holds both, and the project was told which is which.
     final rows = projectWalls() ?? const <WallInput>[];
     expect(rows, hasLength(2));
-    expect(
-      rows.map((w) => w.level).toSet(),
-      {0, 1},
-      reason: 'each wall carries the storey it was drawn on',
-    );
+    expect(rows.map((w) => w.level).toSet(), {
+      0,
+      1,
+    }, reason: 'each wall carries the storey it was drawn on');
 
     // The 3D shows the storey the sheet is on.
     await tester.tap(find.byIcon(Icons.view_in_ar_outlined));
@@ -134,6 +138,31 @@ void main() {
     await _settle(tester);
     expect(find.text('L1'), findsNWidgets(2), reason: 'the strip and the list');
     expect(find.text('L2'), findsNWidgets(2));
+
+    // A hole on L2 is a hole in L2's slab and in nobody else's: the chain that
+    // solves the ground floor must not take it out.
+    await tester.tap(find.text('L1').first);
+    await _settle(tester);
+    await tester.tap(find.text('HOLE'));
+    await tester.pump();
+    await tester.tapAt(_screenOf(tester, const Offset(1, 1)));
+    await tester.pump();
+    await tester.tapAt(_screenOf(tester, const Offset(3, 3)));
+    await tester.pump();
+    final holes = AppState.instance.openings;
+    expect(holes, hasLength(1));
+    expect(holes.single.level, 0);
+    final model = AppState.instance.model;
+    expect(
+      LoadChain.build(model, openings: holes, level: 0).openingAreaM2,
+      closeTo(4.0, 1e-9),
+      reason: 'the ground floor slab has the hole drawn on it',
+    );
+    expect(
+      LoadChain.build(model, openings: holes, level: 1).openingAreaM2,
+      0.0,
+      reason: 'the storey above has no hole in its slab',
+    );
 
     await expectLater(
       find.byType(PlanEditorScreen),
