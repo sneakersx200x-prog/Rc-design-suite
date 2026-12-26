@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'bar_schedule.dart';
 import 'design/sheet_scaffold.dart';
 import 'dxf/dxf_document.dart';
 import 'dxf/dxf_export_button.dart';
 import 'dxf/stair_dxf.dart';
+import 'design/bar_schedule_table.dart';
 import 'design/stair_view.dart';
 import 'design/tokens.dart';
 import 'design/usage_guide.dart';
@@ -40,7 +42,6 @@ class StairsScreen extends StatefulWidget {
 
 class _StairsScreenState extends State<StairsScreen> {
   final StairsProject _project = StairsProject.shared;
-  int _tab = 0;
 
   StairSpaceResult get layout => _project.layout;
   StairDetail get detail => _project.detail;
@@ -88,17 +89,15 @@ class _StairsScreenState extends State<StairsScreen> {
           : (detail.refused
                 ? MColors.fail
                 : (detail.passes ? MColors.pass : MColors.review)),
-      tabs: const [
-        'SPACE',
-        'DESIGN',
-        'STEEL',
-        'DRAWINGS',
-        'INPUTS',
-        'GUIDE',
-        'CHECKS AND TESTS',
-      ],
-      tabIndex: _tab,
-      onTab: (i) => setState(() => _tab = i),
+      // One screen, not seven doors. The tabs were SPACE, DESIGN, STEEL,
+      // DRAWINGS, INPUTS, GUIDE and CHECKS AND TESTS, and a reader who opened
+      // the wrong one saw a number with nothing above it to explain it. The
+      // order below is the order the rest of the app is moving to - what he
+      // enters, what came out, what the code says about it, the bars, the
+      // drawing - so every element reads the same way down the page.
+      tabs: const [],
+      tabIndex: 0,
+      onTab: (_) {},
       actions: [
         // The guide, as a button in the header: as a row above the answer it
         // pushed the answer 47 px down, and this screen's own test holds the
@@ -125,31 +124,38 @@ class _StairsScreenState extends State<StairsScreen> {
           ),
       ],
       footer: null,
-      children: switch (_tab) {
-        0 => _spaceTab(context),
-        // The guide is the rules behind the numbers, not this stair's numbers,
-        // so it is offered whatever state the stair is in: a reader who cannot
-        // design yet can still read why.
-        5 => _guideTab(context),
-        // The checks the design made, and the site tests the code asks for,
-        // whatever state the stair is in: a stair the space refused has no
-        // numbers, and the tab says which input is missing rather than nothing.
-        6 => [
-          VerificationTab(sheet: stairVerification(_project.design, detail)),
+      children: [
+        // What he enters. Both halves of the input are here - the space the
+        // stair has, and the materials it is designed with - because a stair
+        // whose riser comes from one and whose steel comes from the other is
+        // still one set of inputs.
+        ..._spaceTab(context),
+        ..._inputsTab(context),
+        // A stair the space refused has no flight, so the rest says which
+        // input is missing instead of printing a schedule for a stair that is
+        // not there. The same for a flight the materials refused.
+        if (!l.fits)
+          ..._refusedTab(context)
+        else if (detail.refused)
+          ..._noMaterialsTab(context)
+        else ...[
+          // What came out.
+          ..._designTab(context),
+          // What the code says about it.
+          ..._checksSection(context),
+          // The bars, in the app's one schedule table, and under it the cut
+          // and bend of each mark - the line that shows a cut length adding up
+          // stays on the screen, because a single number is a number to trust
+          // and the legs beside it are a number to check.
+          ..._scheduleSection(context),
+          ..._steelTab(context),
+          // The four views a site reads.
+          ..._drawingsTab(context),
         ],
-        // DESIGN, STEEL and DRAWINGS are all built from a detailed flight. A
-        // stair the space refused has none, so those three print the refusal
-        // with its number instead of a schedule for a stair that is not there.
-        _ when !l.fits => _refusedTab(context),
-        // The space fits and the materials do not: the tabs that read the
-        // design say which value is missing and where it is entered, rather
-        // than a flight designed on a grade nobody entered.
-        _ when detail.refused => _noMaterialsTab(context),
-        1 => _designTab(context),
-        2 => _steelTab(context),
-        3 => _drawingsTab(context),
-        _ => _inputsTab(context),
-      },
+        // The rules behind the numbers, last: a reader who cannot design yet
+        // can still read why.
+        ..._guideTab(context),
+      ],
     );
   }
 
@@ -718,6 +724,53 @@ class _StairsScreenState extends State<StairsScreen> {
     ],
   ];
 
+  /// Whether the site tests are open. Closed: forty laboratory clauses between
+  /// the checks and the bar schedule is a page where the thing a man needs is
+  /// off the bottom of the screen.
+  bool _siteTestsOpen = false;
+
+  /// The checks the design made, and the site tests the code asks for.
+  List<Widget> _checksSection(BuildContext context) => [
+    VerificationTab(
+      sheet: stairVerification(_project.design, detail),
+      siteTestsOpen: _siteTestsOpen,
+      onToggleSiteTests: () =>
+          setState(() => _siteTestsOpen = !_siteTestsOpen),
+    ),
+  ];
+
+  /// The bar schedule, in the app's one table: mark, bar, shape, cut, number,
+  /// weight. This screen printed its own rows in its own order, so the stair was
+  /// the one element whose schedule a reader had to learn before reading it.
+  List<Widget> _scheduleSection(BuildContext context) {
+    final d = detail;
+    return [
+      const SectionLabel('BAR SCHEDULE', trailing: 'CUT AND BENT'),
+      BarScheduleTable(
+        rows: [
+          for (final m in d.marks)
+            BarScheduleRow(
+              mark: m.mark,
+              role: m.role,
+              diameterMm: m.diameterMm,
+              // A cranked bar is bent at both kinks; everything else here is
+              // straight or a distribution bar, which has no bend to state.
+              shape: m.shape.contains('crank')
+                  ? ScheduleShape.cranked
+                  : ScheduleShape.straight,
+              cutMm: m.cutLengthMm,
+              count: m.count,
+              spacingMm: m.spacingMm,
+              rule: m.source,
+            ),
+        ],
+        totalKg: d.totalMassKg,
+        notes: [for (final n in d.notes) tr(n)],
+      ),
+      const SizedBox(height: 12),
+    ];
+  }
+
   List<Widget> _steelTab(BuildContext context) {
     final d = detail;
     return [
@@ -1231,7 +1284,7 @@ class _StairsScreenState extends State<StairsScreen> {
       _note(
         context,
         tr(
-          'L_d is developed from the support face, so the bearing plus this '
+          'Ld is developed from the support face, so the bearing plus this '
           'width is the length the landing bars develop into. 0 means the '
           'project has not stated one and the anchorage check fails and names '
           'it. It comes from the beams in the model, not from a number in the '
@@ -1281,7 +1334,7 @@ class _StairsScreenState extends State<StairsScreen> {
       _numField(
         context,
         'fy',
-        base.fy!,
+        base.fy ?? 0,
         (v) => _setBase(base.copyWith(fy: v)),
         'N/mm2',
       ),

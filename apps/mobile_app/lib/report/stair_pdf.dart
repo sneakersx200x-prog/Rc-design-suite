@@ -118,6 +118,25 @@ class StairPdfReport {
         '${d.thicknessVerdict} — ${d.minThicknessBasis}';
   }
 
+  /// The sentence a sheet with no project on it refuses with, or null when the
+  /// title block has a project to print.
+  ///
+  /// The name is the user's: 'Test' is a project someone may have called Test,
+  /// and a sheet that second-guessed it would be refusing a real job. An empty
+  /// one is different - a title block with nothing in it is a drawing that
+  /// cannot be filed, issued or traced back to the stair it details.
+  static String? emptyProjectRefusal(String projectName) {
+    if (projectName.trim().isNotEmpty) return null;
+    return 'This sheet has no project name, so it cannot be filed or traced '
+        'back to a job. Give the project a name and the sheet will print it in '
+        'the title block.';
+  }
+
+  void _refuseIfNoProject() {
+    final refusal = emptyProjectRefusal(projectName);
+    if (refusal != null) throw StairSheetRefused(refusal);
+  }
+
   /// Refuses, in the design's own words, when there is no flight to draw.
   void _refuseIfRefused() {
     if (!detail.refused) return;
@@ -130,6 +149,7 @@ class StairPdfReport {
   Future<List<int>> build() async {
     stairPdfCirclesDrawn = 0;
     _refuseIfRefused();
+    _refuseIfNoProject();
     final f = await ReportFonts.load();
     final doc = pw.Document(
       title: '${docTr(lang, 'Stair')} — $projectName',
@@ -149,6 +169,7 @@ class StairPdfReport {
     bool includeTitleBlock = true,
   }) {
     _refuseIfRefused();
+    _refuseIfNoProject();
     return pw.Page(
       pageFormat: PdfPageFormat.a3.landscape,
       margin: const pw.EdgeInsets.all(kSheetMargin),
@@ -357,7 +378,7 @@ class StairPdfReport {
         minPt,
         'Geometry limits: ${StairRules.buildingCode} (the building code, not '
         'ECP 203). Top steel over a support: the moment there is negative. '
-        'L_d = ${detail.ldMm.round()} mm.',
+        'Ld = ${detail.ldMm.round()} mm.',
         0,
         44,
       );
@@ -847,17 +868,22 @@ class StairPdfReport {
   // ---------------------------------------------------------------------------
   void _schedule(PdfGraphics canvas, PdfFont font, double yTop) {
     const rowH = 15.0;
+    // The columns are pitched so that the longest value each one carries fits
+    // inside it. WHAT IT IS used to end at 0.235 and FACE started there, and a
+    // role long enough to reach the line ran into the face: 'horizontal in the
+    // top landing' printed over 'bottom', which is a schedule where a reader
+    // cannot tell which face a bar is in.
     const cols = [
       (0.0, 'MARK'),
       (0.045, 'WHAT IT IS'),
-      (0.235, 'FACE'),
-      (0.272, 'FLIGHTS'),
-      (0.330, 'BAR'),
-      (0.380, 'SPACING'),
-      (0.440, 'COUNT'),
-      (0.490, 'CUT'),
-      (0.570, 'TOTAL LENGTH'),
-      (0.690, 'WEIGHT'),
+      (0.305, 'FACE'),
+      (0.345, 'FLIGHTS'),
+      (0.395, 'BAR'),
+      (0.445, 'SPACING'),
+      (0.500, 'COUNT'),
+      (0.545, 'CUT'),
+      (0.620, 'TOTAL LENGTH'),
+      (0.730, 'WEIGHT'),
     ];
     final w = 1170.55;
 
@@ -894,7 +920,7 @@ class StairPdfReport {
     for (final m in detail.marks) {
       row([
         m.mark,
-        m.role,
+        _fitsColumn(m.role),
         m.position,
         _flightsOf(m),
         'phi ${m.diameterMm.round()}',
@@ -923,6 +949,16 @@ class StairPdfReport {
       '${(length / 1000).toStringAsFixed(1)} m',
       '${detail.totalMassKg.toStringAsFixed(1)} kg',
     ], bold: true);
+  }
+
+  /// A role that would reach past its column is cut at a word and ended with
+  /// an ellipsis: a truncated description still names the bar, and a description
+  /// printed over the next column names nothing.
+  static String _fitsColumn(String role, {int max = 84}) {
+    if (role.length <= max) return role;
+    final cut = role.substring(0, max);
+    final space = cut.lastIndexOf(' ');
+    return '${space > 40 ? cut.substring(0, space) : cut}\u2026';
   }
 
   // ---------------------------------------------------------------------------
@@ -978,7 +1014,7 @@ class StairPdfReport {
         '${s.treadMm.round()} mm, 2R + T = ${s.comfortMm.round()} mm, slope '
         '${s.slopeDeg.toStringAsFixed(1)} deg  ·  waist '
         '${detail.flights.map((f) => f.thicknessMm.round()).join('/')} mm, '
-        'cover ${detail.coverMm.round()} mm, L_d = ${detail.ldMm.round()} mm  ·  '
+        'cover ${detail.coverMm.round()} mm, Ld = ${detail.ldMm.round()} mm  ·  '
         'Steel ${detail.totalMassKg.toStringAsFixed(1)} kg';
   }
 
@@ -988,7 +1024,7 @@ class StairPdfReport {
       'solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3. Geometry limits: '
       '${StairRules.buildingCode} (the building code, not ECP 203). The steel '
       'over a support is at the top face: the moment there is negative. '
-      'Landing bars: L_d = ${detail.ldMm.round()} mm straight, '
+      'Landing bars: Ld = ${detail.ldMm.round()} mm straight, '
       '${detail.ldHookedMm.round()} mm with a '
       '${detail.hookAngleDeg.round()} deg hook, '
       '${detail.availableMm.round()} mm available (bearing '

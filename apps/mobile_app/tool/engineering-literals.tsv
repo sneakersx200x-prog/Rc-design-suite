@@ -212,6 +212,7 @@ dxf/shop_sheets.dart	200	1	bare
 dxf/shop_sheets.dart	5	1	bare
 dxf/shop_sheets.dart	75	1	bare
 dxf/stair_sheet.dart	72	1	bare
+dxf/stair_sheet.dart	9	1	unit: the exponent of the 1e-9 tolerance that lets a drawing at exactly the scale it needs pass, so 20.000000001 is not pushed to 25
 equation_rows.dart	0.0	1	bare
 equation_rows.dart	0.16	1	bare
 equation_rows.dart	4.0	1	bare

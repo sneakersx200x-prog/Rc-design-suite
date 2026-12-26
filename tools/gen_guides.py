@@ -357,11 +357,31 @@ def _dart():
     return d
 
 
+# The app writes one number system: Western digits. Clause numbers, spacings
+# and areas are searched for and copied between the guide, the tables and the
+# sheet, and a clause that reads ٦-٢-١-١-١ in the guide and 6-2-1-1-1 in the
+# report is a clause a man cannot search for. The guides agent sends its JSON
+# in Arabic-Indic digits; the generator normalises them on the way out, so the
+# JSON stays as it was sent and the app still prints one set of numerals.
+_ARABIC_INDIC = str.maketrans('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹',
+                              '01234567890123456789')
+
+
+def western_digits(text):
+    """The same text with every Arabic-Indic or Persian digit made Western.
+
+    The Arabic decimal separator (U+066B) goes with them: '1٫4' beside '1.4'
+    is two number systems in one app, and a load factor is copied into a
+    message and searched for.
+    """
+    return text.translate(_ARABIC_INDIC).replace('\u066b', '.')
+
+
 def write(path, parts):
     # Resolve the formatter first: a missing SDK must fail before the file is
     # written, not leave an unformatted one behind.
     dart = _dart()
-    body = '\n'.join(parts) + '\n'
+    body = western_digits('\n'.join(parts) + '\n')
     with open(path, 'w', encoding='utf8') as f:
         f.write(body)
     # The app's format gate runs over every file a push touches, generated ones
