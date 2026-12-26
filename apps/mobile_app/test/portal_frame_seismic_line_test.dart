@@ -56,13 +56,8 @@ Future<void> _open(WidgetTester t, {required bool seismic}) async {
   if (seismic) {
     p.setValue(kSeismicModule, kSeismicInputKey, encodeSeismicInput(_building()));
   }
-  // 411 dp, not 360: the app's bottom bar overflows its own Row by 11 px at
-  // 360 (lib/design/app_bottom_bar.dart:44), which fails any test that renders
-  // this screen there before the line is ever reached. That is the bar's
-  // defect and not this screen's; the line itself was rendered at 360 and at
-  // 411 with no overflow either side. This goes back to 360 when the bar is
-  // fixed.
-  t.view.physicalSize = const Size(1233, 2400);
+  // 360 dp, which is where he reads it: the line has to fit on his phone.
+  t.view.physicalSize = const Size(1080, 2400);
   t.view.devicePixelRatio = 3.0;
   addTearDown(t.view.reset);
   await t.pumpWidget(appFrame(const PortalFrameScreen(), language: 'ar'));
