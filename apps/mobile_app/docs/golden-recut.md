@@ -18,3 +18,19 @@ against the size of its diff.
 One note for the design, not a defect: an ⓘ beside every field is a lot of
 ink. It is deliberate - an engineering assistant inside the app - but a door
 beside every line is a door people learn to ignore.
+
+## The model sheet, the combined footing shots and one refusal, 26 December 2026
+
+Eight masters, re-recorded from clean runs of their own files:
+
+- `model_after_transfer` and its three variants - the plan sheet gained PLAN,
+  DRAWN and DRAW THE PLAN in `fb1327b7` ("Plan: a drawing sheet that behaves
+  like CAD"), and the shell came with it. The numbers are identical on both
+  sides: 4 / 4.5 / 5 / 3.1, 500 / 250 / 140, 12.00 x 18.00 m.
+- `combined_inputs_360`, `combined_no_values_360`, `combined_values_360` - the
+  footing diagram, the shared-footing guide and the seismic warning banner, plus
+  the shell. `combined_values_360` carries the same figures on both sides:
+  0.999, 11550 x 2000, 3000 kN, 2500 mm, 23.08 m2, 11538 mm, 462 kN, 3462 kN.
+- `x_footings_refusal` - a refusal master. The refusal is the screen and it is
+  in both pictures; what moved is the shell and the NOT VERIFIED line becoming a
+  bordered banner. The name says refusal, so the refusal stays.
