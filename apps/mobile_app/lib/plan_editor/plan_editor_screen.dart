@@ -1217,12 +1217,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     child: Text(
       tr("THE BUILDING'S WALLS · project and sheet"),
       maxLines: 2,
-      style: _manrope(TextStyle(
-        fontSize: MTypeDrawing.label,
-        height: 1.25,
-        letterSpacing: planTracking(0.3),
-        color: p.muted,
-      )),
+      // The one thing on the picture that is a sentence rather than a number:
+      // it says what the picture contains, so it is read for meaning and takes
+      // the reading size. The rule in tokens.dart allows small text only for a
+      // dimension, and this is not a dimension.
+      style: MTypeSheet.forPalette(p).unit.copyWith(color: p.muted),
     ),
   );
 
