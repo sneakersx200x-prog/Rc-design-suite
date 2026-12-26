@@ -462,3 +462,41 @@ def write_orphan_list():
             since = row['since'] if row else '0.0'
             fh.write('%s\tlib/%s:%d\t%s\t%s\n' % (name, rel, line, reason, since))
     print('orphan-functions.tsv: %d rows' % len(orphans))
+
+
+NAMED_CONSTANT = re.compile(r'\bconst\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(-?[0-9])')
+
+
+def named_constant_counts():
+    """(in computational files, of which a ledger row names the number).
+
+    A bare number in a decision is caught by the ledger; a *named* constant is
+    not, and the named ones are where the engineering choice usually lives:
+    `smallestScale = 1/25`, a beam drawn at 1:80, a wall at 1:160. They carry no
+    row, so nothing but a comment and a test keeps them. This counts them and
+    says how many are registered, so the size of that gap is printed on every
+    run instead of being estimated. It is a report, not a verdict: a named
+    constant is a deliberate act, and failing on it would teach people to inline
+    the number to get green.
+    """
+    ledger = literal_ledger()
+    total = registered = 0
+    for rel in sorted(_dart_files()):
+        if UI_FILE.search(rel) or not COMPUTATION.search(rel):
+            continue
+        text = _read(os.path.join(APP, 'lib', rel))
+        for m in NAMED_CONSTANT.finditer(text):
+            total += 1
+            if (rel, m.group(2)) in ledger:
+                registered += 1
+    return total, registered
+
+
+def _dart_files():
+    out = []
+    root = os.path.join(APP, 'lib')
+    for base, _dirs, files in os.walk(root):
+        for f in files:
+            if f.endswith('.dart'):
+                out.append(os.path.relpath(os.path.join(base, f), root))
+    return out
