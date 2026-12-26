@@ -66,7 +66,8 @@ GAPS = os.environ.get('CAPABILITY_GAPS_TSV') or os.path.join(
 FLOOR = os.environ.get('CAPABILITY_FLOOR') or os.path.join(
     APP, 'tool', 'capability-floor.txt')
 PREFLIGHT = os.path.join(APP, 'tool', 'preflight.sh')
-CATALOG = os.path.join(LIB, 'design', 'home_premium.dart')
+CATALOG = os.environ.get('CAPABILITY_CATALOG') or os.path.join(
+    LIB, 'design', 'module_nav.dart')
 DART_TEST_YAML = os.path.join(APP, 'dart_test.yaml')
 
 COLUMNS = ['id', 'kind', 'title', 'where', 'proof', 'status']
@@ -112,30 +113,57 @@ def engine_files(sources):
 
 
 def catalog(sources):
-    """The home page's doors: his module grid, then the design pages.
+    """The doors the app actually draws, read from the file the drawer draws.
 
-    One entry is one door, and a door with no screen behind it opens nothing.
-    The module grid carries `_Module('id', 'Title', ..., (_) => const XScreen())`;
-    a design page carries `key: ValueKey('home-page-id')` and its route.
+    This read `design/home_premium.dart` until 26 Dec. The app had moved its
+    catalogue to `design/module_nav.dart` (39 NavEntry) and the old file kept a
+    design-page list of its own, so the gate was reading a grid the drawer no
+    longer drew: a module added to module_nav neither passed nor failed, and a
+    module taken out of the drawer went on being counted. The gate now reads the
+    one file, and it stops rather than reading an older one: a gate that falls
+    back to a tree it knows is a gate that reports green about code nobody ships.
+
+    One NavEntry is:
+        NavEntry(
+          'beams',
+          'Beams',
+          NavGroup.modules,
+          ModuleInk.beams,
+          (_) => const BeamsScreen(),
+          blurb: '...',
+        )
+    so the id is the first string, the title the second, and the builder is the
+    class after `=>` in that entry and no other. The block stops at the next
+    entry: an entry with no builder must read as no builder, not as its
+    neighbour's.
     """
-    text = sources.get('design/home_premium.dart')
-    if text is None:
-        raise SystemExit('no lib/design/home_premium.dart: the catalog moved, '
-                         'and this gate is reading a tree it does not know')
+    text = None
+    if os.environ.get('CAPABILITY_CATALOG'):
+        if not os.path.exists(CATALOG):
+            raise SystemExit('%s: the catalog file is not there, and this gate '
+                             'will not read a tree it does not know' % CATALOG)
+        with open(CATALOG, encoding='utf-8') as fh:
+            text = fh.read()
+    else:
+        text = sources.get('design/module_nav.dart')
+        if text is None:
+            raise SystemExit('no lib/design/module_nav.dart: the catalog moved, '
+                             'and this gate is reading a tree it does not know')
     entries = []
-    for m in re.finditer(r"_Module\(\s*\n\s*'([a-z0-9\-]+)',\s*\n\s*'([^']+)'", text):
-        block = text[m.end():m.end() + 700]
-        builder = re.search(r'\(_\)\s*=>\s*const\s+(?:_Legacy\()?([A-Za-z0-9_]+)Screen',
-                            block)
-        entries.append({'id': 'module.' + m.group(1), 'title': m.group(2),
-                        'screen': builder.group(1) + 'Screen' if builder else None})
-    for m in re.finditer(
-            r"_DesignPage\(\s*\n\s*key:\s*const\s+ValueKey\('home-page-([a-z0-9\-]+)'\),"
-            r"\s*\n\s*title:\s*tr\('([^']+)'\)", text):
-        block = text[m.end():m.end() + 900]
-        builder = re.search(r'const\s+([A-Za-z0-9_]+)Screen\(\)', block)
-        entries.append({'id': 'page.' + m.group(1), 'title': m.group(2),
-                        'screen': builder.group(1) + 'Screen' if builder else None})
+    quoted = r"'((?:[^'\\]|\\.)+)'"
+    for m in re.finditer(r"NavEntry\(\s*\n\s*" + quoted + r",\s*\n\s*" + quoted,
+                         text):
+        rest = text[m.end():]
+        cut = rest.find('NavEntry(')
+        block = rest[:cut] if cut != -1 else rest[:500]
+        builder = None
+        if '=>' in block:
+            found = re.search(r'(?:const\s+)?([A-Za-z0-9_]+)\(',
+                              block.split('=>', 1)[1])
+            builder = found.group(1) if found else None
+        entries.append({'id': 'module.' + m.group(1),
+                        'title': m.group(2).replace("\\'", "'"),
+                        'screen': builder})
     return entries
 
 
@@ -579,7 +607,7 @@ def selftest():
     def as_tsv(rows):
         return ''.join('\t'.join(r[c] for c in COLUMNS) + '\n' for r in rows)
 
-    def run(rows, gap_rows=None, floor_values=None):
+    def run(rows, gap_rows=None, floor_values=None, catalog=None):
         tmp = tempfile.mkdtemp(prefix='capgate-')
         reg = os.path.join(tmp, 'capabilities.tsv')
         gap_path = os.path.join(tmp, 'gaps.tsv')
@@ -597,6 +625,9 @@ def selftest():
                     fh.write('%s=%d\n' % (key, values[key]))
         env = dict(os.environ, CAPABILITIES_TSV=reg, CAPABILITY_GAPS_TSV=gap_path,
                    CAPABILITY_FLOOR=floor_path)
+        env.pop('CAPABILITY_CATALOG', None)
+        if catalog:
+            env['CAPABILITY_CATALOG'] = catalog
         done = subprocess.run([sys.executable, os.path.abspath(__file__)],
                               cwd=APP, env=env, capture_output=True, text=True)
         shutil.rmtree(tmp, ignore_errors=True)
@@ -669,8 +700,45 @@ def selftest():
         cases.append(('a screen dropped from the register (%s)' % drop_id, rows,
                       'covers it'))
 
-    rows = [r for r in copied() if r['id'] != 'page.charts']
+    rows = [r for r in copied() if r['id'] != 'module.charts']
     cases.append(('a catalog door dropped from the register', rows, 'in no row'))
+
+    # The reader itself, on the shapes that fool a reader: an entry with no
+    # builder, an entry whose builder lib/ does not declare, a title with an
+    # apostrophe in it, and the catalogue file not being there at all. The
+    # `1e-9` split on 25 Dec was a reader that was never tested on an edge, and
+    # it stopped the tree for three hours with every rule test green.
+    catalogs = []
+
+    def with_catalog(body):
+        tmp = tempfile.mkdtemp(prefix='capcatalog-')
+        catalogs.append(tmp)
+        path = os.path.join(tmp, 'module_nav.dart')
+        with open(path, 'w', encoding='utf-8') as fh:
+            fh.write('const kModules = <NavEntry>[\n' + body + '];\n')
+        return path
+
+    cases.append(('a catalog entry with no builder', copied(),
+                  'has no builder',
+                  None,
+                  with_catalog("  NavEntry(\n    'ghost',\n    'Ghost',\n"
+                               "    NavGroup.modules,\n    ModuleInk.beams,\n"
+                               "    null,\n  ),\n")))
+    cases.append(('a catalog entry that builds a screen lib/ does not declare',
+                  copied(), 'which lib/ does not declare', None,
+                  with_catalog("  NavEntry(\n    'ghost-two',\n    'Ghost two',\n"
+                               "    NavGroup.modules,\n    ModuleInk.beams,\n"
+                               "    (_) => const NothingHereScreen(),\n  ),\n")))
+    cases.append(('a catalog title with an apostrophe in it', copied(),
+                  "the catalog's 'module.owner-sheet' entry (Owner's sheet) is "
+                  'in no row', None,
+                  with_catalog("  NavEntry(\n    'owner-sheet',\n"
+                               "    'Owner\\'s sheet',\n    NavGroup.modules,\n"
+                               "    ModuleInk.beams,\n"
+                               "    (_) => const BeamsScreen(),\n  ),\n")))
+    cases.append(('the catalog file not being there at all', copied(),
+                  'the catalog file is not there', None,
+                  '/nonexistent-capcatalog/module_nav.dart'))
 
     rows = copied()
     row = next(r for r in rows if r['id'] == 'module.walls')
@@ -700,7 +768,8 @@ def selftest():
         rows = case[1]
         wanted = case[2]
         floor_values = case[3] if len(case) > 3 else None
-        code, output = run(rows, floor_values=floor_values)
+        catalog = case[4] if len(case) > 4 else None
+        code, output = run(rows, floor_values=floor_values, catalog=catalog)
         if code == 0:
             print('  !! %s: the gate stayed green' % label)
             bad += 1
@@ -718,6 +787,9 @@ def selftest():
         bad += 1
     else:
         print('  ok the register as it stands passes')
+
+    for tmp in catalogs:
+        shutil.rmtree(tmp, ignore_errors=True)
 
     print('capability gate selftest: %d case(s), %d bad'
           % (len(cases) + 1, bad))

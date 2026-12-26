@@ -577,4 +577,10 @@ def selftest():
 
 if __name__ == '__main__':
     import sys as _sys
-    _sys.exit(selftest() if '--selftest' in _sys.argv else 0)
+    if '--selftest' in _sys.argv:
+        _sys.exit(selftest())
+    if '--ledger' in _sys.argv:
+        # Rewrite tool/engineering-literals.tsv from the code. tree_regression
+        # uses this to check a generated file by regenerating it.
+        _sys.exit(write_literal_ledger() or 0)
+    _sys.exit(0)
