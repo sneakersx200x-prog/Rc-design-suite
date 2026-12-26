@@ -84,8 +84,21 @@ class BlankGuard extends GoldenFileComparator {
   /// and the colours near it. Text on a black field is under this.
   static const double _inkFloor = 0.08;
 
+  /// The biggest frame a golden may be, in pixels.
+  ///
+  /// A frame is held as raw bytes while it is compared (4 bytes a pixel), and
+  /// the runner decodes the master beside it. The tall pages in this suite were
+  /// photographed in one frame - 1080 x 9600 is 10.4 million pixels, 41 MB
+  /// before the encode - and on a 2 GB machine the run died part-way through
+  /// with no exception and no stack: the remaining tests were reported "did not
+  /// complete" and the suite exited 1. A test that does not run is not a red
+  /// test, it is no coverage at all, so the size is refused where it can be
+  /// named instead of killing the process where it cannot.
+  static const int _maxPixels = 4000000;
+
   @override
   Future<bool> compare(Uint8List imageBytes, Uri golden) async {
+    _refuseIfHuge(imageBytes, golden);
     await _refuseIfBlank(imageBytes, golden);
     return _inner.compare(imageBytes, golden);
   }
@@ -94,12 +107,28 @@ class BlankGuard extends GoldenFileComparator {
   Future<void> update(Uri golden, Uint8List imageBytes) async {
     // Guarded on the way in as well as on the way through: a blank frame must
     // not become a master, which is how the black splash got recorded.
+    _refuseIfHuge(imageBytes, golden);
     await _refuseIfBlank(imageBytes, golden);
     return _inner.update(golden, imageBytes);
   }
 
   @override
   Uri getTestUri(Uri key, int? version) => _inner.getTestUri(key, version);
+
+  void _refuseIfHuge(Uint8List bytes, Uri golden) {
+    final size = pngSize(bytes);
+    if (size == null) return;
+    final pixels = size.$1 * size.$2;
+    if (pixels <= _maxPixels) return;
+    throw TestFailure(
+      'Golden "$golden" is ${size.$1}x${size.$2} - ${(pixels / 1000000).toStringAsFixed(1)} '
+      'million pixels. A frame this size is held as raw bytes to compare it and '
+      'has killed the test process on this machine: the rest of the run was '
+      'reported "did not complete" with no stack. Photograph a tall page in '
+      'vertical slices of at most $_maxPixels pixels each, and compare them one '
+      'by one.',
+    );
+  }
 
   Future<void> _refuseIfBlank(Uint8List bytes, Uri golden) async {
     final picture = await measure(bytes);
@@ -116,6 +145,24 @@ class BlankGuard extends GoldenFileComparator {
       '(precache after the first pump, and the asset names it actually uses).',
     );
   }
+}
+
+/// A PNG's width and height, read from its header: no decode, no pixels.
+///
+/// The signature is 8 bytes, then the IHDR chunk's length and type, then the
+/// width and height as big-endian 32-bit integers.
+(int, int)? pngSize(Uint8List bytes) {
+  const signature = <int>[137, 80, 78, 71, 13, 10, 26, 10];
+  if (bytes.length < 24) return null;
+  for (var i = 0; i < signature.length; i++) {
+    if (bytes[i] != signature[i]) return null;
+  }
+  int be(int at) =>
+      bytes[at] << 24 | bytes[at + 1] << 16 | bytes[at + 2] << 8 | bytes[at + 3];
+  final w = be(16);
+  final h = be(20);
+  if (w <= 0 || h <= 0) return null;
+  return (w, h);
 }
 
 /// What a frame is made of, in two numbers.
