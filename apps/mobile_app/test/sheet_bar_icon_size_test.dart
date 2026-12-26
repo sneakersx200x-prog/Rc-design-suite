@@ -28,10 +28,10 @@ void main() {
       ),
     );
     await t.pump(const Duration(milliseconds: 700));
-    // Not this test's subject: at 360 dp in Arabic the bottom bar overflows by
-    // 11 px on every screen, on this tree and on the one before the bar moved
-    // (bar-base.png), so it is taken and left to its own row.
-    expect(t.takeException(), isA<FlutterError>());
+    // Nothing on the screen may overflow while the bar is measured: the bottom
+    // bar's eleven pixels at 360 dp in Arabic were the screen's, not the bar's,
+    // and they are fixed in the bottom bar's own row.
+    expect(t.takeException(), isNull);
 
     final icons = find.descendant(
       of: find.byType(SheetBarActions),
