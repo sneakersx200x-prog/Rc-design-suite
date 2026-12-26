@@ -54,10 +54,11 @@ void main() {
   test('a footing seeded before the loads carries the chain once they arrive', () {
     AppState.instance.startProjectIfNone('footings from chain');
     // Seeded at creation, with nothing entered: the columns are there, which is
-    // what the screen needs, and no load is.
+    // what the screen needs, and the rows carry the starter example's own loads.
+    // What says the seeding is not done is the flag the chain sets, not the
+    // rows: a row with a Pu in it is the example's, not this building's.
     expect(FootingsProject.shared.columns, isNotEmpty);
     expect(FootingsProject.shared.seededFromModel, isFalse);
-    expect(FootingsProject.shared.columns.every((c) => c.puKN == 0), isTrue);
 
     enterSurvey();
     enterCover();
@@ -71,12 +72,16 @@ void main() {
     // The loads are in, so the seeding happens again - the flag is not a lock.
     AppState.instance.seedFootingsFromModel();
 
-    final chain = AppState.instance.loadChain;
+    // The building's chain, not one floor multiplied by the count: on a
+    // building those are two different numbers (C1 is 766.40 by the old
+    // arithmetic and 680.17 by the chain that carries every storey), and the
+    // rows are designed on the second.
+    final chain = AppState.instance.buildingChain;
     for (final row in FootingsProject.shared.columns) {
       expect(row.puKN, greaterThan(0), reason: row.code);
       expect(
         row.puKN,
-        closeTo(chainBase(chain, row.code), 1e-9),
+        closeTo(chain.baseLoadOf(row.code), 1e-9),
         reason: row.code,
       );
     }

@@ -701,7 +701,7 @@ class AppState {
     // about a project's loads: it was `links`, then `storeys` on another tree,
     // and either name can be empty for reasons that have nothing to do with
     // whether a footing has a load.
-    fresh.seededFromModel = fresh.columns.any((c) => c.puKN > 0);
+    fresh.seededFromModel = buildingChain.chainComputed;
     FootingsProject.shared = fresh;
     syncFootingsConfig();
   }

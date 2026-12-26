@@ -60,6 +60,7 @@ class BuildingChain {
     required this.floors,
     required this.selfWeightKN,
     required this.footings,
+    required this.chainComputed,
   });
 
   /// Builds one chain per storey, from that storey's own slab and its own
@@ -130,11 +131,21 @@ class BuildingChain {
       floors: model.floors,
       selfWeightKN: selfWeight,
       footings: footings,
+      chainComputed: loads != null && storeys.isNotEmpty,
     );
   }
 
   final List<StoreyLoads> storeys;
   final int floors;
+
+  /// Whether this chain was built from the project's own load model.
+  ///
+  /// The flag is set here, by the code that does the computing, and read by
+  /// whoever needs to know whether a footing has a real load behind it. It is
+  /// not inferred from a number: the starter rows carry example loads on
+  /// purpose, so "does any row have a Pu" answered yes before the chain had
+  /// ever run - a ready flag that was ready for the wrong reason.
+  final bool chainComputed;
   final double selfWeightKN;
   final List<ChainFooting> footings;
 
