@@ -158,3 +158,23 @@ the grades, the loads and the footing inputs entered.
   PARTIAL - deflection not computed. Five figures and a verdict; the
   deflection check is now reported as not run, which is a question for the
   slab's owner and not a re-cut.
+
+### Batch three: the free truss
+
+- **`influence_truss_free.png`** and **`influence_truss_free_mechanism.png`** -
+  cut. Opened both pairs before cutting: every joint, every member, every
+  figure and every word is identical - M1 0.00, M4 0.00, M6 -8.33, M10 10.00,
+  M9 -8.33, M11 6.67, M2 6.67, largest compression -8.33 kN, largest tension
+  10.00 kN, RC and RA 5.00 kN, and in the mechanism frame the same
+  m + r - 2j = 8 + 3 - 12 = -1 with "No numbers". What moved is the header,
+  the bar at the foot, and the slider thumbs' colour.
+
+### Not cut: the building frame
+
+`influence_building_frame.png` is a different matter and stays parked. The
+master is in Arabic and the render is in English, and the numbers moved with
+it: largest moment 2891.93 kN m to 1204.97 kN m, Sigma V -82.40 to -35.88,
+M2 0.742 to 0.716, and the whole internal-forces table differs line by line
+(-30.77 / -15.10 / -478.70 against -13.52 / -6.65 / -202.05 at the first row).
+A master in one language cannot be compared with a render in another, and a
+moment that halves is a question for the frame's owner.
