@@ -350,6 +350,12 @@ class StairPdfReport {
       footMarks: false,
     );
 
+    // The title block first, then the body: drawn last it sat over the table
+    // rows, and a block that covers the numbers is worse than one the numbers
+    // never reach.
+    if (includeTitleBlock) {
+      _titleBlock(canvas, font, sheetNumber, sheetCount, titleBlockH);
+    }
     _schedule(canvas, font, y(tableTop));
 
     // The two sentences that decide how this sheet may be read, above the title
@@ -383,9 +389,6 @@ class StairPdfReport {
         44,
       );
 
-    if (includeTitleBlock) {
-      _titleBlock(canvas, font, sheetNumber, sheetCount, titleBlockH);
-    }
   }
 
   // ---------------------------------------------------------------------------
