@@ -16,6 +16,11 @@ class _Phrase {
   _Phrase(this.file, this.key);
   final String file;
   final String key;
+
+  // A failing expect that prints 'Instance of _Phrase' tells nobody which
+  // phrase is missing.
+  @override
+  String toString() => '$file | $key';
 }
 
 final _digits = RegExp(r'-?\d+(\.\d+)?');
