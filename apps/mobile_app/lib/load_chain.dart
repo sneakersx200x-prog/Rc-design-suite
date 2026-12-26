@@ -29,6 +29,7 @@ import 'dart:math' as math;
 import 'building_model.dart';
 import 'continuous_beam.dart';
 import 'load_model.dart';
+import 'l10n.dart';
 
 enum ChainKind { panel, beam, column, footing, pile, soil, selfWeight }
 
@@ -842,16 +843,19 @@ class LoadChain {
         final shareYBeam = !twoWay
             ? (shortIsX ? strip : 0.0)
             : (shortIsX ? trapezoid : triangle);
+        // The basis is a sentence the reader meets beside the area, so it is
+        // translated where it is built: the screen cannot translate a string
+        // that already carries the number.
         final basisX = !twoWay
-            ? 'one-way strip ${_f(shareXBeam)} m2'
+            ? trf('one-way strip {0} m2', [_f(shareXBeam)])
             : (shortIsX
-                  ? '45 deg triangle ${_f(shareXBeam)} m2'
-                  : '45 deg trapezoid ${_f(shareXBeam)} m2');
+                  ? trf('45 deg triangle {0} m2', [_f(shareXBeam)])
+                  : trf('45 deg trapezoid {0} m2', [_f(shareXBeam)]));
         final basisY = !twoWay
-            ? 'one-way strip ${_f(shareYBeam)} m2'
+            ? trf('one-way strip {0} m2', [_f(shareYBeam)])
             : (shortIsX
-                  ? '45 deg trapezoid ${_f(shareYBeam)} m2'
-                  : '45 deg triangle ${_f(shareYBeam)} m2');
+                  ? trf('45 deg trapezoid {0} m2', [_f(shareYBeam)])
+                  : trf('45 deg triangle {0} m2', [_f(shareYBeam)]));
 
         // A hole takes its area out of every share in proportion, so the four
         // shares still add up to the panel's own net area. Stated in the basis
@@ -860,7 +864,10 @@ class LoadChain {
         final scale = area == 0 ? 0.0 : net / area;
         final holeNote = openings.isEmpty
             ? ''
-            : ' of ${_f(net)} m2 net, ${_f(area - net)} m2 opening';
+            : trf(' of {0} m2 net, {1} m2 opening', [
+                _f(net),
+                _f(area - net),
+              ]);
 
         void addPanelShare(String beam, double grossShare, String basis) {
           final areaShare = grossShare * scale;
