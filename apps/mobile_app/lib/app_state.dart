@@ -639,18 +639,21 @@ class AppState {
     lastReseedSettled = settled;
     saveFootings();
     final now = previous;
+    // Every row is reported, including the ones that had no size before: a
+    // project whose design refused had nothing in `was`, and this used to hand
+    // back an empty list - the button that had just designed twelve footings
+    // said it had done nothing.
     return [
       for (final e in now.entries)
-        if (was.containsKey(e.key))
-          (
-            code: e.key,
-            oldB: was[e.key]!.$1,
-            oldL: was[e.key]!.$2,
-            oldT: was[e.key]!.$3,
-            newB: e.value.$1,
-            newL: e.value.$2,
-            newT: e.value.$3,
-          ),
+        (
+          code: e.key,
+          oldB: was[e.key]?.$1 ?? 0,
+          oldL: was[e.key]?.$2 ?? 0,
+          oldT: was[e.key]?.$3 ?? 0,
+          newB: e.value.$1,
+          newL: e.value.$2,
+          newT: e.value.$3,
+        ),
     ];
   }
 
@@ -681,7 +684,13 @@ class AppState {
     // them: the columns are there, which is what the screen needs, but the
     // seeding is not done. Leaving the flag set left twelve rows carrying zero
     // under twelve columns and nothing that would ever fill them.
-    fresh.seededFromModel = chain.links.isNotEmpty;
+    //
+    // The test is the rows themselves - did this seeding get a load out of the
+    // chain - and not the shape of the chain. A chain is the wrong thing to ask
+    // about a project's loads: it was `links`, then `storeys` on another tree,
+    // and either name can be empty for reasons that have nothing to do with
+    // whether a footing has a load.
+    fresh.seededFromModel = fresh.columns.any((c) => c.puKN > 0);
     FootingsProject.shared = fresh;
     syncFootingsConfig();
   }
