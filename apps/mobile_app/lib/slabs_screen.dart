@@ -624,7 +624,11 @@ class _SlabPanelListState extends State<SlabPanelList> {
         fcu: _values.fcu!,
         fy: _values.fy!,
         asProvidedMm2: bar.providedMm2,
-        momentServiceKnm: tw.mPosShort * wService / _wu!,
+        // The panel's own service moment, from the engine: the same
+        // coefficients on w_dead + w_live, not the ultimate moment scaled by a
+        // ratio at the call site. The two agree on a panel whose routes agree,
+        // and where they disagree the engine's is the one that was computed.
+        momentServiceKnm: tw.serviceMPosShort,
         wDeadKnm2: loads.deadFloor,
         wLiveKnm2: loads.liveFloor,
         zeta: LoadDuration.fiveYearsOrMore.zeta,
