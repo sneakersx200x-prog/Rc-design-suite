@@ -832,7 +832,7 @@ _ScheduleSet _buildScheduleSet(
       fcu: fcu,
       fy: fy,
       coverMm: covers.covers.columnMm,
-      fireHours: AppState.instance.projectFireHours?.round(),
+      fireHours: AppState.instance.projectFireHours,
     ),
   ).design.groups) {
     columns.add(

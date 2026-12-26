@@ -1754,6 +1754,7 @@ ColumnsDesign modelColumnDesign(
       }
       return frame.columnBaseMomentsKNm[support].abs();
     }
+
     if (envelope.isNotEmpty) {
       final per = envelope[c.id] ?? const <int, ColumnEnvelopeMoment>{};
       // Every storey the envelope was solved for, or the column is refused: a

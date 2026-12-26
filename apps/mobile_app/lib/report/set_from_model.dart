@@ -82,7 +82,7 @@ SetPdfReport setForModel(
     fcu: slab.fcu,
     fy: slab.fy,
     coverMm: covers.columnMm,
-    fireHours: covers.fireHours?.round(),
+    fireHours: covers.fireHours,
   );
   final columns = convergeColumns(
     model,

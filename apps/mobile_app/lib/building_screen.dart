@@ -271,7 +271,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
           fcu: materialsFromAppState().fcu,
           fy: materialsFromAppState().fy,
           coverMm: cover.columnMm,
-          fireHours: AppState.instance.projectFireHours?.round(),
+          fireHours: AppState.instance.projectFireHours,
         ),
       );
     }

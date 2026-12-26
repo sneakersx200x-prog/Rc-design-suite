@@ -1727,7 +1727,7 @@ FootingsDesign footingsForModel(
       fcu: config.fcu,
       fy: config.fy,
       coverMm: covers.columnMm,
-      fireHours: covers.fireHours?.round(),
+      fireHours: covers.fireHours,
       seismicCaseComputed: lateralCases.any((c) => c.isSeismic),
     ),
     const {},

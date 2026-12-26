@@ -734,8 +734,7 @@ class _StairsScreenState extends State<StairsScreen> {
     VerificationTab(
       sheet: stairVerification(_project.design, detail),
       siteTestsOpen: _siteTestsOpen,
-      onToggleSiteTests: () =>
-          setState(() => _siteTestsOpen = !_siteTestsOpen),
+      onToggleSiteTests: () => setState(() => _siteTestsOpen = !_siteTestsOpen),
     ),
   ];
 

@@ -878,7 +878,8 @@ class StairDetailer {
     // cover kept on both faces. Turning it at the face - which is what a leg
     // measured from the support face assumes - leaves 7.7 mm of cover, 1.7 mm
     // clear on a 12 mm bar, so the legs run to the turns.
-    final turnInset = (d.thicknessMm - (base.coverMm + base.barMm / 2)) *
+    final turnInset =
+        (d.thicknessMm - (base.coverMm + base.barMm / 2)) *
         (1 / math.cos(theta) - 1) /
         math.tan(theta);
     final legBottomToTurn = legBottom + turnInset;
@@ -1707,7 +1708,8 @@ class StairDetailer {
     // evidence: every term is printed and the cut is the sum of the printed
     // terms, not a second computation that happens to be nearby.
     final bendRadius = bendProjectionMm / math.tan(theta / 2);
-    final turnInset = (designT - (base.coverMm + base.barMm / 2)) *
+    final turnInset =
+        (designT - (base.coverMm + base.barMm / 2)) *
         (1 / math.cos(theta) - 1) /
         math.tan(theta);
     final legToTurn = leg + turnInset;

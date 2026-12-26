@@ -1291,7 +1291,8 @@ void _flightSection(
   );
   final fit = fixedScale == null
       ? room
-      : sheet.scale / math.max(fixedScale, _nextStandardScale(sheet.scale / room));
+      : sheet.scale /
+            math.max(fixedScale, _nextStandardScale(sheet.scale / room));
   final ox = x + pad + dimAllowW + ((w - 2 * pad - dimAllowW) - geoW * fit) / 2;
   final oy = y + pad + dimAllowH + ((bandH - pad - dimAllowH) - geoH * fit) / 2;
 

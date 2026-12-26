@@ -85,6 +85,20 @@ void main() {
     return covers.verdictLine(covers.column);
   }
 
+  test('the project fire period reaches the engine: 3 h asks 45, not 40', () {
+    // جدول 2-28 on p.2-41: 45 mm at three hours, 40 at two. Every column used to
+    // be designed on the engine's two hours whatever the project stated, so a
+    // three-hour project printed 40 and passed a column the code refuses.
+    AppState.instance.touch('cover', 'fireHours', 3.0);
+    final three = columnsConfigFromAppState();
+    expect(three.fireHours, 3.0);
+    expect(three.fireCoverRequired, 45);
+    AppState.instance.touch('cover', 'fireHours', 1.5);
+    expect(columnsConfigFromAppState().fireCoverRequired, 35);
+    AppState.instance.touch('cover', 'fireHours', 2.0);
+    expect(columnsConfigFromAppState().fireCoverRequired, 40);
+  });
+
   testWidgets('the column sheet prints the cover the card holds, at 40 mm', (
     tester,
   ) async {

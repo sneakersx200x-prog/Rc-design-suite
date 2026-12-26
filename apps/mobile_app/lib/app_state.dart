@@ -1593,8 +1593,10 @@ ColumnsConfig columnsConfigFromAppState({
     coverMm: cover.columnMm,
     // The fire period the project set, or null when it set none. The column's
     // fire cover row is read at a period; with no period the row claims
-    // nothing, and the screen says so rather than checking against 2 h.
-    fireHours: AppState.instance.projectFireHours?.round(),
+    // nothing, and the screen says so rather than checking against 2 h. The
+    // period goes through as a double: `.round()` turned a 1.5 h project into
+    // 2 h, which is the four-hour row's neighbour and not its own.
+    fireHours: AppState.instance.projectFireHours,
     // The same three states the screen uses: a DXF or a schedule that does not
     // carry this flag draws the ordinary tie spacing on a column the screen
     // detailed as seismic, and the two documents disagree about one column.
