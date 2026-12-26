@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'building_model.dart';
 import 'app_state.dart';
+import 'project_reads.dart';
 import 'app_route.dart';
 import 'column_biaxial_check.dart';
 import 'column_convergence.dart';
@@ -106,7 +107,10 @@ class _ColumnScreenState extends State<ColumnScreen> {
   /// geometry he typed. It used to open on `BuildingModel()`, so changing a span
   /// or a storey height in the project never reached the column numbers - the
   /// screen designed a building that was not his, silently.
-  late final BuildingModel _model = widget.model ?? AppState.instance.model;
+  ProjectRead<BuildingModel>? _modelRead;
+  BuildingModel get _model => (_modelRead ??= ProjectRead<BuildingModel>(
+    () => widget.model ?? AppState.instance.model,
+  ))();
 
   /// The config every design on this screen runs on, built from the project.
   ///
@@ -124,16 +128,19 @@ class _ColumnScreenState extends State<ColumnScreen> {
     braceUniformLoads: _braceUniformLoads,
   );
 
-  late final ColumnsDesign _base = modelColumnDesign(
-    _model,
-    _config,
-    const {},
-    null,
-    null,
-    const {},
-    null,
-    AppState.instance.lateralCasesForFrame,
-  );
+  ProjectRead<ColumnsDesign>? _baseRead;
+  ColumnsDesign get _base => (_baseRead ??= ProjectRead<ColumnsDesign>(
+    () => modelColumnDesign(
+      _model,
+      _config,
+      const {},
+      null,
+      null,
+      const {},
+      null,
+      AppState.instance.lateralCasesForFrame,
+    ),
+  ))();
 
   @override
   void dispose() {

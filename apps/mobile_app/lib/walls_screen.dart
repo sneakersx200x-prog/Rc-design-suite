@@ -6,6 +6,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'project_reads.dart';
 import 'app_route.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
@@ -102,7 +103,10 @@ class _WallsScreenState extends State<WallsScreen> {
   /// The project's grades, or none: a wall designed on the app's own 30/400 is
   /// a wall for another building, and the screen says which input it is waiting
   /// for instead of drawing one.
-  late final WallConfig? _config = widget.config ?? wallConfigFromAppState();
+  ProjectRead<WallConfig?>? _configRead;
+  WallConfig? get _config => (_configRead ??= ProjectRead<WallConfig?>(
+    () => widget.config ?? wallConfigFromAppState(),
+  ))();
 
   /// The walls of the open project, or the demo set when the project has none
   /// yet. The screen says which it is: four designed-looking rows that are not
@@ -112,6 +116,23 @@ class _WallsScreenState extends State<WallsScreen> {
   late List<WallDesign> _rows;
   int _tab = 0;
   int _selected = 0;
+
+  /// Re-reads the project's walls when its values have moved since the last
+  /// read: a wall added, a grade changed or a seismic input typed elsewhere used
+  /// to leave this screen on the set it opened with.
+  int? _wallsRevision;
+
+  void _readIfStale() {
+    final rev = AppState.instance.valueRevision.value;
+    if (_wallsRevision == rev && _rows.isNotEmpty) return;
+    _wallsRevision = rev;
+    final held = widget.walls ?? projectWalls();
+    _walls = [...(held ?? const <WallInput>[])];
+    _isDemo = held == null;
+    _rows = _config == null
+        ? const <WallDesign>[]
+        : designWalls(_walls, _config!);
+  }
 
   @override
   void initState() {
@@ -211,6 +232,7 @@ class _WallsScreenState extends State<WallsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    _readIfStale();
     final config = _config;
     // No grades, no design - and still his walls. This used to replace the whole
     // screen with one sentence, so a project holding the walls he drew on the
