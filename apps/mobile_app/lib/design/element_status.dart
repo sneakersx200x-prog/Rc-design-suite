@@ -101,14 +101,14 @@ enum ElementStatus {
   }
 
   /// The rule this file exists for, and the one every screen follows:
-///
-/// **A condition on a value that was not computed is a MISSING CHECK, not a
-/// refusal.** `minimum > 0 && value >= minimum` looks like a guard and reads as
-/// a verdict: when the minimum is zero because the print carries no row, the
-/// expression returns false and the page paints a failure for a comparison
-/// nobody made. The three states are within, below, and nothing to compare -
-/// and the third is PARTIAL with its reason, never a fail.
-/// The state of an element from the family verdict its rows produced.
+  ///
+  /// **A condition on a value that was not computed is a MISSING CHECK, not a
+  /// refusal.** `minimum > 0 && value >= minimum` looks like a guard and reads as
+  /// a verdict: when the minimum is zero because the print carries no row, the
+  /// expression returns false and the page paints a failure for a comparison
+  /// nobody made. The three states are within, below, and nothing to compare -
+  /// and the third is PARTIAL with its reason, never a fail.
+  /// The state of an element from the family verdict its rows produced.
   ///
   /// OPEN becomes PARTIAL: the element ran and passed what it ran, but it
   /// disclaims its own model, so it is not a clean working element. A family

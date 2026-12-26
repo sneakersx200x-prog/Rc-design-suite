@@ -424,6 +424,7 @@ class CoverInputs {
   bool get beamWidthOk => beamWidthMm >= beamMinimumWidthMm;
   bool get columnDimensionOk =>
       columnLeastDimensionMm >= columnMinimumLeastDimensionMm;
+
   /// What the thickness table says about the slab, in three states rather
   /// than two.
   ///
