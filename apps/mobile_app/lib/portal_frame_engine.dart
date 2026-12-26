@@ -701,8 +701,11 @@ PortalAnalysis analysePortalFrame(PortalFrameInput input) {
   final lateralLoads = <FrameLoad>[
     if (input.lateralKN != 0) FrameLoad(1, fx: input.lateralKN),
   ];
-  final result = Frame(nodes: nodes, members: members, loads: lateralLoads)
-      .solve();
+  final result = Frame(
+    nodes: nodes,
+    members: members,
+    loads: lateralLoads,
+  ).solve();
   final beamForces = result.memberEndForces[1];
   final leftColumn = result.memberEndForces[0];
 

@@ -33,6 +33,7 @@ class FootingColumn {
     this.frameMyKNm,
     this.momentsFromFrame = false,
     this.puKnown = true,
+    this.loadFromChain = false,
   });
 
   final String code;
@@ -41,6 +42,18 @@ class FootingColumn {
   double columnBMm, columnHMm;
   double mxKNm, myKNm;
   int dowelCount;
+
+  /// Whether the load in this row is the chain's, or his.
+  ///
+  /// A row the model seeded says `true` and is rewritten from the chain every
+  /// time the chain is read: the load is the building's, and a founding depth
+  /// or a grade that moves the column's length moves it. A row he typed a load
+  /// into says `false`, and stays his - the screen prints his number beside the
+  /// chain's and lets him defend it.
+  ///
+  /// Absent in a stored project means `false`: a row that came back from the
+  /// file is his, and a number he typed is never overwritten in silence.
+  bool loadFromChain;
 
   /// Whether the two moments are his numbers. A row the app made from the
   /// model's own columns carries the chain's axial load and no moment, and it
@@ -158,6 +171,10 @@ class FootingsProject {
   }) {
     final rows = <FootingColumn>[];
     for (final c in model.columns) {
+      // The floors' share once per floor, and the column's own weight once.
+      // Summing every link and multiplying by the floors counts the column five
+      // times: C1 came out at 1189.46 where the chain says 766.09, and every
+      // footing was designed on a load a third larger than the column carries.
       final group = columnDesign == null
           ? null
           : _bottomGroup(columnDesign, '${c.id}-G1');
@@ -166,8 +183,9 @@ class FootingsProject {
           : group.bMm;
       // What the column carries at its base: every storey's own share that
       // stands on it, plus the column itself once. `arrivingAt` was the
-      // one-floor question; on a building the answer is `baseLoadOf`.
-      final base = chain.baseLoadOf(c.id);
+      // one-floor question; on a building the answer is `baseLoadOf`, and it
+      // is read where the row is built rather than held in a variable: a row
+      // that reads the chain reads the chain it is given.
       rows.add(
         FootingColumn(
           code: c.id,
@@ -176,7 +194,7 @@ class FootingsProject {
             'edge' => FootingType.edge,
             _ => FootingType.interior,
           },
-          puKN: base,
+          puKN: chain.baseLoadOf(c.id),
           columnBMm: section,
           columnHMm: group == null || group.hMm <= 0
               ? model.columnSideM * 1000
@@ -188,6 +206,7 @@ class FootingsProject {
           puKnown: puKnown,
           momentsEntered: false,
           momentsFromFrame: group != null,
+          loadFromChain: true,
           // The frame's own number for the same joint, kept beside the one
           // in use so the row can say when his is below it. It comes from
           // the same settled design: one design, one moment, two uses.

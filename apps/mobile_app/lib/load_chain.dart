@@ -287,6 +287,23 @@ class LoadChain {
   }
 
   /// What arrives at [id]: the edges that end on it.
+  /// The chain's own base load at a column: the floors' share once per floor,
+  /// and the column's own weight once.
+  ///
+  /// The one expression for it. It was written out at each call site - in the
+  /// footing rows, in the chain screen's base row, in the add-footings action -
+  /// and a number that is written out three times is a number that will one day
+  /// be three numbers.
+  double baseLoadOf(String columnId) {
+    final perFloor = arrivingAt(columnId)
+        .where((l) => l.from != kSelfWeight)
+        .fold(0.0, (a, l) => a + l.loadKN);
+    final own = arrivingAt(columnId)
+        .where((l) => l.from == kSelfWeight)
+        .fold(0.0, (a, l) => a + l.loadKN);
+    return perFloor * floors + own;
+  }
+
   List<ChainLink> arrivingAt(String id) => [
     for (final l in links)
       if (l.to == id) l,

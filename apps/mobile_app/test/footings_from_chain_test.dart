@@ -87,6 +87,51 @@ void main() {
     }
   });
 
+  test('a row follows the chain when the soil is entered, with no button', () {
+    enterEverything();
+    AppState.instance.seedFootingsFromModel();
+    // No soil yet: there is no footing thickness, so no column length, so the
+    // chain carries no column self weight.
+    final before = AppState.instance.loadChain;
+    final rowBefore = FootingsProject.shared.columns.firstWhere(
+      (c) => c.code == 'C1',
+    );
+    expect(rowBefore.loadFromChain, isTrue);
+    expect(rowBefore.puKN, closeTo(before.baseLoadOf('C1'), 1e-9));
+
+    // The founding depth is entered. Nothing else happens: no seed, no button.
+    FootingsProject.shared
+      ..setAllowableBearing(250)
+      ..setFoundingDepth(1.5);
+    final after = AppState.instance.loadChain;
+    final rowAfter = FootingsProject.shared.columns.firstWhere(
+      (c) => c.code == 'C1',
+    );
+    // The row moved with the chain, and agrees with the chain it moved with:
+    // the load is written where every reader passes, not at the seed.
+    expect(rowAfter.puKN, closeTo(after.baseLoadOf('C1'), 1e-9));
+    expect(rowAfter.puKN, greaterThan(rowBefore.puKN));
+  });
+
+  test('a row he typed a load into is not touched', () {
+    enterEverything();
+    FootingsProject.shared
+      ..setAllowableBearing(250)
+      ..setFoundingDepth(1.5);
+    AppState.instance.seedFootingsFromModel();
+    final his = FootingsProject.shared.columns.firstWhere(
+      (c) => c.code == 'C1',
+    );
+    his
+      ..puKN = 999.0
+      ..loadFromChain = false;
+    AppState.instance.loadChain;
+    expect(
+      FootingsProject.shared.columns.firstWhere((c) => c.code == 'C1').puKN,
+      999.0,
+    );
+  });
+
   test(
     're-designing twice gives the same footings, and no row goes to zero',
     () {
