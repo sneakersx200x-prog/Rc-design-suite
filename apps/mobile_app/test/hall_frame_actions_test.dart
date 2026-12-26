@@ -185,4 +185,45 @@ void main() {
     // the column: it falls to zero at the hinge.
     expect(r.mBeamMaxKNm.abs(), closeTo(r.mEaveKNm.abs(), 0.01));
   });
+
+  test('a fixed base takes the moment the thrust leaves over', () {
+    // The fixed base's moment is not a formula - it comes out of the solve -
+    // but it is not free either: the column has a thrust H at its top and a
+    // moment there, and the base has to close the column. M_base + M_eave =
+    // H · h. That is statics, and it is what makes 902.65 a number rather than
+    // a coincidence.
+    const h = heightM;
+    final g = HallFrameGeometry(
+      type: HallFrameType.fixed,
+      spanM: spanM,
+      heightM: h,
+      inclined: true,
+      riseM: 3,
+    );
+    final r = analyzeHallFrame(g, w);
+    expect(r.residual.abs(), lessThan(1e-6));
+    expect(
+      r.mBaseKNm.abs() + r.mEaveKNm.abs(),
+      closeTo(r.hKN * h, 0.01),
+      reason: 'M base + M eave = H h, the column closing on itself',
+    );
+    // A pinned base carries no moment at all: the same equation with M_base
+    // zero is what fixes the two-hinged frame's eave moment.
+    final pinned = analyzeHallFrame(
+      HallFrameGeometry(
+        type: HallFrameType.twoHinged,
+        spanM: spanM,
+        heightM: h,
+        inclined: true,
+        riseM: 3,
+      ),
+      w,
+    );
+    expect(pinned.mBaseKNm.abs(), lessThan(1e-6), reason: 'a pin carries none');
+    expect(
+      pinned.mEaveKNm.abs(),
+      closeTo(pinned.hKN * h, 0.01),
+      reason: 'M eave = H h when the base is a pin',
+    );
+  });
 }
