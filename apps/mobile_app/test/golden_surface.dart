@@ -1,24 +1,28 @@
 
-/// WHY A GOLDEN OF A WIDGET IN A LIST IS NOT A PICTURE OF THE WIDGET
+/// WHY "THE PICTURE IS A CROP" WAS WRONG, AND WHAT TO MEASURE INSTEAD
 ///
-/// The tie block measures 913 pixels tall at one moment and 760 at another,
-/// because it lives in a lazy list: its height depends on what the viewport
-/// has built. `matchesGoldenFile` on that widget photographs the nearest
-/// repaint boundary, which is the viewport, so the frame is the part of the
-/// block the viewport happened to show - and nothing says so, because the
-/// block never measured its full self.
+/// For four rounds this file carried the claim that a golden of a widget in a
+/// list photographs the viewport and cuts the widget off. It was wrong, and
+/// the way it was wrong is the lesson:
 ///
-/// Measured, three ways, on that one block: surface from `getSize` at dpr 1
-/// gave 320x760; at the test's dpr it re-flowed to 240x1161; keeping the width
-/// and growing the height gave 320x760 again, because the block measured 760
-/// that time. A surface set from a measurement is a measurement of the wrong
-/// thing.
+///   The block was measured at 913 and its golden at 759, and the two numbers
+///   were compared as if they described one thing. They did not: 913 is the
+///   English, dark block and 759 is the Arabic, light one. Two tests, two
+///   languages, two layouts, compared as one measurement.
 ///
-/// The way out is to make the widget its own repaint boundary before the
-/// picture (`RenderRepaintBoundary.toImage` on it), so the frame is the layer
-/// the widget painted rather than the slice of viewport it occupied. Until a
-/// golden does that, assume any golden of a widget inside a scrollable is a
-/// crop, and check its height against the widget's.
+/// Measured in one frame - block height, repaint boundary height and image
+/// height, printed from the same pump:
+///
+///   en/dark   block=913  boundary=913  image=913
+///   ar/light  block=760  boundary=760  image=760
+///
+/// The image is the widget, exactly, in both. There is no crop. The one pixel
+/// between the Arabic golden (759) and its render (760) is a real difference in
+/// that block's layout, not a photograph of part of it.
+///
+/// So: measure the widget and the picture in the same pump, in the same test,
+/// in the same language. A number from one test compared with a number from
+/// another is not evidence, and it cost most of a night.
 import 'dart:ui' show Size;
 
 import 'package:flutter/foundation.dart';
