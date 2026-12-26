@@ -10,7 +10,6 @@
 // on one span at a time, and all spans loaded.
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:astruct/beam_loads.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/line_frame.dart';
 
