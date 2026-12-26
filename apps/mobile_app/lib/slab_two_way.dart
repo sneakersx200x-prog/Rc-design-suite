@@ -21,6 +21,7 @@
 import 'dart:math' as math;
 
 import 'k_limits.dart';
+import 'crack_width.dart';
 
 import 'slab_engine.dart' show flexureAs;
 import 'slab_thickness_path.dart';
@@ -88,6 +89,13 @@ class TwoWayDesign {
     required this.qu,
     required this.qcu,
     this.wuKnm2 = 0,
+    this.serviceLoadKnm2 = 0,
+    this.serviceMPosShort = 0,
+    this.serviceMNegShort = 0,
+    this.serviceMPosLong = 0,
+    this.serviceMNegLong = 0,
+    this.coverMm = 0,
+    this.barMm = 0,
     this.shearShare = 0,
     this.shearFactor = 1,
     this.dShortMm = 0,
@@ -133,6 +141,71 @@ class TwoWayDesign {
   /// share of it that reaches the support. Printed on the report so the shear
   /// stress can be reproduced from numbers on the page.
   final double wuKnm2;
+
+  /// The same panel under the loads before the factors, and the moments that
+  /// follow from them through the same coefficients and the same route-max.
+  /// They are not the ultimate moments divided by anything: the factors are
+  /// what makes the two different, and a service moment from a different
+  /// panel would be worse than none.
+  /// The cover and the bar the panel was designed with, so the crack check
+  /// reads the same section the steel was sized on.
+  final double coverMm, barMm;
+
+  final double serviceLoadKnm2,
+      serviceMPosShort,
+      serviceMNegShort,
+      serviceMPosLong,
+      serviceMNegLong;
+
+  /// The crack check of cl. 4-3-2-2 on this panel, or the reason it did not
+  /// run. It refuses by name when the exposure section or Ec is not held, the
+  /// same way the beam does, because the mildest section is not assumed.
+  String crackLine({ExposureSection? section, double? ecMpa, int? barCount}) {
+    if (section == null) {
+      return 'REVIEW | slab panel: crack width not checked. Exposure section is '
+          'not set (Table 4-11 of cl. 4-3-2-2); the mildest section is not '
+          'assumed';
+    }
+    if (ecMpa == null) {
+      return 'REVIEW | slab panel: crack width not checked. Ec (N/mm2) has no '
+          'source in the app yet, and it is not defaulted';
+    }
+    final moment = [
+      serviceMPosShort,
+      serviceMNegShort,
+      serviceMPosLong,
+      serviceMNegLong,
+    ].reduce((a, b) => a > b ? a : b);
+    if (moment <= 0) {
+      return 'REVIEW | slab panel: crack width not checked. There is no service '
+          'moment on this panel';
+    }
+    // The section is taken per metre of slab, which is the width the steel is
+    // given over; the bar count is what a metre of that steel needs.
+    if (coverMm <= 0 || barMm <= 0) {
+      return 'REVIEW | slab panel: crack width not checked. The cover or the bar '
+          'diameter of this panel is not held';
+    }
+    final count = barCount ??
+        (asPosShort <= 0 ? 0 : (asPosShort / (3.141592653589793 * barMm * barMm / 4)).round());
+    if (count <= 0) {
+      return 'REVIEW | slab panel: crack width not checked. The sagging steel '
+          'is zero, so there is no section to check';
+    }
+    final r = crackCheckForRectangularSection(
+      exposure: section,
+      bMm: 1000,
+      hMm: thickness,
+      coverMm: coverMm,
+      barDiaMm: barMm,
+      barCount: count,
+      fcu: fcu,
+      fy: fy,
+      serviceMomentKnm: moment,
+      ecMpa: ecMpa,
+    );
+    return crackLine(r);
+  }
   final double shearShare;
 
   /// The 1.15 the shear expression applies when the panel is continuous, and
@@ -396,6 +469,21 @@ TwoWayDesign? designTwoWaySolid({
   final mPosShort = math.max(mPosShortTable, mPosShortCode);
   final mPosLong = math.max(mPosLongTable, mPosLongCode);
 
+  // The same panel with the loads before the factors: the same coefficients,
+  // the same two routes and the same route-max, on w_dead + w_live. Nothing is
+  // scaled from the ultimate moments and no ratio is used to get them.
+  final wsKnm2 = wDeadKnm2 + wLiveKnm2;
+  final serviceMPosShort = math.max(
+    1.25 * bPlusShort * wsKnm2 * s * s,
+    alpha * wsKnm2 * s * s / _spanDenominator[n],
+  );
+  final serviceMNegShort = 0.75 * bMinusShort * wsKnm2 * s * s;
+  final serviceMPosLong = math.max(
+    1.25 * bPlusLong * wsKnm2 * s * s,
+    beta * wsKnm2 * l * l / _spanDenominator[o],
+  );
+  final serviceMNegLong = 0.75 * bMinusLong * wsKnm2 * s * s;
+
   // Eq 6-5: a minimum mid-span moment when the live load is heavy against the
   // dead, which also asks for top steel over the middle of the span.
   final mMinTop = wLiveKnm2 > 2 * wDeadKnm2
@@ -463,6 +551,13 @@ TwoWayDesign? designTwoWaySolid({
     qu: qu,
     qcu: qcu,
     wuKnm2: wuKnm2,
+    serviceLoadKnm2: wsKnm2,
+    serviceMPosShort: serviceMPosShort,
+    serviceMNegShort: serviceMNegShort,
+    serviceMPosLong: serviceMPosLong,
+    serviceMNegLong: serviceMNegLong,
+    coverMm: coverMm,
+    barMm: barMm,
     shearShare: share.toDouble(),
     shearFactor: n >= 1 ? 1.15 : 1.0,
     dShortMm: dShort,
