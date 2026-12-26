@@ -36,9 +36,10 @@ class FrameLoadInputs {
   static FrameLoadInputs? ofLoads(LoadModel l) {
     final sdl = l.sdlKnm2;
     final live = l.liveKnm2;
-    if (sdl == null || live == null) return null;
+    final self = l.slabSelfKnm2;
+    if (sdl == null || live == null || self == null) return null;
     return FrameLoadInputs(
-      slabDeadKnm2: l.slabSelfKnm2,
+      slabDeadKnm2: self,
       finishesDeadKnm2: sdl,
       liveKnm2: live,
       wallKnm: l.wallKnm,

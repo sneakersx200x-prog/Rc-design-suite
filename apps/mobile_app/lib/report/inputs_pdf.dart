@@ -437,7 +437,7 @@ class InputsPdfReport {
             f,
             lang,
             'Slab self weight',
-            _f(loads.slabSelfKnm2, 3),
+            _fn(loads.slabSelfKnm2, 3),
             'kN/m²',
             'his Loads C27: 140 mm of concrete at 25',
             'ARITHMETIC',

@@ -7,6 +7,7 @@ import 'l10n.dart';
 import 'verification/element_checks.dart';
 import 'verification/verification_tab.dart';
 import 'ribbed_slab.dart';
+import 'slab_self_weight.dart';
 
 // ---- hollow block slab (الهوردي) ------------------------------------------
 // Ribbed and waffle slabs, designed by the app's own module from the engineer's
@@ -95,6 +96,8 @@ class _RibbedScreenState extends State<RibbedScreen> {
     if (_in('ribWidthMm') == null) 'rib width',
     if (_in('toppingMm') == null) 'topping thickness',
     if (_in('depthMm') == null) 'overall depth',
+    if (_floorKind == SlabKind.hollowBlock && _in('blockKnm3') == null)
+      'the block density',
     if (_gridCc('xSpans') == null && _in('ccShortSpanM') == null)
       'centre-to-centre span, short direction',
     if (_gridCc('ySpans') == null && _in('ccLongSpanM') == null)
@@ -172,6 +175,18 @@ class _RibbedScreenState extends State<RibbedScreen> {
 
   void _set(String key, double v) {
     AppState.instance.touch('ribbed', key, v);
+    setState(() {});
+  }
+
+  /// The floor this building has. The loads read it: a solid slab weighs its
+  /// thickness, a hollow-block one weighs its topping, its ribs and its blocks.
+  SlabKind get _floorKind =>
+      AppState.instance.text('ribbed', 'floorKind', 'solid') == 'hollowBlock'
+      ? SlabKind.hollowBlock
+      : SlabKind.solid;
+
+  void _setFloorKind(SlabKind k) {
+    AppState.instance.touch('ribbed', 'floorKind', k.name);
     setState(() {});
   }
 
@@ -405,6 +420,36 @@ class _RibbedScreenState extends State<RibbedScreen> {
 
   List<Widget> _inputsTab() {
     return [
+      SectionLabel(tr('THE FLOOR'), trailing: tr('YOURS TO SET')),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 8,
+        children: [
+          for (final k in SlabKind.values)
+            ChoiceChip(
+              label: Text(tr(k.label)),
+              selected: _floorKind == k,
+              onSelected: (_) => _setFloorKind(k),
+            ),
+        ],
+      ),
+      const SizedBox(height: 6),
+      Text(
+        tr(
+          'Which floor this building has. The loads are weighed by it: a solid '
+          'slab weighs its thickness, and a hollow-block floor weighs the '
+          'topping, the ribs and the blocks between them, which is lighter for '
+          'the same depth. Every beam, column and footing reads that weight.',
+        ),
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 9.5,
+          height: 1.4,
+          color: context.palette.muted,
+        ),
+      ),
+      const SizedBox(height: 14),
       SectionLabel(tr('THE PANEL'), trailing: tr('YOURS TO SET')),
       const SizedBox(height: 8),
       Wrap(
@@ -427,6 +472,8 @@ class _RibbedScreenState extends State<RibbedScreen> {
           _num('Rib width b mm', 'ribWidthMm'),
           _num('Topping mm', 'toppingMm'),
           _num('Depth mm', 'depthMm'),
+          // His input, and only his: the workbook has no cell for the block.
+          _num('Block kN/m³', 'blockKnm3'),
         ],
       ),
       const SizedBox(height: 8),

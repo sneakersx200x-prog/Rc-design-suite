@@ -38,11 +38,11 @@ void main() {
 
   test('the self weight is the thickness times 25, not a stored total', () {
     expect(
-      LoadModel.reference(slabThicknessM: 0.14).slabSelfKnm2,
+      LoadModel.reference(slabThicknessM: 0.14).slabSelfKnm2!,
       closeTo(3.5, 1e-9),
     );
     expect(
-      LoadModel.reference(slabThicknessM: 0.16).slabSelfKnm2,
+      LoadModel.reference(slabThicknessM: 0.16).slabSelfKnm2!,
       closeTo(4.0, 1e-9),
     );
     expect(

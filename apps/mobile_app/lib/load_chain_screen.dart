@@ -193,7 +193,7 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
           if (chain.loads != null) ...[
             SheetValue(
               label: 'Slab self weight',
-              value: chain.loads!.slabSelfKnm2.toStringAsFixed(3),
+              value: chain.loads!.slabSelfKnm2?.toStringAsFixed(3) ?? '-',
               unit: 'kN/m2',
               source:
                   'thickness ${(chain.loads!.slabThicknessM * 1000).toStringAsFixed(0)} mm '

@@ -14,6 +14,7 @@ import 'lateral_cases_for_project.dart';
 import 'column_engine.dart';
 import 'column_convergence.dart';
 import 'footing_engine.dart';
+import 'slab_self_weight.dart';
 import 'footings_project.dart';
 import 'seismic_project.dart';
 import 'seismic_engine.dart';
@@ -426,6 +427,28 @@ class AppState {
     slabThicknessM: number('model', 'slabThicknessM', 0.14),
     wallKnm2: number('loads', 'wallKnm2', 11.024 / 2.96),
     wallHeightM: number('loads', 'wallHeight', 2.96),
+    // The floor this building has, and - on a hollow-block one - the geometry
+    // the ribbed panel already holds and the block density he entered there.
+    // One home per number: this reads the panel's own keys, it does not keep a
+    // second copy of them.
+    slabKind: text('ribbed', 'floorKind', 'solid') == 'hollowBlock'
+        ? SlabKind.hollowBlock
+        : SlabKind.solid,
+    toppingMm: hasInput('ribbed', 'toppingMm')
+        ? number('ribbed', 'toppingMm', 0)
+        : null,
+    ribWidthMm: hasInput('ribbed', 'ribWidthMm')
+        ? number('ribbed', 'ribWidthMm', 0)
+        : null,
+    ribSpacingMm: hasInput('ribbed', 'ribSpacingMm')
+        ? number('ribbed', 'ribSpacingMm', 0)
+        : null,
+    depthMm: hasInput('ribbed', 'depthMm')
+        ? number('ribbed', 'depthMm', 0)
+        : null,
+    blockKnm3: hasInput('ribbed', 'blockKnm3')
+        ? number('ribbed', 'blockKnm3', 0)
+        : null,
   );
 
   void setLoad(String key, double v) => touch('loads', key, v);
