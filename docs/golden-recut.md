@@ -45,6 +45,27 @@ A frame that differs only by chrome is not 396 defects. It is one re-cut.
 runs on every CI run and it will go red the moment the footing seeding lands.
 That one is not a quiet rot; it is a build that stops.
 
+### The two ribbed frames, re-cut because the screen was rebuilt
+
+`x_ribbed_design.png` and `x_ribbed_caveats_open.png` failed at 100% and were
+re-cut on purpose. What changed, master against render, opened side by side
+first: the header gained the help, frame and menu buttons and the OPEN chip
+became a filled badge with a dot; the tab row gained CHECKS AND TESTS; the foot
+gained the app bar (Home, Modules, Projects, Tools, Settings); and the content
+lost the room those took, so it sits higher and the last rows fall below the
+fold. Nothing in the numbers moved: Table 6-2-a, centre to centre 5400 mm,
+alpha 0.653, beta 0.177, M short 29.5, M long 15.4, steel in the rib 209 mm2,
+support state continuous, top steel 100 mm2, bottom bars 2 x 12, and all six
+caveats word for word.
+
+The provenance says the same thing the pixels do: both masters were cut in
+`3b04f8ba` at 20:28 on 24 Dec, and the chrome that moved them landed on 25 Dec
+- `81dba082` at 13:49 (the bar at the foot of every screen) and `d4fb1e11` at
+20:42 (the CHECKS AND TESTS tab). The screen was rebuilt under the picture.
+
+Both frames are still cut in English, because the test sets no language. They
+will move again in the Arabic pass, and that is expected.
+
 ## Frames examined one by one, with the verdict
 
 Each of these was opened as a pair — master on the left, what the screen draws
@@ -76,3 +97,103 @@ day. The master was recorded twelve hours before the face the screen draws with
 today. So this frame belongs in the re-cut, and the note has to say that its
 Arabic paragraph changed size because of the fallback, not because the screen
 moved.
+
+### The three hall frame masters, cut with a project behind them
+
+`influence_hall_frame.png` was a picture of a refusal: the tab said *The
+detail needs fcu and fy from the project* and drew nothing else. It is a state
+the app shows an engineer who has not set the grades, not the screen the tab
+is for, so the master was wrong rather than early. All three are cut now, with
+the grades, the loads and the footing inputs entered.
+
+- **`influence_hall_frame.png`** - no soil data, two-hinged, level: the
+  pickers, the span and height, the depth table (51.41 kN/m on the beam,
+  1238 mm column, 1548 mm beam), the connection, and the analysis
+  (-1427.94 kN m connection moment, 237.99 kN thrust, -514.12 kN vertical,
+  total load 1028.24 kN, Sigma V = 1028.24).
+- **`influence_hall_frame_weak.png`** - weak (clay), three-hinged, sloping,
+  apex 3.00 m, sloping span 20.88 m: the depths move to 1670 and 2088 mm and
+  the screen adds its note that the member is designed for M and N together.
+  **The analysis block prints the same six figures as the two-hinged frame**
+  (-1427.94, 237.99, -514.12, 11442.66, 1028.24). Three hinges should not
+  leave the beam moment where two did. Recorded as drawn, and flagged: this
+  wants the engine's owner, not a re-cut.
+- **`influence_hall_frame_monolithic.png`** - a fixed base, ordinary frame,
+  no soil data: the numbers do move (-1498.78 connection moment, 372.18
+  thrust, -743.28 base moment, 1000.82 crown), the screen warns that a fixed
+  base against no soil data goes against the lecture's pick, and the whole
+  connection page follows underneath.
+
+### The three levels masters, cut in batch one
+
+- **`levels_list.png`** - `Top of footing` moves `+11.229` to `+11.015` and its
+  note moves `bottom of footing + 0.714` to `+ 0.500`. The cause is known and
+  is the harness, not the screen: the test now enters `enterFootingInputs`
+  (q 250 kN/m2, founding depth 1.500 m, fcu 30, fy 400), so the footing is
+  500 mm thick where the old master was cut on a 714 mm one. Every other level
+  is identical.
+- **`levels_section.png`** - the same change, drawn: the section's `Top of
+  footing +11.229` becomes `+11.015` with the same footing thickness. Roof
+  +27.515, Floor 4 +24.415, Floor 3 +21.315, Floor 2 +18.215, Floor 1 +15.115,
+  GL +11.605 and `Bottom of footing +10.515` are unchanged.
+- **`levels_survey.png`** - the numbers were identical before the cut; what
+  changed is that the test now returns to the top of the tab before the
+  capture. The old replacement was taken mid-scroll and cut the first card in
+  half, so the master is now the tab as a reader opens it: BM1, the mark's
+  level 12.500, backsight 1.420, the two readings 2.315 and 1.905, founding
+  depth 1.500, and the flat site.
+
+### Batch two: the slab tabs
+
+- **`slab_tab_materials.png`** - cut. The numbers are identical (fcu 30 MPa,
+  fy 400 MPa, fire period 2 h, slab type 1, aggregate 2); what changed is the
+  header, the filled REVIEW chip and the bar at the foot.
+- **`slab_tab_results.png`** - cut, for the same reason and no other: effective
+  depth 115.0, d1 105.0, As,min 210.0, required cover 25 mm, durability "not
+  read", cover verdict REVIEW - every figure unchanged.
+- **`slab_tab_geometry.png`** - **not cut.** The screen now designs on the
+  effective span and the numbers move with it: L_eff 4.725 m is new, the
+  thickness check goes 140 vs 135 to 140 vs 128 mm, the moments 16.6/12.1 to
+  15.2/10.7, the steel 437/346 to 397/306 mm2/m, and the verdict OK to
+  PARTIAL - deflection not computed. Five figures and a verdict; the
+  deflection check is now reported as not run, which is a question for the
+  slab's owner and not a re-cut.
+
+### Batch three: the free truss
+
+- **`influence_truss_free.png`** and **`influence_truss_free_mechanism.png`** -
+  cut. Opened both pairs before cutting: every joint, every member, every
+  figure and every word is identical - M1 0.00, M4 0.00, M6 -8.33, M10 10.00,
+  M9 -8.33, M11 6.67, M2 6.67, largest compression -8.33 kN, largest tension
+  10.00 kN, RC and RA 5.00 kN, and in the mechanism frame the same
+  m + r - 2j = 8 + 3 - 12 = -1 with "No numbers". What moved is the header,
+  the bar at the foot, and the slider thumbs' colour.
+
+### Not cut: the building frame
+
+`influence_building_frame.png` is a different matter and stays parked. The
+master is in Arabic and the render is in English, and the numbers moved with
+it: largest moment 2891.93 kN m to 1204.97 kN m, Sigma V -82.40 to -35.88,
+M2 0.742 to 0.716, and the whole internal-forces table differs line by line
+(-30.77 / -15.10 / -478.70 against -13.52 / -6.65 / -202.05 at the first row).
+A master in one language cannot be compared with a render in another, and a
+moment that halves is a question for the frame's owner.
+
+### `influence_hall_frame_weak.png`, cut again after the engine fix
+
+The master this batch cut first recorded a defect: a sloping three-hinged
+frame was solved by the indeterminate solver, which has pin bases and no crown
+hinge, so it printed a two-hinged frame's numbers under the three-hinged name.
+`81d69fca` closes it - both cases go through the closed form, H = wL^2 /
+(8(h + rise)), and the crown moment is zero by definition.
+
+Cut again on that engine, and the two hinges are where they should be:
+**crown moment 0.00 kN m, base moment 0.00 kN m**. The connection moment is
+1713.73 kN m, the thrust 285.62 kN, the vertical at the base 514.12 kN, the
+total load 1028.24 kN with Sigma V equal to it, and the internal-forces table
+carries 1713.73 / 285.62 / 514.12 on every member.
+
+The thrust is 285.62 and not the 324.44 the fix was described with, and the
+reason is the load, not the formula: this frame carries 51.41 kN/m, and
+51.41 x 20^2 / (8 x (6 + 3)) = 285.6. The 324.44 belongs to the 58.4 kN/m
+frame in the fix's own test.
