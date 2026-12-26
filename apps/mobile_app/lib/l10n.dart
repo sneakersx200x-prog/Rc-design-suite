@@ -1309,8 +1309,7 @@ const Map<String, String> _ar = {
   'Deflection, after the finishes': 'الترخيم، بعد التشطيبات',
   'Deflection, instantaneous (dead + live)': 'الترخيم، اللحظي (ميت + حي)',
   'Thickness route': 'طريق السماكة',
-  'Pu not computed: the loads are not entered':
-      'Pu مش محسوب: الأحمال مش مدخلة',
+  'Pu not computed: the loads are not entered': 'Pu مش محسوب: الأحمال مش مدخلة',
   'Two methods: the beam\'s end moment at this support is not computed, so only the frame solve is shown':
       'طريقتين: عزم نهاية الكمرة عند الركيزة دي مش محسوب، فمعروض حل الفريم بس',
   'No column of this suggestion can be shown yet: the model carries no column at that position':

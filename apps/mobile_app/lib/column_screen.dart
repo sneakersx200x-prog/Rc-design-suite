@@ -932,8 +932,10 @@ class _ColumnScreenState extends State<ColumnScreen> {
       return Padding(
         padding: const EdgeInsets.only(bottom: 6),
         child: Text(
-          tr('Two methods: the beam\'s end moment at this support is not '
-              'computed, so only the frame solve is shown'),
+          tr(
+            'Two methods: the beam\'s end moment at this support is not '
+            'computed, so only the frame solve is shown',
+          ),
           style: TextStyle(
             fontFamily: 'Manrope',
             fontFamilyFallback: const ['NotoSansArabic'],

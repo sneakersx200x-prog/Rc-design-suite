@@ -31,7 +31,7 @@ void main() {
       floors: 5,
     );
     final chain = BuildingChain.build(model);
-    final project = FootingsProject.fromModel(model, chain);
+    final project = FootingsProject.fromModel(model, BuildingChain.build(model));
 
     expect(project.seededFromModel, isTrue);
     expect(project.columns.length, model.columns.length); // 12
@@ -86,7 +86,10 @@ void main() {
       ySpans: const [6, 6],
       floors: 5,
     );
-    final project = FootingsProject.fromModel(model, BuildingChain.build(model));
+    final project = FootingsProject.fromModel(
+      model,
+      BuildingChain.build(model),
+    );
     // The allowable bearing pressure from his soil report: without it the
     // design has no results, so there is no footing to close the chain with.
     project
@@ -212,7 +215,7 @@ void main() {
     addTearDown(clearFullFixtureProject);
     final model = AppState.instance.model;
 
-    final before = FootingsProject.fromModel(model, LoadChain.build(model));
+    final before = FootingsProject.fromModel(model, BuildingChain.build(model));
     configure(before);
 
     FootingsProject.shared = FootingsProject(columns: []);

@@ -1153,8 +1153,10 @@ class _LayoutScreenState extends State<LayoutScreen> {
       return Padding(
         padding: const EdgeInsets.only(bottom: 6),
         child: Text(
-          tr('No column of this suggestion can be shown yet: the model carries '
-              'no column at that position'),
+          tr(
+            'No column of this suggestion can be shown yet: the model carries '
+            'no column at that position',
+          ),
           style: TextStyle(
             fontFamily: 'Manrope',
             fontFamilyFallback: const ['NotoSansArabic'],
