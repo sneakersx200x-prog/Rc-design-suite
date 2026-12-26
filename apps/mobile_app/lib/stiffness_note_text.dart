@@ -20,12 +20,12 @@ String stiffnessReportLine(
   final c = columnFactor.toStringAsFixed(2);
   final b = beamFactor.toStringAsFixed(2);
   if (arabic) {
-    return 'العزوم على الورقة دي عزوم الإطار، محلولة على صلابة البند 8-7-1 من '
+    return 'العزوم على الورقة دي عزوم الإطار ثلاثي الأبعاد، محلولة على صلابة البند 8-7-1 من '
         'الكود المصري وليس على المقطع الكامل: أعمدة $c Ig، وكمرات $b Ig '
         'بمشاركة البلاطة، ومساحة محورية A_g. الإطار على المقطع غير المتشقق بيحط '
         'عزم مختلف عند كل وصلة، فالأرقام دي بتاعة الصلابة دي ومش بتاعة غيرها.';
   }
-  return 'The joint moments on this sheet are the frame\'s, solved on the ECP 201 '
+  return 'The joint moments on this sheet are the 3D frame\'s, solved on the ECP 201 '
       'cl 8-7-1 stiffness and not on the gross section: columns $c Ig, beams '
       '$b Ig with the slab\'s participation, axial area A_g. A frame on the '
       'uncracked section puts a different moment at every joint, so these '

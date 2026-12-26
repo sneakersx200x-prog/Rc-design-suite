@@ -1307,8 +1307,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
         child: Text(
           tr(
             'Pu is the beam line\'s own support reaction at this column, the largest any load pattern '
-            'puts there, times the beam\'s reaction correction factor. The joint moments below come from '
-            'the plane frame, which is what says how the joint shares.',
+            'puts there, times the beam\'s reaction correction factor. The joint moments below are the '
+            '3D frame\'s - one space frame for the whole building - and it is what says how each joint '
+            'shares.',
           ),
           style: TextStyle(
             fontFamily: 'Manrope',
