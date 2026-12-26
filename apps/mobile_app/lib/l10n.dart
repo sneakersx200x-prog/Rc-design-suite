@@ -1578,7 +1578,7 @@ const Map<String, String> _ar = {
   'DRAWING': 'الرسم',
   'The line is the frame solved at every position of a unit load, on the grade and the sections entered so far. The loads do not enter it: that is what an influence line is for.': 'الخط ده الإطار محلول عند كل موضع لحمل وحدة، على الرتبة والقطاعات اللي اتكتبت لحد دلوقتي. والأحمال مش داخلة فيه: ده معنى خط التأثير.',
   'The line is the frame solved at every position of a unit load, so the axes are drawn and the ordinates are em dashes until the concrete grade fcu is entered - the grade is what gives the frame its stiffness. The loads do not enter it.': 'الخط ده الإطار محلول عند كل موضع لحمل وحدة، فالمحاور مرسومة والرتب شرطات لحد ما رتبة الخرسانة fcu تتكتب — الرتبة هي اللي بتدي الإطار جساءته. والأحمال مش داخلة فيه.',
-  'This number is what 6-8-2-2-3 (أ) compares, and what the schedule counts the column stirrups from: leave it empty and that row has no number.': 'الرقم ده هو اللي \u20686-8-2-2-3\u2069 (أ) بيقارن بيه، وهو اللي الجدول بيعدّ بيه كانات العمود: لو سيبته فاضي، الصف هناك يبقى من غير عدد.',
+  'This number is what {0} compares, and what the schedule counts the column stirrups from: leave it empty and that row has no number.': 'الرقم ده هو اللي {0} بيقارن بيه، وهو اللي الجدول بيعدّ بيه كانات العمود: لو سيبته فاضي، الصف هناك يبقى من غير عدد.',
   'the column stirrup spacing is not entered: it is the «Column stirrup spacing» field on the inputs stage, and 6-8-2-2-3 (أ) is the clause that compares it': 'تباعد كانات العمود مش مدخل: هو حقل «تباعد كانات العمود» في شاشة المدخلات، والبند \u20686-8-2-2-3\u2069 (أ) هو اللي بيقارن بيه.',
   'FR-B1 is cut straight, and a straight end through this joint does not develop L_d: the joint offers {0} mm against {1} mm. A hook would add its own tail and bend to this cut, and this page does not compute that addition rather than guess it.': 'FR-B1 مقصوص مستقيم. والنهاية المستقيمة في الوصلة دي مش بتطوّر الطول المطلوب Ld. الوصلة بتدّي {0} مم مقابل {1} مم. والسنّارة بتضيف ذيلها وانحناءها على الطول ده، والصفحة دي مش بتحسب الإضافة دي بدل ما تخمّنها.',
   'How each cut is built: the beam runs over the span and into both joints, so its length is the span plus the column depth less two covers. The column runs from the base cover to the beam soffit and on through the joint to the underside of the top bars. A link is the perimeter inside the cover, plus two hook tails of 10 d - never under 75 mm - plus the two bends the table on printed 4-52 gives at that diameter. The terms under the marks are in metres, the same unit as the cut column, in the order they are added.': 'من أين جاء كل طول: الكمرة ماشية على البحر وداخلة الوصلتين، فطولها البحر زائد عمق العمود ناقص غطاءين. والعمود من غطاء القاعدة لوش الكمرة السفلي وبيكمل في الوصلة لحد تحت حديد الكمرة العلوي. والكانة محيطها من جوه الغطاء، زائد ذيلين 10Ø — مش أقل من 75 مم — زائد الانحناءتين اللي جدول 4-52 بيديهم عند القطر ده. والحدود اللي تحت العلامة بالمتر، نفس وحدة عمود القص، بترتيب جمعها.',
@@ -3403,6 +3403,13 @@ const Map<String, String> _ar = {
   'per footing, {0} × {1} m': 'لكل قاعدة، {0} × {1} م',
   'Every group is REVIEW for one reason, and it is the cover, not the section: {0} mm provided against the {1} mm \u2068جدول ٢-٢٨\u2069 asks at {2} h. The arithmetic of each section passes; the cover is short.': 'كل مجموعة مراجعة لسبب واحد، وهو الغطاء مش القطاع: {0} مم متوفرة مقابل {1} مم اللي \u2068جدول 2-28\u2069 بيطلبها عند {2} ساعة. حساب كل قطاع بيعدي؛ الغطاء هو الناقص.',
   'Not stated': 'غير مذكور',
+  // The design runs on its own isolate, so the sheet says it is working
+  // instead of holding a blank frame.
+  'Designing the column groups...': 'بيتصمّم مجموعات الأعمدة...',
+  // A symbol beside an Arabic word: the symbol is isolated so the line
+  // does not push it into the middle of the sentence.
+  'Qup from the chain': 'الـ\u2068Qup\u2069 من السلسلة',
+  'Qup is below the chain': 'الـ\u2068Qup\u2069 أقل من السلسلة',
   'Column stirrup spacing': 'تباعد كانات العمود',
   'not asked': 'مش متسأل',
   'Design checks': 'التحقق من التصميم',
