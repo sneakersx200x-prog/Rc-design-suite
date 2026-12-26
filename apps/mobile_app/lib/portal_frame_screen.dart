@@ -505,7 +505,11 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         subtitle: tr('ONE BAY / ONE STOREY / MONOLITHIC JOINT'),
         stateWord: ElementStatus.invalid.label(),
         stateColor: ElementStatus.invalid.colour(context),
-        tabs: [tr('FRAME')],
+        // The sheet is five stages everywhere else; with an input missing there
+        // is one stage to show, and it is the one the reader has to fix. It
+        // carried the label «الإطار», which is not a stage this sheet has and
+        // not a place a reader could come back to.
+        tabs: [tr('INPUTS')],
         tabIndex: 0,
         onTab: (_) {},
         children: [
@@ -563,7 +567,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
                       'for.'
                 : 'The line is the frame solved at every position of a unit '
                       'load, so the axes are drawn and the ordinates are em '
-                      'dashes until the concrete grade f_cu is entered - the '
+                      'dashes until the concrete grade fcu is entered - the '
                       'grade is what gives the frame its stiffness. The loads do '
                       'not enter it.',
           ),
