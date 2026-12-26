@@ -261,9 +261,7 @@ class _FootingScreenState extends State<FootingScreen> {
   double? _chainPuFor(String code) {
     final n = columnNumberIn(code);
     if (n == null) return null;
-    final chain = AppState.instance.loadChain;
-    return chain.arrivingAt('C$n').fold(0.0, (a, l) => a + l.loadKN) *
-        chain.floors;
+    return AppState.instance.buildingChain.baseLoadOf('C$n');
   }
 
   /// The chain's load against the number this row was designed on.
@@ -273,14 +271,12 @@ class _FootingScreenState extends State<FootingScreen> {
   /// number. The screen says which rows drifted and how far, and gives him the
   /// one action that closes the gap. A row that agrees prints nothing.
   List<Widget> _chainDrift() {
-    final chain = AppState.instance.loadChain;
+    final chain = AppState.instance.buildingChain;
     final drifted = <(String, double, double)>[];
     for (final row in _project.columns) {
       final n = columnNumberIn(row.code);
       if (n == null) continue;
-      final now =
-          chain.arrivingAt('C$n').fold(0.0, (a, l) => a + l.loadKN) *
-          chain.floors;
+      final now = chain.baseLoadOf('C$n');
       if (row.puKN <= 0) continue;
       if ((now - row.puKN).abs() / row.puKN < 0.02) continue;
       drifted.add((row.code, row.puKN, now));

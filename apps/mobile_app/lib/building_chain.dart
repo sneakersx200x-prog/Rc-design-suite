@@ -75,7 +75,8 @@ class BuildingChain {
     List<SlabOpening> openings = const [],
     Map<String, double> columnLengthsM = const {},
     double concreteKnm3 = 25,
-    Map<int, double> wallPerStorey = const {},
+    double wallKnm2 = 0,
+    Map<int, double> wallHeightPerStorey = const {},
     int pilesPerFooting = 0,
     double? pileCapacityKN,
     LoadModel? loads,
@@ -91,10 +92,11 @@ class BuildingChain {
         floorsOverride: 1,
         columnLengthsM: columnLengthsM,
         concreteKnm3: concreteKnm3,
-        // The wall is given per storey, so the chain must not also multiply it
-        // by the floors: the per-floor figure is what this building adds once.
-        wallKnm2: wallPerStorey[level] == null ? 0 : 1,
-        wallHeightM: wallPerStorey[level] ?? 0,
+        // The wall stands on the storeys it was drawn on, at that storey's
+        // height. A storey with no wall gets none, and the chain says so by
+        // counting nothing rather than by carrying the floor below's wall.
+        wallKnm2: wallKnm2,
+        wallHeightM: wallHeightPerStorey[level] ?? 0,
         pilesPerFooting: pilesPerFooting,
         pileCapacityKN: pileCapacityKN,
         loads: loads,

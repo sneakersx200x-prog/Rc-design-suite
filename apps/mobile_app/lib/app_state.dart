@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'bar_schedule.dart';
 import 'load_model.dart';
 import 'pile_cap_project.dart';
+import 'building_chain.dart';
 import 'load_chain.dart';
 import 'levels.dart';
 import 'loads_engine.dart';
@@ -576,7 +577,7 @@ class AppState {
     };
     final fresh = FootingsProject.fromModel(
       m,
-      loadChain,
+      buildingChain,
       columnDesign: settledColumns,
     );
     for (final row in fresh.columns) {
@@ -626,7 +627,7 @@ class AppState {
     final carried = FootingsProject.shared.config;
     final fresh = FootingsProject.fromModel(
       m,
-      LoadChain.build(m),
+      buildingChain,
       columnDesign: settledColumns,
     );
     fresh.config = carried;
@@ -694,7 +695,15 @@ class AppState {
     FootingsProject.shared.setMaterials(fcu: m.fcu, fy: m.fy);
   }
 
-  LoadChain get loadChain {
+  /// The building's load chain: one chain per storey, each from that storey's
+  /// own slab and its own holes, stacked so a column carries what stands on it.
+  ///
+  /// It replaced a single chain multiplied by the number of storeys, which was
+  /// right only while every floor was the same floor. There is one chain now,
+  /// not two: a screen that shows a column's load shows the load the beams gave
+  /// it, and a screen that shows a slab's area shows the area of the storey it
+  /// is looking at.
+  BuildingChain get buildingChain {
     // No design load: no footing is designed. A footing sized on a load the
     // project does not have is a footing for another building, and the chain
     // says the load is missing instead of starting from one.
@@ -734,21 +743,38 @@ class AppState {
     final clearHeight = storeyTop == null
         ? 0.0
         : storeyTop - (lv.groundFloorM ?? storeyTop) - m.slabThicknessM;
-    return LoadChain.build(
+    // The walls stand on the storeys they were drawn on. A project whose walls
+    // are on two of its three storeys is not a project with walls on all three:
+    // the chain would under-report the walls' own weight, and it would look
+    // right because the balance still closes. A project with no wall rows at
+    // all keeps the single wall input on every storey, which is what it had
+    // before walls could be drawn on a sheet.
+    final wallRows = projectWalls() ?? const <WallInput>[];
+    final wallHeightPerStorey = <int, double>{};
+    if (wallRows.isEmpty) {
+      for (var f = 0; f < m.floors; f++) {
+        wallHeightPerStorey[f] = loads.wallHeightM > 0
+            ? loads.wallHeightM
+            : clearHeight;
+      }
+    } else {
+      for (final w in wallRows) {
+        final level = w.level ?? 0;
+        final h = (w.height ?? 0) / 1000;
+        if (h <= 0) continue;
+        final held = wallHeightPerStorey[level] ?? 0;
+        if (h > held) wallHeightPerStorey[level] = h;
+      }
+    }
+    return BuildingChain.build(
       m,
       footings: footings,
       columnLengthsM: lengths,
       loads: loads,
-      // The chain solves one floor's slab, and the holes it takes out are that
-      // floor's. A hole on another storey is that storey's slab, and it is
-      // counted when that storey's slab is solved.
+      // Every storey is solved from its own slab, with the holes drawn on it.
       openings: openings,
-      level: 0,
-      // The wall is one input on the Loads screen - a weight per square metre
-      // and a height - and the chain, the beams and the frame all read the
-      // product. The height falls back to the levels when the input is zero.
       wallKnm2: loads.wallKnm2,
-      wallHeightM: loads.wallHeightM > 0 ? loads.wallHeightM : clearHeight,
+      wallHeightPerStorey: wallHeightPerStorey,
       // The piles the pile cap screen designs, when this project stands on
       // them. Its capacity is the geotechnical report's number; a cap screen
       // with none leaves it null and the chain prints the share without
