@@ -55,8 +55,12 @@ class _SlabPanelListState extends State<SlabPanelList> {
   /// "not entered" instead of a 0 mm that was never entered.
   double? _enteredMm;
 
+  // The model's one thickness, not this module's own key: the loads compute
+  // the slab's self weight from it, and the beams, the columns, the footings
+  // and the load chain all read it. Written to a key of this screen's own it
+  // designed the slab at his number and left every element under it on 140.
   final _thickness = TextEditingController(
-    text: AppState.instance.text('slab', 'thickness', 140),
+    text: AppState.instance.slabThicknessTextMm ?? '140',
   );
   int? _open;
 
@@ -71,7 +75,11 @@ class _SlabPanelListState extends State<SlabPanelList> {
 
   void _syncThickness() {
     if (!mounted) return;
-    final stored = AppState.instance.text('slab', 'thickness', 140);
+    final stored = AppState.instance.slabThicknessTextMm;
+    // Nothing stored is not a number to put in the field: a field he is
+    // halfway through typing, or one he emptied, must not be snapped to the
+    // app's 140 under his fingers.
+    if (stored == null) return;
     if (_thickness.text.trim() != stored.trim()) {
       setState(() => _thickness.text = stored);
     }
@@ -168,18 +176,13 @@ class _SlabPanelListState extends State<SlabPanelList> {
               child: TextField(
                 controller: _thickness,
                 onChanged: (v) {
-                  // An emptied field takes the input back out of the project
-                  // rather than writing the app's opening 140 over his edit.
-                  // Writing a number here is what made an edit look reverted:
-                  // he cleared the thickness, left the screen, came back, and
-                  // the 140 the app opened on was there again as if he had set
-                  // it.
-                  final mm = parseNumber(v);
-                  if (mm == null) {
-                    AppState.instance.clearInput('slab', 'thickness');
-                  } else {
-                    AppState.instance.touch('slab', 'thickness', mm);
-                  }
+                  // An emptied field takes the thickness back out of the
+                  // project rather than writing the app's opening 140 over his
+                  // edit. Writing a number here is what made an edit look
+                  // reverted: he cleared the thickness, left the screen, came
+                  // back, and the 140 the app opened on was there again as if
+                  // he had set it.
+                  AppState.instance.setSlabThicknessMm(parseNumber(v));
                   setState(() {});
                 },
                 textAlign: TextAlign.center,

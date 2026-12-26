@@ -25,17 +25,19 @@ void main() {
   testWidgets('a thickness typed in Arabic-Indic digits is still there on '
       'return', (t) async {
     AppState.instance.project = Project(name: 'T');
-    AppState.instance.touch('slab', 'thickness', 140);
+    AppState.instance.setSlabThicknessMm(140);
     await _pump(t, const SlabScreen());
     final c = t.widget<TextField>(_field('140').first).controller!;
     await t.enterText(_field('140').first, '١٦٠');
     await t.pumpAndSettle();
-    expect(AppState.instance.number('slab', 'thickness', 0), 160);
+    // The field writes the model's one thickness, which is the number the
+    // loads compute the slab's self weight from.
+    expect(AppState.instance.slabThicknessMmEntered, closeTo(160, 1e-9));
     expect(c.text, '160');
     await _pump(t, const SizedBox());
     await _pump(t, const SlabScreen());
     expect(t.widget<TextField>(_field('160').first).controller!.text, '160');
-    expect(AppState.instance.number('slab', 'thickness', 0), 160);
+    expect(AppState.instance.slabThicknessMmEntered, closeTo(160, 1e-9));
   });
 
   // Opening a module with nothing open starts a project, so the number he
@@ -63,7 +65,7 @@ void main() {
     await _pump(t, const SlabScreen());
     await t.enterText(_field('140').first, '١٦٠');
     await t.pumpAndSettle();
-    expect(AppState.instance.number('slab', 'thickness', 0), 160);
+    expect(AppState.instance.slabThicknessMmEntered, closeTo(160, 1e-9));
     await _pump(t, const SizedBox());
     await _pump(t, const SlabScreen());
     expect(t.widget<TextField>(_field('160').first).controller!.text, '160');

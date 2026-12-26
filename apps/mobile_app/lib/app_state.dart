@@ -100,6 +100,9 @@ class AppState {
     adoptStoredTheme();
     adoptStoredLanguage();
     adoptStoredDocumentLanguage();
+    // Before the footings are seeded, so the chain they are sized on is the
+    // one the project's own thickness gives.
+    migrateSlabThickness();
     adoptFootings();
     loadStairs();
     seedFootingsFromModel();
@@ -162,6 +165,7 @@ class AppState {
     adoptStoredTheme();
     adoptStoredLanguage();
     adoptStoredDocumentLanguage();
+    migrateSlabThickness();
     adoptFootings();
     loadStairs();
     seedFootingsFromModel();
@@ -708,6 +712,66 @@ class AppState {
   /// thickness with two homes and two answers.
   double get slabThicknessMm => number('model', 'slabThicknessM', 0.14) * 1000;
 
+  /// The slab's thickness as the project holds it, or null when it holds none.
+  ///
+  /// One number, one key: the model's. The slab screen used to write its field
+  /// to `slab/thickness` while the loads, the beams, the columns, the footings
+  /// and the load chain all read `model/slabThicknessM`, so a slab typed at
+  /// 160 was designed at 160 and every element under it designed on 140. That
+  /// is the same two-key defect the cover had.
+  double? get slabThicknessMmEntered {
+    final p = project;
+    if (p == null) return null;
+    final m = p.modules['model']?['slabThicknessM'];
+    if (m is! num || m <= 0) return null;
+    return m.toDouble() * 1000;
+  }
+
+  /// The same number as a field shows it, or null when there is none.
+  String? get slabThicknessTextMm {
+    final mm = slabThicknessMmEntered;
+    if (mm == null) return null;
+    return mm == mm.roundToDouble() ? mm.toStringAsFixed(0) : mm.toString();
+  }
+
+  /// Writes the slab's thickness where every reader looks, and takes the old
+  /// key out so it cannot outlive the number it stood for.
+  ///
+  /// Null, or a value that is not a thickness, clears it: a field he emptied
+  /// leaves no thickness rather than the app's 140 standing in for his
+  /// decision.
+  void setSlabThicknessMm(double? mm) {
+    final p = project;
+    if (p == null) return;
+    if (mm == null || mm <= 0) {
+      p.clear('model', 'slabThicknessM');
+    } else {
+      p.setValue('model', 'slabThicknessM', mm / 1000);
+    }
+    p.clear('slab', 'thickness');
+    store.saveSoon(p);
+    valueRevision.value++;
+  }
+
+  /// Moves the thickness the slab screen used to write into the model's key,
+  /// once, when a project opens.
+  ///
+  /// The old key only ever held a number he typed, and it is the number that
+  /// project's slab was designed at, so it moves rather than being dropped: his
+  /// building is the one it was yesterday, except that the loads under it now
+  /// follow the slab instead of the model's 140. It runs before anything reads
+  /// a thickness, so no reader can see the old key and the new one disagree.
+  void migrateSlabThickness() {
+    final p = project;
+    if (p == null) return;
+    final old = p.modules['slab']?['thickness'];
+    if (old is! num || old <= 0) return;
+    p.setValue('model', 'slabThicknessM', old.toDouble() / 1000);
+    p.clear('slab', 'thickness');
+    store.saveSoon(p);
+    valueRevision.value++;
+  }
+
   /// The loads the engine computed, or null while one of his seven inputs is
   /// missing. Everything that prints a design load asks this first.
   LoadsResult? get loadsResult => computeLoads(loadsInputs);
@@ -1121,7 +1185,10 @@ SlabSettings slabSettingsFromAppState() {
     fy: v('fy'),
     cover: moduleCover() ?? v('cover'),
     barDiameter: v('barDia'),
-    thicknessMm: v('thickness'),
+    // The thickness is the model's one number: the loads compute the slab's
+    // self weight from it, and this screen designs on the same number the
+    // elements under it are loaded from.
+    thicknessMm: AppState.instance.slabThicknessMmEntered,
     durabilityCoverMm: covers.durabilityCoverMm > 0
         ? covers.durabilityCoverMm
         : null,
