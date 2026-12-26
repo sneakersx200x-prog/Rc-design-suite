@@ -297,3 +297,70 @@ double table49Factor({required BarSurface surface, required BarEnd end}) {
   final hooked = end != BarEnd.straight;
   return hooked ? 0.75 : 1.0;
 }
+
+// ---------------------------------------------------------------------------
+// The lap table, printed p.4-53 table (4-9), "طول التماسك للأسياخ المفردة L_d
+// مضاعف من قطر المَسيخ", and the floor of p.4-51 item (ج).
+//
+// This is the code's own source for a lap while fy <= 500, and the equation
+// [4-66] is not: the table's footnote says the equation is used where the yield
+// stress is above 500 N/mm2. The two paths were living in different files
+// (`dxf/column_dxf.dart` and `bar_schedule.dart`) and giving two numbers for the
+// same bar - 660 mm against 693 mm at fcu 25, fy 420, phi 12 - so the table is
+// here now, one implementation, and the equation path says what it is for.
+//
+// gamma_c: the value this file's equation path uses is not the one the table
+// stands on. `kGammaC` is recorded as unconfirmed in this file's own header, so
+// a length that comes from the equation is a length whose factor nobody has
+// read; a length that comes from the table is the printed number times the
+// diameter.
+
+/// The printed page of the lap table.
+const String kLapTablePage = '4-53';
+
+/// The table's factor, in bar diameters, or null where the cell is a dash: a
+/// dash is not a zero and does not go on a sheet as a number.
+double? lapFactorTable9(double fcu, double fy, {bool tension = true}) {
+  if (fy >= 450) {
+    if (!tension) return 40;
+    if (fcu < 25) return null; // fy 500 is not permitted at fcu 20
+    if (fcu < 30) return 67;
+    if (fcu < 35) return 65;
+    if (fcu < 40) return 57;
+    if (fcu < 45) return 53;
+    return 50;
+  }
+  if (fy >= 350) {
+    if (!tension) return 40;
+    if (fcu < 25) return 60;
+    if (fcu < 30) return 55;
+    if (fcu < 35) return 50;
+    if (fcu < 40) return 45;
+    if (fcu < 45) return 42;
+    return 40;
+  }
+  // fy 240 and 280
+  if (!tension) return 35;
+  if (fcu < 25) return 38;
+  if (fcu < 30) return 36;
+  return 35;
+}
+
+/// The lap length the table prints, mm, with the floor of p.4-51 item (ج):
+/// never under 40 phi or 300 mm.
+double? lapLengthTable9Mm({
+  required double fcu,
+  required double fy,
+  required double diaMm,
+  bool tension = true,
+}) {
+  final factor = lapFactorTable9(fcu, fy, tension: tension);
+  if (factor == null) return null;
+  final printed = factor * diaMm;
+  final floor = 40 * diaMm > 300 ? 40 * diaMm : 300.0;
+  return printed > floor ? printed : floor;
+}
+
+/// True while the table governs a lap: the printed footnote sends the equation
+/// to fy above 500 only.
+bool lapTableGoverns(double fy) => fy <= 500;

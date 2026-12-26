@@ -28,6 +28,7 @@
 import 'dart:math' as math;
 
 import '../column_engine.dart';
+import '../development_length.dart';
 import '../report/column_drawing.dart';
 import 'dxf_document.dart';
 import '../app_identity.dart';
@@ -753,31 +754,8 @@ class _BrokenElevation {
 ///
 /// Null means the table does not permit the combination - a cell that is a dash
 /// is not a zero, and it does not go on a sheet as a number.
-double? lapFactor(double fcu, double fy, {bool tension = true}) {
-  if (fy >= 450) {
-    if (!tension) return 40;
-    if (fcu < 25) return null; // fy 500 is not permitted at fcu 20
-    if (fcu < 30) return 67;
-    if (fcu < 35) return 65;
-    if (fcu < 40) return 57;
-    if (fcu < 45) return 53;
-    return 50;
-  }
-  if (fy >= 350) {
-    if (!tension) return 40;
-    if (fcu < 25) return 60;
-    if (fcu < 30) return 55;
-    if (fcu < 35) return 50;
-    if (fcu < 40) return 45;
-    if (fcu < 45) return 42;
-    return 40;
-  }
-  // fy 240 and 280
-  if (!tension) return 35;
-  if (fcu < 25) return 38;
-  if (fcu < 30) return 36;
-  return 35;
-}
+double? lapFactor(double fcu, double fy, {bool tension = true}) =>
+    lapFactorTable9(fcu, fy, tension: tension);
 
 /// A ribbed bar with a bent hook laps 0.75 of the table's length.
 const double bentHookFactor = 0.75;
