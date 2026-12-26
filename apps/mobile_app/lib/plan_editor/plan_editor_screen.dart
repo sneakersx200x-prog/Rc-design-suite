@@ -71,6 +71,13 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
 
   Size _canvasSize = Size.zero;
   String? _note;
+
+  /// The control the note carries when the note is a dead end otherwise: a
+  /// screen that takes work and refuses to store it is the screen telling him
+  /// to go and find another one.
+  String? _noteActionLabel;
+  VoidCallback? _noteAction;
+  bool _makingProject = false;
   final Set<PlanLayer> _hidden = <PlanLayer>{};
   final Set<PlanLayer> _locked = <PlanLayer>{};
 
@@ -103,6 +110,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   double _camPitch = Building3DPainter.defaultPitch;
   double _camZoom = 1;
   final Offset _camPan = Offset.zero;
+  final GlobalKey _preview3dKey = GlobalKey();
 
   /// The list of what this screen does not do yet, opened by a tap: a screen
   /// that reads out its own gaps every time it opens greets him with what is
@@ -185,7 +193,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     );
     final after = projectBeams() ?? const <BeamInput>[];
     if (!after.any((b) => b.id == name)) {
-      setState(() => _note = tr('no project open: the member was not written'));
+      _refuse(
+        tr('no project open: the member is not saved yet'),
+        action: tr('Make a project'),
+        onAction: _makeProject,
+      );
       return;
     }
     if (held == null) _commit(_doc.withStoreId(run.id, name));
@@ -202,7 +214,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     saveColumnRow(ColumnInput(id: name, x: column.at.dx, y: column.at.dy));
     final after = projectColumns() ?? const <ColumnInput>[];
     if (!after.any((c) => c.id == name)) {
-      setState(() => _note = tr('no project open: the column was not written'));
+      _refuse(
+        tr('no project open: the column is not saved yet'),
+        action: tr('Make a project'),
+        onAction: _makeProject,
+      );
       return;
     }
     if (held == null) _commit(_doc.withColumnStoreId(id, name));
@@ -293,7 +309,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     saveWallRow(row);
     final after = projectWalls() ?? const <WallInput>[];
     if (!after.any((w) => w.id == row.id)) {
-      setState(() => _note = tr('no project open: the wall was not written'));
+      _refuse(
+        tr('no project open: the wall is not saved yet'),
+        action: tr('Make a project'),
+        onAction: _makeProject,
+      );
       return;
     }
     _commit(_doc.withStoreId(id, row.id));
@@ -345,6 +365,74 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     if (identical(next, _doc)) return;
     _commit(next);
     _syncRun(id);
+  }
+
+  void _refuse(String note, {String? action, VoidCallback? onAction}) =>
+      setState(() {
+        _note = note;
+        _noteActionLabel = action;
+        _noteAction = onAction;
+      });
+
+  /// A project for a drawing made with none open.
+  ///
+  /// The sheet is his to draw on the moment it opens, so the way out of "not
+  /// written" cannot be "go to another screen": the editor makes the project
+  /// and writes what is already on the sheet into it, and the note says what
+  /// happened rather than what failed.
+  Future<void> _makeProject() async {
+    if (_makingProject) return;
+    setState(() => _makingProject = true);
+    try {
+      await AppState.instance.createProject(
+        name: tr('Plan'),
+        xSpans: const [0.0, 6.0, 12.0],
+        ySpans: const [0.0, 4.0, 8.0],
+        floors: 1,
+        storeyHeightM: 3.0,
+      );
+    } catch (_) {
+      if (mounted) {
+        _refuse(
+          tr(
+            'the project could not be created: the drawing is still only here',
+          ),
+          action: tr('Try again'),
+          onAction: _makeProject,
+        );
+      }
+      return;
+    } finally {
+      if (mounted) setState(() => _makingProject = false);
+    }
+    if (!mounted) return;
+    for (final r in _doc.runs) {
+      _syncRun(r.id);
+    }
+    for (final c in _doc.columns) {
+      _syncColumn(c.id);
+    }
+    if (mounted) {
+      _refuse(
+        trf('saved: the drawing is now in the project {0}', [
+          AppState.instance.projectName ?? '',
+        ]),
+      );
+    }
+  }
+
+  /// The area the walls close, when they close one: the floor of the 3D, and
+  /// the one row of the members' list that is the drawing's answer and not an
+  /// element of its own.
+  double? _floorArea() {
+    final o = drawnOutline(_doc);
+    if (o == null || o.length < 3) return null;
+    var a = 0.0;
+    for (var i = 0; i < o.length; i++) {
+      final q = o[(i + 1) % o.length];
+      a += o[i].dx * q.dy - q.dx * o[i].dy;
+    }
+    return a.abs() / 2;
   }
 
   void _commit(PlanDoc next) {
@@ -521,42 +609,84 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   B3Box? _selectedBox() {
     final id = _selectedId;
     if (id == null) return null;
+    final run = _doc.runById(id);
+    if (run != null) return _boxOfRun(run);
+    final c = _doc.columnById(id);
+    if (c != null) return _boxOfColumn(c);
+    return null;
+  }
+
+  /// One box per kind of element, in one place: the mark on the building and
+  /// the pick from the building are the same rectangle, so a tap on a wall
+  /// cannot name the wall beside it.
+  B3Box _boxOfRun(PlanRun run) {
     final app = AppState.instance.model;
     final storey = app.storeyHeightM;
     final floors = app.floors < 1 ? 1 : app.floors;
-    final run = _doc.runById(id);
-    if (run != null) {
-      final t = run.thicknessM / 2;
-      final x0 = math.min(run.a.dx, run.b.dx) - t;
-      final x1 = math.max(run.a.dx, run.b.dx) + t;
-      final y0 = math.min(run.a.dy, run.b.dy) - t;
-      final y1 = math.max(run.a.dy, run.b.dy) + t;
-      return run.isBeam
-          ? B3Box(
-              'beam',
-              x0,
-              x1,
-              y0,
-              y1,
-              (floors - 1) * storey,
-              floors * storey,
-            )
-          : B3Box('wall', x0, x1, y0, y1, 0, floors * storey);
+    final t = run.thicknessM / 2;
+    final x0 = math.min(run.a.dx, run.b.dx) - t;
+    final x1 = math.max(run.a.dx, run.b.dx) + t;
+    final y0 = math.min(run.a.dy, run.b.dy) - t;
+    final y1 = math.max(run.a.dy, run.b.dy) + t;
+    return run.isBeam
+        ? B3Box('beam', x0, x1, y0, y1, (floors - 1) * storey, floors * storey)
+        : B3Box('wall', x0, x1, y0, y1, 0, floors * storey);
+  }
+
+  B3Box _boxOfColumn(PlanColumn c) {
+    final app = AppState.instance.model;
+    final storey = app.storeyHeightM;
+    final floors = app.floors < 1 ? 1 : app.floors;
+    final h = c.sizeM / 2;
+    return B3Box(
+      'column',
+      c.at.dx - h,
+      c.at.dx + h,
+      c.at.dy - h,
+      c.at.dy + h,
+      0,
+      floors * storey,
+    );
+  }
+
+  /// What the finger found on the building, as the drawing's own element. The
+  /// box is read in plan - its footprint and its kind - because the building
+  /// draws a wall once per storey and the drawing keeps it once.
+  String? _planIdOf(B3Box b) {
+    final c = Offset((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2);
+    if (b.kind == 'column') {
+      for (final k in _doc.columns) {
+        if ((k.at.dx - c.dx).abs() < 0.35 && (k.at.dy - c.dy).abs() < 0.35) {
+          return k.id;
+        }
+      }
     }
-    final c = _doc.columnById(id);
-    if (c != null) {
-      final h = c.sizeM / 2;
-      return B3Box(
-        'column',
-        c.at.dx - h,
-        c.at.dx + h,
-        c.at.dy - h,
-        c.at.dy + h,
-        0,
-        floors * storey,
-      );
+    for (final r in _doc.runs) {
+      final on = nearestOnSegment(c, r.a, r.b);
+      if ((on - c).distance < 0.35) return r.id;
     }
     return null;
+  }
+
+  /// A tap on the building picks the member it landed on: the direction a hand
+  /// tries first, and the one this screen used to answer with nothing.
+  void _pick3d(Offset global) {
+    final rb = _preview3dKey.currentContext?.findRenderObject();
+    if (rb is! RenderBox || !rb.hasSize) return;
+    final p = SheetPalette.cad;
+    final painter = Building3DPainter(
+      boxes: buildBuildingBoxes(_previewModel(), yaw: _camYaw),
+      yaw: _camYaw,
+      pitch: _camPitch,
+      zoom: _camZoom,
+      pan: _camPan,
+      ink: p.ink,
+      soft: p.muted,
+      ground: p.ground,
+    );
+    final hit = painter.pick(rb.globalToLocal(global), rb.size);
+    final id = hit == null ? null : _planIdOf(hit);
+    setState(() => _selectedId = id);
   }
 
   void _undo() {
@@ -723,6 +853,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                                   setState(() => _selectedId = id),
                               onLength: _setLength,
                               onSize: _setColumnSize,
+                              outlineAreaM2: _floorArea(),
                             ),
                           ),
                         ],
@@ -841,6 +972,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               child: ClipRect(
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
+                  onTapUp: (d) => _pick3d(d.globalPosition),
                   onScaleUpdate: (d) => setState(() {
                     // One finger turns the building; two fingers also zoom it.
                     // The drawing is not touched: turning the camera is not
@@ -852,30 +984,42 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                     _camYaw += step.dx * 0.008;
                     _camPitch = (_camPitch + step.dy * 0.10).clamp(4.0, 88.0);
                   }),
-                  child: Listener(
-                    onPointerSignal: (e) {
-                      if (e is PointerScrollEvent) {
-                        setState(() {
-                          _camZoom = (_camZoom * (1 - e.scrollDelta.dy / 600))
-                              .clamp(0.4, 3.0);
-                        });
-                      }
-                    },
-                    child: Building3D(
-                      model: _previewModel(),
-                      yaw: _camYaw,
-                      pitch: _camPitch,
-                      zoom: _camZoom,
-                      pan: _camPan,
-                      selected: _selectedBox(),
-                      ground: p.ground,
-                      soft: p.muted,
-                      ink: p.ink,
-                      labelStyle: const TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: ['NotoSansArabic'],
+                  child: Stack(
+                    children: [
+                      Listener(
+                        onPointerSignal: (e) {
+                          if (e is PointerScrollEvent) {
+                            setState(() {
+                              _camZoom =
+                                  (_camZoom * (1 - e.scrollDelta.dy / 600))
+                                      .clamp(0.4, 3.0);
+                            });
+                          }
+                        },
+                        child: Building3D(
+                          key: _preview3dKey,
+                          model: _previewModel(),
+                          yaw: _camYaw,
+                          pitch: _camPitch,
+                          zoom: _camZoom,
+                          pan: _camPan,
+                          selected: _selectedBox(),
+                          ground: p.ground,
+                          soft: p.muted,
+                          ink: p.ink,
+                          labelStyle: const TextStyle(
+                            fontFamily: 'Manrope',
+                            fontFamilyFallback: ['NotoSansArabic'],
+                          ),
+                        ),
                       ),
-                    ),
+                      Positioned(
+                        left: 8,
+                        right: 8,
+                        top: 6,
+                        child: IgnorePointer(child: _massChip(p)),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -910,6 +1054,31 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     );
   }
 
+  /// What the picture is, written on the picture. The mass is the floor the
+  /// walls close and the walls standing on it, seen as one closed body: a
+  /// reader who takes it for the plan's own walls would think the model has
+  /// walls his drawing does not.
+  Widget _massChip(SheetPalette p) => Container(
+    padding: const EdgeInsets.fromLTRB(6, 3, 6, 3),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(4),
+      color: p.ground.withValues(alpha: 0.82),
+      border: Border.all(color: p.fill.withValues(alpha: 0.14)),
+    ),
+    child: Text(
+      tr('CLOSED MASS · the walls are on the sheet'),
+      maxLines: 2,
+      style: TextStyle(
+        fontFamily: 'Manrope',
+        fontFamilyFallback: const ['NotoSansArabic'],
+        fontSize: 7,
+        height: 1.25,
+        letterSpacing: 0.3,
+        color: p.muted,
+      ),
+    ),
+  );
+
   Widget _topBar() {
     final p = SheetPalette.cad;
     return Padding(
@@ -938,13 +1107,19 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  tr('DRAWING SHEET · METRES'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: MTypeSheet.of(context).eyebrow.copyWith(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                // A sheet about precision cannot open with a cut-off word: the
+                // line shrinks to the room the bar has instead of losing its
+                // last letters.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    tr('DRAWING SHEET'),
+                    maxLines: 1,
+                    style: MTypeSheet.of(context).eyebrow.copyWith(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                    ),
                   ),
                 ),
               ],
@@ -1565,10 +1740,14 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                     fontSize: 8.5,
                     letterSpacing: 0.3,
                     height: 1.35,
-                    color: p.mutedDeep,
+                    color: _note == null ? p.mutedDeep : p.review,
                   ),
                 ),
               ),
+              if (_noteAction != null) ...[
+                const SizedBox(width: 8),
+                _NoteAction(label: _noteActionLabel ?? '', onTap: _noteAction),
+              ],
               if (drawing) ...[
                 const SizedBox(width: 8),
                 _Pill(
@@ -1650,6 +1829,42 @@ class _Readout extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The control a note carries when the note would otherwise be a dead end.
+/// Drawn in the sheet's own warning ink, because it is the one thing on the
+/// screen he is meant to press.
+class _NoteAction extends StatelessWidget {
+  const _NoteAction({required this.label, this.onTap});
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(6),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(6),
+          color: MColors.review.withValues(alpha: 0.12),
+          border: Border.all(color: MColors.review.withValues(alpha: 0.55)),
+        ),
+        child: Text(
+          label,
+          style: const TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['NotoSansArabic'],
+            fontSize: 8.5,
+            letterSpacing: 0.6,
+            fontWeight: FontWeight.w800,
+            color: MColors.review,
+          ),
+        ),
+      ),
     );
   }
 }

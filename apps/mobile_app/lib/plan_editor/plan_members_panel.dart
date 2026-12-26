@@ -22,6 +22,7 @@ class PlanMembersPanel extends StatefulWidget {
     required this.onSelect,
     required this.onLength,
     required this.onSize,
+    this.outlineAreaM2,
   });
 
   final PlanDoc doc;
@@ -33,6 +34,11 @@ class PlanMembersPanel extends StatefulWidget {
 
   /// A column given a new section.
   final void Function(String id, double metres) onSize;
+
+  /// The area the walls close, when they close one: the floor the 3D stands on.
+  /// A slab has no element of its own yet, so its row is the drawing's own
+  /// answer and not a thing to pick.
+  final double? outlineAreaM2;
 
   @override
   State<PlanMembersPanel> createState() => _PlanMembersPanelState();
@@ -77,6 +83,7 @@ class _PlanMembersPanelState extends State<PlanMembersPanel> {
     for (final r in widget.doc.walls) r.id,
     for (final r in widget.doc.beams) r.id,
     for (final c in widget.doc.columns) c.id,
+    for (final o in widget.doc.openings) o.id,
   ];
 
   double? get _selectedMetres {
@@ -90,6 +97,10 @@ class _PlanMembersPanelState extends State<PlanMembersPanel> {
   bool get _selectedIsColumn =>
       widget.selectedId != null &&
       widget.doc.columnById(widget.selectedId!) != null;
+
+  bool get _selectedIsOpening =>
+      widget.selectedId != null &&
+      widget.doc.openingById(widget.selectedId!) != null;
 
   String _valueText() {
     final m = _selectedMetres;
@@ -137,6 +148,7 @@ class _PlanMembersPanelState extends State<PlanMembersPanel> {
     final walls = widget.doc.walls;
     final beams = widget.doc.beams;
     final columns = widget.doc.columns;
+    final openings = widget.doc.openings;
     return Container(
       margin: const EdgeInsets.fromLTRB(10, 4, 10, 0),
       decoration: BoxDecoration(
@@ -161,12 +173,39 @@ class _PlanMembersPanelState extends State<PlanMembersPanel> {
                     padding: const EdgeInsets.fromLTRB(4, 0, 4, 2),
                     children: [
                       if (walls.isNotEmpty) _group(p, 'WALLS', walls.length),
-                      for (final r in walls) _row(p, r.id, r.lengthM, 'wall'),
+                      for (final r in walls)
+                        _row(p, r.id, tr('WALL'), dimTextOfMetres(r.lengthM)),
                       if (beams.isNotEmpty) _group(p, 'BEAMS', beams.length),
-                      for (final r in beams) _row(p, r.id, r.lengthM, 'beam'),
+                      for (final r in beams)
+                        _row(p, r.id, tr('BEAM'), dimTextOfMetres(r.lengthM)),
                       if (columns.isNotEmpty)
                         _group(p, 'COLUMNS', columns.length),
-                      for (final c in columns) _row(p, c.id, c.sizeM, 'column'),
+                      for (final c in columns)
+                        _row(
+                          p,
+                          c.id,
+                          trf('{0} mm square', [dimTextOfMetres(c.sizeM)]),
+                          dimTextOfMetres(c.sizeM),
+                        ),
+                      if (openings.isNotEmpty)
+                        _group(p, 'OPENINGS', openings.length),
+                      for (final o in openings)
+                        _row(
+                          p,
+                          o.id,
+                          tr('OPENING'),
+                          '${o.areaM2.toStringAsFixed(2)} m²',
+                        ),
+                      if (widget.outlineAreaM2 != null) ...[
+                        _group(p, 'SLABS', 1),
+                        _row(
+                          p,
+                          tr('FLOOR'),
+                          tr('closed outline'),
+                          '${widget.outlineAreaM2!.toStringAsFixed(1)} m²',
+                          selectable: false,
+                        ),
+                      ],
                     ],
                   ),
           ),
@@ -196,16 +235,25 @@ class _PlanMembersPanelState extends State<PlanMembersPanel> {
       children: [
         Text(label, style: _meta(p, p.muted).copyWith(letterSpacing: 1.1)),
         const SizedBox(width: 5),
-        Text('$n', style: _meta(p, p.mutedDeep)),
+        Text(
+          '$n',
+          style: _meta(p, p.mutedDeep).copyWith(fontWeight: FontWeight.w700),
+        ),
       ],
     ),
   );
 
-  Widget _row(SheetPalette p, String id, double metres, String kind) {
-    final on = id == widget.selectedId;
+  Widget _row(
+    SheetPalette p,
+    String id,
+    String kindLabel,
+    String right, {
+    bool selectable = true,
+  }) {
+    final on = selectable && id == widget.selectedId;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => widget.onSelect(id),
+      onTap: selectable ? () => widget.onSelect(id) : null,
       child: Container(
         height: 22,
         margin: const EdgeInsets.only(bottom: 1),
@@ -232,17 +280,13 @@ class _PlanMembersPanelState extends State<PlanMembersPanel> {
             const SizedBox(width: 7),
             Expanded(
               child: Text(
-                kind == 'column'
-                    ? trf('{0} mm square', [dimTextOfMetres(metres)])
-                    : kind == 'beam'
-                    ? tr('BEAM')
-                    : tr('WALL'),
+                kindLabel,
                 style: _meta(p, p.mutedDeep),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
             Text(
-              dimTextOfMetres(metres),
+              right,
               style: _meta(
                 p,
                 on ? MColors.review : p.inkSoft,
@@ -267,7 +311,11 @@ class _PlanMembersPanelState extends State<PlanMembersPanel> {
         children: [
           Text(
             on
-                ? (_selectedIsColumn ? tr('SECTION') : tr('LENGTH'))
+                ? (_selectedIsOpening
+                      ? tr('OPENING')
+                      : _selectedIsColumn
+                      ? tr('SECTION')
+                      : tr('LENGTH'))
                 : tr('Pick a member'),
             style: _meta(
               p,
@@ -275,7 +323,13 @@ class _PlanMembersPanelState extends State<PlanMembersPanel> {
             ).copyWith(letterSpacing: 1.2),
           ),
           const SizedBox(width: 8),
-          if (on) ...[
+          if (on && _selectedIsOpening) ...[
+            Text(
+              '${widget.doc.openingById(widget.selectedId!)?.areaM2.toStringAsFixed(2) ?? '—'} m²',
+              style: _meta(p, p.ink).copyWith(fontWeight: FontWeight.w700),
+            ),
+            const Spacer(),
+          ] else if (on) ...[
             SizedBox(
               width: 74,
               height: 26,
