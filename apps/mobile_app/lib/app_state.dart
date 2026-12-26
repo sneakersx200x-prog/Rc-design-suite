@@ -653,30 +653,22 @@ class AppState {
     lastReseedPasses = passes;
     lastReseedSettled = settled;
     saveFootings();
-    // A design that refused leaves no sizes to compare, and the loop then has
-    // nothing to hand back - the press that designed twelve footings said it
-    // had done nothing. The rows themselves are the fallback, so the report is
-    // never empty when there are rows.
-    final now = previous.isEmpty
-        ? <String, (double, double, double)>{
-            for (final r in FootingsProject.shared.columns)
-              r.code: (r.columnBMm, r.columnHMm, r.puKN),
-          }
-        : previous;
-    // Every row is reported, including the ones that had no size before: a
-    // project whose design refused had nothing in `was`, and this used to hand
-    // back an empty list - the button that had just designed twelve footings
-    // said it had done nothing.
+    final now = previous;
+    // Every row is reported, and from the rows and not from the design: a
+    // project whose design refused has no results at all, and reporting those
+    // handed back an empty list - the button that had just rebuilt twelve rows
+    // said it had done nothing. A row that could not be sized is reported with
+    // no size, which is the truth about it.
     return [
-      for (final e in now.entries)
+      for (final row in FootingsProject.shared.columns)
         (
-          code: e.key,
-          oldB: was[e.key]?.$1 ?? 0,
-          oldL: was[e.key]?.$2 ?? 0,
-          oldT: was[e.key]?.$3 ?? 0,
-          newB: e.value.$1,
-          newL: e.value.$2,
-          newT: e.value.$3,
+          code: row.code,
+          oldB: was[row.code]?.$1 ?? 0,
+          oldL: was[row.code]?.$2 ?? 0,
+          oldT: was[row.code]?.$3 ?? 0,
+          newB: now[row.code]?.$1 ?? 0,
+          newL: now[row.code]?.$2 ?? 0,
+          newT: now[row.code]?.$3 ?? 0,
         ),
     ];
   }
