@@ -62,6 +62,14 @@ void main() {
     AppState.instance.touch('slab', 'fy', 400.0);
     AppState.instance.touch('footings', 'haunchSingle', 400.0);
     AppState.instance.touch('footings', 'haunchCombined', 300.0);
+    // And the loads. The chain screen refuses without them - "the project has no
+    // the dead load ... and the live load" - so the test that looks for its
+    // edges on screen has to enter what the screen says it is missing.
+    enterLoads();
+    // And the soil report's pressure, the founding depth and the two grades the
+    // footings design refuses without - the screen names which are missing, and
+    // this is that list.
+    enterFootingInputs();
   });
 
   testWidgets('the levels screen prints the levels the engine computed', (
