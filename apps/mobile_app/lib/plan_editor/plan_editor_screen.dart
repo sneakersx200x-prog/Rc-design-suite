@@ -298,6 +298,8 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         wallFromLine(
           PlanDrawnLine(a: wall.a, b: wall.b, kind: PlanLineKind.wall),
           name,
+          thicknessMm: wall.thicknessM * 1000,
+          heightMm: AppState.instance.model.storeyHeightM * 1000,
         ),
       );
       return;
@@ -305,6 +307,8 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     final row = wallFromLine(
       PlanDrawnLine(a: wall.a, b: wall.b, kind: PlanLineKind.wall),
       nextWallId(),
+      thicknessMm: wall.thicknessM * 1000,
+      heightMm: AppState.instance.model.storeyHeightM * 1000,
     );
     saveWallRow(row);
     final after = projectWalls() ?? const <WallInput>[];
