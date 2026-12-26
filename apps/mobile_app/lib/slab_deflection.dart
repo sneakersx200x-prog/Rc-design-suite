@@ -20,6 +20,7 @@
 library;
 
 import 'dart:math' as math;
+import 'ec_modulus.dart';
 
 /// The deflection limits of pp. 4-63 and 4-64, each with the equation that
 /// states it. The limit is the span divided by the divisor.
@@ -361,7 +362,7 @@ SlabPanelDeflection? slabPanelDeflection(SlabPanelDeflectionInput i) {
     return null;
   }
   final notes = <String>[];
-  final ec = 4400 * math.sqrt(i.fcu);
+  final ec = ecMpa(i.fcu);
   final modularRatio = 200000 / ec;
   const b = 1000.0;
   final ig = b * math.pow(i.thicknessMm, 3) / 12;
@@ -395,7 +396,7 @@ SlabPanelDeflection? slabPanelDeflection(SlabPanelDeflectionInput i) {
   );
   if (deadPlusLive.isNaN || dead.isNaN) return null;
   notes.add(
-    'E_c = 4400 sqrt(f_cu) = ${ec.toStringAsFixed(0)} N/mm2, the value this '
+    'E_c = ${ec.toStringAsFixed(0)} N/mm2, the value this '
     'app\'s frame engines use; the print is not cited for it',
   );
   if (i.muDash <= 0) {

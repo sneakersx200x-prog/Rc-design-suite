@@ -29,6 +29,7 @@ import 'dart:math' as math;
 
 import 'frame_solver.dart';
 import 'portal_frame_engine.dart';
+import 'ec_modulus.dart';
 
 /// A uniform load over part of the bay, kN/m, positive downward.
 class PortalUdl {
@@ -109,7 +110,7 @@ PortalSolve solvePortalFrame(
 }) {
   final h = input.heightM;
   final l = input.spanM;
-  final eModulus = 4400 * math.sqrt(input.fcu) * 1000; // N/mm2 -> kN/m2
+  final eModulus = ecMpa(input.fcu) * 1000; // N/mm2 -> kN/m2
   final bw = input.beamWidthMm / 1000, bd = input.beamDepthMm / 1000;
   final cw = input.columnWidthMm / 1000, cd = input.columnDepthMm / 1000;
   final beamInertia = bw * bd * bd * bd / 12;

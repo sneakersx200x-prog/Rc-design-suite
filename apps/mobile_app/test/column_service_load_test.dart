@@ -39,9 +39,11 @@ void main() {
 
     final ratios = <double>{};
     for (final g in design.groups) {
-      expect(g.psKN, greaterThan(0), reason: g.code);
-      expect(g.psKN, lessThan(g.puKN), reason: g.code);
-      ratios.add(double.parse((g.puKN / g.psKN).toStringAsFixed(3)));
+      expect(g.psKN, isNotNull, reason: g.code);
+      final ps = g.psKN!;
+      expect(ps, greaterThan(0), reason: g.code);
+      expect(ps, lessThan(g.puKN), reason: g.code);
+      ratios.add(double.parse((g.puKN / ps).toStringAsFixed(3)));
     }
     // Not a constant: the wall and the beam's own weight are the same in both
     // cases, so a column that carries more beams has a different ratio. A

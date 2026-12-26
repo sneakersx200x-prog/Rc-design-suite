@@ -5,7 +5,6 @@ import 'design/element_status.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/slab_drawings.dart';
 import 'design/tokens.dart';
-import 'panel_screen.dart';
 import 'slabs_screen.dart';
 import 'slab_engine.dart';
 import 'l10n.dart';
@@ -355,40 +354,16 @@ class _SlabScreenState extends State<SlabScreen> {
           // because green is kept for the sheet saying pass itself.
           valueColor: r.value.startsWith('FAIL') ? context.palette.fail : null,
         ),
-      const SizedBox(height: 16),
-      SizedBox(
-        width: double.infinity,
-        child: OutlinedButton(
-          onPressed: _inputs.isValid
-              ? () => Navigator.of(context).push(
-                  appRoute<void>(
-                    (_) => Directionality(
-                      textDirection: TextDirection.rtl,
-                      child: PanelScreen(inputs: _inputs),
-                    ),
-                  ),
-                )
-              : null,
-          style: OutlinedButton.styleFrom(
-            foregroundColor: context.palette.ink,
-            side: BorderSide(
-              color: context.palette.fill.withValues(alpha: 0.25),
-            ),
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-          child: Text(
-            tr('Panel table'),
-            style: TextStyle(
-              fontSize: 12,
-              letterSpacing: track(1.4),
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-      ),
+      // The 'Panel table' button used to push the panel page, a page whose own
+      // header reads NOT VERIFIED - DO NOT USE FOR FINAL DESIGN. A button
+      // beside a result is an invitation to press it, and a screen that says
+      // do not use me is the app admitting it does not know.
+      //
+      // The panel's design is shown where it is real: the bar schedule, which
+      // carries the crack line. That page itself is kept, not deleted, with
+      // what it still needs named on it: the panel design, the crack check and
+      // the deflection. test/no_panel_route_test.dart fails if anything in lib/
+      // imports it or names it again.
     ];
   }
 }

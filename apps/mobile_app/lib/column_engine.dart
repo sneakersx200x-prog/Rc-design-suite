@@ -479,7 +479,7 @@ class ColumnLocation {
     required this.id,
     required this.type,
     required this.reactionKN,
-    this.serviceReactionKN = 0,
+    this.serviceReactionKN,
     this.mxByStoreyKNm = const [],
     this.myByStoreyKNm = const [],
     this.mxBaseKNm = 0,
@@ -491,14 +491,12 @@ class ColumnLocation {
   final ColumnType type;
   final double reactionKN;
 
-  /// The same reaction before the factors.
-  ///
-  /// The floor's weight is the only part of a line's load that carries factors:
-  /// the wall and the beam's own weight are at 1.0 in both. So this is the same
-  /// envelope on the floor's own weight, and the ratio to [reactionKN] is not a
-  /// constant - a corner carries two beams and an interior column four, so the
-  /// unfactored part is a bigger share of the smaller number.
-  final double serviceReactionKN;
+  /// The same reaction with the loads before the factors, when the chain that
+  /// produced it carries them. Null until it does, and then every consumer that
+  /// needs a service axial - the footing's crack check, the pile cap's - refuses
+  /// by name rather than dividing this one by a ratio. The ratio was the
+  /// workbook's B9, a number for one site frozen to fifteen digits.
+  final double? serviceReactionKN;
 
   /// The joint moment at each storey, bottom first, from the plane frame. The
   /// card prints these so a column group that covers several floors shows what
@@ -662,7 +660,10 @@ class ColumnGroupResult {
   /// Same storeys, same factors on the floors' share, and the column's own
   /// weight at 1.0 - a dead load is not factored at service. Zero means it was
   /// not computed, and a crack check must say so rather than design on it.
-  final double psKN;
+  /// The service axial, or null when the chain that produced the group did not
+  /// carry one. A caller that needs it refuses by name instead of dividing the
+  /// factored load by a ratio.
+  final double? psKN;
   final double storeyLoadKN;
   final double momentFactor;
   final double mxKNm;
@@ -886,9 +887,12 @@ class ColumnsDesign {
     // and the column's own weight with none applied - a dead load is not
     // factored at service, and a self weight at 1.4 in a service number is a
     // number for a load the building does not carry.
-    final psStorey = List<double>.filled(8, 0);
+    // Null until the chain carries a service reaction for this location: the
+    // service axial is not derived from the factored one, because the ratio is
+    // not a constant.
+    final psStorey = List<double?>.filled(8, null);
     final psSelf = List<double>.filled(8, 0);
-    final psBase = List<double>.filled(8, 0);
+    final psBase = List<double?>.filled(8, null);
 
     for (var i = 0; i < ng; i++) {
       final g = i + 1;
@@ -910,9 +914,10 @@ class ColumnsDesign {
       storeyLoad[i] =
           loc.reactionKN *
           (c.firstStoreyFactor + (c.nFloors - j) * c.floorFactor);
-      psStorey[i] =
-          loc.serviceReactionKN *
-          (c.firstStoreyFactor + (c.nFloors - j) * c.floorFactor);
+      final psLine = loc.serviceReactionKN;
+      psStorey[i] = psLine == null
+          ? null
+          : psLine * (c.firstStoreyFactor + (c.nFloors - j) * c.floorFactor);
       var q = 0.0;
       for (var k = i + 1; k < ng; k++) {
         q += selfEstimate[k];
@@ -939,7 +944,9 @@ class ColumnsDesign {
       for (var k2 = i + 1; k2 < ng; k2++) {
         psAbove += psSelf[k2];
       }
-      psBase[i] = psStorey[i] + psAbove + psSelf[i];
+      psBase[i] = psStorey[i] == null
+          ? null
+          : psStorey[i]! + psAbove + psSelf[i];
     }
 
     final lambdaLimit = c.lambdaLimit;
