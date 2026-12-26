@@ -177,7 +177,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
       out.add('${tr('f_cu')} (${tr('from project materials')})');
     }
     if (!_ok(_fy.text)) {
-      out.add('${tr('f_y')} (${tr('from project materials')})');
+      out.add('${tr('fy')} (${tr('from project materials')})');
     }
     check(tr('Cover'), _cover);
     check(tr('Beam top bar'), _topBar);
@@ -346,7 +346,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         onChanged: (_) {},
       ),
       ValueRow.field(
-        label: tr('f_y'),
+        label: tr('fy'),
         controller: _fy,
         min: 240,
         max: 500,

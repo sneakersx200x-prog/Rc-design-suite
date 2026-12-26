@@ -2025,7 +2025,7 @@ const Map<String, String> _ar = {
   'Beam h': 'عمق الكمرة h',
   'Column b': 'عرض العمود b',
   'Column c2': 'عمق العمود c2',
-  'THE JOINT, 6-6': 'الوصلة، بند \u20666-6\u2069',
+  'THE JOINT, 6-6': 'الوصلة، بند 6-6',
   'Confined faces': 'الأوجه المحيطة',
   'Four': 'أربعة',
   'Three': 'تلاتة',
@@ -2062,7 +2062,6 @@ const Map<String, String> _ar = {
   'footing haunch thickness': 'شطفة القاعدة',
   'allowable bearing pressure (table 3-16 is refused)':
       'ضغط التحمل المسموح، وجدول ⁦3-16⁩ مرفوض',
-  'f_y': 'f_y',
   'Cover': 'الغطاء',
   'Beam bottom bar': 'سيخ الكمرة السفلي',
   'Stirrup': 'الكانة',

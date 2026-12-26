@@ -659,10 +659,15 @@ class SectionLabel extends StatelessWidget {
         trailing != null && trailing!.toUpperCase().contains('OWN ENGINE');
     final name = tr(text);
     final note = trailing == null ? null : tr(trailing!);
-    final nameStyle = MTypeSheet.of(context).section.copyWith(
+    var nameStyle = MTypeSheet.of(context).section.copyWith(
       fontFamily: 'Manrope',
       fontFamilyFallback: const ['NotoSansArabic'],
     );
+    // The 2.0 spacing that makes a Latin eyebrow breathe splits a clause
+    // number: «6-6» printed as «6 - 6», which is not the clause's number. Arabic
+    // is a joined script and asks for no letter spacing anyway, so the whole
+    // section name goes tight when the sheet is in Arabic.
+    if (isArabic) nameStyle = nameStyle.copyWith(letterSpacing: 0);
     final trailStyle = MTypeSheet.of(context).meta.copyWith(
       fontFamily: 'Manrope',
       fontFamilyFallback: const ['NotoSansArabic'],
