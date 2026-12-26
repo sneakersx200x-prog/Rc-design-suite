@@ -613,8 +613,16 @@ class AppState {
     // project whose design is refused has no results, so the diff came back
     // empty after twelve footings had been designed - the report said nothing
     // happened on the one press where everything did.
+    // The footing's own size as the project stands, which is what the screen
+    // shows - not the column's b and h. A row has no size of its own; the size
+    // is the design's answer, so this is the design as it stands. Comparing a
+    // column width in mm against a footing width in m reported a change on
+    // every row of every press, so a settled project never read as settled.
+    // A project whose design refused has no results: the row is still reported,
+    // with no old size, which is the truth about it.
     final was = <String, (double, double, double)>{
-      for (final r in old.columns) r.code: (r.columnBMm, r.columnHMm, r.puKN),
+      for (final r in old.design().results)
+        r.code: (r.sizeBM, r.sizeLM, r.thicknessMm),
     };
     // The config the rows are designed on travels with them. `fromModel` hands
     // back a project with a default one - no soil, no founding depth, no
