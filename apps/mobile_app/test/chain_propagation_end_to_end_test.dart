@@ -61,17 +61,24 @@ void main() {
   test('one more kN/m2 at the slab reaches the soil, to the last kN', () {
     final m = _model();
     final a = LoadChain.build(m, footings: _footings(m));
-    final b = LoadChain.build(_model(areal: 13.353), footings: _footings(m));
+    // 16.0 and not a half-kN step: the design searches depth 300..1400 in
+    // 50 mm steps and keeps the smallest concrete area, so a 0.5 kN/m2 rise
+    // crosses no step for any line and the beams' own weight would not move at
+    // all. A pair that does not straddle a step proves nothing about the hop
+    // this test is about, and the red it leaves reads as a broken chain when it
+    // is only the granularity. This pair straddles one (X2 500 -> 550 mm, Y2
+    // and Y3 700 -> 750).
+    final b = LoadChain.build(_model(areal: 16.0), footings: _footings(m));
 
-    // 180 m2 of slab, five floors: 900 m2, so 0.5 kN/m2 is 450 kN of slab at
-    // the soil - and the chain does not stop there: a heavier floor designs a
-    // deeper beam (X2 500 -> 550 mm, Y2 and Y3 700 -> 750), so the beams' own
-    // weight grows as well and the soil takes that much more. Both hops are the
-    // chain working, and the second one is worked from the two designs rather
-    // than written down: the depth is the beam design's to give.
-    const slabAtSoil = 5 * 180 * 0.5;
+    // 180 m2 of slab, five floors: 900 m2, so 3.147 kN/m2 is 2832.3 kN of slab
+    // at the soil - and the chain does not stop there: a heavier floor designs
+    // a deeper beam, so the beams' own weight grows as well and the soil takes
+    // that much more. Both hops are the chain working, and the second one is
+    // worked from the two designs rather than written down: the depth is the
+    // beam design's to give.
+    const slabAtSoil = 5 * 180 * (16.0 - 12.853);
     final beamsGrown =
-        beamWeightPerFloor(_model(areal: 13.353)) -
+        beamWeightPerFloor(_model(areal: 16.0)) -
         beamWeightPerFloor(_model());
     expect(
       beamsGrown,
@@ -95,6 +102,28 @@ void main() {
     );
     expect(b.differenceKN, closeTo(0, 1e-6));
     expect(a.differenceKN, closeTo(0, 1e-6));
+  });
+
+  test('the slab difference arrives at the soil and the column bases', () {
+    // The guard the hop above cannot be, and the one that would have caught a
+    // real break instead of a granular one. This pair crosses no design step, so
+    // the beams' own weight is constant and the only thing that moves is the
+    // slab: whatever the design does, what leaves the slab arrives at the
+    // column bases and at the soil, and both chains close.
+    final a = _model();
+    final b = _model(areal: 13.353);
+    final ca = LoadChain.build(a, footings: _footings(a));
+    final cb = LoadChain.build(b, footings: _footings(b));
+
+    final beamsGrown = beamWeightPerFloor(b) - beamWeightPerFloor(a);
+    final expected = 5 * 180 * (13.353 - 12.853) + 5 * beamsGrown;
+    expect(cb.soilTotalKN - ca.soilTotalKN, closeTo(expected, 1e-6));
+    expect(
+      cb.columnTotalBaseKN - ca.columnTotalBaseKN,
+      closeTo(expected, 1e-6),
+    );
+    expect(ca.differenceKN, closeTo(0, 1e-6));
+    expect(cb.differenceKN, closeTo(0, 1e-6));
   });
 
   test('the load goes footing, pile, soil, and the pile divides it', () {
