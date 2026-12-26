@@ -261,13 +261,15 @@ void main() {
     tester.view.physicalSize = const Size(1080, 3600);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
+    // Pumped first: precacheImage hangs the load on an element, and before the
+    // first pump there is no Container in the tree to hang it on.
+    await tester.pumpWidget(appFrame(const HomePremium()));
     await tester.runAsync(() async {
       await precacheImage(
         const AssetImage('assets/brand/mark_small.png'),
-        tester.element(find.byType(Container).first),
+        tester.element(find.byType(HomePremium)),
       );
     });
-    await tester.pumpWidget(appFrame(const HomePremium()));
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(HomePremium),
