@@ -478,6 +478,7 @@ class ColumnLocation {
     required this.id,
     required this.type,
     required this.reactionKN,
+    this.serviceReactionKN,
     this.mxByStoreyKNm = const [],
     this.myByStoreyKNm = const [],
     this.mxBaseKNm = 0,
@@ -488,6 +489,13 @@ class ColumnLocation {
   final int id;
   final ColumnType type;
   final double reactionKN;
+
+  /// The same reaction with the loads before the factors, when the chain that
+  /// produced it carries them. Null until it does, and then every consumer that
+  /// needs a service axial - the footing's crack check, the pile cap's - refuses
+  /// by name rather than dividing this one by a ratio. The ratio was the
+  /// workbook's B9, a number for one site frozen to fifteen digits.
+  final double? serviceReactionKN;
 
   /// The joint moment at each storey, bottom first, from the plane frame. The
   /// card prints these so a column group that covers several floors shows what
