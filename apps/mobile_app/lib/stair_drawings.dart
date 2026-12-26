@@ -1683,7 +1683,9 @@ class StairDrawing {
     );
 
     return StairView(
-      title: 'DETAIL A 1:5',
+      // No scale in the title: the cell prints the scale it was drawn at, and
+      // a title that carried one too printed 'DETAIL A 1:5  1:10'.
+      title: 'DETAIL A',
       segs: segs,
       circles: circles,
       texts: texts,
