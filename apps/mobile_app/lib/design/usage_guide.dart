@@ -142,15 +142,23 @@ class UsageGuideRow extends StatelessWidget {
             children: [
               Icon(Icons.menu_book_outlined, size: 15, color: p.brand),
               const SizedBox(width: 8),
-              Text(
-                label ?? g.title,
-                maxLines: 1,
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                  color: p.ink,
+              // Flexible, and it ellipsises: the title is a sentence in Arabic
+              // («دليل شاشة الإطار الجاسئ») and at 360 dp it was wider than the
+              // row, so the Row overflowed by 14 px with the flow text beside it
+              // asking for room it did not have. The row is a label and a hint,
+              // not a page: the title gives way before the hint does.
+              Flexible(
+                child: Text(
+                  label ?? g.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: p.ink,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
