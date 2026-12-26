@@ -78,8 +78,7 @@ void main() {
     // beam design's to give.
     const slabAtSoil = 5 * 180 * (16.0 - 12.853);
     final beamsGrown =
-        beamWeightPerFloor(_model(areal: 16.0)) -
-        beamWeightPerFloor(_model());
+        beamWeightPerFloor(_model(areal: 16.0)) - beamWeightPerFloor(_model());
     expect(
       beamsGrown,
       greaterThan(0),
