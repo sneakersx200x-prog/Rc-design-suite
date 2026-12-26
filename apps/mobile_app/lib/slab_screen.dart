@@ -361,11 +361,15 @@ class _SlabScreenState extends State<SlabScreen> {
           valueColor: r.value.startsWith('FAIL') ? context.palette.fail : null,
         ),
       // The 'Panel table' button used to push PanelScreen, a page whose own
-      // header reads NOT VERIFIED - DO NOT USE FOR FINAL DESIGN. A screen that
-      // tells the engineer not to use it is the app admitting it does not know,
-      // and a button beside a result is an invitation to press it. The panel's
-      // design is shown where it is real: the bar schedule, which carries the
-      // crack line.
+      // header reads NOT VERIFIED - DO NOT USE FOR FINAL DESIGN. A button
+      // beside a result is an invitation to press it, and a screen that says
+      // do not use me is the app admitting it does not know.
+      //
+      // The panel's design is shown where it is real: the bar schedule, which
+      // carries the crack line. PanelScreen itself is kept, not deleted, with
+      // what it still needs named on it: the panel design, the crack check and
+      // the deflection. test/no_panel_route_test.dart fails if anything in lib/
+      // imports it or names it again.
     ];
   }
 }
