@@ -531,6 +531,13 @@ class MTypeSheet {
   static MTypeSheet of(BuildContext context) =>
       MTypeSheet._(SheetPalette.of(context));
 
+  /// The scale for a palette the caller already holds.
+  ///
+  /// For a widget that builds its children from a [SheetPalette] rather than
+  /// from a context - a painter's panel, a table cell builder - so it still
+  /// reads the one scale instead of writing 9 and 0.3 of its own.
+  const MTypeSheet.forPalette(this.p);
+
   final SheetPalette p;
 
   /// Level 1: the screen's name.
