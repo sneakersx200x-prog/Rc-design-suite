@@ -2581,16 +2581,6 @@ const Map<String, String> _ar = {
   'never less than the main rib': 'مش أقل من العصب الرئيسي',
   'Top steel': 'الحديد العلوي',
   'half the bottom, not less': 'نص السفلي، ومش أقل',
-  'No beam line can be designed yet, so there is no check to show. The list '
-          'tab says what each line is missing.':
-      'مفيش كمرة تتصمم لسه، فمفيش فحص يتعرض. تاب القايمة بيقول كل كمرة ناقصها إيه.',
-  'The governing line is the one that opens': 'الكمرة الحاكمة هي اللي بتفتح',
-  'The screens that work a number out. The design of each member is on its '
-          'own module.':
-      'الشاشات اللي بتطلع رقم. تصميم كل عنصر في موديوله.',
-  '{0} tools. Nothing else moved: every screen is still one tap from the '
-          'home page.':
-      '⁨{0}⁩ أدوات. مفيش حاجة تانية اتحركت: كل شاشة لسه دوسة واحدة من الرئيسية.',
   'LIMITS NOT MET': 'الحدود مش مستوفاة',
   'No fire period is set, so the fire cover is not checked against جدول 2-28':
       'مفيش مدة حريق متسجلة، فالغطاء مش بيتفحص على جدول 2-28',
@@ -3447,7 +3437,7 @@ const Map<String, String> _ar = {
   'Founding depth': 'عمق التأسيس',
   'Ground slope in X': 'ميل الأرض في اتجاه X',
   'Ground slope in Y': 'ميل الأرض في اتجاه Y',
-  'MATERIALS AND COVER': 'المواد والغطا',
+  'MATERIALS AND COVER': 'المواد والغطاء',
   'Concrete f_cu': 'رتبة الخرسانة f_cu',
   'Steel f_y': 'إجهاد الحديد f_y',
   'Nominal maximum size': 'أكبر مقاس اسمي',

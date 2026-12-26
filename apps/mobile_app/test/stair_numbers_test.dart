@@ -383,7 +383,6 @@ void main() {
       const StairSpaceInput(),
       const StairInput(fy: 400, fcu: 25, coverMm: 20),
     );
-    final s = d.space;
     final s1 = d.marks.firstWhere((m) => m.mark == 'S1');
     final landing = d.landingMm;
 
