@@ -40,3 +40,37 @@ nothing says it today.
 
 `torsion` is the clearest gap: `TorsionDesign.refused` and `.ignored` are
 computed, and a beam whose torsion was refused reports PASS.
+
+## The rule this table exists to enforce
+
+**A number that is computed and has no reader is either shown or deleted. No
+number is computed and left in the air.**
+
+Three ways out, in this order:
+
+1. **The verdict reads it.** A check that broke belongs in the element's state,
+   with its clause and page in the sentence.
+2. **The screen or the sheet shows it**, with its state beside it: a number
+   without its state reads as verified.
+3. **It is deleted.** A field nobody reads is a claim the engine makes to
+   itself.
+
+What was done from this table:
+
+- **torsion**: `BeamDesign` now carries the chosen section's `TorsionDesign`,
+  and `beamVerdictOf` reads it - refused is FAIL, left out below the clause's
+  limit is PARTIAL (REVIEW) with the reason named, and a failing torsion verdict
+  is FAIL.
+- **flexure**: the narrow case only - a moment over the section limit with no
+  compression steel is FAIL (Eq 4-1, p.4-4). The doubly reinforced case stays
+  REVIEW, because cl. 4-2-1-2-4-د (p.4-8) allows it and failing it would fail a
+  design the clause permits.
+- **side-face bars**: `BeamDesign` carries `sideBarsPerFace`, `sideBarDiaMm` and
+  the 300 mm spacing, and the beam's bar schedule prints a row for them citing
+  cl. 6-3-1-9 (5) and (6). The drawing is the next step: the row is what makes
+  the bars orderable.
+- **flange conditions and the unbraced note**: on the beam-line path these are
+  `flangeWidths.clause`, `lateralLine` and `bearingLine`, and the screen already
+  prints them. `BeamResult.flangeConditions` and `BeamResult.unbracedNote`
+  belong to the single-span path (`designBeam`) that the panel, stair and portal
+  screens use, and no screen prints them yet.
