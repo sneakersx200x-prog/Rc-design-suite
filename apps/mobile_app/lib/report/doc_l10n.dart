@@ -140,6 +140,10 @@ String docTrSentence(String lang, String en) {
 /// in the order the numbers were written in the English, and the Arabic places
 /// those same slots where its own word order wants them.
 const Map<String, String> docAr = {
+  'This sheet has no project name, so it cannot be filed or traced back to a job. Give the project a name and the sheet will print it in the title block.': 'الورقة دي مفيهاش اسم مشروع، فمش ممكن تتحفظ في ملف ولا ترجع لحاجة. سمّي المشروع، والورقة هتطبعه في بلوك العنوان.',
+  'REVIEW: a check on this wall has no verdict at all, so the wall is not closed':
+      'مراجعة: فيه فحص على الحيطة دي مالوش حكم خالص، فالحيطة مش مقفولة.',
+
   // --- the shell: the words every sheet carries -------------------------
   'Project': 'المشروع',
   'Date': 'التاريخ',
@@ -586,10 +590,8 @@ const Map<String, String> docAr = {
   'Design moment  M+': 'عزم التصميم  M+',
   "the beam line's own solve": 'حل خط الكمرة نفسه',
   'Redistribution': 'إعادة التوزيع',
-  'redistribution {} % on the interior supports; the end supports and the sum of the moments are unchanged':
-      'إعادة توزيع {}٪ على السنادات الداخلية؛ سنادات الطرف ومجموع العزوم ما بيتغيروش',
-  'redistribution {} % - the section ratio allows no more, so the requested {} % is reduced to it':
-      'إعادة توزيع {}٪ — نسبة تسليح المقطع ما تسمحش بأكتر، فالـ{}٪ المطلوبة اتنزلت ليه',
+  'redistribution {} % on the interior supports; the end supports and the sum of the moments are unchanged': 'إعادة توزيع {}٪ على السنادات الداخلية؛ سنادات الطرف ومجموع العزوم ما بيتغيروش',
+  'redistribution {} % - the section ratio allows no more, so the requested {} % is reduced to it': 'إعادة توزيع {}٪ — نسبة تسليح المقطع ما تسمحش بأكتر، فالـ{}٪ المطلوبة اتنزلت ليه',
   // The split sheets, in Arabic: the titles and captions the page split added
   // printed English on an Arabic set until these lines existed, and the
   // coverage test that guards them was the one test nobody ran.
@@ -597,13 +599,11 @@ const Map<String, String> docAr = {
   'every beam line the set designs, with the bars it was given':
       'كل خط كمرة المجموعة صممته، بالأسياخ اللي اتاخدت له',
   'on the sheet before this one': 'في الورقة اللي قبل دي',
-  'One row per beam line, with its bars. Column groups: the sheet before. Footings: the sheet after.':
-      'صف لكل خط كمرة، بأسياكه. مجموعات الأعمدة: الورقة اللي قبل. القواعد: الورقة اللي بعد.',
+  'One row per beam line, with its bars. Column groups: the sheet before. Footings: the sheet after.': 'صف لكل خط كمرة، بأسياكه. مجموعات الأعمدة: الورقة اللي قبل. القواعد: الورقة اللي بعد.',
   'Foundation and piles (soil profile)': 'الأساسات والخوازيق (قطاع التربة)',
   'Borehole {} · the layers the capacity was taken from':
       'الجسة {} · الطبقات اللي القدرة اتاخدت منها',
-  'The log as entered, with the founding level. Sheet one\'s capacity is their sum; nothing here is a design.':
-      'السجل زي ما اتسجل بمنسوب التأسيس. قدرة الورقة الأولى مجموعهم؛ ومفيش هنا تصميم.',
+  'The log as entered, with the founding level. Sheet one\'s capacity is their sum; nothing here is a design.': 'السجل زي ما اتسجل بمنسوب التأسيس. قدرة الورقة الأولى مجموعهم؛ ومفيش هنا تصميم.',
   '{} of the log': '{} من السجل',
   'Loads (each beam line)': 'الأحمال (كل خط كمرة)',
   'the load every beam line was designed against, moment and shear':

@@ -1888,9 +1888,9 @@ BeamResult designBeam({
     doublyNote,
     asPrimeFloorPosMm2,
     compressionSteelFloorNote,
-    doublyOk,
     steelLimitMm2,
     steelProvidedMm2,
     muFlange48Knm,
+    doublyOk,
   );
 }
