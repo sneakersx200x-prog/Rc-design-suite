@@ -11,6 +11,7 @@ import 'package:astruct/influence/influence_screen.dart';
 import 'package:astruct/app_state.dart';
 
 import 'app_frame.dart';
+
 import 'package:astruct/l10n.dart';
 
 Future<void> _loadFonts() async {
@@ -46,12 +47,15 @@ Widget _wrap(Widget child) {
   );
 }
 
-
 /// The screen's words are translated, and this file wraps it in a right-to-left
 /// tree without setting a language, so the face on screen and the face in the
 /// finder need not agree. Tap whichever of the two the screen is actually
 /// drawing rather than a word that is only right in one language.
-Future<void> _tapEither(WidgetTester tester, String english, String arabic) async {
+Future<void> _tapEither(
+  WidgetTester tester,
+  String english,
+  String arabic,
+) async {
   var target = find.text(arabic);
   if (target.evaluate().isEmpty) target = find.text(english);
   expect(
