@@ -58,7 +58,21 @@ today on the right — before anything was decided about it.
 | `influence_hall_frame.png` | the icon row and the bottom bar | stale master |
 | `set_button.png` | palette and chrome; the status line changed on purpose in `701caa78` | stale master, and the test needed its palette pinned |
 
-The one that was not stale: `column_tie_block_ar_light.png`, which differs by a
-single pixel of height — a line that wraps or does not, in the Arabic block.
-Measured in one pump, block and picture were both 760, so nothing is cropped;
-the pixel is a real layout difference and it wants eyes, not a re-cut.
+`column_tie_block_ar_light.png` was first written down here as a one-pixel
+curiosity. That was wrong, and this is the measurement that corrects it: re-run
+on the same tree, the master is 759 and the render 760, but 54750 pixels differ
+- 22.5% of the frame. `column_tie_block_en_dark` differs by 17.2% and
+`tie_detail_drawing` by 13.6%.
+
+What moved is the Arabic paragraph, not the drawing's numbers: every figure is
+identical (71.1 kg, rows 81 and 82, 1.78 m, 64.4 and 26.7 kg, 135 degrees,
+b - 2c = 400, h - 2c = 400). The line pitch in the render is smaller, so more
+lines fit, everything below drifts up by up to 12 px, and the block ends 1 px
+lower than the master.
+
+The provenance is in the dates: these masters were cut in 2ba90c35 at 00:02 on
+25 Dec, and 72a102de - the Arabic fallback in lib - landed at 12:19 the same
+day. The master was recorded twelve hours before the face the screen draws with
+today. So this frame belongs in the re-cut, and the note has to say that its
+Arabic paragraph changed size because of the fallback, not because the screen
+moved.
