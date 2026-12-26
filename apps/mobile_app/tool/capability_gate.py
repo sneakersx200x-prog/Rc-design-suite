@@ -26,6 +26,26 @@ It fails when:
   9. a tool listed as a proof is not run by tool/preflight.sh - a checker the
      gate never runs proves nothing.
 
+Why this runs as its own step, and not inside `flutter test`
+------------------------------------------------------------
+A check is only as visible as the step that runs it. The golden tests are
+the lesson: they lived inside the suite behind a tag, CI excluded the tag,
+and sixty of them failed before they measured a pixel - a check that could
+not fail, in a run that said green. This gate is a step of its own in both
+workflows, so a missing check shows up as a missing step in the log rather
+than as a silence inside another one. Do not move it into the suite to save
+a step.
+
+Reading its state, without being wrong about the tree
+------------------------------------------------------
+Report a red only from the head that ships, in a clean worktree, and name
+the head in the same sentence as the verdict. `git checkout origin/train`
+carries uncommitted files across, so the gate reads a branch's ledger
+against the head's floor and calls it a red on train; three agents in one
+night did exactly that. `bash tool/gate_state.sh [ref]` makes the clean
+worktree, runs this gate and the three beside it, and prints the head with
+the answer.
+
 Usage, from apps/mobile_app:
   python3 tool/capability_gate.py            check, exit 1 on any failure
   python3 tool/capability_gate.py --counts   the numbers for a report

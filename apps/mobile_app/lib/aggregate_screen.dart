@@ -147,7 +147,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
   }
 
   /// The field a check is waiting for, in the words its own label uses. The
-  /// check's title is the clause's sentence ('خُمس أصغر بُعد في الشدة'); the
+  /// check's title is the clause's sentence ('خمس أصغر بعد في الشدة'); the
   /// reader looking for the box to fill wants the box's name.
   static String _fieldOf(AggregateCheck c) => switch (c.id) {
     'formwork' => 'أصغر بُعد في الشدة',
@@ -226,8 +226,8 @@ class _AggregateScreenState extends State<AggregateScreen> {
           padding: const EdgeInsets.only(top: MSpace.sm),
           child: Text(
             'المقاس الأقصى = المقاس الاعتباري + مقاس المنخل اللي بعده. المسافة الصافية في بند '
-            '7-3-3-1 بتتحسب بالاعتباري، وحد ٣٨ مم مطبوع على «المقاس الحبيبي الأكبر». البرنامج '
-            'بياخد الرقم اللي بتدخله اعتباريًا: لو حطيت الأقصى، المسافة بتطلع أكبر من اللازم '
+            '7-3-3-1 بتتحسب بالاعتباري، وحد 38 مم مطبوع على «المقاس الحبيبي الأكبر». البرنامج '
+            'بياخد الرقم اللي بتدخله اعتباريا: لو حطيت الأقصى، المسافة بتطلع أكبر من اللازم '
             '(في اتجاه الأمان) مش أصغر.',
             style: MTypeSheet.of(context).meta
                 .copyWith(color: p.muted, height: 1.5),
@@ -260,14 +260,14 @@ class _AggregateScreenState extends State<AggregateScreen> {
           padding: const EdgeInsets.only(top: MSpace.sm),
           child: Text(
             '${_market.labelAr}: ${_market.noteAr}. '
-            'الاسم العملي هو اللي بتطلبه من المحجر، ومش بيغذّي أي جدول حريق — اللي '
-            'بيغذّي الحريق هو نوع الكود اللي تحت لما تأكده.',
+            'الاسم العملي هو اللي بتطلبه من المحجر، ومش بيغذي أي جدول حريق — اللي '
+            'بيغذي الحريق هو نوع الكود اللي تحت لما تأكده.',
             style: MTypeSheet.of(context).meta
                 .copyWith(color: p.muted, height: 1.5),
           ),
         ),
         const SizedBox(height: MSpace.lg),
-        const SectionLabel('نوع الكود — اللي بيغذّي جداول الحريق'),
+        const SectionLabel('نوع الكود — اللي بيغذي جداول الحريق'),
         if (!_kindConfirmed)
           Padding(
             padding: const EdgeInsets.only(bottom: MSpace.sm),
@@ -316,9 +316,9 @@ class _AggregateScreenState extends State<AggregateScreen> {
         const SectionLabel('الحدود اللي بتتحسب'),
         _NumField(
           key: const ValueKey('formwork'),
-          label: 'أصغر بُعد في الشدة (مم)',
+          label: 'أصغر بعد في الشدة (مم)',
           value: _formwork,
-          source: 'خُمسه هو الحد المطبوع',
+          source: 'خمسه هو الحد المطبوع',
           onChanged: (v) {
             setState(() => _formwork = v);
             _save('formwork', v);
@@ -329,7 +329,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
             key: const ValueKey('slabThickness'),
             label: 'سمك البلاطة (مم)',
             value: _slabT,
-            source: 'ثُلثه هو الحد المطبوع',
+            source: 'ثلثه هو الحد المطبوع',
             onChanged: (v) {
               setState(() => _slabT = v);
               _save('slabThickness', v);
@@ -364,7 +364,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
             style: MTypeSheet.of(context).item.copyWith(color: p.ink),
           ),
           subtitle: Text(
-            'الحد الأقصى ينزل من ٣٨ لـ ٢٥ مم',
+            'الحد الأقصى ينزل من 38 ل 25 مم',
             style: MTypeSheet.of(context).meta.copyWith(color: p.muted),
           ),
           onChanged: (v) {
@@ -394,7 +394,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
           child: OutlinedButton.icon(
             key: const ValueKey('open-iso-picker'),
             icon: const Icon(Icons.view_in_ar_outlined, size: 18),
-            label: const Text('شوف الحبيبة جنب مكعب ٢٠ مم'),
+            label: const Text('شوف الحبيبة جنب مكعب 20 مم'),
             onPressed: () async {
               final chosen = await showAggregateIsoSheet(context);
               if (chosen == null || !mounted) return;
@@ -412,7 +412,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
         const SectionLabel('ظروف التعرض — جدول 2-21'),
         Text(
           'الغطاء البيئي من ${ExposureCondition.table} (${ExposureCondition.page}): '
-          'الشرط اللي العنصر شايفه هو اللي بيطلّعه.',
+          'الشرط اللي العنصر شايفه هو اللي بيطلعه.',
           style: MTypeSheet.of(context).meta
               .copyWith(color: p.muted, height: 1.5),
         ),
@@ -452,7 +452,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
         const SectionLabel('الحد الأدنى للتماسك — جدول 4-13'),
         Text(
           'ده حد أدنى للتماسك، مش اختيار: قسم التعرض من جدول 4-11 والغطاء من '
-          'جدول 4-13 (p.4-72) بيدي ٢٠/٢٠ · ٢٠/٢٥ · ٢٥/٣٠ · ٣٥/٤٠ حسب fcu. '
+          'جدول 4-13 (p.4-72) بيدي 20/20 · 20/25 · 25/30 · 35/40 حسب fcu. '
           'الغطاء = الأكبر بين الحريق والبيئي والتماسك وأكبر قطر سيخ.',
           style: MTypeSheet.of(context).meta
               .copyWith(color: p.muted, height: 1.5),
@@ -477,7 +477,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
           key: const ValueKey('fcu'),
           label: 'fcu (N/mm²)',
           value: _fcu,
-          source: 'مدخل المشروع — بيفرّق في الغطاء عند ٢٥',
+          source: 'مدخل المشروع — بيفرق في الغطاء عند 25',
           onChanged: (v) {
             setState(() => _fcu = v);
             AppState.instance.touch('slab', 'fcu', v);
@@ -595,13 +595,13 @@ class _AggregateScreenState extends State<AggregateScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'أقل بُعد للعمود',
+                      'أقل بعد للعمود',
                       style: MTypeSheet.of(context).item.copyWith(color: p.ink),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       dim.leastMm <= 0
-                          ? 'أدخل أصغر بُعد للعمود في خانة الشدة فوق، والحد بيتحسب'
+                          ? 'أدخل أصغر بعد للعمود في خانة الشدة فوق، والحد بيتحسب'
                           : dim.line,
                       style: MTypeSheet.of(context).meta
                           .copyWith(color: p.inkSoft, height: 1.4),
@@ -628,10 +628,10 @@ class _AggregateScreenState extends State<AggregateScreen> {
             border: Border.all(color: p.hairline),
           ),
           child: Text(
-            'الكود المصري ٢٠٣ مفيش فيه قايمة مقاسات اسمية للركام: بند الركام بيحوّل التدرج '
-            'للمواصفة م.ق.م ١١٠٩، والجداول 2-1 لـ 2-4-ب خواص ميكانيكية وكيميائية. فالمقاس هنا '
-            'مدخل منك، والبرنامج بيفرض الحدود المطبوعة بس: ٣٨ مم مسلحة، ٢٥ مم سابقة الإجهاد، '
-            '١/٥ الشدة، ١/٣ سمك البلاطة، ٣/٤ المسافة الصافية.',
+            'الكود المصري 203 مفيش فيه قايمة مقاسات اسمية للركام: بند الركام بيحول التدرج '
+            'للمواصفة م.ق.م 1109، والجداول 2-1 ل 2-4-ب خواص ميكانيكية وكيميائية. فالمقاس هنا '
+            'مدخل منك، والبرنامج بيفرض الحدود المطبوعة بس: 38 مم مسلحة، 25 مم سابقة الإجهاد، '
+            '1/5 الشدة، 1/3 سمك البلاطة، 3/4 المسافة الصافية.',
             style: MTypeSheet.of(context).item
                 .copyWith(color: p.inkSoft, height: 1.6),
           ),

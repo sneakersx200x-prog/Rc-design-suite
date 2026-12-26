@@ -22,6 +22,8 @@
 // behind this row. The fix is a translation pass over the guide data (each line
 // through the dictionary), and until it is done this stays a gap rather than
 // becoming an English screen that quietly instructs in Arabic.
+import 'tokens.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n.dart';
@@ -118,8 +120,10 @@ class UsageGuideRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final g = guide.localized();
-    final scheme = Theme.of(context).colorScheme;
-    final muted = scheme.onSurface.withValues(alpha: 0.62);
+    // The sheet's palette: this row sits on a sheet, and the Material scheme
+    // is a different app's colours that happen to look right in the day.
+    final p = context.palette;
+    final muted = p.muted;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -131,12 +135,12 @@ class UsageGuideRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: scheme.onSurface.withValues(alpha: 0.14)),
-            color: scheme.primary.withValues(alpha: 0.06),
+            border: Border.all(color: p.hairline),
+            color: p.brand.withValues(alpha: 0.06),
           ),
           child: Row(
             children: [
-              Icon(Icons.menu_book_outlined, size: 15, color: scheme.primary),
+              Icon(Icons.menu_book_outlined, size: 15, color: p.brand),
               const SizedBox(width: 8),
               Text(
                 label ?? g.title,
@@ -146,7 +150,7 @@ class UsageGuideRow extends StatelessWidget {
                   fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 11.5,
                   fontWeight: FontWeight.w700,
-                  color: scheme.onSurface,
+                  color: p.ink,
                 ),
               ),
               const SizedBox(width: 8),

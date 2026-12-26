@@ -89,7 +89,40 @@ class BeamLineDesign {
     required this.wallKNm,
     required this.selfWeightKNm,
     required this.shearLoadKNm,
+    required this.elasticMomentKNm,
+    required this.redistributedMomentKNm,
+    required this.redistributedHoggingKNm,
+    required this.elasticHoggingKNm,
+    required this.elasticSaggingKNm,
+    required this.redistributedSaggingKNm,
+    this.redistributionNote,
+    this.redistributionFraction = 0,
+    this.redistributionCappedBySection = false,
   });
+
+  /// The moment the section is designed for, after redistribution.
+  final double redistributedMomentKNm;
+
+  /// The same case before redistribution: the reference the card prints beside
+  /// the design value, so the two can be compared and the drop seen.
+  final double elasticMomentKNm;
+
+  /// The hogging pair, on the same rule.
+  final double redistributedHoggingKNm;
+  final double elasticHoggingKNm;
+
+  /// The span pair, on the same rule. The bottom steel is sized on the
+  /// redistributed value, and the elastic one is printed beside it.
+  final double elasticSaggingKNm;
+  final double redistributedSaggingKNm;
+
+  /// What was applied, or null when there was nothing to redistribute.
+  final String? redistributionNote;
+  final double redistributionFraction;
+  final bool redistributionCappedBySection;
+
+  /// True when the section's ratio, not the default, set the fraction.
+  bool get redistributionApplied => redistributionNote != null;
 
   final BeamDesign design;
   final ContinuousBeamResult result;
@@ -208,16 +241,35 @@ BeamLineDesign? designBeamLineWithLoads(
       ? 0.0
       : (lm.liveFactor * live / designLoad).clamp(0.0, 1.0);
   var depthMm = 0.0;
-  var usedInputs = BeamDesignInputs(fcu: gradeFcu, fy: gradeFy);
+  var usedInputs = BeamDesignInputs(
+    fcu: gradeFcu,
+    fy: gradeFy,
+    elementLabel: line.name,
+  );
   late BeamDesign d;
   late ContinuousBeamResult r;
+  ContinuousBeamResult? serviceResult;
   var envelope = const BeamPatternEnvelope(
     maxAbsMomentKNm: 0,
     maxHoggingKNm: 0,
     maxSaggingKNm: 0,
     maxShearAtFaceKN: 0,
     patternsSolved: 0,
+    redistributedMaxAbsMomentKNm: 0,
+    redistributedMaxHoggingKNm: 0,
+    redistributedMaxSaggingKNm: 0,
   );
+  // The service case, from the same loads before the factors: the same slab
+  // chain, the same wall and the same self weight at 1.0, on the same spans in
+  // the same solve shape. No ratio between the two is computed and neither is
+  // scaled to get the other, because the factors are exactly what makes them
+  // different -- and a service moment from a different beam than the one being
+  // built would be worse than none.
+  final lmService = model.loads;
+  final serviceIntensity =
+      (lmService.totalDeadKnm2 ?? 0) + (lmService.liveKnm2 ?? 0);
+  final serviceSlab = computeBeamLineLoads(model, line, serviceIntensity);
+  var serviceSelf = 0.0;
   var self = 0.0;
   for (var pass = 0; pass < 2; pass++) {
     final w = <double>[];
@@ -232,6 +284,17 @@ BeamLineDesign? designBeamLineWithLoads(
       for (var i = 0; i < line.beams.length; i++)
         BeamSpan(lengthM: line.beams[i].spanM, wKnm: w[i]),
     ]).solve();
+    // The service moments the checks run on, beside the factored ones the
+    // section is designed on: same spans, same panel chain, no factors.
+    if (serviceSlab != null) {
+      serviceResult = ContinuousBeam([
+        for (var i = 0; i < line.beams.length; i++)
+          BeamSpan(
+            lengthM: line.beams[i].spanM,
+            wKnm: serviceSlab.momentKNm[i] + wall + serviceSelf,
+          ),
+      ]).solve();
+    }
     // The live load is patterned: every span loaded, alternate spans, and each
     // span on its own, with the dead load on all of them. The section is
     // designed for the envelope, not for the all-spans-loaded case.
@@ -263,11 +326,19 @@ BeamLineDesign? designBeamLineWithLoads(
       columnWidthM: columnWidthM,
     );
     usedInputs = BeamDesignInputs(
+      elementLabel: line.name,
       // The grades the project holds, passed in rather than taken from the
       // engine's own defaults: a beam designed on a grade the project does not
       // carry is a beam for another building.
       fcu: gradeFcu,
       fy: gradeFy,
+      // cl 4-2-1-2-ج: the clause's percentage floor is 0.25 per cent of A_c for
+      // mild steel and 0.15 to 0.18 per cent for deformed. The grade is the
+      // only place the app holds that fact, and fy <= 240 is the boundary
+      // development_length.dart already draws for the same two cases. Without
+      // this every beam took the mild figure, 725 mm2 where the clause asks
+      // 435 on a 250 x 600 with a 1250 x 140 flange.
+      mildSteel: gradeFy <= 240,
       // The bar diameters the schedule prints, from the same place: the project
       // when it holds them, the sheet's value when it does not. Two callers,
       // one source.
@@ -305,12 +376,24 @@ BeamLineDesign? designBeamLineWithLoads(
       torsionKNm: torsionKnm,
       torsionType: torsionType,
       shearOverrideKN: shearEnvelope.maxShearAtFaceKN,
-      momentOverrideKNm: envelope.maxAbsMomentKNm,
-      hoggingOverrideKNm: envelope.maxHoggingKNm,
+      // The design moment is the redistributed one: the envelope carries both
+      // sets, and the reinforcement is sized on the redistributed set, with the
+      // elastic value kept on the envelope for the card to print beside it.
+      momentOverrideKNm: envelope.designAbsMomentKNm,
+      hoggingOverrideKNm: envelope.designHoggingKNm,
+      saggingOverrideKNm: envelope.designSaggingKNm,
     );
-    d = designBeamLine(r, usedInputs);
+    d = designBeamLine(
+      r,
+      usedInputs,
+      // Both from the same beam: the factored solve above and the service
+      // solve beside it run on the same spans with the same self weight.
+      serviceMomentKNm: serviceResult?.maxSagging.abs() ?? 0,
+      serviceHoggingKNm: serviceResult?.maxHogging.abs() ?? 0,
+    );
     if (d.depthMm <= 0) break;
     depthMm = d.depthMm;
+    serviceSelf = self;
     // His AB: concrete weight of the web below the slab.
     self =
         25.0 *
@@ -321,6 +404,15 @@ BeamLineDesign? designBeamLineWithLoads(
     design: d,
     result: r,
     inputs: usedInputs,
+    elasticMomentKNm: envelope.maxAbsMomentKNm,
+    redistributedMomentKNm: envelope.designAbsMomentKNm,
+    elasticHoggingKNm: envelope.maxHoggingKNm,
+    redistributedHoggingKNm: envelope.designHoggingKNm,
+    elasticSaggingKNm: envelope.maxSaggingKNm,
+    redistributedSaggingKNm: envelope.designSaggingKNm,
+    redistributionNote: envelope.redistributionNote,
+    redistributionFraction: envelope.redistributionFraction,
+    redistributionCappedBySection: envelope.redistributionCappedBySection,
     designLoadKNm: slab.momentKNm.first + model.deadFactor * (wall + self),
     frameLoadKNm: slab.shearKNm.first + model.deadFactor * (wall + self),
     slabLoadKNm: slab.momentKNm.first,

@@ -8,6 +8,7 @@ import '../app_state.dart';
 import '../bar_schedule.dart';
 import '../beam_engine.dart';
 import '../design/system/tokens.dart';
+import 'pick_chip.dart';
 import '../l10n.dart';
 import 'equation.dart';
 import 'development_length.dart';
@@ -141,8 +142,8 @@ class _HallFrameViewState extends State<HallFrameView> {
       phiTieMm: 8,
       bMinMm: colMm,
     );
-    // كانات الوصلة: A_st (٦-٦٣-أ/ب) — الغطا ٤٠ مم وقطر الكانة ٨ مم، فالقلب
-    // (العمود − ٢×(غطا + قطر الكانة)) على كل جانب.
+    // كانات الوصلة: A_st (٦-٦٣-أ/ب) — الغطاء ٤٠ مم وقطر الكانة ٨ مم، فالقلب
+    // (العمود − ٢×(غطاء + قطر الكانة)) على كل جانب.
     const coverMm = 40.0;
     const tieDiaMm = 8.0;
     final coreMm = colMm - 2 * (coverMm + tieDiaMm);
@@ -1508,28 +1509,7 @@ class _HallFrameViewState extends State<HallFrameView> {
   );
 
   Widget _pick(Palette p, String label, bool on, VoidCallback tap) =>
-      GestureDetector(
-        onTap: tap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-          decoration: BoxDecoration(
-            color: on ? p.brand : Colors.transparent,
-            borderRadius: BorderRadius.circular(Radii.pill),
-            border: Border.all(
-              color: on ? p.brand : p.textSecondary.withValues(alpha: 0.35),
-              width: on ? 1.4 : 1,
-            ),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: on ? Colors.white : p.textSecondary,
-              fontSize: 11,
-              fontWeight: on ? FontWeight.w700 : FontWeight.w500,
-            ),
-          ),
-        ),
-      );
+      PickChip(label: label, on: on, onTap: tap, palette: p);
 
   Widget _card(Palette p, List<Widget> children) => Container(
     margin: const EdgeInsets.only(bottom: 12),

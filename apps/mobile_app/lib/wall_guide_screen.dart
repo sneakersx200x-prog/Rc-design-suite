@@ -25,7 +25,7 @@ const _statusAr = {
   WallStepStatus.missing: 'مفيش خانة',
   WallStepStatus.sheetOnly: 'في الشيت بس',
   WallStepStatus.partial: 'جزئي',
-  WallStepStatus.inApp: 'منفّذ',
+  WallStepStatus.inApp: 'منفذ',
 };
 
 const _basisAr = {

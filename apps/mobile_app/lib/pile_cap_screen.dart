@@ -17,6 +17,8 @@ import 'number_input.dart';
 import 'seismic_note.dart';
 import 'pile_cap_engine.dart';
 import 'pile_cap_project.dart';
+import 'verification/element_checks.dart';
+import 'verification/verification_tab.dart';
 import 'dxf/dxf_document.dart';
 import 'dxf/dxf_export_button.dart';
 import 'dxf/pile_cap_dxf.dart';
@@ -73,20 +75,6 @@ class _PileCapScreenState extends State<PileCapScreen> {
     if (r.notComputed > 0) return 'REVIEW';
     return 'CHECKS PASS';
   }
-
-  Color _verdictColor(CapVerdict v) => switch (v) {
-    CapVerdict.withinLimit => MColors.blue500,
-    CapVerdict.overLimit => context.palette.fail,
-    CapVerdict.notComputed => context.palette.review,
-    CapVerdict.notApplicable => const Color(0xFF6F8298),
-  };
-
-  String _verdictWord(CapVerdict v) => switch (v) {
-    CapVerdict.withinLimit => 'WITHIN LIMIT',
-    CapVerdict.overLimit => 'OVER LIMIT',
-    CapVerdict.notComputed => 'NOT COMPUTED',
-    CapVerdict.notApplicable => 'NOT APPLICABLE',
-  };
 
   @override
   Widget build(BuildContext context) {
@@ -185,7 +173,6 @@ class _PileCapScreenState extends State<PileCapScreen> {
   }
 
   List<Widget> _checks() {
-    final checks = r.checks;
     return [
       // The answer tab opens on the three numbers, not on the first of nine
       // check cards. The other tabs are the working parts of the sheet - the
@@ -193,12 +180,9 @@ class _PileCapScreenState extends State<PileCapScreen> {
       // the same defect this fixes, one tab over.
       _capStrip(context),
       const SizedBox(height: 14),
-      SectionLabel(
-        trf('{0} CHECKS', ['${checks.length}']),
-        trailing: tr('demand against capacity'),
-      ),
-      const SizedBox(height: 8),
-      for (final c in checks) _checkRow(c),
+      // One list of checks, not two: the cap engine's own rows, carrying the
+      // clause, the page and the proof word, with the site tests under them.
+      VerificationTab(sheet: pileCapVerification(r)),
       const SizedBox(height: 12),
       const SeismicNote(),
     ];
@@ -269,86 +253,6 @@ class _PileCapScreenState extends State<PileCapScreen> {
           : tr(
               'Every check is within its limit, and every one is named below.',
             ),
-    );
-  }
-
-  Widget _checkRow(CapCheck c) {
-    final tone = _verdictColor(c.verdict);
-    final demand = c.demand == null ? 'not computed' : _fmt(c.demand!);
-    final capacity = c.capacity == null ? 'not computed' : _fmt(c.capacity!);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 6),
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: context.palette.fill.withValues(alpha: 0.03),
-        border: Border.all(color: context.palette.fill.withValues(alpha: 0.08)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  englishOnly(c.name),
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: context.palette.ink,
-                  ),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: tone.withValues(alpha: 0.5)),
-                ),
-                child: Text(
-                  tr(_verdictWord(c.verdict)),
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
-                    fontSize: 7.5,
-                    letterSpacing: 1.0,
-                    fontWeight: FontWeight.w700,
-                    color: tone,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 5),
-          Text(
-            '$demand  /  $capacity  ${c.unit == '-' ? '' : c.unit}',
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: c.verdict == CapVerdict.overLimit
-                  ? context.palette.fail
-                  : context.palette.ink,
-            ),
-          ),
-          if (c.note != null && c.note!.isNotEmpty) ...[
-            const SizedBox(height: 3),
-            Text(
-              englishOnly(c.note!),
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 8.5,
-                height: 1.35,
-                color: context.palette.mutedDeep,
-              ),
-            ),
-          ],
-        ],
-      ),
     );
   }
 

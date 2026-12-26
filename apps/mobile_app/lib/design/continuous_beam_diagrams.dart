@@ -343,22 +343,39 @@ class BeamDiagramCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // The name, the spans and the section, with the section on the right
+          // edge while there is room for the other two beside it. When there is
+          // not - a narrow phone, or the reader's text size - the name and the
+          // spans take a line each instead of pushing the section off the card,
+          // which is what a Spacer does when nothing is left to space.
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                name,
-                style: TextStyle(
-                  color: context.palette.ink,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
+              Expanded(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 2,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      name,
+                      style: TextStyle(
+                        color: context.palette.ink,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      '$spans m',
+                      style: TextStyle(
+                        color: context.palette.muted,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
-                '$spans m',
-                style: TextStyle(color: context.palette.muted, fontSize: 11),
-              ),
-              const Spacer(),
               Text(
                 '${widthMm.toStringAsFixed(0)} x ${depthMm.toStringAsFixed(0)}',
                 style: TextStyle(color: context.palette.muted, fontSize: 11),

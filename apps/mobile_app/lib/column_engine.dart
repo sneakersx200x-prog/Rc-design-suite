@@ -264,7 +264,7 @@ class ColumnsConfig {
     ),
     BraceCondition(
       code: '6-4-2 · ١',
-      clause: 'توزيع متماثل تقريباً في المسقط',
+      clause: 'توزيع متماثل تقريبا في المسقط',
       confirmed: braceSymmetric,
     ),
     BraceCondition(
@@ -274,7 +274,7 @@ class ColumnsConfig {
     ),
     BraceCondition(
       code: '6-4-2 · ٣',
-      clause: 'لا تغيّر فجائي في الجساءة على الارتفاع',
+      clause: 'لا تغير فجائي في الجساءة على الارتفاع',
       confirmed: braceNoSuddenStiffness,
     ),
     BraceCondition(
@@ -523,8 +523,8 @@ class ColumnLocation {
   final candidates = <(double, String)>[
     (barFactor * smallestBarMm, '${barFactor.toStringAsFixed(0)} d_b'),
     (24 * stirrupDiaMm, '24 d_s'),
-    (leastSideMm / 2, 'نصف أصغر بُعد'),
-    (150.0, '١٥٠ مم'),
+    (leastSideMm / 2, 'نصف أصغر بعد'),
+    (150.0, '150 مم'),
   ];
   var best = candidates.first;
   for (final c in candidates) {
@@ -590,6 +590,8 @@ class ColumnGroupResult {
     required this.publishedCarriesDemand,
     required this.axialAsMm2,
     required this.asMinMm2,
+    required this.asMinFloorMm2,
+    required this.asMinStrengthMm2,
     required this.asProvidedMm2,
     required this.barCount,
     required this.barsPerFaceB,
@@ -680,6 +682,15 @@ class ColumnGroupResult {
   final bool publishedCarriesDemand;
   final double axialAsMm2;
   final double asMinMm2;
+
+  /// The two limbs the minimum is the greater of, kept apart so a row can show
+  /// which one governed instead of printing a single number nobody can trace.
+  ///
+  /// [asMinFloorMm2] is the flat floor of cl 6-4-7-a: mu_active (0.60 %) of the
+  /// actual section. [asMinStrengthMm2] is the same clause's other limb - the
+  /// steel the design axial needs at mu (0.80 %, or 0.25 + 0.052 lambda when the
+  /// column is slender).
+  final double asMinFloorMm2, asMinStrengthMm2;
   final double asProvidedMm2;
   final int barCount;
   final int barsPerFaceB;
@@ -1075,10 +1086,13 @@ class ColumnsDesign {
         c.muMin,
         slender ? (0.25 + 0.052 * lambda) / 100 : 0.0,
       );
-      final asMinTotalMm2 = math.max(
-        mu * pd * 1000 / (c.k1 * c.fcu! + mu * (c.k2 * c.fy! - c.k1 * c.fcu!)),
-        c.muActive * area,
-      );
+      final asMinStrengthMm2 =
+          mu *
+          pd *
+          1000 /
+          (c.k1 * c.fcu! + mu * (c.k2 * c.fy! - c.k1 * c.fcu!));
+      final asMinFloorMm2 = c.muActive * area;
+      final asMinTotalMm2 = math.max(asMinStrengthMm2, asMinFloorMm2);
 
       final dPrime = c.coverMm + c.stirrupDiaMm + c.barDiaMm / 2;
       final depthX = b - 2 * dPrime;
@@ -1315,6 +1329,8 @@ class ColumnsDesign {
           publishedCarriesDemand: carries,
           axialAsMm2: axialAs,
           asMinMm2: asMinTotalMm2,
+          asMinFloorMm2: asMinFloorMm2,
+          asMinStrengthMm2: asMinStrengthMm2,
           asProvidedMm2: asProv,
           barCount: bx,
           barsPerFaceB: barsB,

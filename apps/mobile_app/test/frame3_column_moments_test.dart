@@ -134,7 +134,9 @@ void sectionMapTests() {
       for (final c in model.columns) '${c.id}-G1': 300,
       for (final c in model.columns) '${c.id}-G2': 700,
     };
-    final mf = frame3ForModel(model, fcuMpa: _frameFcu,
+    final mf = frame3ForModel(
+      model,
+      fcuMpa: _frameFcu,
       columnSideMmByCode: map,
       floorsPerGroup: 1,
     );
@@ -170,7 +172,12 @@ void sectionMapTests() {
     // section is exactly what this refusal exists to stop.
     final map = <String, int>{for (final c in model.columns) '${c.id}-G1': 400};
     expect(
-      () => frame3ForModel(model, fcuMpa: _frameFcu, columnSideMmByCode: map, floorsPerGroup: 1),
+      () => frame3ForModel(
+        model,
+        fcuMpa: _frameFcu,
+        columnSideMmByCode: map,
+        floorsPerGroup: 1,
+      ),
       throwsA(
         isA<StateError>().having(
           (e) => e.message,
@@ -200,7 +207,9 @@ void interiorJointTests() {
       loads: loadsFor(2.0),
     );
     final map = <String, int>{for (final c in model.columns) '${c.id}-G1': 400};
-    final mf = frame3ForModel(model, fcuMpa: _frameFcu,
+    final mf = frame3ForModel(
+      model,
+      fcuMpa: _frameFcu,
       columnSideMmByCode: map,
       floorsPerGroup: 3,
     );
@@ -264,7 +273,9 @@ void envelopeTests() {
       // 1. All spans loaded: the interior joint balances and the column carries
       //    nothing, which is why a design read off that one case is a design on
       //    zero.
-      final gravity = frame3ForModel(model, fcuMpa: _frameFcu,
+      final gravity = frame3ForModel(
+        model,
+        fcuMpa: _frameFcu,
         columnSideMmByCode: map,
         floorsPerGroup: 3,
       );

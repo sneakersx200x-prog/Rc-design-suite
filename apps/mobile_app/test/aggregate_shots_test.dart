@@ -78,7 +78,9 @@ Future<void> _shoot(
   tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.reset);
 
-  await tester.pumpWidget(appFrame(_scaled(const AggregateScreen())));
+  await tester.pumpWidget(
+    appFrame(_scaled(const AggregateScreen()), language: 'ar'),
+  );
   await tester.pumpAndSettle();
 
   if (scroll > 0) {
@@ -133,7 +135,11 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      appFrame(_scaled(const AggregateScreen()), brightness: Brightness.light),
+      appFrame(
+        _scaled(const AggregateScreen()),
+        brightness: Brightness.light,
+        language: 'ar',
+      ),
     );
     await tester.pumpAndSettle();
     final dir = _shots();
@@ -149,7 +155,9 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2232);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(appFrame(_scaled(const AggregateScreen())));
+    await tester.pumpWidget(
+      appFrame(_scaled(const AggregateScreen()), language: 'ar'),
+    );
     await tester.pumpAndSettle();
     // The column block sits at the foot of the results, past several screens of
     // limits; the list is dragged to it the way a reader gets there.
@@ -175,7 +183,9 @@ void _chooserTests() {
     tester.view.physicalSize = const Size(1080, 2232);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(appFrame(_scaled(const AggregateScreen())));
+    await tester.pumpWidget(
+      appFrame(_scaled(const AggregateScreen()), language: 'ar'),
+    );
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('open-iso-picker')),
@@ -196,7 +206,9 @@ void _chooserTests() {
     tester.view.physicalSize = const Size(1080, 2232);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(appFrame(_scaled(const AggregateScreen())));
+    await tester.pumpWidget(
+      appFrame(_scaled(const AggregateScreen()), language: 'ar'),
+    );
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('open-iso-picker')),

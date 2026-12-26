@@ -3,8 +3,8 @@
 /// الشكل مش قالب: العقد إحداثيات (x, y) بالأمتار، والأعضاء أزواج أرقام عقد
 /// (i, j). قبل أي رقم، الشاشة بتفحص الاستقرار: `m + r` مقابل `2j`:
 ///   - أقل  → ميكانيزم (غير مستقر) — **مفيش أرقام**
-///   - يساوي → محدد استاتيكياً — الأرقام تطلع
-///   - أكبر → غير محدد استاتيكياً (indeterminate) — **مفيش أرقام** بالطريقة دي
+///   - يساوي → محدد استاتيكياًً — الأرقام تطلع
+///   - أكبر → غير محدد استاتيكياًًً (indeterminate) — **مفيش أرقام** بالطريقة دي
 /// وفوق كده، حتى لو العدّ سليم، المصفوفة ممكن تكون شاذة (هندسة منحطة) —
 /// الحل بيرجع فشل والشاشة بتقول السبب، مش بتطلّع أرقام.
 library;
@@ -103,7 +103,7 @@ parseTrussInput({required String jointsText, required String membersText}) {
         members: const [],
         error: pickText(
           'العضو رقم ${k + 1} بيشاور على عقدة مش موجودة ($i، $j) — عندك '
-              '${joints.length} عقدة (من 0 لـ${joints.length - 1}).',
+              '${joints.length} عقدة (من 0 ل${joints.length - 1}).',
           'Member ${k + 1} points at a joint that does not exist ($i, $j) - '
               'you have ${joints.length} joints (from 0 to '
               '${joints.length - 1}).',
@@ -176,7 +176,7 @@ parseTrussInput({required String jointsText, required String membersText}) {
           'freedom $dof.',
     ),
     _ => pickText(
-      'غير محدد استاتيكياً: الأعضاء + ردود الفعل = $known أكبر من درجات الحرية $dof '
+      'غير محدد استاتيكياًً: الأعضاء + ردود الفعل = $known أكبر من درجات الحرية $dof '
           '(زيادة ${known - dof}) — الطريقة دي مش بتحله، ومفيش أرقام.',
       'Statically indeterminate: members + reactions = $known is more than the '
           'degrees of freedom $dof (over by ${known - dof}) - this method does '

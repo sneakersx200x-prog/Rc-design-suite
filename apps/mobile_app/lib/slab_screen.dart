@@ -9,6 +9,8 @@ import 'panel_screen.dart';
 import 'slabs_screen.dart';
 import 'slab_engine.dart';
 import 'l10n.dart';
+import 'verification/element_checks.dart';
+import 'verification/verification_tab.dart';
 import 'number_input.dart';
 import 'app_route.dart';
 
@@ -65,7 +67,7 @@ class _SlabScreenState extends State<SlabScreen> {
     // keystroke was stored, the store bumped, the text was replaced from the
     // store, and a number typed in Arabic-Indic digits came out as 0 with the
     // whole floor INVALID. The comparison is on the numbers, not the text, so
-    // "140" and "140.0" and "١٤٠" are the same value and nothing is replaced.
+    // "140" and "140.0" and "140" are the same value and nothing is replaced.
     if (parseNumber(_t.text) == parseNumber(stored)) return;
     setState(() => _t.text = stored);
   }
@@ -176,7 +178,13 @@ class _SlabScreenState extends State<SlabScreen> {
       // the one thickness the floor is built to; the three after it are the
       // solid-slab design for the panel being designed. There used to be two
       // screens here, and two ways to reach a slab number.
-      tabs: [tr('PANELS'), tr('GEOMETRY'), tr('MATERIALS'), tr('RESULTS')],
+      tabs: [
+        tr('PANELS'),
+        tr('GEOMETRY'),
+        tr('MATERIALS'),
+        tr('RESULTS'),
+        tr('CHECKS AND TESTS'),
+      ],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       children: [
@@ -195,7 +203,8 @@ class _SlabScreenState extends State<SlabScreen> {
           ],
           1 => _geometry(),
           2 => _materials(),
-          _ => _results(),
+          3 => _results(),
+          _ => [VerificationTab(sheet: slabVerification(_inputs))],
         },
       ],
     );

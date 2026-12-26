@@ -335,7 +335,7 @@ class CoverInputs {
   double get _beamFireCoverMm =>
       fireHours == 2 && !beamTwoHourImpossible ? 30 : 0;
 
-  // جدول ٢-٢٨ (column, p 2-41): 40 mm at 2 h, 45 at 3 h, 50 at 4 h.
+  // جدول 2-28 (column, p 2-41): 40 mm at 2 h, 45 at 3 h, 50 at 4 h.
   double get _columnFireCoverMm => switch (fireHours) {
     2 => 40,
     3 => 45,
@@ -364,7 +364,7 @@ class CoverInputs {
 
   String get _columnTableName => '\u2068جدول 2-28\u2069';
 
-  /// The beam width bands of جدول ٢-٢٦, no interpolation between them: a 150 mm
+  /// The beam width bands of جدول 2-26, no interpolation between them: a 150 mm
   /// beam sits in the 120 row, whose 2 h cell is a dash.
   double get beamBandMm =>
       beamWidthMm < 180 ? 120 : (beamContinuous ? 180 : 250);
@@ -372,7 +372,7 @@ class CoverInputs {
   /// No cover reaches two hours at the 120 mm band.
   bool get beamTwoHourImpossible => beamBandMm < 180;
 
-  /// جدول ٢-٢٥: the thickness a slab needs for this period.
+  /// جدول 2-25: the thickness a slab needs for this period.
   double get slabMinimumThicknessMm => switch (fireHours) {
     1 || 1.5 || 2 => 100,
     3 || 4 => 150,

@@ -277,6 +277,49 @@ void _secondExample() {
       expect(b1.barMm, 22);
       expect(b1.effectiveDepthMm, closeTo(615.5, 0.01));
     });
+
+    test('the panelled beam gets the clause minimum, and says which governs', () {
+      // cl 4-2-1-2-4-ج p.4-10. Before this the steel was the flexure alone and
+      // the minimum was never compared with it.
+      //
+      // 250 x 600 with a 120 slab on a 4 x 4 m panel: A_c = 246000 mm2 and the
+      // mild 0.25 per cent of it is 615.0. At 3 kN/m2 the moment asks for 60.9,
+      // which is one bar; at 35 kN/m2 it asks for more than the floor.
+      PanelledBeamDesign run(double w) => panelledBeamFor(
+        wAverageKnm2: w,
+        share: 0.5,
+        spacingM: 4.0,
+        spanM: 4.0,
+        otherSpacingM: 4.0,
+        slabThicknessMm: 120,
+        beamWidthMm: 250,
+        beamDepthMm: 600,
+        coverMm: 25,
+        barMm: 16,
+        fcu: 30,
+        fy: 400,
+      )!;
+
+      final light = run(3.0);
+      expect(light.asFlexMm2, closeTo(60.9, 0.5));
+      expect(light.asMinMm2, closeTo(615.0, 1.0));
+      expect(light.governedByMinimum, isTrue);
+      expect(light.asMm2, closeTo(615.0, 1.0));
+      expect(light.bars, '4 phi 16');
+      expect(light.minNote, contains('٤-٢-١-٢-٤-ج'));
+
+      final heavy = run(35.0);
+      expect(heavy.asFlexMm2, greaterThan(heavy.asMinMm2));
+      expect(heavy.governedByMinimum, isFalse);
+      expect(heavy.asMm2, closeTo(heavy.asFlexMm2, 1e-9));
+    });
+
+    test('the depth is computed for the bar the sheet names', () {
+      // Two layers of phi 22: 700 - 50 - 22 - 12.5 = 615.5 mm. A phi 25 would
+      // move it, which is why the diameter is part of the depth.
+      expect(b1.barMm, 22);
+      expect(b1.effectiveDepthMm, closeTo(615.5, 0.01));
+    });
   });
 }
 

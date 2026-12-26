@@ -60,8 +60,8 @@ void main() {
       expect(find.textContaining('150.0'), findsWidgets);
 
       // Both ends fixed: the same span, a different structure, PL/8 = 100.
-      await setSupport(0, 'Fixed');
-      await setSupport(1, 'Fixed');
+      await setSupport(0, 'مثبت');
+      await setSupport(1, 'مثبت');
       expect(
         find.textContaining('150.0 / 0.0'),
         findsNothing,
@@ -71,18 +71,15 @@ void main() {
       // And the check block does not claim a verdict: the formula it carries is
       // written for a pin and a roller, and this is another structure. A
       // disagreement here would be the formula's, reported as the engine's.
-      expect(
-        find.textContaining('No closed form for this support arrangement'),
-        findsWidgets,
-      );
-      expect(find.textContaining('DISAGREES'), findsNothing);
-      expect(find.textContaining('AGREES'), findsNothing);
+      expect(find.textContaining('مفيش صيغة مقفولة'), findsWidgets);
+      expect(find.textContaining('مختلف بمقدار'), findsNothing);
+      expect(find.textContaining('مطابق ل'), findsNothing);
 
       // Both ends free: nothing resists the beam. The screen says so and prints
       // no numbers at all.
       await setSupport(0, 'Free');
       await setSupport(1, 'Free');
-      expect(find.textContaining('Unstable'), findsWidgets);
+      expect(find.textContaining('غير مستقر'), findsWidgets);
       expect(find.byKey(const ValueKey('panel-bmd')), findsNothing);
       expect(find.byKey(const ValueKey('envelope-table')), findsNothing);
     },
@@ -93,7 +90,11 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      appFrame(const ToolsScreen(), brightness: Brightness.dark),
+      appFrame(
+        const ToolsScreen(),
+        brightness: Brightness.dark,
+        language: 'ar',
+      ),
     );
     await tester.pumpAndSettle();
     final link = find.byKey(const ValueKey('tools-link-internal-forces'));
@@ -123,14 +124,14 @@ void main() {
     await _pump(tester, const ForceLineScreen());
     // A simple beam, 6 m, 100 kN at midspan: PL/4 = 150 kN.m, V = 50 kN.
     expect(find.textContaining('150.0'), findsWidgets);
-    expect(find.textContaining('ARITHMETIC ONLY'), findsWidgets);
+    expect(find.textContaining('حسابي فقط'), findsWidgets);
   });
 
   testWidgets('dragging the load moves it and every panel follows in the same '
       'frame', (tester) async {
     await _pump(tester, const ForceLineScreen());
     final before = tester
-        .widget<Text>(find.textContaining('at 3.00 m').first)
+        .widget<Text>(find.textContaining('عند 3.00 م').first)
         .data!;
 
     await tester.drag(
@@ -166,9 +167,9 @@ void main() {
       tester,
       const ForceLineScreen(initialKind: LineShapeKind.continuous3),
     );
-    await tester.tap(find.text('INFLUENCE LINES'));
+    await tester.tap(find.text('خطوط التأثير'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Influence line'), findsWidgets);
+    expect(find.byKey(const ValueKey('infl-moment')), findsOneWidget);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/force_line_influence.png'),

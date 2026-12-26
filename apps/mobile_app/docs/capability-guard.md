@@ -70,3 +70,24 @@ Every one of these happened in one day:
 
 No capability is ever removed from the register without the row going with it in
 the same commit, and the floor moving down with a message that says why.
+
+## Two things this guard learned the hard way
+
+**A check is only as visible as the step that runs it.** The golden tests lived
+inside `flutter test` behind a tag, CI excluded the tag, and sixty of them failed
+before they measured a pixel - a check that could not fail, inside a run that
+said green. This guard is a step of its own in `analyze.yml` and `apk2.yml`, so a
+check that stops running shows up as a missing step in the log, not as a silence
+inside another one. Do not fold it into the suite to save a step.
+
+**A red is only a red on the head that ships.** `git checkout origin/train`
+carries uncommitted files across, so the gate can read a branch's ledger against
+the head's floor and call it a red on train. Three agents in one night reported
+"train is red" from a tree that was not train. Read it like this, and say the
+head in the same sentence as the verdict:
+
+    bash tool/gate_state.sh              # origin/train, clean worktree
+    bash tool/gate_state.sh <sha>        # any ref
+
+It prints `gate state on origin/train (c00a4c32): green` or `RED`, after running
+the gate, its selftest, the tree regression and the test-state check.

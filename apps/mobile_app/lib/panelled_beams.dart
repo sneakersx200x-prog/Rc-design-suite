@@ -32,7 +32,8 @@ library;
 
 import 'dart:math' as math;
 
-import 'slab_engine.dart' show flexureAs;
+import 'beam_engine.dart' show BeamMinSteel, beamAsMinMm2;
+import 'slab_engine.dart' show flexureAs, maxOf2;
 
 /// The Grashoff shares of the panel load between the two directions.
 class PanelledShares {
@@ -96,6 +97,10 @@ class PanelledBeamDesign {
     required this.effectiveDepthMm,
     required this.barMm,
     required this.asMm2,
+    required this.asFlexMm2,
+    required this.asMinMm2,
+    required this.governedByMinimum,
+    required this.minNote,
     required this.bars,
     required this.layers,
     required this.shearKN,
@@ -132,7 +137,22 @@ class PanelledBeamDesign {
 
   /// The diameter the bars are, which the depth above was computed for.
   final double barMm;
+
+  /// The steel the section is built with: the larger of the moment's steel and
+  /// the clause's minimum.
   final double asMm2;
+
+  /// The steel the moment alone asks for, before the minimum is compared.
+  final double asFlexMm2;
+
+  /// The minimum of cl ٤-٢-١-٢-٤-ج p.4-10 for this section, mm2.
+  final double asMinMm2;
+
+  /// True when the minimum, not the moment, set [asMm2].
+  final bool governedByMinimum;
+
+  /// The clause's own sentence for the minimum, with both floors in it.
+  final String minNote;
 
   /// The bars that carry [asMm2], in words for the sheet.
   final String bars;
@@ -176,6 +196,12 @@ PanelledBeamDesign? panelledBeamFor({
   required double fcu,
   required double fy,
   double stirrupMm = 8,
+
+  /// Which steel the bars are, for the percentage floor of 4-2-1-2-4-ج item 1:
+  /// 0.25 per cent of A_c for mild, 0.15 to 0.18 per cent for deformed. Null
+  /// is the caller not having said, and the mild figure stands in - the larger
+  /// of the two, so a beam designed as mild is heavier, never lighter.
+  bool? mildSteel,
 }) {
   // A value that is not a finite number is not a dimension: NaN passes every
   // "<= 0" test below, so it is rejected here rather than carried into the
@@ -234,7 +260,28 @@ PanelledBeamDesign? panelledBeamFor({
   var d = beamDepthMm - coverMm - bar / 2;
   final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
-  var as = flexureAs(designMoment, d, fcd, fyd, b: flange);
+  // The clause's floor for a given flexural requirement, 4-2-1-2-4-ج p.4-10. It
+  // is a function of the steel because part 2 of the clause is stated against
+  // the calculated ratio, and of d because the ratio floor is taken on b·d.
+  //
+  // The width is the WEB width, and that is the clause's own instruction: the
+  // note under item 1 reads that for T and L sections the minimum steel is
+  // computed on the web width. The flange is passed only for A_c, the concrete
+  // area the percentage floor is taken on.
+  BeamMinSteel minAt(double effectiveDepthMm, double asFlexMm2) => beamAsMinMm2(
+    widthMm: beamWidthMm,
+    effectiveDepthMm: effectiveDepthMm,
+    depthMm: beamDepthMm,
+    fcu: fcu,
+    fy: fy,
+    asFlexMm2: asFlexMm2,
+    flangeWidthMm: flange,
+    flangeThicknessMm: slabThicknessMm,
+    mildSteel: mildSteel,
+  );
+  var asFlex = flexureAs(designMoment, d, fcd, fyd, b: flange);
+  var asMin = minAt(d, asFlex);
+  var as = maxOf2(asFlex, asMin.mm2);
   var layers = barLayersFor(
     as,
     widthMm: beamWidthMm,
@@ -251,7 +298,9 @@ PanelledBeamDesign? panelledBeamFor({
         beamDepthMm -
         coverMm -
         (layers > 1 ? chosen + clearBetweenLayersMm / 2 : chosen / 2);
-    final nextAs = flexureAs(designMoment, nextD, fcd, fyd, b: flange);
+    final nextFlex = flexureAs(designMoment, nextD, fcd, fyd, b: flange);
+    final nextMin = minAt(nextD, nextFlex);
+    final nextAs = maxOf2(nextFlex, nextMin.mm2);
     final nextLayers = barLayersFor(
       nextAs,
       widthMm: beamWidthMm,
@@ -261,6 +310,8 @@ PanelledBeamDesign? panelledBeamFor({
     final settled = chosen == bar && nextLayers == layers;
     bar = chosen;
     d = nextD;
+    asFlex = nextFlex;
+    asMin = nextMin;
     as = nextAs;
     layers = nextLayers;
     if (settled) break;
@@ -289,7 +340,7 @@ PanelledBeamDesign? panelledBeamFor({
         'q_u = ${qU.toStringAsFixed(2)} N/mm2 is above the ceiling '
         'q_umax = ${qUmax.toStringAsFixed(2)} N/mm2 of Eq [4-27] p.4-18: the '
         'section has to be larger.';
-  } else if (as.isInfinite || as.isNaN) {
+  } else if (asFlex.isInfinite || asFlex.isNaN) {
     refusal =
         'The section cannot carry the moment at this depth: the concrete '
         'is exhausted before the steel yields.';
@@ -308,6 +359,10 @@ PanelledBeamDesign? panelledBeamFor({
     effectiveDepthMm: d,
     barMm: bar,
     asMm2: as,
+    asFlexMm2: asFlex,
+    asMinMm2: asMin.mm2,
+    governedByMinimum: asFlex.isFinite && asMin.mm2 > asFlex,
+    minNote: asMin.note,
     bars: barsFor(as, widthMm: beamWidthMm, coverMm: coverMm),
     layers: layers,
     shearKN: shear,
@@ -387,7 +442,9 @@ class PerimeterBeamDesign {
     required this.asMm2,
     required this.asFromMomentMm2,
     required this.asMinMm2,
+    required this.asMinClauseMm2,
     required this.asMinCodeMm2,
+    required this.minNote,
     required this.governedByMinimum,
     required this.bars,
     required this.basis,
@@ -412,12 +469,19 @@ class PerimeterBeamDesign {
   final double asFromMomentMm2;
 
   /// 1.1 / fy * b * d, the lecture's minimum (slide 30). PRACTICE: the clause
-  /// that asks for a minimum steel ratio is 4-2-1-2-4(c) p.4-5, and the ratio
-  /// printed there is lower than this one.
+  /// that asks for a minimum steel ratio is 4-2-1-2-4-ج p.4-10, and the number
+  /// it gives is [asMinClauseMm2].
   final double asMinMm2;
 
-  /// AS8's max(0.225 sqrt(fcu)/fy, 1.1/fy) b d, PRACTICE: no printed clause
-  /// for a beam's minimum steel has been read.
+  /// The clause's minimum, 4-2-1-2-4-ج p.4-10, mm2.
+  final double asMinClauseMm2;
+
+  /// The clause's own sentence for that minimum.
+  final String minNote;
+
+  /// AS8's max(0.225 sqrt(fcu)/fy, 1.1/fy) b d, the shape the sheet's own cell
+  /// carries. Superseded by [asMinClauseMm2] and kept only so the sheet's
+  /// number can still be read beside the clause's.
   final double asMinCodeMm2;
   final bool governedByMinimum;
   final String bars;
@@ -446,6 +510,7 @@ PerimeterBeamDesign? perimeterBeamFor({
   required double fy,
   double concreteUnitWeightKnm3 = 25,
   double extraKNm = 0,
+  bool? mildSteel,
 }) {
   if (wAverageKnm2 <= 0 ||
       areaFactorM <= 0 ||
@@ -474,17 +539,32 @@ PerimeterBeamDesign? perimeterBeamFor({
     fy / 1.15,
     b: beamWidthMm,
   );
-  // No printed clause has been read for a beam's minimum steel yet, so the
-  // rule used is the app's own AS8 (beam_engine.dart): max(0.225 sqrt(fcu)/fy,
-  // 1.1/fy) b d. It is marked PRACTICE on the sheet, not attributed to a
-  // clause, and the lecture's 1.1/fy b d (slide 30) sits beside it.
-  final asMinCode =
+  // The clause's minimum, 4-2-1-2-4-ج p.4-10, from the same function the beam
+  // engine uses: one rule for every beam in the app. The width is the web
+  // width, which is what the clause's note asks for on a T or L section, and
+  // the flange is not held on a perimeter beam, so A_c is the rectangle b·h and
+  // the percentage floor is taken on it. The lecture's 1.1/fy b d (slide 30)
+  // sits beside it as the practice value it is.
+  final asMinClause = beamAsMinMm2(
+    widthMm: beamWidthMm,
+    effectiveDepthMm: d,
+    depthMm: beamDepthMm,
+    fcu: fcu,
+    fy: fy,
+    asFlexMm2: asMoment,
+    mildSteel: mildSteel,
+  );
+  // The sheet's own cell AS8, kept as a display number so the sheet's value
+  // can be read beside the clause's. It is NOT part of the floor any more: it
+  // is Eq [4-9] on b·d with none of the clause's other two parts, and where it
+  // is larger than the clause's the clause governs.
+  final asMinSheet =
       math.max(0.225 * math.sqrt(fcu) / fy, 1.1 / fy) * beamWidthMm * d;
   final asMinLecture = 1.1 / fy * beamWidthMm * d;
   var as = asMoment.isFinite ? asMoment : 0.0;
   var minGoverns = false;
-  if (asMinCode > as) {
-    as = asMinCode;
+  if (asMinClause.mm2 > as) {
+    as = asMinClause.mm2;
     minGoverns = true;
   }
   if (asMinLecture > as) {
@@ -501,13 +581,16 @@ PerimeterBeamDesign? perimeterBeamFor({
     asMm2: as,
     asFromMomentMm2: asMoment,
     asMinMm2: asMinLecture,
-    asMinCodeMm2: asMinCode,
+    asMinClauseMm2: asMinClause.mm2,
+    asMinCodeMm2: asMinSheet,
+    minNote: asMinClause.note,
     governedByMinimum: minGoverns,
     bars: barsFor(as, widthMm: beamWidthMm, coverMm: coverMm),
     basis:
         'PRACTICE | lecture 2 slides 20-21: w = 1.4 b t gammaC + '
         '(area/span) W_av, M = wL^2/11 at the edge and wL^2/9 inside. '
-        '6-2-4 p.6-16 prints no coefficient for a perimeter beam.',
+        '6-2-4 p.6-16 prints no coefficient for a perimeter beam. The '
+        'minimum is the clause\'s: 4-2-1-2-4-ج p.4-10.',
   );
 }
 

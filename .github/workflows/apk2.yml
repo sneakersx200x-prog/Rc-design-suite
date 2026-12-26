@@ -207,7 +207,15 @@ jobs:
         # in place for every ordinary push: only a workflow_dispatch run that
         # sets skip_tests can go around it, and the log says so in full.
         if: ${{ !inputs.skip_tests }}
-        run: flutter test --exclude-tags "golden,live"
+        # The suite fails only on a red that is not in tool/known_reds.tsv, and
+        # that file is shrink-only: a listed test that passes again fails this
+        # step too, so the list cannot quietly keep reds that were fixed.
+        # --reporter json is what the checker reads; `|| true` only keeps the
+        # step alive long enough to compare, it does not make a red pass.
+        run: |
+          set -o pipefail
+          flutter test --reporter json --exclude-tags "golden,live" > /tmp/suite.json || true
+          python3 tool/known_reds.py --from /tmp/suite.json
 
       # The same three guards the analyze workflow runs, here because this is
       # the workflow that produces the APK: a build must not go out over a

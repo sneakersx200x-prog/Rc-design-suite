@@ -174,20 +174,20 @@ class LoadCombinations {
   static List<DesignCombination> ultimate({required double? alpha}) => [
     const DesignCombination(
       id: '3-1',
-      label: 'U = ١٫٤٠ D + ١٫٦٠ L',
+      label: 'U = 1.40 D + 1.60 L',
       factors: {LoadCaseType.dead: 1.40, LoadCaseType.live: 1.60},
       ultimate: true,
     ),
     const DesignCombination(
       id: '3-2',
-      label: 'U = ١٫٥٠ (D + L) — لو L ≤ ٧٥٪ من D',
+      label: 'U = 1.50 (D + L) — لو L ≤ 75٪ من D',
       factors: {LoadCaseType.dead: 1.50, LoadCaseType.live: 1.50},
       ultimate: true,
       needsLiveBelowThreeQuartersOfDead: true,
     ),
     const DesignCombination(
       id: '3-3',
-      label: 'U = ١٫٤٠ D + ١٫٦٠ (E + L)',
+      label: 'U = 1.40 D + 1.60 (E + L)',
       factors: {
         LoadCaseType.dead: 1.40,
         LoadCaseType.live: 1.60,
@@ -197,7 +197,7 @@ class LoadCombinations {
     ),
     const DesignCombination(
       id: '3-4',
-      label: 'U = ٠٫٨٠ (١٫٤٠ D + ١٫٦٠ L + ١٫٦٠ W)',
+      label: 'U = 0.80 (1.40 D + 1.60 L + 1.60 W)',
       factors: {
         LoadCaseType.dead: 1.12,
         LoadCaseType.live: 1.28,
@@ -208,7 +208,7 @@ class LoadCombinations {
     if (alpha != null)
       DesignCombination(
         id: '3-5',
-        label: 'U = ١٫١٢ D + α L + S — α = ${alpha.toStringAsFixed(2)}',
+        label: 'U = 1.12 D + α L + S — α = ${alpha.toStringAsFixed(2)}',
         factors: {
           LoadCaseType.dead: 1.12,
           LoadCaseType.live: alpha,
@@ -218,32 +218,32 @@ class LoadCombinations {
       ),
     const DesignCombination(
       id: '3-6',
-      label: 'U = ٠٫٩٠ D — بديل (٣-١) لما الدائم يزيد الثبات',
+      label: 'U = 0.90 D — بديل (3-1) لما الدائم يزيد الثبات',
       factors: {LoadCaseType.dead: 0.90},
       ultimate: true,
     ),
     const DesignCombination(
       id: '3-7',
-      label: 'U = ٠٫٩٠ D + ١٫٦٠ E',
+      label: 'U = 0.90 D + 1.60 E',
       factors: {LoadCaseType.dead: 0.90, LoadCaseType.earthPressure: 1.60},
       ultimate: true,
     ),
     const DesignCombination(
       id: '3-8',
-      label: 'U = ٠٫٩٠ D + ١٫٣٠ W',
+      label: 'U = 0.90 D + 1.30 W',
       factors: {LoadCaseType.dead: 0.90, LoadCaseType.wind: 1.30},
       ultimate: true,
     ),
     if (alpha != null)
       const DesignCombination(
         id: '3-9',
-        label: 'U = ٠٫٩٠ D + S',
+        label: 'U = 0.90 D + S',
         factors: {LoadCaseType.dead: 0.90, LoadCaseType.seismic: 1.00},
         ultimate: true,
       ),
     const DesignCombination(
       id: '3-10',
-      label: 'U = ٠٫٨٠ (١٫٤٠ D + ١٫٦٠ L + ١٫٤٠ T)',
+      label: 'U = 0.80 (1.40 D + 1.60 L + 1.40 T)',
       factors: {
         LoadCaseType.dead: 1.12,
         LoadCaseType.live: 1.28,
@@ -253,14 +253,14 @@ class LoadCombinations {
     ),
     const DesignCombination(
       id: '3-11',
-      label: 'U ≥ ١٫٤٠ (D + T) — أرضية على (٣-١٠)',
+      label: 'U ≥ 1.40 (D + T) — أرضية على (3-10)',
       factors: {LoadCaseType.dead: 1.40, LoadCaseType.thermal: 1.40},
       ultimate: true,
       isFloor: true,
     ),
     const DesignCombination(
       id: '3-12',
-      label: 'U = ١٫٤٠ D + ١٫٦٠ L + ١٫٦٠ K',
+      label: 'U = 1.40 D + 1.60 L + 1.60 K',
       factors: {
         LoadCaseType.dead: 1.40,
         LoadCaseType.live: 1.60,
@@ -292,8 +292,8 @@ class LoadCombinations {
       DesignCombination(
         id: '3-13-c',
         label:
-            'W = D + αL/١٫٢٠ + S/١٫٤٠ — α = ${alpha.toStringAsFixed(2)} '
-            '(الزلزالي ÷ ١٫٤٠: ٨-١-١-أ ص.١٠٨)',
+            'W = D + αL/1.20 + S/1.40 — α = ${alpha.toStringAsFixed(2)} '
+            '(الزلزالي ÷ 1.40: 8-1-1-أ ص.108)',
         factors: {
           LoadCaseType.dead: 1.00,
           LoadCaseType.live: alpha / 1.20,
@@ -303,13 +303,13 @@ class LoadCombinations {
       ),
     const DesignCombination(
       id: '3-14-a',
-      label: 'W = ٠٫٩٠ D',
+      label: 'W = 0.90 D',
       factors: {LoadCaseType.dead: 0.90},
       ultimate: false,
     ),
     const DesignCombination(
       id: '3-14-b',
-      label: 'W = ٠٫٩٠ D + W',
+      label: 'W = 0.90 D + W',
       factors: {LoadCaseType.dead: 0.90, LoadCaseType.wind: 1.00},
       ultimate: false,
     ),
@@ -627,13 +627,13 @@ CombinationReport runCombinations({
   if (byType.containsKey(LoadCaseType.wind) &&
       byType.containsKey(LoadCaseType.seismic)) {
     notes.add(
-      'الرياح والزلزال مش في تركيبة واحدة (٢٠٣ ص.٣-٢: «ولا يجوز الجمع بين '
+      'الرياح والزلزال مش في تركيبة واحدة (203 ص.3-2: «ولا يجوز الجمع بين '
       'حالتي أحمال الرياح والزلازل») — الاتنين محسوبين جنب بعض، والحاكم الأكبر.',
     );
   }
   if (skipped.contains('3-2')) {
     notes.add(
-      '(٣-٢) مااتحسبتش: شرطها L ≤ ٧٥٪ من D محتاج مجموع الحملين، ومش مدخل.',
+      '(٣-٢) مااتحسبتش: شرطها L ≤ 75٪ من D محتاج مجموع الحملين، ومش مدخل.',
     );
   }
   if (results.any((r) => r.floorGoverns)) {

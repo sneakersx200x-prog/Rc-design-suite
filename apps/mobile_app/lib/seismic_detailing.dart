@@ -4,8 +4,8 @@
 // ECP 203-2025 6-8-2-1, printed p.6-81: the grade is not a claim the engineer
 // makes about his intentions, it is a statement about detailing that exists.
 // "تنقسم الإطارات المقاومة للزلازل إلى إطارات ذات مطاولية محدودة وإطارات ذات
-// مطاولية كافية طبقاً للاشتراطات الواردة في كل من البند 6-8-2-2 ... والبند
-// 6-8-2-3 ... ويتم تحديد معامل تعديل ردود الأفعال (R) لكل منها طبقاً للكود
+// مطاولية كافية طبقا للاشتراطات الواردة في كل من البند 6-8-2-2 ... والبند
+// 6-8-2-3 ... ويتم تحديد معامل تعديل ردود الأفعال (R) لكل منها طبقا للكود
 // المصري لحساب الأحمال على المنشآت (كود رقم 201 وتعديلاته)" - and a frame that
 // does not comply with 6-8-2-2 takes 85 % of the limited value.
 //
@@ -124,7 +124,7 @@ const DetailingClause limitedBeamClause = DetailingClause(
     ),
     DetailingItem(
       item: 'ب',
-      text: 'مقاومة أي قطاع لا تقل عن خُمس أكبر عزم عند وجه الركيزة',
+      text: 'مقاومة أي قطاع لا تقل عن خمس أكبر عزم عند وجه الركيزة',
       state: DetailingState.missing,
       note: 'مفيش مغلف بيتحسب على طول البحر.',
     ),
@@ -142,7 +142,7 @@ const DetailingClause limitedBeamClause = DetailingClause(
       note: 'بتتحسب للكمرة اللي المشروع بيقول إنها جزء من إطار زلزالي.',
     ),
     DetailingItem(
-      item: 'هـ',
+      item: 'ه',
       text: 'المسافة في باقي الطول ≤ نصف العمق أو 200 مم',
       state: DetailingState.applied,
       where: 'beam_engine.dart:357 seismicStirrupLimits',
@@ -167,7 +167,7 @@ const DetailingClause limitedColumnClause = DetailingClause(
           'frame_joint_checks.dart · portal_frame_engine.dart '
           '_limitedColumnChecks',
       note:
-          'الـ420 والـ500 في الصفحة إجهادات خضوع مش أطوال. الفحص بيتحسب على '
+          'ال420 وال500 في الصفحة إجهادات خضوع مش أطوال. الفحص بيتحسب على '
           'الإطار المفرد: s_o والمسافة المدخلة، ومدخل ناقص = مش محسوب. '
           'محرك الأعمدة نفسه لسه من غير تفصيل زلزالي.',
     ),
@@ -186,7 +186,7 @@ const DetailingClause adequateBeamClause = DetailingClause(
       text: 'عرض الكمرة ≥ 0.30 من عمقها وبحد أدنى 250 مم',
       state: DetailingState.missing,
       note:
-          'الـ300 مم اللي على شيت الكمرة بتاعة العمود في البند (أ) ص.6-86؛ '
+          'ال300 مم اللي على شيت الكمرة بتاعة العمود في البند (أ) ص.6-86؛ '
           'الكمرة بتطلب 250 مم، والمحرك مش بيتحقق من ولا واحد من الرقمين.',
     ),
     DetailingItem(
@@ -207,7 +207,7 @@ const DetailingClause adequateBeamClause = DetailingClause(
       note: 'تصميم قص الكمرة بياخد نصيب الخرسانة في كل قطاع.',
     ),
     DetailingItem(
-      item: 'هـ',
+      item: 'ه',
       text: 'المسافة في المنطقة الحرجة ≤ الأصغر من \u2066h/4\u2069 و\u20668d_b\u2069 و\u206624d_s\u2069 و150 مم',
       state: DetailingState.partial,
       where: 'beam_engine.dart:357 seismicStirrupLimits',

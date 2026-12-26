@@ -447,7 +447,7 @@ BeamSolution solveBeam(BeamModel model, {List<double> extraNodes = const []}) {
       deflections: const [],
       stable: false,
       error:
-          'الكمرة مش ثابتة: الركائز مش مانعة الحركة. ضيف ركيزة أو ثبّت واحدة.',
+          'الكمرة مش ثابتة: الركائز مش مانعة الحركة. ضيف ركيزة أو ثبت واحدة.',
     );
   }
   for (var r = 0; r < free.length; r++) {

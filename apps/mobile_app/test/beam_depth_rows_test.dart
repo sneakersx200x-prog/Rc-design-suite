@@ -59,11 +59,18 @@ void main() {
       fy: 420,
     )!;
     final design = d.design;
-    // The old engine printed 459 at the bottom and 440.5 at the top without
-    // looking at a bar. Whatever it prints now comes from a layout it built.
-    expect(design.dBottomMm, lessThan(459.5));
-    expect(design.dBottomMm, greaterThan(440.0));
-    expect(design.dTopMm, lessThan(459.5));
-    expect(design.dTopMm, greaterThan(430.0));
+    // The section is the one Table 4-10 asks for at a 5 m span: 450 mm deep.
+    // The window this test used to hold, 440 to 459.5 at the bottom, was the
+    // depth of a 500 section and could not hold a 450 one; for the old numbers
+    // to be right the beam would have to sit 50 mm deeper than the span/depth
+    // rule asks, which is the fixed depth the card stopped using.
+    expect(design.depthMm, closeTo(450, 0.5));
+    // 450 less 25 cover, 10 link and half a T16: one row of bottom bars, from
+    // the bars themselves.
+    expect(design.dBottomMm, closeTo(450 - 25 - 10 - 8, 0.1));
+    // The top steel sits a row lower than the bottom, inside the same cover
+    // and link, so its d is the smaller of the two.
+    expect(design.dTopMm, lessThan(design.dBottomMm));
+    expect(design.dTopMm, greaterThan(450 - 25 - 10 - 40));
   });
 }

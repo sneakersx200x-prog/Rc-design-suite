@@ -453,7 +453,10 @@ class _OfflineLine extends StatelessWidget {
         const SizedBox(width: 6),
         Flexible(
           child: Text(
-            tr('Runs offline · the arithmetic is inside the app'),
+            // The word "offline" is not in the interface: he reads it as a
+            // limitation rather than a promise. The line still says where the
+            // arithmetic is, which is what it was there for.
+            tr('The arithmetic is inside the app'),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(

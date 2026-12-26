@@ -16,7 +16,7 @@ module.stairs	module	Stairs	lib/stairs_screen.dart	test/screens_from_home_test.d
 module.levels	module	Levels	lib/levels_screen.dart	test/screens_from_home_test.dart::walk:LevelsScreen; test/levels_test.dart::instrument height is the benchmark plus the backsight	proven
 module.load-chain	module	Load chain	lib/load_chain_screen.dart	test/screens_from_home_test.dart::walk:LoadChainScreen; test/load_chain_add_footings_test.dart::every column without a footing gets one, on the chain load	proven
 module.schedules	module	Schedules	lib/schedule_screen.dart	test/screens_from_home_test.dart::walk:ScheduleScreen; test/ld_reads_the_project_test.dart::the row Ld follows the project grade, band and all	proven
-module.analysis	module	Analysis	lib/analysis_screen.dart	test/screens_from_home_test.dart::walk:AnalysisScreen; test/tools_screen_test.dart::the analysis card carries the straining actions inside it	proven
+module.analysis	module	Analysis	lib/analysis_screen.dart	test/screens_from_home_test.dart::walk:AnalysisScreen; test/tools_screen_test.dart::straining actions is a card, not a row inside another card	proven
 module.influence	module	Influence	lib/influence/influence_screen.dart	test/screens_from_home_test.dart::walk:InfluenceScreen; test/influence_load_drawing_test.dart::a point load: its position and its size come from P and x	proven
 module.reports	module	Reports	lib/reports_screen.dart	test/screens_from_home_test.dart::walk:ReportsScreen; test/engine_screens_no_crash_test.dart::${entry.key} opens on an empty project	proven
 module.autocad	module	AutoCAD drawings	lib/cad_screen.dart	test/cad_screen_test.dart::the page lists the sheets of the open project	proven
@@ -34,6 +34,9 @@ page.aggregate	module	Aggregate	lib/aggregate_screen.dart	test/screens_from_home
 page.building	module	Building	lib/building_screen.dart	test/screens_from_home_test.dart::walk:BuildingScreen; test/building_view_follows_model_test.dart::a changed model redraws the building	proven
 page.combined-footing	module	Combined footing	lib/combined_footing_screen.dart	test/screens_from_home_test.dart::walk:CombinedFootingScreen; test/combined_footing_result_first_test.dart::the strip is above the first section, and names the worst ratio	proven
 page.ribbed	module	Hollow block	lib/ribbed_screen.dart	test/screens_from_home_test.dart::walk:RibbedScreen; test/ribbed_screen_test.dart::no panel: refused, and the inputs it names are listed	proven
+screen.assistant	screen	AssistantScreen	lib/assistant/assistant_screen.dart	test/assistant_and_feedback_screens_test.dart::the assistant draws the step, and withholds a clause nobody read	proven
+screen.feedback	screen	FeedbackScreen	lib/feedback/feedback_screen.dart	test/assistant_and_feedback_screens_test.dart::the reports page shows the reports that were saved	proven
+screen.error_log_screen	screen	ErrorLogScreen	lib/error_log_screen.dart	-	gap
 screen.ownership	screen	AboutScreen	lib/ownership.dart	test/screens_from_home_test.dart::walk:AboutScreen; test/ownership_test.dart::the About surface shows all four lines, Arabic right to left	proven
 screen.beam_line_screen	screen	BeamLineScreen	lib/beam_line_screen.dart	test/screens_from_home_test.dart::walk:BeamLineScreen; test/beam_line_verdict_test.dart::the strip prints the verdict the check returned, on the screen	proven
 screen.force_line_screen	screen	ForceLineScreen	lib/force_line_screen.dart		gap
@@ -87,7 +90,7 @@ screen.start_screen	screen	StartScreen	lib/design/start_screen.dart	test/start_s
 page.plan_editor	module	Plan editor	lib/plan_editor/plan_editor_screen.dart	test/plan_editor_writes_store_test.dart::the drawing is there when the screen is opened again; test/plan_editor_members_test.dart::a beam drawn on the screen is a member row, not a wall	proven
 page.panelled	module	Panelled beams	lib/panelled_screen.dart	test/panelled_screen_test.dart::the sheet renders and carries its sources	proven
 screen.dashboard	screen	Dashboard	lib/design/dashboard_screen.dart	test/dashboard_screen_test.dart::the dashboard reads one building, and the module list opens	proven
-screen.climate_screen	screen	ClimateScreen	lib/climate_screen.dart	-	gap
+screen.climate_screen	screen	ClimateScreen	lib/climate_screen.dart	test/place_screen_test.dart::the menu opens the region screen, and Cairo answers from the tables	proven
 tool.test-state	tool	a test file resets the shared state it touches	tool/test_state.py	tool/test_state.py	proven
 engine.analysis-model	engine	the frame the analysis screen reads	lib/analysis_for_model.dart	test/analysis_test.dart::every line has a frame, and every frame balances	proven
 engine.levels	engine	benchmark, backsight, height	lib/levels.dart	test/levels_test.dart::instrument height is the benchmark plus the backsight	proven

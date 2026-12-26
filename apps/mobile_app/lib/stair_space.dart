@@ -788,7 +788,7 @@ class StairSpaceSolver {
         StairLayout.straight => tr('one straight flight'),
         StairLayout.dogLeg =>
           risersPerFlight.length == 3
-              ? trf('three flights of {0} with {1} half landings', [
+              ? trf('three flights of {0} with a {1} landing', [
                   risersPerFlight.join(', '),
                   _m(midLandingMm),
                 ])

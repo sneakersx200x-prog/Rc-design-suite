@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'bar_schedule.dart';
+import 'influence/development_length.dart';
 import 'bar_schedules.dart';
 import 'design/bar_schedule_table.dart';
 import 'beam_loads.dart';
 import 'flange_width.dart';
 import 'beam_notes.dart';
 import 'beam_design.dart';
+import 'crack_width.dart';
 import 'beam_engine.dart';
 import 'beam_verdict.dart';
 import 'pending_clauses_mark.dart';
@@ -47,42 +49,57 @@ class BeamVerdictStrip extends StatelessWidget {
       BeamVerdict.inputBlocked => ElementStatus.invalid,
     };
     final c = status.colour(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: BoxDecoration(
-            color: c.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: c.withValues(alpha: 0.45)),
-          ),
-          child: Text(
-            verdict.verdict.en,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 10,
-              letterSpacing: 1.2,
-              fontWeight: FontWeight.w700,
-              color: c,
-            ),
-          ),
+    final chip = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: c.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: c.withValues(alpha: 0.45)),
+      ),
+      child: Text(
+        isArabic ? verdict.verdict.ar : verdict.verdict.en,
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 10,
+          letterSpacing: 1.2,
+          fontWeight: FontWeight.w700,
+          color: c,
         ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            verdict.reason,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 11,
-              height: 1.35,
-              color: context.palette.muted,
-            ),
-          ),
-        ),
-      ],
+      ),
+    );
+    final reason = Text(
+      verdict.reason,
+      style: TextStyle(
+        fontFamily: 'Manrope',
+        fontFamilyFallback: const ['NotoSansArabic'],
+        fontSize: 11,
+        height: 1.35,
+        color: context.palette.muted,
+      ),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // The word and its reason share a line while the reason has a line's
+        // worth of room beside the word. On a narrow phone it does not: the
+        // chip keeps its whole word, the reason keeps the rest, and the rest is
+        // nothing - so the reason goes under the word instead of into a column
+        // two letters wide.
+        if (constraints.maxWidth >= 220) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              chip,
+              const SizedBox(width: 10),
+              Expanded(child: reason),
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [chip, const SizedBox(height: 6), reason],
+        );
+      },
     );
   }
 }
@@ -304,39 +321,68 @@ class BeamLineScreen extends StatelessWidget {
     sheetMm: hisBeamTopMm,
   );
 
+  /// A bar with the anchorage of cl. 4-2-5-3-a (p.4-54) added at each end that
+  /// terminates: Ld from eqs [4-66] and [4-67] (p.4-50, p.4-51) plus 0.30 d,
+  /// with the As(required)/As(provided) reduction of p.4-51 item z. No lap is
+  /// added here: this beam is carried in one length, and a lap in a member in
+  /// axial tension is not offered at all (p.4-58 item e).
+  BarChoice _anchored(BarChoice b) {
+    final r = developmentLengthMm(
+      fcuMPa: lineDesign.inputs.fcu,
+      fyMPa: lineDesign.inputs.fy,
+      barDiaMm: b.diameterMm,
+      beta: 0.75, // deformed bar, Table 4-8 p.4-53
+    );
+    if (r.ldMm == null) return b; // refused by the module, no guessed length
+    var ldM = r.ldMm! / 1000;
+    // The As(required)/As(provided) reduction of p.4-51 item z applies to an
+    // anchorage and never to a lap: p.4-57 defines a lap as equal to Ld, so
+    // discounting both would take the same credit twice for one bar.
+    if (b.requiredMm2 > 0 && b.areaMm2 > b.requiredMm2) {
+      ldM = ldM * (b.requiredMm2 / b.areaMm2);
+    }
+    return withAnchorage(b, ldM: ldM, dMm: design.dBottomMm);
+  }
+
   /// The bars the design's areas become: bottom and top, one mark each, with
-  /// the length taken as the span and no anchorage added yet.
+  /// the anchorage of cl. 4-2-5-3-a added at each end that terminates.
   List<BarChoice> get bars {
     final d = design;
     final span = line.beams.first.spanM;
     return [
       // His diameters only, the same two the schedule uses (Inputs C40, C41),
       // so the screen and the sheet cannot show different bars.
-      chooseBars(
-        requiredMm2: d.asPosMm2,
-        lengthM: span,
-        position: 'bottom',
-        mark: '${line.name}-B1',
-        allowedMm: hisBeamBottomMm,
-        maxBars: 12,
+      _anchored(
+        chooseBars(
+          requiredMm2: d.asPosMm2,
+          lengthM: span,
+          position: 'bottom',
+          mark: '${line.name}-B1',
+          allowedMm: hisBeamBottomMm,
+          maxBars: 12,
+        ),
       ),
-      chooseBars(
-        requiredMm2: d.asNegMm2 > d.asMinMm2 ? d.asNegMm2 : d.asMinMm2,
-        lengthM: span,
-        position: 'top over the support',
-        mark: '${line.name}-T1',
-        allowedMm: hisBeamTopMm,
-        maxBars: 12,
+      _anchored(
+        chooseBars(
+          requiredMm2: d.asNegMm2 > d.asMinMm2 ? d.asNegMm2 : d.asMinMm2,
+          lengthM: span,
+          position: 'top over the support',
+          mark: '${line.name}-T1',
+          allowedMm: hisBeamTopMm,
+          maxBars: 12,
+        ),
       ),
       // The longitudinal torsion steel is its own mark: it is added to the
       // bending steel, not merged into it, and his workbook computes no such
       // item at all.
       if (torsionDesign?.steel != null)
-        chooseBars(
-          requiredMm2: torsionDesign!.steel!.aslMm2,
-          lengthM: span,
-          position: 'torsion, around the perimeter',
-          mark: '${line.name}-T2',
+        _anchored(
+          chooseBars(
+            requiredMm2: torsionDesign!.steel!.aslMm2,
+            lengthM: span,
+            position: 'torsion, around the perimeter',
+            mark: '${line.name}-T2',
+          ),
         ),
     ];
   }
@@ -404,16 +450,14 @@ class BeamLineScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 6, 12, 28),
         children: [
           const _SeismicControl(),
-          Row(
-            children: [
-              Expanded(
-                child: _ReportButton(
-                  line: line,
-                  lineDesign: lineDesign,
-                  model: model,
-                ),
-              ),
-              ExportDxfButton(
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final report = _ReportButton(
+                line: line,
+                lineDesign: lineDesign,
+                model: model,
+              );
+              final dxf = ExportDxfButton(
                 member: 'Beam ${line.name}',
                 project: AppState.instance.projectName,
                 build: (name, isDemo) async => dxfBytes(
@@ -435,8 +479,28 @@ class BeamLineScreen extends StatelessWidget {
                     isDemo: isDemo,
                   ).build(),
                 ),
-              ),
-            ],
+              );
+              // The two exports share a line while there is room for the
+              // words beside the icon. On a phone narrow enough that there is
+              // not, the report takes the whole width and the icon goes under
+              // it: a label a couple of characters wide stands one word per
+              // line in a circle, and that is not a button anybody can read.
+              if (constraints.maxWidth >= 260) {
+                return Row(
+                  children: [
+                    Expanded(child: report),
+                    dxf,
+                  ],
+                );
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  report,
+                  Align(alignment: AlignmentDirectional.centerEnd, child: dxf),
+                ],
+              );
+            },
           ),
           Text(
             line.axis,
@@ -611,12 +675,60 @@ class BeamLineScreen extends StatelessWidget {
             'Design moment',
             '${d.muKNm.toStringAsFixed(1)} kN.m against Mu,lim ${d.muLimKNm.toStringAsFixed(1)}',
           ),
+          // The unfactored moment beside the factored one, and the crack check
+          // that runs on it. Both numbers come from the same beam: the second
+          // solve in beam_loads.dart carries the same spans with the loads
+          // before the factors, so the two rows are the same structure twice,
+          // not one scaled into the other.
+          _line(
+            context.palette,
+            'Service moment',
+            'M+ ${d.serviceMomentKNm.toStringAsFixed(1)} kN.m  ·  '
+                'M- ${d.serviceHoggingKNm.toStringAsFixed(1)} kN.m, from the same '
+                'spans with the loads before the factors. The section above is '
+                'designed on the factored moments; the crack check runs on these',
+          ),
+          _line(
+            context.palette,
+            'Crack width',
+            beamCrackRow(d, lineDesign.inputs),
+          ),
+          if (lineDesign.redistributionApplied) ...[
+            _line(
+              context.palette,
+              'Redistribution',
+              '${(lineDesign.redistributionFraction * 100).toStringAsFixed(1)} % on the '
+                  'interior supports  ·  the design moment is the redistributed one: '
+                  '${lineDesign.redistributedMomentKNm.toStringAsFixed(1)} kN.m, against '
+                  '${lineDesign.elasticMomentKNm.toStringAsFixed(1)} kN.m before it '
+                  '(${lineDesign.redistributedMomentKNm == lineDesign.elasticMomentKNm ? 'unchanged' : '${((lineDesign.redistributedMomentKNm - lineDesign.elasticMomentKNm) / lineDesign.elasticMomentKNm * 100).toStringAsFixed(1)} %'})',
+            ),
+            _line(
+              context.palette,
+              'Redistribution, hogging',
+              '${lineDesign.redistributedHoggingKNm.toStringAsFixed(1)} kN.m after, '
+                  '${lineDesign.elasticHoggingKNm.toStringAsFixed(1)} kN.m before',
+            ),
+            if (lineDesign.redistributionCappedBySection)
+              _line(
+                context.palette,
+                'Why less than the ten percent',
+                'the section\'s reinforcement ratio allows no more, so the '
+                    'requested fraction was reduced to what it permits',
+              ),
+          ],
+          // The moment this steel was sized for, and the one it was sized for
+          // before the redistribution, on the same rule as the two support
+          // rows above: a row that says "the elastic span moment" while
+          // carrying the redistributed one is checked against the wrong number
+          // by everyone who reads it.
           _line(
             context.palette,
             'Steel, sagging',
             '${d.asPosMm2.toStringAsFixed(0)} mm2 for M+ '
-                '${d.saggingKNm.toStringAsFixed(1)} kN.m, the elastic span moment, at d '
-                '${d.dBottomMm.toStringAsFixed(0)} mm',
+                '${d.saggingKNm.toStringAsFixed(1)} kN.m'
+                '${lineDesign.redistributionApplied ? ', against ${lineDesign.elasticSaggingKNm.toStringAsFixed(1)} kN.m before it' : ', the elastic span moment'}'
+                ', at d ${d.dBottomMm.toStringAsFixed(0)} mm',
           ),
           _line(
             context.palette,
@@ -826,6 +938,7 @@ class BeamLineScreen extends StatelessWidget {
                   ? 'not laid out: no bar count up to 8 carries ${b.requiredMm2.toStringAsFixed(0)} mm2'
                   : '${b.label}  ·  ${b.areaMm2.toStringAsFixed(0)} mm2 against '
                         '${b.requiredMm2.toStringAsFixed(0)}  ·  ${b.lengthM.toStringAsFixed(2)} m  ·  '
+                        '${b.lengthBasis.isEmpty ? '' : '${b.lengthBasis}  ·  '}'
                         '${b.weightKg.toStringAsFixed(1)} kg',
             ),
           const SizedBox(height: 10),
@@ -851,7 +964,11 @@ class BeamLineScreen extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             tr(
-              'Bar lengths stop at the support: anchorage and lap are not added, because his Ld table is not transcribed yet. They are not guessed.',
+              'Bar lengths carry the anchorage of cl. 4-2-5-3-a (p.4-54): Ld + 0.30 d at each end that '
+              'terminates, with Ld from eqs [4-66] and [4-67] (p.4-50, p.4-51) and the As(required)/'
+              'As(provided) reduction of p.4-51 item z. No lap is added: this beam is carried in one '
+              'length, and a lap in a member in axial tension is not offered at all, because p.4-58 '
+              'item e forbids it.',
             ),
             style: TextStyle(
               fontFamily: 'Manrope',
@@ -967,37 +1084,65 @@ class BeamLineScreen extends StatelessWidget {
     null => const Color(0xFF8CA0B8),
   };
 
-  Widget _line(SheetPalette p, String k, String v) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 2.5),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 108,
-          child: Text(
-            k,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
-              fontSize: 11.5,
-              color: p.muted,
-            ),
-          ),
-        ),
-        Expanded(
-          child: Text(
-            v,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
-              fontSize: 11.5,
-              color: p.ink,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
+  Widget _line(SheetPalette p, String k, String v) =>
+      _SheetLine(palette: p, label: k, value: v);
+}
+
+/// One line of the design block: the name of the quantity, then its value.
+///
+/// The name keeps a column of its own while the value keeps most of the row,
+/// which is how the block reads on the phone it was drawn for. A reader who
+/// turns the text up, or a phone narrower than that one, leaves the value a
+/// couple of words wide and breaks the name mid-word - "Lateral sl / endernes /
+/// s" - so there the value goes under the name it belongs to. Same words, same
+/// numbers, one column instead of two.
+class _SheetLine extends StatelessWidget {
+  const _SheetLine({
+    required this.palette,
+    required this.label,
+    required this.value,
+  });
+
+  final SheetPalette palette;
+  final String label;
+  final String value;
+
+  /// The width the name keeps while the row is two columns.
+  static const double _labelColumn = 108;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TextStyle(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: const ['NotoSansArabic'],
+      fontSize: 11.5,
+    );
+    final name = Text(label, style: style.copyWith(color: palette.muted));
+    final reading = Text(value, style: style.copyWith(color: palette.ink));
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2.5),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final stacked =
+              MediaQuery.textScalerOf(context).scale(11.5) > 16 ||
+              constraints.maxWidth < 240;
+          if (stacked) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [name, const SizedBox(height: 2), reading],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(width: _labelColumn, child: name),
+              Expanded(child: reading),
+            ],
+          );
+        },
+      ),
+    );
+  }
 }
 
 /// The engine's refusal, in the shape the footing screen uses for its own: a
@@ -1065,37 +1210,54 @@ class _SeismicControlState extends State<_SeismicControl> {
             ),
           ),
           const SizedBox(height: 4),
-          SegmentedButton<String>(
-            style: ButtonStyle(
-              visualDensity: VisualDensity.compact,
-              // Unselected only: the selected segment keeps the theme's own
-              // on-secondary ink, which is the one pair that reads on the
-              // filled pill.
-              foregroundColor: WidgetStateProperty.resolveWith(
-                (states) => states.contains(WidgetState.selected)
-                    ? null
-                    : context.palette.inkSoft,
-              ),
-              iconColor: WidgetStateProperty.resolveWith(
-                (states) => states.contains(WidgetState.selected)
-                    ? null
-                    : context.palette.inkSoft,
-              ),
-              side: WidgetStatePropertyAll(
-                BorderSide(color: context.palette.hairline),
+          // Three answers, and each one keeps its whole word. The control is
+          // drawn at its own width and only scaled down when the phone, or the
+          // reader's text size, is narrower than the words in it: a segment
+          // that clips "seismic" to "seismi" is a question nobody can answer.
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: SegmentedButton<String>(
+                style: ButtonStyle(
+                  visualDensity: VisualDensity.compact,
+                  // Unselected only: the selected segment keeps the theme's own
+                  // on-secondary ink, which is the one pair that reads on the
+                  // filled pill.
+                  foregroundColor: WidgetStateProperty.resolveWith(
+                    (states) => states.contains(WidgetState.selected)
+                        ? null
+                        : context.palette.inkSoft,
+                  ),
+                  iconColor: WidgetStateProperty.resolveWith(
+                    (states) => states.contains(WidgetState.selected)
+                        ? null
+                        : context.palette.inkSoft,
+                  ),
+                  side: WidgetStatePropertyAll(
+                    BorderSide(color: context.palette.hairline),
+                  ),
+                ),
+                segments: [
+                  ButtonSegment(value: 'seismic', label: Text(tr('seismic'))),
+                  ButtonSegment(
+                    value: 'gravity',
+                    label: Text(tr('not seismic')),
+                  ),
+                  ButtonSegment(
+                    value: 'not stated',
+                    label: Text(tr('not stated')),
+                  ),
+                ],
+                selected: {state},
+                showSelectedIcon: false,
+                onSelectionChanged: (v) {
+                  AppState.instance.setBeamSeismic(v.first);
+                  setState(() {});
+                },
               ),
             ),
-            segments: [
-              ButtonSegment(value: 'seismic', label: Text(tr('seismic'))),
-              ButtonSegment(value: 'gravity', label: Text(tr('not seismic'))),
-              ButtonSegment(value: 'not stated', label: Text(tr('not stated'))),
-            ],
-            selected: {state},
-            showSelectedIcon: false,
-            onSelectionChanged: (v) {
-              AppState.instance.setBeamSeismic(v.first);
-              setState(() {});
-            },
           ),
           const SizedBox(height: 2),
           Text(
@@ -1185,12 +1347,23 @@ class _BeamTorsionFieldState extends State<BeamTorsionField> {
   Widget build(BuildContext context) {
     final p = AppState.instance.project;
     final v = readBeamTorsion(p, widget.lineName);
+    // The field keeps its own label at the reader's text size: at 96 px a
+    // scaled-up "T, kN.m" prints as "T, ...", which is a field nobody can name.
+    // The field and its type share a line while they fit and take one each when
+    // they do not.
+    final fieldWidth = (96 * MediaQuery.textScalerOf(context).scale(1.0)).clamp(
+      96.0,
+      168.0,
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
+      child: Wrap(
+        spacing: 12,
+        runSpacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           SizedBox(
-            width: 96,
+            width: fieldWidth,
             child: TextField(
               controller: _c,
               keyboardType: const TextInputType.numberWithOptions(
@@ -1208,7 +1381,6 @@ class _BeamTorsionFieldState extends State<BeamTorsionField> {
               },
             ),
           ),
-          const SizedBox(width: 12),
           DropdownButton<TorsionType>(
             value: v?.type,
             hint: const Text('type'),
@@ -1234,4 +1406,40 @@ class _BeamTorsionFieldState extends State<BeamTorsionField> {
       ),
     );
   }
+}
+
+/// The crack-width row of a beam card: the check when its pieces are set, and
+/// otherwise the refusal designBeamLine already wrote, which names the element
+/// and the field. It never fills a gap with a plausible number: an unset
+/// exposure class stays unset and Ec is not defaulted.
+String beamCrackRow(BeamDesign d, BeamDesignInputs inp) {
+  if (d.crackLine.isNotEmpty) return d.crackLine;
+  if (d.depthMm <= 0 || d.serviceMomentKNm <= 0) {
+    return 'REVIEW | beam line ${inp.elementLabel}: crack width not checked. '
+        'There is no service moment on this line yet';
+  }
+  // The steel the section was sized with, as bars of the project's diameter:
+  // As is the number the design produced, so the count is read back from it
+  // rather than taken from a schedule this card does not hold.
+  final area = 3.141592653589793 * inp.bottomBarMm * inp.bottomBarMm / 4;
+  final count = (d.asPosMm2 / area).round();
+  if (count <= 0) {
+    return 'REVIEW | beam line ${inp.elementLabel}: crack width not checked. '
+        'The sagging steel is zero, so there is no section to check';
+  }
+  final r = crackCheckForRectangularSection(
+    section: inp.section!,
+    bMm: d.widthMm,
+    hMm: d.depthMm,
+    coverMm: inp.coverMm,
+    barDiaMm: inp.bottomBarMm,
+    barCount: count,
+    fcu: inp.fcu,
+    fy: inp.fy,
+    serviceMomentKnm: d.serviceMomentKNm,
+    ecMpa: inp.concreteModulusMpa!,
+  );
+  return '${crackLine(r)}  ·  on ${count} T${inp.bottomBarMm.toStringAsFixed(0)} '
+      'read back from As ${d.asPosMm2.toStringAsFixed(0)} mm2, at the service '
+      'moment above';
 }

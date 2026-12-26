@@ -9,6 +9,7 @@ import 'stirrup_detail.dart';
 import 'torsion_engine.dart';
 import 'cover_inputs.dart';
 import 'continuous_beam.dart';
+import 'crack_width.dart';
 
 // The beam design pass: the section is chosen by the app from the moments the
 // continuous solve produces, using his workbook's own flexure and shear
@@ -41,16 +42,36 @@ class BeamDesignInputs {
     this.headroomM = 2.1,
     this.columnWidthM = 0.5,
     this.covers = const CoverInputs(),
-    this.shearOverrideKN = 0,
-    this.momentOverrideKNm = 0,
-    this.hoggingOverrideKNm = 0,
+    this.shearOverrideKN,
+    this.momentOverrideKNm,
+    this.hoggingOverrideKNm,
+    this.saggingOverrideKNm,
     this.torsionKNm = 0,
     this.torsionType,
     this.torsionWallMm = 0,
     this.torsionLongBarMm = 16,
     this.seismicBeam,
     this.ductility,
+    this.mildSteel,
+    this.section,
+    this.concreteModulusMpa,
+    this.elementLabel = '',
   });
+
+  /// The exposure section of this element (Table 4-11, cl. 4-3-3). Null is
+  /// "not set", and the crack check refuses rather than taking the mildest
+  /// section. It is not the cover class of cover_inputs.dart: the cover tables
+  /// sort a member by what attacks it, this table sorts it by how exposed the
+  /// tension face is, and no page read joins the two.
+  final ExposureSection? section;
+
+  /// Ec in N/mm2. The app has no source for it yet, so it is null and the crack
+  /// check refuses by name instead of using 4400 sqrt(fcu).
+  final double? concreteModulusMpa;
+
+  /// Which element this is, so a refusal names the beam to go and set rather
+  /// than saying "exposure missing" somewhere on a building.
+  final String elementLabel;
 
   /// The frame's ductility grade, from the seismic module. Null is not stated,
   /// and a beam stated as seismic with no grade gets no critical-region spacing
@@ -58,6 +79,14 @@ class BeamDesignInputs {
   final DuctilityLevel? ductility;
 
   final double widthMm, fcu, fy, coverMm, bottomBarMm, topBarMm, stirrupMm;
+
+  /// cl 4-2-1-2-ج: whether this beam's bars are mild steel, because the
+  /// percentage floor is 0.25 per cent of A_c for mild and 0.15 to 0.18 per
+  /// cent for deformed. It is derived from the grade at the one place the grade
+  /// is read (beam_loads.dart, fy <= 240 as development_length.dart already
+  /// draws that boundary), so a beam at fy 400 is not held to the mild figure.
+  /// Null is a caller that did not say, and then the mild figure stands in.
+  final bool? mildSteel;
 
   /// The flange width the beam is designed with, from his own AQ8 formula in
   /// lib/beam_loads.dart: bw + MIN(alpha L / 2, ...). That is a different cell
@@ -105,15 +134,39 @@ class BeamDesignInputs {
   final CoverInputs covers;
 
   /// The design shear when it comes from a separate shear-load case, as his
-  /// sheet does with the Q-equivalent slab load. 0 means take it from [result].
-  final double shearOverrideKN;
+  /// sheet does with the Q-equivalent slab load. Null means take it from
+  /// [result].
+  ///
+  /// Null, not zero: a zero sentinel cannot say "not set" on a quantity whose
+  /// real values run through zero, and one of these three does. The hogging is
+  /// negative on every member, so `hoggingOverrideKNm > 0` was false for every
+  /// value the envelope could hand it, and the redistributed hogging was
+  /// silently dropped: the card printed the redistributed design moment and
+  /// then sized the top steel on the elastic one, four lines apart. The sign
+  /// carried a meaning it was never given. Null is the absence; a number is the
+  /// number, sign and all.
+  final double? shearOverrideKN;
 
   /// The moment the section is designed for, when the caller has an envelope
-  /// of live-load patterns rather than a single all-spans-loaded solve.
-  final double momentOverrideKNm;
+  /// of live-load patterns rather than a single all-spans-loaded solve. Null
+  /// means take it from [result].
+  final double? momentOverrideKNm;
 
-  /// The hogging the top steel is sized for, from the same envelope.
-  final double hoggingOverrideKNm;
+  /// The hogging the top steel is sized for, from the same envelope. Null means
+  /// take it from [result]; the value itself is negative, as hogging is.
+  final double? hoggingOverrideKNm;
+
+  /// The sagging the bottom steel is sized for, from the same envelope. Null
+  /// means take it from [result].
+  ///
+  /// This one was missing while the other three existed, and it is the half of
+  /// the design that had never seen the envelope at all: the bottom steel was
+  /// sized on the all-spans-loaded solve (79.14 on X1) while the envelope's own
+  /// worst span case, the outer spans loaded and the middle one light, is 81.97
+  /// - the alternate loading that governs the span in a continuous beam. The
+  /// redistribution raises it again, to 86.58. A moment that is understated by
+  /// the load case is an under-design in the one direction that matters.
+  final double? saggingOverrideKNm;
 
   /// The torsion this beam carries, kN.m, and which kind it is. The section is
   /// chosen with it, not designed first and checked after: a section that cannot
@@ -169,7 +222,17 @@ class BeamDesign {
     this.bearingOk = false,
     this.review,
     this.seismicStirrups,
+    this.serviceMomentKNm = 0,
+    this.serviceHoggingKNm = 0,
+    this.crackLine = '',
   });
+
+  /// The unfactored moments beside the factored ones, from the same solve:
+  /// the section is designed on [muKNm] and the service checks run on these.
+  final double serviceMomentKNm, serviceHoggingKNm;
+
+  /// The crack check of cl. 4-3-3, or the reason it did not run.
+  final String crackLine;
 
   final double depthMm;
   final double asPosMm2, asNegMm2, asMinMm2;
@@ -276,18 +339,20 @@ class BeamDesign {
   double get asGoverningMm2 => asPosMm2 > asNegMm2 ? asPosMm2 : asNegMm2;
 }
 
-BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
-  final mu = inp.momentOverrideKNm > 0
-      ? inp.momentOverrideKNm
-      : result.designMoment;
+BeamDesign designBeamLine(
+  ContinuousBeamResult result,
+  BeamDesignInputs inp, {
+  double serviceMomentKNm = 0,
+  double serviceHoggingKNm = 0,
+}) {
+  final mu = inp.momentOverrideKNm ?? result.designMoment;
   // The design shear is what arrives from one side at the face of the column,
   // not the support reaction, which is both spans pushing in together.
-  final q = inp.shearOverrideKN > 0
-      ? inp.shearOverrideKN
-      : result.designShearAtFace(inp.columnWidthM);
-  final asNeg = inp.hoggingOverrideKNm > 0
-      ? inp.hoggingOverrideKNm.abs()
-      : result.maxHogging.abs();
+  final q = inp.shearOverrideKN ?? result.designShearAtFace(inp.columnWidthM);
+  final asNeg = inp.hoggingOverrideKNm?.abs() ?? result.maxHogging.abs();
+  // The span moment the bottom steel is sized for: the envelope's, when the
+  // caller has one, and the plain solve's when it does not.
+  final sagging = inp.saggingOverrideKNm ?? result.maxSagging;
   // The top steel is sized for the hogging the card prints, which occurs at
   // the interior supports. The first and last entries of supportMoments are
   // the end supports, and those are pinned, so they carry no hogging at all:
@@ -425,12 +490,13 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
           // detailed with. Before this, the depth used the input bar (8) while
           // the design detailed a 10, and the sheet printed both.
           stirrup: bar,
-          muPos: result.maxSagging,
+          muPos: sagging,
           muNegLeft: asNegLeft.abs(),
           muNegRight: asNegRight.abs(),
           qSupport: q,
           seismicBeam: inp.seismicBeam,
           ductility: inp.ductility,
+          mildSteel: inp.mildSteel,
           flangeWidth: inp.flangeWidthMm,
           flangeLimitMm: inp.flangeLimitMm,
           flangeThicknessMm: inp.flangeThicknessMm,
@@ -549,10 +615,11 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
         stirrup: inp.stirrupMm,
         seismicBeam: inp.seismicBeam,
         ductility: inp.ductility,
-        muPos: result.maxSagging,
+        muPos: sagging,
         muNegLeft: asNegLeft.abs(),
         muNegRight: asNegRight.abs(),
         qSupport: q,
+        mildSteel: inp.mildSteel,
         flangeWidth: inp.flangeWidthMm,
         flangeLimitMm: inp.flangeLimitMm,
         flangeThicknessMm: inp.flangeThicknessMm,
@@ -620,7 +687,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       stirrupLegs: 0,
       stirrupBarMm: 0,
       headroomM: 0,
-      saggingKNm: result.maxSagging,
+      saggingKNm: sagging,
       hoggingKNm: asNeg,
       columnWidthM: inp.columnWidthM,
       shearKN: q,
@@ -674,6 +741,9 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
 
   return BeamDesign(
     review: chosen.review,
+    serviceMomentKNm: serviceMomentKNm,
+    serviceHoggingKNm: serviceHoggingKNm,
+    crackLine: _crackRefusal(inp),
     depthMm: bestDepth,
     asPosMm2: chosen.asPos,
     // The area, not the moment. This line once passed the moment through as
@@ -704,7 +774,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     stirrupLegs: bestLegs,
     stirrupBarMm: bestBar,
     headroomM: headroom,
-    saggingKNm: result.maxSagging,
+    saggingKNm: sagging,
     hoggingKNm: asNeg,
     columnWidthM: inp.columnWidthM,
     shearKN: q,
@@ -738,6 +808,8 @@ final _dummy = BeamResult(
   0, // asNegRight
   0, // muLimTop
   0, // muLimBottom
+  0, // muPos
+  0, // muNeg
   0, // q
   0, // qcu
   '', // qBoundary
@@ -788,4 +860,25 @@ String _fireLine(double? hours, {CoverInputs covers = const CoverInputs()}) {
   }
   return '${hours.toStringAsFixed(0)} h: REVIEW, not a pass. Only the two-hour row is transcribed, so no '
       'cover can be checked against the ${hours.toStringAsFixed(0)} hour row';
+}
+
+/// Why the crack check did not run, or an empty string when the pieces it needs
+/// are set. It never assumes: an unset exposure section is a refusal, not the
+/// mildest one, and Ec has no source in the app yet so it is not defaulted.
+/// The refusal names the element and the field, so it says which beam to set.
+String _crackRefusal(BeamDesignInputs inp) {
+  final who = inp.elementLabel.isEmpty
+      ? 'this element'
+      : 'beam line ${inp.elementLabel}';
+  if (inp.section == null) {
+    return 'REVIEW | $who: crack width not checked. Exposure section is not set '
+        '(BeamDesignInputs.section, Table 4-11 of cl. 4-3-3). Set it for $who; '
+        'the mildest section is not assumed';
+  }
+  if (inp.concreteModulusMpa == null) {
+    return 'REVIEW | $who: crack width not checked. Ec is not set '
+        '(BeamDesignInputs.concreteModulusMpa, N/mm2). It has no source in the '
+        'app yet and is not defaulted';
+  }
+  return '';
 }

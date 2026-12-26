@@ -10,6 +10,8 @@ import 'design/tokens.dart';
 import 'design/usage_guide.dart';
 import 'guide_steps.dart';
 import 'l10n.dart';
+import 'verification/element_checks.dart';
+import 'verification/verification_tab.dart';
 import 'number_input.dart';
 import 'report/export_button.dart';
 import 'report/stair_pdf.dart';
@@ -86,7 +88,15 @@ class _StairsScreenState extends State<StairsScreen> {
           : (detail.refused
                 ? MColors.fail
                 : (detail.passes ? MColors.pass : MColors.review)),
-      tabs: const ['SPACE', 'DESIGN', 'STEEL', 'DRAWINGS', 'INPUTS', 'GUIDE'],
+      tabs: const [
+        'SPACE',
+        'DESIGN',
+        'STEEL',
+        'DRAWINGS',
+        'INPUTS',
+        'GUIDE',
+        'CHECKS AND TESTS',
+      ],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       actions: [
@@ -121,6 +131,12 @@ class _StairsScreenState extends State<StairsScreen> {
         // so it is offered whatever state the stair is in: a reader who cannot
         // design yet can still read why.
         5 => _guideTab(context),
+        // The checks the design made, and the site tests the code asks for,
+        // whatever state the stair is in: a stair the space refused has no
+        // numbers, and the tab says which input is missing rather than nothing.
+        6 => [
+          VerificationTab(sheet: stairVerification(_project.design, detail)),
+        ],
         // DESIGN, STEEL and DRAWINGS are all built from a detailed flight. A
         // stair the space refused has none, so those three print the refusal
         // with its number instead of a schedule for a stair that is not there.
@@ -708,117 +724,6 @@ class _StairsScreenState extends State<StairsScreen> {
       const SectionLabel('BAR MARKS', trailing: 'CUT AND BENT'),
       for (final m in d.marks) _markCard(context, m),
       const SizedBox(height: 12),
-      const SectionLabel('CHECKS', trailing: 'EVERY ONE NAMED'),
-      for (final c in d.checks)
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 5),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                c.passes
-                    ? (c.unverified ? Icons.help : Icons.check_circle)
-                    : Icons.error,
-                size: 15,
-                color: c.passes
-                    ? (c.unverified ? MColors.review : MColors.pass)
-                    : MColors.fail,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            tr(c.name),
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: context.palette.ink,
-                            ),
-                          ),
-                        ),
-                        // Every number carries one of the two tags, with no
-                        // exception: a row a reader cannot classify is a row he
-                        // has to take on trust.
-                        Padding(
-                          padding: const EdgeInsets.only(left: 6),
-                          child: Text(
-                            c.tag.label,
-                            style: TextStyle(
-                              fontSize: 8,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.3,
-                              color: c.tag == StairTag.codeVerified
-                                  ? MColors.pass
-                                  : context.palette.muted,
-                            ),
-                          ),
-                        ),
-                        if (c.unverified)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 1,
-                            ),
-                            decoration: BoxDecoration(
-                              color: MColors.review.withValues(alpha: 0.16),
-                              borderRadius: BorderRadius.circular(5),
-                            ),
-                            child: Text(
-                              'REVIEW',
-                              style: TextStyle(
-                                fontSize: 8,
-                                fontWeight: FontWeight.w800,
-                                color: MColors.review,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    Text(
-                      '${tr(c.detail)}\n${tr(c.source)}',
-                      style: TextStyle(
-                        fontSize: 10,
-                        height: 1.4,
-                        color: context.palette.muted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      const SizedBox(height: 10),
-      SheetValue(
-        label: 'Steel in the stair',
-        value: d.totalMassKg.toStringAsFixed(0),
-        unit: 'kg',
-        source: 'd squared over 162.2, the sheet own weight rule',
-      ),
-      SheetValue(
-        label: 'Anchorage Ld',
-        value: d.ldMm.toStringAsFixed(0),
-        unit: 'mm',
-        source: 'Eq 4-66, page 4-50, minimum on 4-51',
-      ),
-      SheetValue(
-        label: 'Crank angle',
-        value: d.crank.angleDeg.toStringAsFixed(1),
-        unit: 'deg',
-        source: 'the slope of the flight',
-      ),
-      SheetValue(
-        label: 'Bend diameter',
-        value: (d.crank.bendRadiusMm * 2).toStringAsFixed(0),
-        unit: 'mm',
-        source: 'printed 4-52: D = 6 phi for a high-grade bar up to 25 mm',
-      ),
-      const SizedBox(height: 10),
       for (final n in d.notes) _note(context, tr(n)),
     ];
   }

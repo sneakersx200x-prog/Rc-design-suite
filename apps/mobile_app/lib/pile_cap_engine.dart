@@ -804,6 +804,7 @@ enum CapVerdict { withinLimit, overLimit, notComputed, notApplicable }
 class CapCheck {
   const CapCheck({
     required this.name,
+    this.key = '',
     required this.verdict,
     this.demand,
     this.capacity,
@@ -812,6 +813,13 @@ class CapCheck {
   });
 
   final String name;
+
+  /// A stable id for this check, the same in both languages: [name] is built in
+  /// the reader's language, so it cannot be the thing a clause is looked up by.
+  /// A row with no key finds no clause and says so rather than taking a
+  /// neighbour's.
+  final String key;
+
   final CapVerdict verdict;
   final double? demand;
   final double? capacity;
@@ -959,8 +967,10 @@ PileCapResult? designPileCap(PileCapInput input) {
     double demand,
     double capacity,
     String unit, {
+    String key = '',
     String? note,
   }) => CapCheck(
+    key: key,
     name: name,
     verdict: demand <= capacity ? CapVerdict.withinLimit : CapVerdict.overLimit,
     demand: demand,
@@ -1030,6 +1040,7 @@ PileCapResult? designPileCap(PileCapInput input) {
       if (d.pileLoadMaxServiceKn != null)
         check(
           tr('PILE CAPACITY'),
+          key: 'pile_capacity',
           d.pileLoadMaxServiceKn!,
           input.pileCapacityKn,
           'kN',
@@ -1042,6 +1053,7 @@ PileCapResult? designPileCap(PileCapInput input) {
       else
         CapCheck(
           name: tr('PILE CAPACITY'),
+          key: 'pile_capacity',
           verdict: CapVerdict.notComputed,
           unit: 'kN',
           capacity: input.pileCapacityKn,
@@ -1060,6 +1072,7 @@ PileCapResult? designPileCap(PileCapInput input) {
       if (d.pileLoadMinServiceKn == null)
         CapCheck(
           name: tr('PILE IN UPLIFT'),
+          key: 'pile_in_uplift',
           verdict: CapVerdict.notComputed,
           unit: 'kN',
           note: tr(
@@ -1070,6 +1083,7 @@ PileCapResult? designPileCap(PileCapInput input) {
       else if (d.noTension == true)
         CapCheck(
           name: tr('PILE IN UPLIFT'),
+          key: 'pile_in_uplift',
           verdict: CapVerdict.notApplicable,
           demand: 0,
           unit: 'kN',
@@ -1081,6 +1095,7 @@ PileCapResult? designPileCap(PileCapInput input) {
       else
         CapCheck(
           name: tr('PILE IN UPLIFT'),
+          key: 'pile_in_uplift',
           verdict: CapVerdict.overLimit,
           demand: -d.pileLoadMinServiceKn!,
           unit: 'kN',
@@ -1094,6 +1109,7 @@ PileCapResult? designPileCap(PileCapInput input) {
         ),
       check(
         tr('PUNCHING AT COLUMN'),
+        key: 'punching_column',
         d.qUpColumnStress,
         d.qCup,
         'N/mm²',
@@ -1104,6 +1120,7 @@ PileCapResult? designPileCap(PileCapInput input) {
       ),
       check(
         tr('PUNCHING AT PILE'),
+        key: 'punching_pile',
         d.qUpPileStress,
         d.qCupPile,
         'N/mm²',
@@ -1113,6 +1130,7 @@ PileCapResult? designPileCap(PileCapInput input) {
       ),
       check(
         tr('ONE-WAY SHEAR'),
+        key: 'one_way_shear',
         d.shearStressX,
         d.qCu,
         'N/mm²',
@@ -1123,6 +1141,7 @@ PileCapResult? designPileCap(PileCapInput input) {
       ),
       check(
         tr('FLEXURE X'),
+        key: 'flexure_x',
         d.momentX,
         d.muMaxX,
         'kN·m',
@@ -1132,6 +1151,7 @@ PileCapResult? designPileCap(PileCapInput input) {
       ),
       check(
         tr('FLEXURE Y'),
+        key: 'flexure_y',
         d.momentY,
         d.muMaxY,
         'kN·m',
@@ -1141,6 +1161,7 @@ PileCapResult? designPileCap(PileCapInput input) {
       ),
       check(
         tr('CLEAR SPACING'),
+        key: 'clear_spacing',
         math.max(
           25.0,
           math.max(input.bottomBarMm, 1.5 * input.maxAggregateMm!),
@@ -1153,6 +1174,7 @@ PileCapResult? designPileCap(PileCapInput input) {
       ),
       check(
         tr('CRACK WIDTH'),
+        key: 'crack_width',
         d.wk,
         input.exposureWmaxMm,
         'mm',
@@ -1163,6 +1185,7 @@ PileCapResult? designPileCap(PileCapInput input) {
       ),
       check(
         tr('BEARING'),
+        key: 'bearing',
         input.puKn,
         d.bearingCapacityKn,
         'kN',
@@ -1170,6 +1193,7 @@ PileCapResult? designPileCap(PileCapInput input) {
       ),
       check(
         'الربط ANCHORAGE',
+        key: 'anchorage',
         d.ldAdopted,
         d.availableAnchorage,
         'mm',
@@ -1177,6 +1201,7 @@ PileCapResult? designPileCap(PileCapInput input) {
       ),
       const CapCheck(
         name: 'الشديلة STRUT AND TIE',
+        key: 'strut_and_tie',
         verdict: CapVerdict.notComputed,
         unit: '-',
         // cl 6-7-2-4 (printed p.6-73): the pile cap is designed by the strut
@@ -1190,6 +1215,7 @@ PileCapResult? designPileCap(PileCapInput input) {
       ),
       check(
         'تباعد الخوازيق PILE SPACING',
+        key: 'pile_spacing',
         input.pileDiameterMm * 3,
         d.minSpacing,
         'mm',

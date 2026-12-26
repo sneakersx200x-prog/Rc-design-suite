@@ -142,6 +142,8 @@ class BeamResult {
     this.asNegRight,
     this.muLimTop,
     this.muLimBottom,
+    this.muPos,
+    this.muNeg,
     this.q,
     this.qcu,
     this.qBoundary,
@@ -177,6 +179,13 @@ class BeamResult {
   /// a sagging moment against [muLimTop] accepted a 350 mm web for a moment its
   /// bottom face could not carry.
   final double muLimTop, muLimBottom, q, qcu;
+
+  /// The moments the section was asked to carry, sagging on the bottom face
+  /// and hogging on the top. They are required, not defaulted: [flexureOk] is
+  /// read against them, and a result that does not know its own moment cannot
+  /// answer whether it carries it. Before this the getter asked only whether a
+  /// limit had been computed, so it was true for a section past that limit.
+  final double muPos, muNeg;
   final String qBoundary, asBoundary;
   final double sCalc, sMax, asv, stirrupKg;
 
@@ -250,9 +259,40 @@ class BeamResult {
   /// held, and [bearingLine] says so.
   final BearingAtSupport? bearing;
 
-  bool get shearOk => q <= qcu;
+  /// A section fails in shear only over q_umax, Eq [4-27]: that is where no
+  /// spacing exists to design. Concrete that cannot carry the shear alone is a
+  /// beam with stirrups, which is the false failure the verification tab was
+  /// printing, waiting here for the first caller to show it on a screen.
+  bool get shearOk => q <= qUmax;
   bool get sectionOk => q <= qUmax;
-  bool get flexureOk => muLimTop > 0;
+  bool get flexureOk => muLimBottom + 1e-9 >= muPos && muLimTop + 1e-9 >= muNeg;
+
+  /// The flexure check in words, face by face, so a caller that has to say why
+  /// a section failed does not have to rebuild the comparison itself.
+  String get flexureLine {
+    final sag = muLimBottom + 1e-9 >= muPos;
+    final hog = muLimTop + 1e-9 >= muNeg;
+    if (sag && hog) {
+      return 'PASS | M+ ${muPos.toStringAsFixed(1)} kN.m against Mu,lim '
+          '${muLimBottom.toStringAsFixed(1)} at dB; M- ${muNeg.toStringAsFixed(1)} '
+          'against ${muLimTop.toStringAsFixed(1)} at dT';
+    }
+    final parts = <String>[];
+    if (!sag) {
+      parts.add(
+        'M+ ${muPos.toStringAsFixed(1)} kN.m against Mu,lim '
+        '${muLimBottom.toStringAsFixed(1)} at dB',
+      );
+    }
+    if (!hog) {
+      parts.add(
+        'M- ${muNeg.toStringAsFixed(1)} kN.m against Mu,lim '
+        '${muLimTop.toStringAsFixed(1)} at dT',
+      );
+    }
+    return 'FAIL | ${parts.join(', ')}';
+  }
+
   bool get lateralOk => lateral?.ok ?? false;
   bool get bearingOk => bearing?.ok ?? false;
 
@@ -469,7 +509,7 @@ SeismicStirrupLimits seismicStirrupLimits({
   // The two grades differ in four places, and only one of them is a cap:
   //
   //   limited, cl 6-8-2-2-2 (د), p.6-84: h/4, 8 d_b, 24 d_s, 200 mm
-  //   adequate, cl 6-8-2-3-1 (هـ), p.6-86: h/4, 8 d_b at f_y 420 or 6 d_b at
+  //   adequate, cl 6-8-2-3-1 (ه), p.6-86: h/4, 8 d_b at f_y 420 or 6 d_b at
   //                                         f_y 500, 24 d_s, 150 mm
   //
   // The f_y split is the one that runs the other way: at f_y 500 the adequate
@@ -515,7 +555,7 @@ SeismicStirrupLimits seismicStirrupLimits({
       SeismicStirrupRow(
         requirement: 'first link from the face of the support',
         value: '${SeismicStirrupLimits.firstFromFaceMm.toStringAsFixed(0)} mm',
-        source: 'cl $clause ${adequate ? '(هـ)' : '(د)'}, p.$page',
+        source: 'cl $clause ${adequate ? '(ه)' : '(د)'}, p.$page',
       ),
       SeismicStirrupRow(
         requirement: 'critical-region link spacing, the least of',
@@ -524,12 +564,12 @@ SeismicStirrupLimits seismicStirrupLimits({
             '${barTerm.toStringAsFixed(0)}, 24 d_s = '
             '${twentyFourLinks.toStringAsFixed(0)}, cap '
             '${cap.toStringAsFixed(0)} -> ${end.toStringAsFixed(0)} mm',
-        source: 'cl $clause ${adequate ? '(هـ)' : '(د)'}, p.$page',
+        source: 'cl $clause ${adequate ? '(ه)' : '(د)'}, p.$page',
       ),
       SeismicStirrupRow(
         requirement: 'link spacing over the rest of the span',
         value: 'the lesser of h/2 and 200 -> ${mid.toStringAsFixed(0)} mm',
-        source: 'cl $clause ${adequate ? '(و)' : '(هـ)'}, p.$page',
+        source: 'cl $clause ${adequate ? '(و)' : '(ه)'}, p.$page',
       ),
       SeismicStirrupRow(
         requirement: 'concrete shear resistance in the critical region',
@@ -572,7 +612,7 @@ SeismicStirrupLimits seismicStirrupLimits({
   );
 }
 
-/// cl ٤-٢-١-٢-٤-ج, ص.٤-١٠: the percentage floor on the actual concrete
+/// cl 4-2-1-2-4-ج, ص.4-10: the percentage floor on the actual concrete
 /// section. The clause gives it per steel: 0.25 percent for mild steel, and for
 /// deformed steel 0.15 percent at f_cu <= 30 N/mm2, 0.18 percent at f_cu >= 40,
 /// and a straight line between the two.
@@ -603,7 +643,7 @@ double beamConcreteAreaMm2({
   return web + (flangeWidthMm - widthMm) * flangeThicknessMm;
 }
 
-/// The minimum steel of cl ٤-٢-١-٢-٤-ج, all three parts of it, kept separate
+/// The minimum steel of cl 4-2-1-2-4-ج, all three parts of it, kept separate
 /// so that a test can say which part it is checking:
 ///
 ///  1. mu_min = max(0.225 sqrt(f_cu) / f_y, 1.1 / f_y), on b·d. The root is
@@ -649,12 +689,16 @@ BeamMinSteel beamAsMinMm2({
   final bd = widthMm * effectiveDepthMm;
   final muMin = maxOf2(0.225 * sqrtOf(fcu) / fy, 1.1 / fy);
   final mu = bd <= 0 ? 0.0 : asFlexMm2 / bd;
-  // Part 2, written as the print writes it: where the computed ratio is below
-  // mu_min the ratio taken is the computed plus 0.30 percent, and the result
-  // does not pass mu_min. Above mu_min the clause's floor is mu_min·b·d and the
+  // Part 2, as the print writes it: where the computed ratio is below mu_min
+  // the ratio taken is the computed increased by 30 per cent OF ITSELF, and the
+  // result does not pass mu_min. It is relative, not an addition of 0.30
+  // percentage points: 0.30 points is above mu_min at every f_cu and f_y the
+  // app designs for, so the cap would bind on every beam and the floor would be
+  // mu_min b d everywhere - more steel than the clause asks on every lightly
+  // reinforced beam, in a number that looks like a minimum. Above mu_min the clause's floor is mu_min·b·d and the
   // flexure is already larger, so this floor stays the clause's number and is
   // not restated as the flexural steel.
-  final ratio = mu < muMin ? minOf2(mu + 0.003, muMin) : muMin;
+  final ratio = mu < muMin ? minOf2(1.30 * mu, muMin) : muMin;
   final ratioFloorMm2 = ratio * bd;
   final acMm2 = beamConcreteAreaMm2(
     widthMm: widthMm,
@@ -755,7 +799,7 @@ BeamResult designBeam({
   /// seismic, and not hidden from one that is.
   bool? seismicBeam,
 
-  /// cl ٤-٢-١-٢-٤-ج: which steel the beam is, because the percentage floor is
+  /// cl 4-2-1-2-4-ج: which steel the beam is, because the percentage floor is
   /// 0.25 percent for mild and 0.15 / 0.18 percent for deformed. Null is the
   /// caller not having said, and then the mild figure stands in and the note
   /// says so.
@@ -799,7 +843,7 @@ BeamResult designBeam({
       ? minOf2(flangeWidth, flangeLimitMm)
       : flangeWidth;
 
-  // cl ٤-٢-١-٢-٤-ج, all three parts of it. asMinFor is the floor for a given
+  // cl 4-2-1-2-4-ج, all three parts of it. asMinFor is the floor for a given
   // flexural requirement, because part 2 of the clause is stated against the
   // computed ratio: the floor is not a constant of the section.
   BeamMinSteel asMinFor(double asFlexMm2) => beamAsMinMm2(
@@ -937,7 +981,25 @@ BeamResult designBeam({
   final int sideBarsPerFace = needsSideBars
       ? (((depth - 2 * cover) / sideBarSpacingMm).ceil() - 1).clamp(0, 99)
       : 0;
-  final xRect = dB - sqrtOf(maxOf2(0, dB * dB - 2 * muPos * 1e6 / (fcd * bf)));
+  // The depth of the concrete block for the moment asked for. It is capped at
+  // the singly reinforced limit: past it the block cannot develop the moment,
+  // the section needs compression steel, and this engine does not design that.
+  // Uncapped, the quadratic kept returning a bigger As for a bigger moment and
+  // nothing on the result said the formula had left its range, so a direct
+  // caller could size steel off a section that cannot work.
+  final xRectRaw =
+      dB - sqrtOf(maxOf2(0, dB * dB - 2 * muPos * 1e6 / (fcd * bf)));
+  final xLimit = kKlimFor(fy) * dB;
+  final pastLimit = xRectRaw > xLimit + 1e-9;
+  final xRect = pastLimit ? xLimit : xRectRaw;
+  final String? pastLimitReview = pastLimit
+      ? 'the moment is past the singly reinforced limit at this face: x/d '
+            '${(xRectRaw / dB).toStringAsFixed(3)} against the limit '
+            '${kKlimFor(fy).toStringAsFixed(6)} (kKlim), so the concrete block '
+            'cannot develop it. The section needs compression steel, which this '
+            'engine does not design, and the steel below is the limit steel, '
+            'not a design for this moment'
+      : null;
   double asPosFlex;
   if (xRect <= depth) {
     asPosFlex = fcd * bf * xRect / fyd;
@@ -945,7 +1007,8 @@ BeamResult designBeam({
     final web =
         (muPos * 1e6 - fcd * (bf - width) * depth * (dB - depth / 2)) /
         (fcd * width);
-    final x = dB - sqrtOf(maxOf2(0, dB * dB - 2 * web));
+    final xRaw = dB - sqrtOf(maxOf2(0, dB * dB - 2 * web));
+    final x = xRaw > xLimit ? xLimit : xRaw;
     asPosFlex = (fcd * (bf - width) * depth + fcd * width * x) / fyd;
   }
   final asMin = asMinFor(asPosFlex);
@@ -1003,6 +1066,8 @@ BeamResult designBeam({
       flexureAs(muNegRight, dT, fcd, fyd, b: width),
       kKlimFor(fy) * fcd * width * dT * dT / 1e6,
       kKlimFor(fy) * fcd * width * dB * dB / 1e6,
+      muPos,
+      muNegLeft,
       q,
       qcu,
       'FAIL | qu ${q.toStringAsFixed(2)} > q_umax ${qUmax.toStringAsFixed(2)} N/mm2 '
@@ -1143,9 +1208,14 @@ BeamResult designBeam({
     flexureAs(muNegRight, dT, fcd, fyd, b: width),
     kKlimFor(fy) * fcd * width * dT * dT / 1e6,
     kKlimFor(fy) * fcd * width * dB * dB / 1e6,
+    muPos,
+    muNegLeft,
     q,
     qcu,
-    q <= qcu ? 'PASS | qu ≤ q_cu (Eq 4-29)' : 'FAIL | qu > q_cu (Eq 4-29)',
+    q <= qcu
+        ? 'q_u ≤ q_cu (Eq 4-29): the concrete alone carries the shear'
+        : 'q_u > q_cu (Eq 4-29): the concrete is cracked, and the stirrups '
+              'carry the excess, q_su = q_u − q_cu (Eq 4-33)',
     torsionKnm > 0
         ? '${torsion!.verdict} | torsion ${torsion.torsionAppliedKNm.toStringAsFixed(2)} kN.m: '
               '${torsion.reason}'
@@ -1166,7 +1236,8 @@ BeamResult designBeam({
     torsion,
     lateral,
     bearing,
-    torsionReview ??
+    pastLimitReview ??
+        torsionReview ??
         flangeReview ??
         _firstUnmet(flangeConditions, skipThinFlange: flangeThin) ??
         bearingReview,

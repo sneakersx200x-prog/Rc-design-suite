@@ -105,22 +105,19 @@ class _UpdateDialogState extends State<UpdateDialog> {
       _total = 0;
       _failure = null;
     });
-    _stall = Timer(const Duration(seconds: 90), () {
-      if (!mounted || _attempt != attempt) return;
-      setState(() {
-        _phase = _Phase.failed;
-        _failure = const DownloadResult.failed(
-          DownloadFailure.noNetwork,
-          'no progress for 90 s',
-        );
-      });
-    });
+    _armStall(attempt);
     final result = await _download(
       widget.release.downloadUrl,
       expectedSha256: widget.release.sha256,
       expectedSize: widget.release.size,
       onProgress: (received, total) {
         if (!mounted || _attempt != attempt) return;
+        // The timer is a stall detector, not a deadline: every byte that lands
+        // gives the download another ninety seconds. A 31 MB file on a slow
+        // connection takes minutes and is not stuck, and a timer that never
+        // reset would kill it while the bar was still moving - which is the one
+        // thing this notice must never say.
+        _armStall(attempt);
         setState(() {
           _received = received;
           _total = total;
@@ -138,6 +135,26 @@ class _UpdateDialogState extends State<UpdateDialog> {
     }
     _path = result.path;
     await _handToInstaller();
+  }
+
+  /// Gives up when no bytes have arrived for ninety seconds.
+  ///
+  /// A fire ends the attempt as well as the screen: the downloader cannot be
+  /// stopped from here, so its completion is disowned (`_attempt` moves on) and
+  /// can neither install nor draw over the failure the person is looking at.
+  void _armStall(int attempt) {
+    _stall?.cancel();
+    _stall = Timer(const Duration(seconds: 90), () {
+      if (!mounted || _attempt != attempt) return;
+      _attempt++;
+      setState(() {
+        _phase = _Phase.failed;
+        _failure = const DownloadResult.failed(
+          DownloadFailure.noNetwork,
+          'no progress for 90 s',
+        );
+      });
+    });
   }
 
   Future<void> _handToInstaller() async {

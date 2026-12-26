@@ -97,6 +97,12 @@ void main() {
     await t.pump(const Duration(milliseconds: 400));
     final door = find.byKey(const ValueKey('module-guide-loads'));
     expect(door, findsOneWidget);
+    // The inputs group grew a row (the project-data sheet is first in it),
+    // so the loads card sits lower than the 900 px viewport shows. Scroll to
+    // it before tapping: a tap at an off-screen coordinate lands on
+    // whatever is drawn there.
+    await t.ensureVisible(door);
+    await t.pumpAndSettle();
     await t.tap(door);
     await t.pumpAndSettle();
     expect(find.byType(UsageGuideScreen), findsOneWidget);

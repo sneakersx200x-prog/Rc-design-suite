@@ -12,20 +12,24 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/analysis_screen.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/design/home_premium.dart';
-import 'package:astruct/frame_actions_screen.dart';
-import 'package:astruct/influence/influence_screen.dart';
 import 'package:astruct/project_store.dart';
 import 'package:astruct/tools_screen.dart';
 
+import 'package:astruct/design/module_nav.dart';
+
 import 'app_frame.dart';
 
-/// Every entry, and the screen it must open. The id is the card's key, so the
-/// test taps the door a reader taps.
-const Map<String, Type> _doors = {
-  'analysis': AnalysisScreen,
-  'frame': InfluenceScreen,
-  'influence': InfluenceScreen,
-};
+/// The shelf is the catalogue's tools group, minus the four entries that are
+/// not tools: the page itself, the projects, the settings and the about. That
+/// is the rule, so the test reads it from the catalogue rather than naming the
+/// cards here: a list of three passes today and is wrong the day a fourth tool
+/// arrives, and a count of twelve is the same mistake with a different number.
+const _notTools = {'tools', 'projects', 'settings', 'about'};
+
+List<NavEntry> _shelf() => [
+  for (final e in kNavCatalogue)
+    if (e.group == NavGroup.tools && !_notTools.contains(e.id)) e,
+];
 
 Future<void> _fonts() async {
   for (final e in {
@@ -115,56 +119,115 @@ void main() {
     expect(find.byType(ToolsScreen), findsOneWidget);
   });
 
-  testWidgets('every entry opens the screen it names', (tester) async {
-    await open(tester, const ToolsScreen());
-    expect(cards(), findsNWidgets(_doors.length));
-    for (final door in _doors.entries) {
-      final card = find.byKey(ValueKey('tools-${door.key}'));
-      expect(card, findsOneWidget, reason: 'no card for ${door.key}');
-      await tester.ensureVisible(card);
-      await tester.pumpAndSettle();
-      await tester.tap(card);
-      await tester.pumpAndSettle();
-      expect(
-        find.byType(door.value),
-        findsWidgets,
-        reason: 'tools-${door.key} did not open ${door.value}',
-      );
-      // Back to the section for the next door.
-      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
-      navigator.pop();
-      await tester.pumpAndSettle();
-    }
-  });
-
-  testWidgets('the analysis card carries the straining actions inside it', (
+  testWidgets('every tool in the catalogue has a card, in the catalogue order', (
     tester,
   ) async {
     await open(tester, const ToolsScreen());
-    // One card, and the second screen on the same subject is a row inside it:
-    // the page is a list of tools and he counts cards.
-    final link = find.byKey(const ValueKey('tools-link-straining-actions'));
-    expect(link, findsOneWidget);
-    await tester.tap(link);
-    await tester.pumpAndSettle();
-    expect(find.byType(FrameActionsScreen), findsWidgets);
+    final shelf = _shelf();
+    expect(shelf, isNotEmpty);
+    expect(cards(), findsNWidgets(shelf.length));
+
+    // The order is the catalogue's, read off the page as it is drawn: the keys
+    // in the tree, top to bottom, are the shelf's ids in the catalogue order.
+    final drawn = [
+      for (final w in cards().evaluate())
+        (w.widget.key as ValueKey<String>).value.replaceFirst('tools-', ''),
+    ];
+    expect(drawn, [for (final e in shelf) e.id]);
   });
 
-  testWidgets('every entry says where its numbers come from', (tester) async {
+  testWidgets('every card opens a screen of its own', (tester) async {
     await open(tester, const ToolsScreen());
-    final sources = find.byWidgetPredicate(
-      (w) =>
-          w.key is ValueKey<String> &&
-          (w.key as ValueKey<String>).value.startsWith('tools-source-'),
+    for (final entry in _shelf()) {
+      // A card is a door: the catalogue says which screen, and a row with no
+      // screen would not be a card at all.
+      expect(entry.builder, isNotNull, reason: '${entry.id} has no screen');
+      final card = find.byKey(ValueKey('tools-${entry.id}'));
+      expect(card, findsOneWidget, reason: 'no card for ${entry.id}');
+      await tester.ensureVisible(card);
+      await tester.pumpAndSettle();
+      await tester.tap(card);
+      // Two frames, not pumpAndSettle: a screen with a running animation of
+      // its own never settles, and the question here is whether a door opened,
+      // not whether the screen behind it stopped moving.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      // A door was pushed: the navigator can go back, and the shelf is behind
+      // the route it opened rather than gone from the app.
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      expect(
+        navigator.canPop(),
+        isTrue,
+        reason: 'tools-${entry.id} pushed nothing',
+      );
+      expect(
+        find.byType(ToolsScreen, skipOffstage: false),
+        findsOneWidget,
+        reason: 'tools-${entry.id} replaced the shelf instead of opening on it',
+      );
+      navigator.pop();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(ToolsScreen), findsOneWidget);
+    }
+  });
+
+  testWidgets('straining actions is a card, not a row inside another card', (
+    tester,
+  ) async {
+    await open(tester, const ToolsScreen());
+    // It is a catalogue entry in the tools group, so the shelf draws it as a
+    // card. The row it used to be inside the analysis card is gone, and the
+    // analysis card does not offer it twice.
+    expect(
+      find.byKey(const ValueKey('tools-straining-actions')),
+      findsOneWidget,
     );
     expect(
-      sources,
-      findsNWidgets(_doors.length),
-      reason: 'an entry with no source is a number asking to be trusted',
+      find.byKey(const ValueKey('tools-link-straining-actions')),
+      findsNothing,
     );
-    // And each says which kind of source it is, in a word.
-    for (final door in _doors.keys) {
-      final line = find.byKey(ValueKey('tools-source-${door}'));
+
+    // And the analysis card is a door to the analysis screen, not to a namesake:
+    // the register proves this capability from this file, so the file has to
+    // reach the screen itself.
+    final card = find.byKey(const ValueKey('tools-analysis'));
+    expect(card, findsOneWidget);
+    await tester.ensureVisible(card);
+    await tester.pumpAndSettle();
+    await tester.tap(card);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(AnalysisScreen), findsOneWidget);
+  });
+
+  testWidgets('every entry says where its numbers come from, or says nothing', (
+    tester,
+  ) async {
+    await open(tester, const ToolsScreen());
+    // The rule: a card states its source when the tool has one, and prints no
+    // line at all when it only collects what the engines worked out. What is
+    // not allowed is a card that states a source it does not have - the shelf
+    // said "unit-load theorem" on the reports and the sheet set, which looked
+    // like provenance and was not.
+    const collectors = {
+      'aggregate',
+      'schedules',
+      'bar-schedules',
+      'autocad',
+      'reports',
+    };
+    for (final entry in _shelf()) {
+      final line = find.byKey(ValueKey('tools-source-${entry.id}'));
+      if (collectors.contains(entry.id)) {
+        expect(
+          line,
+          findsNothing,
+          reason: '${entry.id} states a source it has not got',
+        );
+        continue;
+      }
+      expect(line, findsOneWidget, reason: '${entry.id} states no source');
       final text = tester.widget<Text>(line).data ?? '';
       expect(
         text,
@@ -172,32 +235,33 @@ void main() {
           startsWith('● code'),
           startsWith('◇ office'),
           startsWith('◆ method'),
-          startsWith('◇ NO SOURCE'),
           startsWith('▷ entered'),
           startsWith('◐ code'),
           startsWith('▣ book'),
           startsWith('○ workbook'),
         ]),
-        reason: 'tools-$door has no source kind',
+        reason: 'tools-${entry.id} has no source kind',
       );
     }
   });
 
   testWidgets('the page reads in Arabic and in English', (tester) async {
     await open(tester, const ToolsScreen());
-    expect(find.text('Structural analysis'), findsOneWidget);
-    expect(find.text('التحليل الإنشائي'), findsNothing);
+    expect(find.text('Calculation tools'), findsOneWidget);
+    expect(find.text('أدوات الحساب'), findsNothing);
 
     AppState.instance.setLanguage('ar');
     await tester.pumpWidget(appFrame(const ToolsScreen()));
     await tester.pumpAndSettle();
-    expect(find.text('التحليل الإنشائي'), findsOneWidget);
-    // The heading and the entry say the same words, which is the point: the
-    // section is two subjects and one of them has a single door.
-    expect(find.text('خطوط التأثير'), findsNWidgets(2));
-    // No entry is left in English on the Arabic page.
-    for (final title in ['Structural analysis', 'Influence lines', 'Wind']) {
-      expect(find.text(title), findsNothing, reason: '$title stayed English');
+    expect(find.text('أدوات الحساب'), findsOneWidget);
+    // No card is left in English on the Arabic page: every tool the catalogue
+    // puts on the shelf has its Arabic word, and the shelf draws the catalogue.
+    for (final entry in _shelf()) {
+      expect(
+        find.text(entry.title),
+        findsNothing,
+        reason: '${entry.id} stayed English on the Arabic page',
+      );
     }
     // The language is a project value and the write is debounced; the timer has
     // to run out before the test ends.
@@ -211,7 +275,7 @@ void main() {
         appFrame(const ToolsScreen(), brightness: brightness),
       );
       await tester.pumpAndSettle();
-      expect(cards(), findsNWidgets(_doors.length));
+      expect(cards(), findsNWidgets(_shelf().length));
       expect(tester.takeException(), isNull);
     }
   });

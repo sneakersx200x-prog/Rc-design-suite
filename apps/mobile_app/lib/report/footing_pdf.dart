@@ -156,10 +156,10 @@ class FootingPdfReport {
                 _size(results[i]),
                 'm × mm',
                 '${_standing(results[i])} · '
-                    '${_momentSource(results[i])}'
                     'd ${_f(results[i].dActualMm, 0)} · '
                     'As ${_f(results[i].asB, 0)} / ${_f(results[i].asL, 0)} mm²/m · '
-                    'steel ${_f(results[i].kgTotal, 1)} kg · q ${_f(results[i].maxPressure, 1)} kN/m²',
+                    'steel ${_f(results[i].kgTotal, 1)} kg · q ${_f(results[i].maxPressure, 1)} kN/m² · '
+                    '${_momentSource(results[i])}',
                 _tag(results[i]),
               ),
           ],
@@ -192,12 +192,10 @@ class FootingPdfReport {
   String _momentSource(FootingResult r) {
     final mx = r.frameMxKNm, my = r.frameMyKNm;
     if (mx == null && my == null) return 'M not from a frame · ';
-    const tol = 0.05;
-    final below = (mx != null && r.mxKNm < mx - tol) ||
-        (my != null && r.myKNm < my - tol);
     return 'M from the frame, first storey: '
-        'Mx ${_f(mx ?? 0, 1)} / My ${_f(my ?? 0, 1)} kNm${below ? ' (in use is below)' : ''} · ';
+        'Mx ${_f(mx ?? 0, 1)} / My ${_f(my ?? 0, 1)} kNm · ';
   }
+
 
   /// Page two: his twelve rows, the parity case.
   /// Page three: the governing footing's depth check and dowels, and this

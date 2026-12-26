@@ -4,6 +4,8 @@ import 'app_state.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
+import 'verification/element_checks.dart';
+import 'verification/verification_tab.dart';
 import 'ribbed_slab.dart';
 
 // ---- hollow block slab (الهوردي) ------------------------------------------
@@ -194,10 +196,15 @@ class _RibbedScreenState extends State<RibbedScreen> {
       tabs: [
         'DESIGN${d != null && !d.refused && !_caveatsOpen && _orderedCaveats(d).length > 1 ? ' \u2022${_orderedCaveats(d).length - 1}' : ''}',
         'INPUTS',
+        'CHECKS AND TESTS',
       ],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
-      children: _tab == 0 ? _designTab(d) : _inputsTab(),
+      children: _tab == 0 || d == null
+          ? _designTab(d)
+          : (_tab == 1
+                ? _inputsTab()
+                : [VerificationTab(sheet: ribbedVerification(d))]),
     );
   }
 

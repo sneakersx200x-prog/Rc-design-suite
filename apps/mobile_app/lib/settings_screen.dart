@@ -4,8 +4,12 @@ import 'package:engineering_core/engineering_core.dart'
     show BrickType, MixInputs, MortarMix;
 
 import 'aggregate_engine.dart' show kDefaultKind, kDefaultNominalMaxMm;
+import 'assistant/assistant_screen.dart';
+import 'assistant/online/online_section.dart';
+import 'feedback/feedback_action.dart';
 import 'materials/material_inputs.dart';
 import 'app_state.dart';
+import 'error_log_screen.dart';
 import 'reports_screen.dart';
 import 'ownership.dart';
 import 'design/sheet_scaffold.dart';
@@ -115,6 +119,25 @@ class SettingsScreen extends StatelessWidget {
         const SizedBox(height: 8),
         const AggregateSettings(),
         const SizedBox(height: 24),
+        // The record of what failed. A row, not a hidden file: when he says the
+        // app broke, this is where the answer is.
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.bug_report_outlined),
+          title: Text(t('Last faults', 'آخر الأعطال'), style: Type.body(p)),
+          subtitle: Text(
+            t(
+              'What failed, where, and when. Nothing leaves the phone.',
+              'إيه اللي وقع وفين وامتى. مفيش حاجة بتطلع من الموبايل.',
+            ),
+            style: Type.caption(p),
+          ),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () =>
+              Navigator.of(context)
+                  .push(appRoute<void>((_) => const ErrorLogScreen())),
+        ),
+        const SizedBox(height: Space.lg),
         Text(
           t('MATERIALS', 'المواد'),
           style: TextStyle(
@@ -154,6 +177,57 @@ class SettingsScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 14),
+        const SizedBox(height: 26),
+        // The optional model, with its three fields and the two sentences
+        // about who pays and where the key is kept.
+        const OnlineAssistantSection(),
+        const SizedBox(height: 22),
+        // The assistant and the reports, from the one screen that is a list of
+        // doors. Both are also in every sheet's top bar; this is where a reader
+        // looks for them when he is not on a sheet.
+        GestureDetector(
+          onTap: () =>
+              Navigator.of(context)
+                  .push(appRoute<void>((_) => const AssistantScreen())),
+          behavior: HitTestBehavior.opaque,
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  t('The engineering assistant', 'المساعد الهندسي'),
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 12.5,
+                    color: p.textPrimary,
+                  ),
+                ),
+              ),
+              Icon(Icons.chevron_right, size: 18, color: p.textSecondary),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        GestureDetector(
+          onTap: () => openFeedbackScreen(context),
+          behavior: HitTestBehavior.opaque,
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  t('Problem reports', 'البلاغات'),
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 12.5,
+                    color: p.textPrimary,
+                  ),
+                ),
+              ),
+              Icon(Icons.chevron_right, size: 18, color: p.textSecondary),
+            ],
+          ),
+        ),
         const SizedBox(height: 26),
         GestureDetector(
           onTap: () =>
@@ -229,16 +303,30 @@ class SettingsScreen extends StatelessWidget {
 }
 
 /// A line that appears only when notifications are switched off for this app.
-class _NotificationNotice extends StatelessWidget {
+///
+/// The question is asked once, when the line is first built, and the answer is
+/// kept. It used to be asked from `build`, so every rebuild of this screen - a
+/// language switch, a theme switch, a tap on any choice above it - opened a
+/// platform channel and started a three second timeout again, on the frame he
+/// was waiting for.
+class _NotificationNotice extends StatefulWidget {
   const _NotificationNotice({required this.t});
 
   final String Function(String, String) t;
 
   @override
+  State<_NotificationNotice> createState() => _NotificationNoticeState();
+}
+
+class _NotificationNoticeState extends State<_NotificationNotice> {
+  late final Future<bool> _enabled = notificationsEnabled();
+
+  @override
   Widget build(BuildContext context) {
     final p = Palette.of(Theme.of(context).brightness);
+    final t = widget.t;
     return FutureBuilder<bool>(
-      future: notificationsEnabled(),
+      future: _enabled,
       builder: (context, snapshot) {
         if (snapshot.data != false) return const SizedBox.shrink();
         return Padding(
@@ -543,7 +631,7 @@ class _AggregateSettingsState extends State<AggregateSettings> {
                 )
               : t(
                   'Default 20 mm — not yours until you type one.',
-                  'افتراضي ٢٠ مم — مش اختيارك لحد ما تكتب مقاس.',
+                  'افتراضي 20 مم — مش اختيارك لحد ما تكتب مقاس.',
                 ),
           style: label.copyWith(fontSize: 11, color: p.textSecondary),
         ),
@@ -584,8 +672,8 @@ class _AggregateSettingsState extends State<AggregateSettings> {
         const SizedBox(height: 4),
         Text(
           t(
-            'The type changes one requirement only: the slab fire table (٢-٢٥، ص.٢-٣٩).',
-            'النوع بيفرّق في اشتراط واحد: جدول حريق البلاطات (٢-٢٥، ص.٢-٣٩).',
+            'The type changes one requirement only: the slab fire table (2-25، ص.2-39).',
+            'النوع بيفرق في اشتراط واحد: جدول حريق البلاطات (2-25، ص.2-39).',
           ),
           style: label.copyWith(fontSize: 11, color: p.textSecondary),
         ),
@@ -1082,7 +1170,7 @@ class _MaterialsSettingsState extends State<MaterialsSettings> {
                       )
                     : t(
                         'Changed in this project. The sheet\'s values are still one tap away.',
-                        'متغيّرة في المشروع ده. قيم الشيت لسه على بُعد ضغطة.',
+                        'متغيرة في المشروع ده. قيم الشيت لسه على بعد ضغطة.',
                       ),
                 style: label.copyWith(fontSize: 11, color: p.textSecondary),
               ),
@@ -1101,7 +1189,7 @@ class _MaterialsSettingsState extends State<MaterialsSettings> {
                   color: p.surfaceAlt,
                 ),
                 child: Text(
-                  t('Restore sheet values', 'رجّع قيم الشيت'),
+                  t('Restore sheet values', 'رجع قيم الشيت'),
                   style: label.copyWith(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,

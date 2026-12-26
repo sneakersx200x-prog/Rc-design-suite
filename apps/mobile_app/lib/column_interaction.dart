@@ -82,11 +82,18 @@ class ColumnSectionInput {
   /// The axial capacity the design path prints and checks: 0.35 fcu (A − As) +
   /// 0.67 fy As. Written once here, and the curve closes on it.
   ///
-  /// That is Eq. 4-12-a, read from ECP 203/2025 page 4-11 (cl. 4-2-1-2-ح):
+  /// That is Eq. 4-12-a, read from ECP 203/2025 page 4-11 (cl. 4-2-1-3):
   /// P_u = 0.35 f_cu (A_c − A_sc) + 0.67 f_y A_sc ≥ P_u(applied), for a section
   /// with separated ties. The page was opened and read, not quoted from a
-  /// summary: the equation sits under clause 4-2-1-2-ح with 4-12-b (spiral) and
+  /// summary: the equation sits under clause 4-2-1-3 with 4-12-b (spiral) and
   /// 4-12-c (the 1.14 spiral form) beneath it.
+  ///
+  /// The clause is 4-2-1-3, «القطاعات المعرضة لعزوم انحناء مصحوبة بأحمال ضغط
+  /// محورية», and its heading prints on p.4-11 — `docs/ch4-page-reads.md:44`
+  /// records both, and records that this file once had 4-2-1-3 starting on
+  /// p.4-12 and corrected it. It is not 4-2-1-2-ح: that number is the flexure
+  /// family, whose own items are on pp.4-4 to 4-10, and it was carrying three
+  /// different clauses here until the headings were read one by one.
   double get axialCapacityKN =>
       (0.35 * fcu * (grossAreaMm2 - steelAreaMm2) + 0.67 * fy * steelAreaMm2) /
       1000;
@@ -559,7 +566,7 @@ List<InteractionOption> rankOptions(
 
 /// The exponent in the code's load-contour method.
 ///
-/// Table (6-12-ج), p.6-54, by the applied axial over the section's axial
+/// Table (6-12-c), p.6-54, by the applied axial over the section's axial
 /// capacity: 1.20 up to 0.40, 1.25 to 0.60, 1.30 to 0.80, 1.40 above it. Read on
 /// the page, with Eq [6-47] beside it.
 double contourExponentFor(double axialRatio) {
@@ -575,7 +582,7 @@ double contourExponentFor(double axialRatio) {
 /// Cl. 6-4-6, p.6-54, Eq [6-47]:
 ///   (M_x / M'_x)^alpha_c + (M_y / M'_y)^alpha_c <= 1
 /// with M'_x and M'_y what the section carries on each axis alone at that axial,
-/// taken from the same curve the design uses, and alpha_c from Table (6-12-ج).
+/// taken from the same curve the design uses, and alpha_c from Table (6-12-c).
 /// The design path's chord is the straight-line approximation of this same
 /// inequality, so the two are drawn together rather than one instead of the
 /// other.

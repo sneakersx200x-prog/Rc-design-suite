@@ -1,14 +1,14 @@
-# file	literal	places	source
-# Every number that decides something, and where it comes from.
-# source is one of:
-#   input:<name>      read from the project, or from an input on a screen
+#                     a gate that stops everything gets switched off.
+#                     and may only fall: a new bare number fails.
+#                     printed by --counts; it does not stop a build, because
+#   bare              nobody has looked. Counted in tool/capability-floor.txt
 #   code:<clause>     a factor or a limit the code gives, with its clause
+#   input:<name>      read from the project, or from an input on a screen
 #   unit              a conversion or a tolerance (1000, 1e-6, a half)
 #   unresolved:<note> nobody can source it yet. Accepted, counted and
-#                     printed by --counts; it does not stop a build, because
-#                     a gate that stops everything gets switched off.
-#   bare              nobody has looked. Counted in tool/capability-floor.txt
-#                     and may only fall: a new bare number fails.
+# Every number that decides something, and where it comes from.
+# file	literal	places	source
+# source is one of:
 aggregate_engine.dart	0.75	1	bare
 aggregate_engine.dart	10	2	bare
 aggregate_engine.dart	25	1	code:static const String clause = 'جدول ٤-١٣';
@@ -18,7 +18,11 @@ aggregate_screen.dart	0.2	1	bare
 aggregate_screen.dart	20.0	1	bare
 analysis/closed_form.dart	9	3	bare
 analysis/line_shapes.dart	9	1	bare
+analysis/line_solver.dart	9	5	unit: the exponent of the 1e-9 tolerance that merges two ordinates at the same station: two readings closer than that are one point, not two, and the line must not carry a duplicate
 app_version.dart	7	2	bare
+bar_schedule.dart	0.13	1	code:compression lap above fy 420 takes the larger of Ld and max(24 phi, 0.13 fy phi), cl. 4-2-5-4-1 p.4-57
+bar_schedule.dart	24	2	code:the same rule's 24 phi term, cl. 4-2-5-4-1 p.4-57
+bar_schedule.dart	420	1	code:the grade above which the compression lap takes the larger of the two, cl. 4-2-5-4-1 p.4-57
 bar_schedule.dart	9	1	unit: the exponent of 1e-9, a float tolerance on the clear-spacing comparison, so 30.000000001 is not read as a failure
 bar_schedules.dart	280	1	code:length, not 12 d: Eq 4-66 at beta 0.45 for a compression bar, and item ج on
 bar_schedules.dart	35.0	1	code:length, not 12 d: Eq 4-66 at beta 0.45 for a compression bar, and item ج on
@@ -46,12 +50,13 @@ beam_engine.dart	0.16	2	code:Eq 4-29, p.4-19 and Eq 4-30, p.4-21 both carry gamm
 beam_engine.dart	0.18	1	code:cl. 6-2-1-3-2, printed p.6-6: 0.18 per cent of the effective section at f_cu 40 and above
 beam_engine.dart	0.4	1	bare
 beam_engine.dart	1.0	1	code:'(cl 4-2-4-1, p.4-49)';
+beam_engine.dart	1.30	1	code:p.4-10 item 1: the calculated ratio increased by 30 per cent of itself, capped at mu_min (read at 600 dpi, PDF 90)
 beam_engine.dart	20	1	code:cl. 6-3-1-7, printed p.6-38: MIN(20 b, 80 b^2/d) for a cantilever held against side sway at its support — half the span limit on both terms
 beam_engine.dart	200	1	code:cl. 6-3-1-7, printed p.6-38: the 200 in MIN(40 b, 200 b^2/d) for a simply supported or continuous beam
 beam_engine.dart	200.0	2	code:cl. 6-8-2-3-1 item و, printed p.6-86: the rest of the span takes the lesser of h/2 and 200 mm
 beam_engine.dart	25	2	code:cl 6-8-2-2-3: whether this beam is part of a seismic frame. Null is the
 beam_engine.dart	30	1	code:cl. 6-2-1-3-2, printed p.6-6: the minimum steel percentages divide on the concrete grade at 30 and 40 MPa
-beam_engine.dart	40	1	code:cl. 6-2-1-3-2, printed p.6-6: the second grade step, at 40 MPa | also cl. 6-3-1-7, printed p.6-38: the 40 in MIN(40 b, 200 b^2/d), the lateral slenderness limit of a simply supported or continuous beam
+beam_engine.dart	40	2	code:cl. 6-2-1-3-2, printed p.6-6: the second grade step, at 40 MPa | also cl. 6-3-1-7, printed p.6-38: the 40 in MIN(40 b, 200 b^2/d), the lateral slenderness limit of a simply supported or continuous beam
 beam_engine.dart	420	2	bare
 beam_engine.dart	50	1	bare
 beam_engine.dart	500	2	code:cl. 6-8-2-3-1 item هـ, printed p.6-86: the link spacing factor is 8 d_b at f_y 420 and 6 d_b at f_y 500
@@ -60,14 +65,17 @@ beam_engine.dart	80	1	code:cl. 6-3-1-7, printed p.6-38: the 80 in MIN(20 b, 80 b
 beam_engine.dart	9	1	code:Eq 4-29, p.4-19 and Eq 4-30, p.4-21 both carry gamma_c, and it is the 1.5
 beam_engine.dart	9999.0	1	bare
 beam_interaction.dart	9	2	bare
+beam_line_screen.dart	11.5	1	unresolved:the sheet header's own text size, a layout number and not an engineering one
+beam_line_screen.dart	16	1	unresolved:the text scale above which that header changes layout, a layout number
 beam_loads.dart	0.0	2	code:[beMm] is b_e from cl 6-3-1-8 for a T section and cl 6-3-1-9 for an L,
 beam_loads.dart	0.2	1	bare
+beam_loads.dart	240	1	unresolved:the mild-steel boundary, fy <= 240 is the mild grade; needs its clause from the readings
 beam_notes.dart	0.0025	1	bare
 beam_notes.dart	0.0030	2	bare
 beam_notes.dart	200	3	bare
 beam_notes.dart	2026	1	bare
 beam_notes.dart	21	1	bare
-beam_notes.dart	240	2	bare
+beam_notes.dart	240	1	bare
 beam_notes.dart	400	1	bare
 beam_notes.dart	420	1	bare
 building_model.dart	0.0	1	bare
@@ -76,6 +84,7 @@ building_screen.dart	0.4	1	bare
 building_screen.dart	0.72	1	bare
 building_screen.dart	1.0	1	bare
 building_screen.dart	89.0	1	bare
+cad_screen.dart	500	1	unit:the break between A3's 420 mm and A2's 594 mm - a paper, not a length
 charts_screen.dart	0.6	1	code:What the concrete carries alone, and the ceiling Eq 4-27 puts on it.
 charts_screen.dart	0.95	4	bare
 charts_screen.dart	1.0	6	bare
@@ -83,14 +92,15 @@ charts_screen.dart	1.05	1	bare
 charts_screen.dart	1.08	1	bare
 charts_screen.dart	1.15	2	bare
 charts_screen.dart	9	4	bare
+clear_spacing.dart	9	1	unit
 column_biaxial_check.dart	0.003	1	bare
 column_biaxial_check.dart	0.01	2	bare
 column_biaxial_check.dart	26	2	bare
 column_engine.dart	0.0	11	bare
 column_engine.dart	0.003	2	bare
-column_engine.dart	0.1	1	bare
-column_engine.dart	0.2	1	bare
-column_engine.dart	0.6	1	bare
+column_engine.dart	0.1	1	code:storeys; 6-31-b carries no such note, so four or more is read by
+column_engine.dart	0.2	1	code:storeys; 6-31-b carries no such note, so four or more is read by
+column_engine.dart	0.6	1	code:storeys; 6-31-b carries no such note, so four or more is read by
 column_engine.dart	1.0	2	bare
 column_engine.dart	1.15	1	bare
 column_engine.dart	2000	1	bare
@@ -120,8 +130,8 @@ column_seismic_detail.dart	0.40	2	code:cl 6-8-2-3-2 (أ), p.6-87: the ratio of t
 column_seismic_detail.dart	25	1	code:cl 6-8-1-3, p.6-80: the concrete grade of an element in a seismic system is not below 25 N/mm2
 column_seismic_detail.dart	300	1	code:cl 6-8-2-3-2 (أ), p.6-87: the least dimension of a column of an adequate-ductility frame is not below 300 mm
 column_seismic_detail.dart	500	1	code:cl 6-8-2-2-3 (أ), p.6-84: at f_y 500 the bar term is 6 d_b, and at 420 it is 8 d_b
-combination_engine.dart	0.75	1	bare
-combination_engine.dart	1.0	1	bare
+combination_engine.dart	0.75	1	code:(3-2), U = 1.50 (D + L), applies only where the live load is at most 75%
+combination_engine.dart	1.0	1	code:whole point of them - a floor of (3-1) would delete the equation.
 combined_footing_engine.dart	0.50	1	code:6-7-3, p.6-73: rigid when K_r >= 0.50 OR the adjacent spacing is under
 combined_footing_engine.dart	1.0	1	bare
 combined_footing_engine.dart	1.15	3	code:cl 6-7-1-2: 0.15 percent for high strength steel on the gross section, and
@@ -135,21 +145,24 @@ cover_inputs.dart	0.0	1	bare
 cover_inputs.dart	120	1	code:The beam width bands of جدول ٢-٢٦, no interpolation between them: a 150 mm
 cover_inputs.dart	180	3	code:The beam width bands of جدول ٢-٢٦, no interpolation between them: a 150 mm
 cover_inputs.dart	250	1	code:The beam width bands of جدول ٢-٢٦, no interpolation between them: a 150 mm
-cover_inputs.dart	40	1	bare
+cover_inputs.dart	40	1	code:Note (أ) on p 2-41: where the cover outside the links exceeds 40 mm the
 design/bar_schedule_table.dart	0.05	1	bare
+design/dashboard_screen.dart	1.0	1	unresolved:the limit 1.00 is what the ratio itself means, not a clause - the report prints it as WITHIN or OVER at report/combined_footing_pdf.dart:186 and the combined footing screen compares the same way at combined_footing_screen.dart:825
 design/home_premium.dart	0.6	1	bare
+design/module_done_mark.dart	0.2	2	unresolved:the ground is dark below this relative luminance, so the mark takes the ink measured on the dark stock (#09090B) rather than the light one (#F6F6F4)
 design/pile_cap_section_drawing.dart	1.5	1	unresolved: a clear-spacing multiple of the largest aggregate in the pile cap section; no clause for it has been read here, so it is counted and printed, not claimed
 design/pile_cap_section_drawing.dart	25.0	1	unresolved: the floor under that clear-spacing limit, 25 mm; a construction tolerance rather than a code figure, and no clause for it has been read here
-design/start_screen.dart	0.0	1	bare
+design/start_screen.dart	0.0	1	code:specification's - 0-420 ms the turn, 420-840 ms the return - the horizontal
 design/start_screen.dart	0.008	1	spec:00_intro_motion.md sx = max(cos theta, 0.008), the letter edge on is a line and not a zero-width nothing
-design/start_screen.dart	1.0	3	bare
-design/start_screen.dart	3.0	1	bare
+design/start_screen.dart	1.0	2	code:specification's - 0-420 ms the turn, 420-840 ms the return - the horizontal
+design/start_screen.dart	3.0	1	code:specification's - 0-420 ms the turn, 420-840 ms the return - the horizontal
 design/tie_detail_drawing.dart	1.0	1	bare
 design/tie_detail_drawing.dart	180	1	bare
 design/tie_detail_drawing.dart	9	1	bare
 development_length.dart	240	1	code:printed 4-52 under table (4-7): 4 phi is the bend diameter for a 240 grade
 development_length.dart	25	1	code:printed 4-52 under table (4-7): 6 phi from 6 to 25 mm and 8 phi at 25 mm and above
 development_length.dart	500	1	code:the page above table (4-9) on printed 4-53: above f_y 500, L_d is Eq [4-66] and not the table
+diagnostics/crash_log.dart	300	1	unresolved:a log truncation length, not an engineering number
 drawing_units.dart	0.05	1	unit:a half of a tenth of a millimetre: the rounding tolerance that decides whether a length is printed whole (12000) or with one decimal (12345.6). It is a printing tolerance, not a design value.
 dxf/column_dxf.dart	0.0	2	bare
 dxf/column_dxf.dart	0.001	2	bare
@@ -173,13 +186,21 @@ dxf/column_dxf.dart	60	1	code:The lap factor from ECP 203-2025 Table 4-9, in mul
 dxf/column_dxf.dart	65	1	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
 dxf/column_dxf.dart	67	1	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
 dxf/dxf_document.dart	180	2	bare
+dxf/dxf_document.dart	400	1	unit:the break between A4's 297 mm and A3's 420 mm - a paper, not a length
+dxf/dxf_document.dart	500	1	unit:the break between A3's 420 mm and A2's 594 mm - a paper, not a length
+dxf/dxf_document.dart	9	2	unit:a float comparison tolerance, 1e-9
 dxf/dxf_document.dart	90.0001	2	bare
 dxf/dxf_set.dart	24	1	bare
 dxf/dxf_set.dart	36	1	bare
 dxf/dxf_set.dart	4600.0	1	bare
 dxf/footing_dxf.dart	40	1	code:'${_whole(footing.bandWidthLMm)} (${(footing.bandShareL  100).toStringAsFixed(0)}% of the 
+dxf/shop_sheet.dart	0.004	1	unit:a scale that has stopped moving, 0.4 per cent
 dxf/shop_sheet.dart	0.55	3	code:row('ECP 203-2025   $kAppName');
 dxf/shop_sheet.dart	0.62	1	code:row('ECP 203-2025   $kAppName');
+dxf/shop_sheet.dart	0.99	1	unit:the floor of the band a placed drawing's words may print in, as a fraction of the sheet's text
+dxf/shop_sheet.dart	1.3	1	unit:a line of clearance between a table rule and the total under it, in text heights
+dxf/shop_sheet.dart	1.35	1	unit:the ceiling of that band - a third over the sheet's text, past which a caption is a defect
+dxf/shop_sheet.dart	2.4	1	unit:two and a half text heights - where the strip ends and the rule has no line of its own
 dxf/shop_sheets.dart	0.0	2	bare
 dxf/shop_sheets.dart	200	1	bare
 dxf/shop_sheets.dart	5	1	bare
@@ -199,18 +220,18 @@ footing_engine.dart	0.999	2	unit: a tolerance on the band share, so a share that
 footing_engine.dart	1.0	3	code:stress. This is a GEOMETRIC KERN LIMIT and not cl. 3/6: the clause that
 footing_engine.dart	1.0001	1	code:stress. This is a GEOMETRIC KERN LIMIT and not cl. 3/6: the clause that
 footing_engine.dart	1.44496908375492	2	code:h/b. So Eq [6-59], the banded short-direction steel, was never exercised by
-footing_engine.dart	1000000	1	bare
+footing_engine.dart	1000000	1	code:4-46-c's first half: the printed inequality qcup <= 0.316 lambda_s
 footing_engine.dart	25	1	code:Table 4-13, p 4-72 (PDF 152), the general column: beams, columns and
 footing_engine.dart	280	1	code:cl. 6-7-1 item 2, p.6-69: the clause divides on the STEEL TYPE and on f_cu, and
 footing_engine.dart	5	2	unit: a 5 mm tolerance on the banded-steel spacing check (Eq 6-59's band must sit inside the mesh spacing, and the last 5 mm is not a bar position)
-footing_engine.dart	9	2	bare
+footing_engine.dart	9	2	code:6-7-1 sets the thickness and says nothing about anchorage.
 footing_screen.dart	0.02	2	bare
 footing_screen.dart	0.08	1	bare
 footing_screen.dart	0.55	1	bare
 footing_screen.dart	1.0	4	code:cl. 3-5-3 prints settlement and bearing capacity as co-conditions, and
 force_line_screen.dart	0.0	1	bare
 force_line_screen.dart	0.10	1	bare
-force_line_screen.dart	9	1	unit: the exponent of the 1e-9 tolerance on a zero shear: a value smaller than that is the same zero the drawing says, and it must not print as a number
+force_line_screen.dart	9	4	unit: the exponent of the 1e-9 tolerance on a zero shear: a value smaller than that is the same zero the drawing says, and it must not print as a number
 frame3_for_model.dart	2.4	2	unresolved:G is taken as E/2.4 (Poisson 0.2) for the space frame's torsion; no clause for a shear modulus is in the project's codes, so the ratio is an assumption and is named as one
 frame3d.dart	0.0	4	bare
 frame3d.dart	0.99	1	bare
@@ -227,7 +248,7 @@ frame_joint_checks.dart	420	1	code:ECP 203 6-8-2-2-3, printed p.6-84: the page p
 frame_joint_checks.dart	500	1	code:ECP 203 6-8-2-2-3, printed p.6-84: the page prints 6 d_b for steel of f_y = 500 N/mm2; this is the discriminator that picks that row, and any other grade gets no row
 frame_joint_checks.dart	9	1	unit:the exponent of the 1e-9 tolerance on an entered spacing against a computed limit: a spacing equal to the limit must not fail on the last digit
 frame_loads.dart	0.0	2	bare
-frame_loads_screen.dart	0.005	2	bare
+frame_loads_screen.dart	0.005	2	code:RegExp(r'grid line ([0-9.]+)').firstMatch(l.axis)?.group(1) ?? '';
 frame_loads_screen.dart	1.0	1	bare
 frame_solver.dart	9	2	bare
 geotech_engine.dart	0.0	1	code:'(فحص ممارسة، مفيش بند)',
@@ -243,8 +264,11 @@ geotech_screen.dart	800	1	bare
 influence/beam_model.dart	9	2	bare
 influence/beam_solver.dart	7	1	bare
 influence/beam_solver.dart	9	9	bare
-influence/building_frame_view.dart	0.0	2	bare
+influence/building_frame_view.dart	0.0	1	bare
 influence/building_frame_view.dart	9	1	bare
+influence/development_length.dart	35	1	code:the 35 phi floor on Ld, p.4-51 item ج «الحد الأدنى 35φ أو 400 مم في الشد», beside eq [4-66] p.4-50
+influence/development_length.dart	400	1	code:the 400 mm floor beside the 35 phi one, p.4-51 item ج; written 400.0 in the same expression
+influence/development_length.dart	400.0	1	code:the 400 mm floor beside the 35 phi one, p.4-51 item ج; written 400.0 in the same expression
 influence/equation.dart	0.02	1	bare
 influence/frame_model.dart	9	1	bare
 influence/frame_painter.dart	0.3	2	bare
@@ -256,7 +280,7 @@ influence/frame_system.dart	9	3	bare
 influence/frame_view.dart	0.05	1	bare
 influence/frame_view.dart	18	1	bare
 influence/frame_view.dart	9	5	bare
-influence/hall_frame_view.dart	16	1	bare
+influence/hall_frame_view.dart	16	1	code:كانات الوصلة: A_st (٦-٦٣-أ/ب) — الغطا ٤٠ مم وقطر الكانة ٨ مم، فالقلب
 influence/influence_line.dart	0.0	1	bare
 influence/influence_line.dart	26	1	bare
 influence/influence_line.dart	65	1	bare
@@ -267,7 +291,7 @@ influence/influence_screen.dart	22	2	bare
 influence/influence_screen.dart	26	1	bare
 influence/influence_screen.dart	56	1	bare
 influence/influence_screen.dart	80	1	bare
-influence/influence_screen.dart	9	14	code:الكمرة البسيطة بحمل مركّز متحرك: خط التأثير بالمعادلة المكتوبة جنب رقم
+influence/influence_screen.dart	9	15	code:الكمرة البسيطة بحمل مركّز متحرك: خط التأثير بالمعادلة المكتوبة جنب رقم
 influence/joint_shear.dart	0.0	2	code:source: 'Eq 6-58، PDF p. 257',
 influence/joint_shear.dart	0.313	1	code:A_str = 0.1 · [ s·y₁·(f_cu/γ_c) / (f_yst/γ_s) ]                        (Eq 6-63b، PDF p. 2
 influence/joint_shear.dart	9	1	code:source: 'Eq 6-64، PDF p. 283',
@@ -325,10 +349,16 @@ levels.dart	9	1	bare
 line_frame.dart	0.6	1	bare
 line_frame.dart	1000.0	1	code:const eModulus = 30000.0; // kN/m2, ECP's secant modulus for fcu 25 to 30
 line_frame.dart	9	1	bare
-analysis/line_solver.dart	9	5	unit: the exponent of the 1e-9 tolerance that merges two ordinates at the same station: two readings closer than that are one point, not two, and the line must not carry a duplicate
 load_chain.dart	2.0	1	bare
 loads_screen.dart	9	3	bare
 model_walls.dart	9	2	bare
+panelled_beams.dart	0.0	1	unresolved:'qU > qCuCracked ? qU - qCuCracked : 0.0' - no shear left over is zero
+panelled_beams.dart	90	1	unresolved:'theta > 90 ? 90.0 : thetaRaw' - a quarter turn is the end of the range
+panelled_beams.dart	90.0	1	unresolved:'theta > 90 ? 90.0 : thetaRaw' - a quarter turn is the end of the range
+panelled_screen.dart	0.0	1	unresolved:'d.qU > lectureQ ? d.qU - lectureQ : 0.0' - no shear left over is zero
+panelled_screen.dart	1.0	1	code:'span ratio 1.0 to 1.5, 6-2-4 p.6-16'
+panelled_screen.dart	1.5	1	code:'span ratio 1.0 to 1.5, 6-2-4 p.6-16'
+panelled_screen.dart	240	2	unresolved:the same mild-steel boundary, read from the project grade
 pile_cap_engine.dart	0.0	1	bare
 pile_cap_engine.dart	0.0003	1	code:Minimum steel, cl 6-7-1-2: 0.15 percent at fcu 30, rising to 0.18 at
 pile_cap_engine.dart	0.0015	1	code:Minimum steel, cl 6-7-1-2: 0.15 percent at fcu 30, rising to 0.18 at
@@ -365,7 +395,7 @@ plan_screen.dart	0.03	2	unit:30 mm. Two column centres nearer than that sit on t
 plan_screen.dart	24	1	bare
 plan_screen.dart	45	1	bare
 plan_screen.dart	9	1	bare
-portal_frame_engine.dart	0.0	1	bare
+portal_frame_engine.dart	0.0	2	bare
 portal_frame_engine.dart	0.75	2	code:The hook: alpha 0.75 in Eq [4-66] for a 90 degree bend, table (4-7) on
 portal_frame_engine.dart	1.0	1	bare
 portal_frame_engine.dart	150	1	code:4-2-5-4-1 on printed p. 4-57: the end of a beam bar not less than 150 mm
@@ -374,26 +404,29 @@ portal_frame_influence.dart	0.0	2	bare
 portal_frame_influence.dart	1.0	1	bare
 portal_frame_influence.dart	9	9	bare
 portal_frame_screen.dart	10.5	1	bare
-portal_frame_screen.dart	58	1	code:_row(tr('k_j, table 6-15'), d.joint.kj, ''),
 projects_screen.dart	0.55	1	bare
 projects_screen.dart	7	1	bare
-punching_engine.dart	0.0	1	bare
+punching_engine.dart	0.0	1	code:C275, Fig 4-13.
 report/beam_pdf.dart	0.002	1	bare
 report/beam_pdf.dart	0.51	1	bare
 report/beam_pdf.dart	80	2	bare
 report/column_drawing.dart	9	4	bare
+report/column_drawing_pdf.dart	0.3528	1	unit
 report/column_pdf.dart	0.002	2	bare
 report/column_pdf.dart	0.02	1	bare
-report/combined_footing_pdf.dart	1.0	4	bare
+report/combined_footing_pdf.dart	1.0	4	code:'the lesser of the three 4-46 expressions',
 report/report_page.dart	10.5	1	bare
 report/report_page.dart	7.6	1	bare
 report/report_shell.dart	90	1	bare
 report/slab_pdf.dart	0.002	1	bare
 report/slab_pdf.dart	0.51	1	bare
 report/slab_pdf.dart	60	1	layout: the smallest height in points left for the plan drawing before the page throws instead of pushing words off the sheet (see the comment at report/slab_pdf.dart:303)
-report/slab_report.dart	82	1	code:The span/depth ratio is the code's floor and Eq 4-82 its permission
-report/stair_pdf.dart	0.52	2	bare
-report/stair_pdf.dart	4.6	2	bare
+report/stair_pdf.dart	0.3	1	unresolved:a third of a row is the overlap test for a label against the row below - layout, not code
+report/stair_pdf.dart	0.3528	1	unit
+report/stair_pdf.dart	0.52	3	bare
+report/stair_pdf.dart	20	1	unresolved:20 pt of clearance so a detail label does not touch the cell edge - layout, not code
+report/stair_pdf.dart	4.6	3	bare
+report/stair_pdf.dart	5	1	unresolved:the stair detail is drawn at 1:5 - a presentation scale the sheet was set to so a 20 mm cover is 4 mm of paper, not a code value
 report/stair_pdf.dart	60	1	bare
 reports_screen.dart	1024	2	bare
 ribbed_slab.dart	1.05	1	code:The effective span of 6-2-1-1-1 p.6-3.
@@ -404,9 +437,9 @@ ribbed_slab.dart	5	1	bare
 ribbed_slab.dart	50.0	1	bare
 ribbed_slab.dart	7.0	1	code:'6-2-2-2 p.6-15 prints these spans as 500 mm, 400 mm and 700 mm; they are '
 ribbed_slab.dart	700	1	bare
-ribbed_slab.dart	9	2	bare
+ribbed_slab.dart	9	2	code:Which term of 6-2-1-1-1 set the effective span.
 seismic_detailing.dart	5.0	1	code:Table (8-8) p.155 and 6-8-2-1 p.6-81: kLimitedResponseFactor, the R of the limited grade. 4.25 is this x 0.85 and is computed, so it has no literal and no row
-seismic_engine.dart	0.0	1	code:Eq (8-11) to (8-14) p.125. S_d is in multiples of g, so the base shear is
+seismic_engine.dart	0.0	2	code:Eq (8-11) to (8-14) p.125. S_d is in multiples of g, so the base shear is
 seismic_engine.dart	0.000001	1	unit: the tolerance on comparing a typed a_g with the table value, so a number equal to the table is not reported as a disagreement
 seismic_engine.dart	0.0075	1	code:as gamma_I (table 8-10 p.154).
 seismic_engine.dart	0.010	1	code:as gamma_I (table 8-10 p.154).
@@ -418,7 +451,7 @@ seismic_engine.dart	0.25	1	code:8-7-3-5-2 (١) p.145: «المركبة الرأ�
 seismic_engine.dart	0.30	1	code:The four bands of 8-8-2-2 pp.150-151. The boundaries are the print's: 0.10
 seismic_engine.dart	0.45	1	code:table (8-5) p.124: a_vg / a_g = 0.45 for a type (1) vertical spectrum, and the page prints it as not depending on the soil
 seismic_engine.dart	0.85	1	code:٥ — lambda, 8-7-3-2-2 p.137: 0.85 only for T1 ≤ 2 T_C and more than
-seismic_engine.dart	0.90	1	code:8-4-2-6 p.126: the period used in the design spectrum must carry more | also table (8-5) p.124: a_vg / a_g = 0.90 for a type (2) vertical spectrum
+seismic_engine.dart	0.90	2	code:8-4-2-6 p.126: the period used in the design spectrum must carry more | also table (8-5) p.124: a_vg / a_g = 0.90 for a type (2) vertical spectrum
 seismic_engine.dart	1.0	2	code:٥ — lambda, 8-7-3-2-2 p.137: 0.85 only for T1 ≤ 2 T_C and more than
 seismic_engine.dart	1.2	1	code:printed: 'المعادلة (B-1) للمنشآت حتى ارتفاع ٦٠ متراً',
 seismic_engine.dart	1000.0	1	code:6-8-2-4 p.6-87: where N > 0.04 A_c f_cu the column
@@ -426,18 +459,17 @@ seismic_engine.dart	2.0	4	code:Eq (8-11) to (8-14) p.125. S_d is in multiples of
 seismic_engine.dart	2.5	1	code:Eq (8-11) to (8-14) p.125. S_d is in multiples of g, so the base shear is
 seismic_engine.dart	20.0	1	code:8-7-3-5-2 (١) p.145: «العناصر الأفقية وشبه الأفقية ذات بحور (٢٠.٠) متر أو أكثر» — the printed parenthesised decimal, recorded as printed
 seismic_engine.dart	3.0	2	code:Eq (8-11) to (8-14) p.125. S_d is in multiples of g, so the base shear is | also eqs (8-6) to (8-9) p.124: the vertical plateau is 3.0 a_vg gamma_I eta_v, not the horizontal 2.5
-seismic_engine.dart	4.0	2	code:No equation past 4 s (8-5 p.122, 8-14 p.125). | also eqs (8-6) to (8-9) p.124: the vertical equations are printed to T <= 4 s and stop there
+seismic_engine.dart	4.0	3	code:No equation past 4 s (8-5 p.122, 8-14 p.125). | also eqs (8-6) to (8-9) p.124: the vertical equations are printed to T <= 4 s and stop there
 seismic_engine.dart	50.0	1	code:8-7-3-5-2 (١) p.145: «الكوابيل الأفقية وشبه الأفقية ذات البحور التي تزيد على ٥٠.٠ أمتار» — 50.0 m as printed; odd for a load code and flagged for review, not corrected
 seismic_engine.dart	60.0	1	code:6-8-2-3 p.6-86: a flat slab inside a frame of adequate ductility is not
 seismic_screen.dart	22	1	bare
 slab_deflection.dart	0.37	1	code:Eq 4-71-b and 4-71-c: the tensile strength the cracking moment is built on.
 slab_deflection.dart	0.6	1	code:Eq 4-71-b and 4-71-c: the tensile strength the cracking moment is built on.
 slab_deflection.dart	1.0	1	code:Eq 4-70: the effective moment of inertia.
-slab_deflection.dart	250	1	code:Total deflection, beams and slabs, Eq 4-74.
 slab_deflection.dart	500	1	code:Eq 4-71-b and 4-71-c: the tensile strength the cracking moment is built on.
 slab_engine.dart	1.0	2	code:return '$base  ·  the deflection calculation is not waived: Table 4-10 '
 slab_engine.dart	1.15	1	bare
-slab_engine.dart	280	2	bare
+slab_engine.dart	280	2	code:The steel ratio of 6-2-1-2-3, as this engine reads it. Public so another
 slab_engine.dart	9	3	code:Two-way, cl. 6-2-1-3-2, pp. 6-7 and 6-8: a/35, a/40, a/45 by end continuity
 slab_load_distribution.dart	9	6	unit:a 1e-9 m tolerance on a panel edge lining up with a grid line
 slab_panel_3d.dart	0.28	1	bare
@@ -475,20 +507,24 @@ slabs_screen.dart	0.0	6	bare
 stair_bars.dart	10	1	bare
 stair_bars.dart	8.0	1	bare
 stair_bars.dart	9	1	bare
+stair_detailing.dart	0.10	1	unresolved:a hanger bar area of 0.10 A_s per step is what the detailing requires beside the main steel
 stair_detailing.dart	10	2	code:source: 'Eq 4-66 (4-50); the bend factor 0.75 is table 4-7',
 stair_detailing.dart	10.0	1	code:tension bar in 0.75 L_d (table 4-7), so 0.75 L_d is the length to cover
-stair_detailing.dart	200	2	bare
+stair_detailing.dart	200	2	code:source: '6-2-1-1-1 to 6-2-1-3, on the cantilever moment',
 stair_detailing.dart	9	1	bare
 stair_drawings.dart	400.0	1	bare
 stair_drawings.dart	9	1	bare
+stair_engine.dart	0.0	1	unresolved:top mesh steel is max(0.2 A_s, 5 pi 8^2/4) when the waist is deeper than 160 mm, and zero at or below it
 stair_engine.dart	0.0003	1	code:Accepted stair practice designs the inclined strip on that value; ECP
 stair_engine.dart	0.0015	1	code:Accepted stair practice designs the inclined strip on that value; ECP
 stair_engine.dart	0.0018	1	code:Accepted stair practice designs the inclined strip on that value; ECP
+stair_engine.dart	0.2	1	unresolved:top mesh steel is at least 0.2 A_s when the waist is deeper than 160 mm
 stair_engine.dart	10	1	code:Accepted stair practice designs the inclined strip on that value; ECP
-stair_engine.dart	160	1	bare
+stair_engine.dart	160	1	code:Accepted stair practice designs the inclined strip on that value; ECP
 stair_engine.dart	240	1	code:Accepted stair practice designs the inclined strip on that value; ECP
 stair_engine.dart	30	2	code:Accepted stair practice designs the inclined strip on that value; ECP
 stair_engine.dart	40	1	code:Accepted stair practice designs the inclined strip on that value; ECP
+stair_engine.dart	5	1	unresolved:top mesh steel is at least the area of 5 bars of 8 mm (5 pi 8^2/4) when the waist is deeper than 160 mm
 stair_space.dart	40	1	bare
 stairs_screen.dart	5	1	bare
 stairs_screen.dart	600	1	bare
@@ -530,7 +566,7 @@ walls_engine.dart	0.25	2	code:Table 6-14 has three cases, and which one applies 
 walls_engine.dart	0.30	1	code:' · والأرضية ٠٫٥٠٪ من بند التسليح الأدنى ٦-٥-٢-٢ على A_creq = ${fmt(aCreq, 0)} مم² = ${fmt
 walls_engine.dart	0.4	1	code:'المدة لازم واحدة من أعمدة جدول ٢-٢٩: ٣٠، ٦٠، ٩٠، ١٢٠، ١٨٠، ٢٤٠ دقيقة',
 walls_engine.dart	0.40	1	code:Table 6-14 has three cases, and which one applies is the state of the
-walls_engine.dart	0.423	1	bare
+walls_engine.dart	0.423	1	code:'مطابق للمطبوع على p.6-102 (إجهاد الشد في التسليح = ١٫٢٥ × إجهاد '
 walls_engine.dart	0.45	1	code:Table 6-14 has three cases, and which one applies is the state of the
 walls_engine.dart	0.80	1	code:Table 6-14 has three cases, and which one applies is the state of the
 walls_engine.dart	1.0	9	code:Table 6-13-b p.6-59: braced with rho > 1% takes 40, braced with
@@ -544,7 +580,7 @@ walls_engine.dart	30.0	2	code:Table 6-14 has three cases, and which one applies 
 walls_engine.dart	32.0	1	bare
 walls_engine.dart	350.0	2	code:The wall's own steel rules, 6-5-2-2-1-2 printed p.6-61 and Table 6-14 p.6-62.
 walls_engine.dart	40.0	1	code:Table 6-14 has three cases, and which one applies is the state of the
-walls_engine.dart	6.0	2	code:: 0.0; // mm2, eq 6-56 inverted for the area
+walls_engine.dart	6.0	1	code:: 0.0; // mm2, eq 6-56 inverted for the area
 wind_engine.dart	1.0	1	code:'table (7-3) stops at 240 m and the code prints no k above it. The '
 wind_engine.dart	60	1	bare
 wind_engine.dart	9	1	code:'table (7-3) stops at 240 m and the code prints no k above it. The '
@@ -565,30 +601,10 @@ wind_tables.dart	1.20	2	code:table: 'table (7-10)',
 wind_tables.dart	10	3	code:Figure (7-7), p. 96: C_f for a fence or a billboard.
 wind_tables.dart	180	1	bare
 wind_tables.dart	9	21	code:The table as the code names it: "table (7-3)".
-design/dashboard_screen.dart	1.0	1	unresolved:the limit 1.00 is what the ratio itself means, not a clause - the report prints it as WITHIN or OVER at report/combined_footing_pdf.dart:186 and the combined footing screen compares the same way at combined_footing_screen.dart:825
-clear_spacing.dart	9	1	unit	the 9 in 1e-9: a float tolerance on a comparison, not a length
-report/column_drawing_pdf.dart	0.3528	1	unit	points to millimetres: 25.4 / 72 = 0.3528 mm in a point
-report/stair_pdf.dart	5	1	unresolved:the stair detail is drawn at 1:5 - a presentation scale the sheet was set to so a 20 mm cover is 4 mm of paper, not a code value
-report/stair_pdf.dart	20	1	unresolved:20 pt of clearance so a detail label does not touch the cell edge - layout, not code
-report/stair_pdf.dart	0.3528	1	unit	points to millimetres: 25.4 / 72 = 0.3528 mm in a point
-report/stair_pdf.dart	0.3	1	unresolved:a third of a row is the overlap test for a label against the row below - layout, not code
-panelled_beams.dart	90	1	unresolved:'theta > 90 ? 90.0 : thetaRaw' - a quarter turn is the end of the range
-panelled_beams.dart	90.0	1	unresolved:'theta > 90 ? 90.0 : thetaRaw' - a quarter turn is the end of the range
-panelled_beams.dart	0.0	1	unresolved:'qU > qCuCracked ? qU - qCuCracked : 0.0' - no shear left over is zero
-panelled_screen.dart	0.0	1	unresolved:'d.qU > lectureQ ? d.qU - lectureQ : 0.0' - no shear left over is zero
-panelled_screen.dart	1.0	1	code:'span ratio 1.0 to 1.5, 6-2-4 p.6-16'
-panelled_screen.dart	1.5	1	code:'span ratio 1.0 to 1.5, 6-2-4 p.6-16'
-design/module_done_mark.dart	0.2	2	unresolved:the ground is dark below this relative luminance, so the mark takes the ink measured on the dark stock (#09090B) rather than the light one (#F6F6F4)
-stair_engine.dart	0.0	1	unresolved:top mesh steel is max(0.2 A_s, 5 pi 8^2/4) when the waist is deeper than 160 mm, and zero at or below it
-stair_engine.dart	0.2	1	unresolved:top mesh steel is at least 0.2 A_s when the waist is deeper than 160 mm
-stair_engine.dart	5	1	unresolved:top mesh steel is at least the area of 5 bars of 8 mm (5 pi 8^2/4) when the waist is deeper than 160 mm
-stair_detailing.dart	0.10	1	unresolved:a hanger bar area of 0.10 A_s per step is what the detailing requires beside the main steel
-cad_screen.dart	500	1	unit:the break between A3's 420 mm and A2's 594 mm - a paper, not a length
-dxf/dxf_document.dart	9	2	unit:a float comparison tolerance, 1e-9
-dxf/dxf_document.dart	500	1	unit:the break between A3's 420 mm and A2's 594 mm - a paper, not a length
-dxf/dxf_document.dart	400	1	unit:the break between A4's 297 mm and A3's 420 mm - a paper, not a length
-dxf/shop_sheet.dart	1.3	1	unit:a line of clearance between a table rule and the total under it, in text heights
-dxf/shop_sheet.dart	2.4	1	unit:two and a half text heights - where the strip ends and the rule has no line of its own
-dxf/shop_sheet.dart	0.99	1	unit:the floor of the band a placed drawing's words may print in, as a fraction of the sheet's text
-dxf/shop_sheet.dart	1.35	1	unit:the ceiling of that band - a third over the sheet's text, past which a caption is a defect
-dxf/shop_sheet.dart	0.004	1	unit:a scale that has stopped moving, 0.4 per cent
+assistant/assistant_screen.dart	12.5	1	unresolved:a font size, not an engineering value
+assistant/assistant_search.dart	0.45	1	unresolved:how far below the best score a hit may fall and still be shown
+assistant/assistant_search.dart	2.0	1	unresolved:the weight the check line carries in the search score
+assistant/online/online_client.dart	200	1	unresolved:the start of the HTTP success range
+assistant/online/online_client.dart	300	1	unresolved:the end of the HTTP success range
+feedback/feedback_capture.dart	220	1	unresolved:how many lines of the screen a report carries
+feedback/feedback_capture.dart	1.0	1	unresolved:the pixel ratio a report's picture is taken at

@@ -1310,9 +1310,9 @@ extension SeismicRun on SeismicActions {
         SeismicGate(
           clause: '8-4-1-1',
           page: 'p.116',
-          printed: 'المناطق الزلزالية — جدول (8-2-أ) وخريطة شكل (8-1) p.118',
+          printed: 'المناطق الزلزالية — جدول (8-2-a) وخريطة شكل (8-1) p.118',
           message:
-              'المدينة مش في جدول (8-2-ب) p.119، ومفيش a_g مدخلة. '
+              'المدينة مش في جدول (8-2-b) p.119، ومفيش a_g مدخلة. '
               'الخريطة (شكل 8-1 p.118) كنتورات بالسنتيمتر/ث² ومش مرقمنة هنا، '
               'فالمطلوب a_g من الخريطة أو مدينة من الجدول.',
           codeRefusal: false,
@@ -1338,7 +1338,7 @@ extension SeismicRun on SeismicActions {
         'zone',
         'المنطقة ${entry?.zone ?? "—"} ← a_g = ${_g(ag)}'
             '${agFloored ? " (أرضية 8-4-2-1-4 p.120: a_g لا تقل عن 0.15)" : ""}'
-            ' — جدول (8-2-أ) p.116',
+            ' — جدول (8-2-a) p.116',
         clause: '8-4-1-1',
         page: 'p.116',
       ),
@@ -1504,7 +1504,7 @@ extension SeismicRun on SeismicActions {
     final psi = SeismicActions.massFactor(i.use ?? BuildingUse.general);
     if (i.use == null) {
       notes.add(
-        'نوع المنشأ مش مدخل، فـψ_EI وα مش معروفين. الكتلة هنا اتحسبت بـ'
+        'نوع المنشأ مش مدخل، فψ_EI وα مش معروفين. الكتلة هنا اتحسبت ب'
         'ψ_EI = ${_n(psi, 2)} (منشآت عامة، جدول 8-7 p.134) وده **مش** اختيار '
         'المهندس: لازم يتأكد. وتركيبة (3-5) مابتدخلش الحساب لحد ما نوع المنشأ يتحدد.',
       );
@@ -1745,7 +1745,7 @@ extension SeismicRun on SeismicActions {
     final b = i.planWidthM;
     if (b == null) {
       notes.add(
-        'الانقلاب والانزلاق مش محسوبين: بُعد المسقط في اتجاه القوة (B) مش مدخل. '
+        'الانقلاب والانزلاق مش محسوبين: بعد المسقط في اتجاه القوة (B) مش مدخل. '
         'البند 8-8-2-4 p.151 بيطلب الفحصين تحت تركيبات 8-5، فده نقص في المخرجات مش نجاح.',
       );
     } else {
@@ -1843,7 +1843,7 @@ extension SeismicRun on SeismicActions {
       SeismicStep(
         'fb',
         'F_b = S_d λ W = ${_g(sd.sd)} × ${_n(lambda, 2)} × ${_n(weight, 1)} = '
-            '${_n(baseShear, 2)} ك.ن — من غير قسمة تانية على g (S_d بـg) '
+            '${_n(baseShear, 2)} ك.ن — من غير قسمة تانية على g (S_d بg) '
             '(8-16 p.136)',
         clause: '8-7-3',
         page: 'p.136',
@@ -1868,7 +1868,7 @@ extension SeismicRun on SeismicActions {
       SeismicStep(
         'theta',
         'θ = ${_n(thetaMax, 3)} في الدور $thetaLevel — ${switch (band) {
-          ThetaBand.neglected => "التأثيرات الثانوية تُهمل (θ ≤ 0.10)",
+          ThetaBand.neglected => "التأثيرات الثانوية تهمل (θ ≤ 0.10)",
           ThetaBand.amplify => "القوى مضروبة في 1/(1−θ) = ${_n(amplification, 3)}",
           ThetaBand.pDeltaAnalysis => "تحليل (P-Δ) مطلوب",
           ThetaBand.notPermitted => "غير مسموح",

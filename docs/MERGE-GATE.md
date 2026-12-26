@@ -23,6 +23,15 @@ Rules that are not negotiable:
   nothing.
 - The gate is format, analyze, tests. A warning fails the analyze step, so
   remove it rather than ignore it.
+- **A gate that does not run the suite is not a gate.** On 25 Dec 2026 the
+  eighteen static checks were all zero on a tree that carried 47 red tests, and
+  two builds went out before anyone saw it: the checks read the source and never
+  ran `flutter test`. The suite is now a gate line (`tool/known_reds.py`), and
+  the only reds allowed are the ones in `tool/known_reds.tsv`, each with the
+  reason it is red and the todo that owns it. That list only shrinks: a line
+  whose test passes fails the gate until somebody deletes it. A red with no
+  owning todo is not a known red, it is a defect being shipped, and it belongs
+  in the release notes.
 - If a conflict is about behaviour rather than spelling, stop and say so. A
   guessed resolution that compiles is worse than a branch that waits.
 - Never edit a golden to make a test pass. Ask first.

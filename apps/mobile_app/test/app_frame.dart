@@ -34,7 +34,34 @@ Widget sheetScopeFor(Brightness brightness, Widget? child) => sheet.SheetScope(
   child: child ?? const SizedBox.shrink(),
 );
 
-Widget appFrame(Widget home, {Brightness brightness = Brightness.dark}) {
+Widget appFrame(
+  Widget home, {
+  Brightness brightness = Brightness.dark,
+  String? language,
+}) {
+  // The app's language, set here because nothing else set it.
+  //
+  // This harness already drew the reader's direction from `isArabic`, but no
+  // test ever made `isArabic` true, so every screen whose body is Arabic by
+  // construction - the sheet screens are - drew an English status chip on top
+  // of it. `INVALID INPUT` in red on an Arabic screen was the visible one.
+  // `ElementStatus.label()` is `tr(en)`, and `tr` returns English when
+  // `isArabic` is false: the string was translated all along
+  // (lib/l10n.dart:1922), and the frame was not.
+  //
+  // The language is set only when a test asks for one, and that is the whole
+  // point of the parameter being nullable. A test that set its own language in
+  // setUp keeps it. Forcing a default here got it wrong in both directions in
+  // one night: forcing 'ar' turned 142 English finders across 67 files into
+  // zero matches, and forcing 'en' took the Arabic away from 61 finders across
+  // 38 files that had set it themselves. The harness owns the frame, not the
+  // language.
+  //
+  // The frames that are about the Arabic app pass language: 'ar' and get it;
+  // when every test that looks for an English string has been converted to the
+  // Arabic the app actually prints, the frames can default to 'ar' again, and
+  // that conversion is the work that owns this line.
+  if (language != null) AppState.instance.setLanguage(language);
   return MaterialApp(
     title: 'ASTRUCT',
     debugShowCheckedModeBanner: false,

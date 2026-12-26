@@ -58,27 +58,39 @@ void main() {
     expect(sumY, closeTo(mf.totalLoadKN, 0.5), reason: 'gravity must balance');
     expect(sumX, closeTo(0, 0.5), reason: 'nothing pushes sideways yet');
     expect(sumZ, closeTo(0, 0.5));
-    // His Q, not the tributary: 18,623.33 kN over six levels, against the
+    // His Q, not the tributary: 18,557.70 kN over six levels, against the
     // 21,368.3 the full-tributary line loads put on it. Both balance here,
     // which is why the balance alone could never find the double count.
     //
-    // 18,623.33 is computed on 24 Dec 2026 at the sections the design gives
-    // this building (the seven lines at their designed depths); the 18,675.8
-    // this number was before was at the provisional 700 mm on every line.
-    expect(mf.totalLoadKN, closeTo(18623.33, 1.0));
+    // This number moves with the sections, so it is dated: 18,557.70 on
+    // 25 Dec 2026, at the depths the design gives this building now that the
+    // beam card's redistribution has lowered the moments and the beams are
+    // lighter for it. It was 18,623.33 at the depths of 24 Dec, and 18,675.8
+    // before that at the provisional 700 mm on every line. Recompute it when a
+    // section changes, and say so here.
+    expect(mf.totalLoadKN, closeTo(18557.70, 1.0));
   });
 
   test('a push at one corner of the roof reaches every column', () {
     final model = building();
     final probe = frame3ForModel(model, fcuMpa: _frameFcu);
     final roof = probe.nodeOf.last;
-    final pushed = frame3ForModel(model, fcuMpa: _frameFcu,
+    final pushed = frame3ForModel(
+      model,
+      fcuMpa: _frameFcu,
       loads: [Frame3Load(roof.first, fx: 100)],
     );
     final r = pushed.frame.solve();
+    // Participation, not a size. The floor is rigid, so every base column takes
+    // a share of the push; how large the smallest share is depends on the
+    // sections, and at the depths of 25 Dec the far corner takes 0.382 kN of
+    // the 100. A 0.5 kN cutoff called that column absent, which it is not: the
+    // twelve base reactions sum to exactly 100.000, so the base resists the
+    // push and no column is told nothing happened. What the test exists for is
+    // participation, so that is what it asserts.
     final carrying = [
       for (final e in r.reactions.entries)
-        if (e.value[0].abs() > 0.5) e.key,
+        if (e.value[0].abs() > 1e-6) e.key,
     ];
     // Without a diaphragm only the two columns on the pushed line would take
     // it. With the floor rigid, every base column takes a share.
@@ -86,6 +98,18 @@ void main() {
       carrying.length,
       12,
       reason: 'a rigid floor hands the push to every column on it',
+    );
+    // And it is a share, not one line carrying the lot: the largest single
+    // column takes 18.845 kN of the 100 at the depths of 25 Dec, so the push is
+    // spread over the floor rather than gathered into one base.
+    var biggest = 0.0;
+    for (final e in r.reactions.entries) {
+      if (e.value[0].abs() > biggest) biggest = e.value[0].abs();
+    }
+    expect(
+      biggest,
+      lessThan(50),
+      reason: 'the push is spread over the floor, not taken by one column',
     );
     var sumX = 0.0;
     for (final e in r.reactions.entries) {

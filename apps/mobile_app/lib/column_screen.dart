@@ -26,6 +26,8 @@ import 'design/element_status.dart';
 import 'design/tie_detail_drawing.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
+import 'verification/element_checks.dart';
+import 'verification/verification_tab.dart';
 import 'guide_steps.dart';
 import 'report/column_pdf.dart';
 import 'report/report_action.dart';
@@ -238,7 +240,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
       stateColor: ElementStatus.fromFamily(
         FamilyVerdict.of(design.groups.map(_statusOf)),
       ).colour(context),
-      tabs: [tr('GROUPS'), tr('DETAIL')],
+      tabs: [tr('GROUPS'), tr('DETAIL'), tr('CHECKS AND TESTS')],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       children: [
@@ -316,7 +318,14 @@ class _ColumnScreenState extends State<ColumnScreen> {
         const _ColumnSeismicControl(),
       ];
     }
-    return _tab == 0 ? _groups() : _detail();
+    if (_tab == 0) return _groups();
+    if (_tab == 1) return _detail();
+    if (design.groups.isEmpty) return _groups();
+    return [
+      VerificationTab(
+        sheet: columnVerification(_row, lambdaLimit: design.config.lambdaLimit),
+      ),
+    ];
   }
 
   /// This group's seismic detailing, held to the clause the frame's grade
@@ -1512,9 +1521,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
                   Text(
                     trf(
                       '{0} at {1} centres in the middle of the storey and {2} over the confinement length at '
-                      'each end, which is the lap zone at the bottom of every storey. The hooks change corner '
-                      'from one tie to the next, so the column is not tied on one face all the way up '
-                      '(أصل تفصيل).',
+                      'each end, {3} ties in all, which is the lap zone at the bottom of every storey. The '
+                      'hooks change corner from one tie to the next, so the column is not tied on one face '
+                      'all the way up (أصل تفصيل).',
                       [
                         sym('Ø${mm(t.diaMm)}'),
                         sym(mm(t.spacingMidMm)),

@@ -10,6 +10,7 @@ Future<DownloadResult> downloadApk(
   String expectedSha256 = '',
   int expectedSize = 0,
   String? intoPath,
+  Duration bodyStall = const Duration(seconds: 30),
 }) async => const DownloadResult.failed(DownloadFailure.unsupported);
 
 /// Nothing is ever downloaded here, so there is never a file to reuse.

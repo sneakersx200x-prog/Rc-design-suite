@@ -77,6 +77,7 @@ Future<DownloadResult> downloadApk(
   String expectedSha256 = '',
   int expectedSize = 0,
   String? intoPath,
+  Duration bodyStall = const Duration(seconds: 30),
 }) async {
   // No usable hash, no download. There is no path in this app that installs a
   // file it could not verify, so the attempt stops before it starts.
@@ -120,7 +121,14 @@ Future<DownloadResult> downloadApk(
     // The bytes go to disk as they arrive; nothing is hashed here. The hash
     // runs on the finished file, in its own isolate, so the bar keeps moving and
     // the screen keeps drawing.
-    await for (final chunk in response) {
+    //
+    // The stream itself has a timeout, and it is the one that was missing: a
+    // connection that goes silent mid-file (a phone that changed network, a
+    // socket nobody closed) delivered nothing for ever, so this future never
+    // finished, the sink and the client were never closed, and a retry started a
+    // second writer on the same `.part` file. Thirty seconds of silence is a
+    // dead connection, and it fails as one.
+    await for (final chunk in response.timeout(bodyStall)) {
       sink.add(chunk);
       received += chunk.length;
       onProgress(received, total);

@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../design/system/tokens.dart';
+import 'pick_chip.dart';
 import '../l10n.dart';
 import 'beam_solver.dart';
 import 'frame_model.dart';
@@ -919,27 +920,13 @@ class _FrameViewState extends State<FrameView> {
     ),
   );
 
-  Widget _pick(Palette p, String label, bool on, VoidCallback tap) =>
-      GestureDetector(
-        onTap: tap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(
-            color: on ? p.brand : p.surfaceAlt,
-            borderRadius: BorderRadius.circular(Radii.pill),
-            border: Border.all(color: on ? p.brand : p.border),
-          ),
-          child: Text(
-            label,
-            textDirection: label.contains('kN') ? TextDirection.ltr : null,
-            style: TextStyle(
-              color: on ? Colors.white : p.textPrimary,
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      );
+  Widget _pick(Palette p, String label, bool on, VoidCallback tap) => PickChip(
+    label: label,
+    on: on,
+    onTap: tap,
+    palette: p,
+    ltr: label.contains('kN'),
+  );
 
   Widget _slider(
     Palette p,

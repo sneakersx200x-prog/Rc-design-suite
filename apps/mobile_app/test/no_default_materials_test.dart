@@ -175,12 +175,14 @@ void main() {
     final added = <String>[];
     for (final e in offenders.entries) {
       final allowed = knownParamDefaults[e.key] ?? 0;
-      if (e.value > allowed) added.add('${e.key}  (${e.value}x, allowed $allowed)');
+      if (e.value > allowed)
+        added.add('${e.key}  (${e.value}x, allowed $allowed)');
     }
     final gone = <String>[];
     for (final e in knownParamDefaults.entries) {
       final found = offenders[e.key] ?? 0;
-      if (found < e.value) gone.add('${e.key}  (${e.value}x listed, $found found)');
+      if (found < e.value)
+        gone.add('${e.key}  (${e.value}x listed, $found found)');
     }
     expect(
       added,

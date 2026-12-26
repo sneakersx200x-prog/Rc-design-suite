@@ -31,7 +31,6 @@ import 'design/module_glyphs.dart';
 import 'design/module_nav.dart';
 import 'design/modules_page.dart';
 import 'design/tokens.dart';
-import 'frame_actions_screen.dart';
 import 'l10n.dart';
 import 'source_ref.dart';
 
@@ -47,7 +46,7 @@ class ToolEntry {
     required this.glyph,
     required this.icon,
     required this.accent,
-    required this.source,
+    this.source,
     required this.open,
     this.links = const [],
   });
@@ -71,7 +70,7 @@ class ToolEntry {
   final String accent;
 
   /// Where the numbers this tool prints come from.
-  final SourceRef source;
+  final SourceRef? source;
 
   /// The screen behind the entry.
   final WidgetBuilder open;
@@ -106,31 +105,58 @@ class _Group {
   final List<ToolEntry> entries;
 }
 
-/// The section. Two things, and nothing else: the structural analysis and the
-/// influence-line calculation. He named those two by hand and said the rest of
-/// the app stays where it is, so the other twelve screens that were listed here
-/// are out of the section and keep the routes they already had.
+/// Where each tool's numbers come from, tool by tool.
 ///
-/// The analysis heading carries two rows, and the second one is a different
-/// screen, not a tab of the first: `FrameActionsScreen` has its own route (it
-/// is opened from the frame loads), its own input (which grid line), and its
-/// own computation (the envelope over the live patterns, in frame_diagrams).
-/// `AnalysisScreen` prints one row per grid line from analysisForModel and
-/// draws no diagram. Two screens, two doors, one subject.
+/// The shelf used to print one line for everything that was not the analysis:
+/// "method - unit-load theorem", which is true of the influence lines and false
+/// of the reports, the sheet set and the bar schedules. A source line that is
+/// wrong on most cards is worse than none, because it looks like provenance.
 ///
-/// Built per build rather than held in a top-level final: a source reference is
-/// the app's own words and follows the page's language, and a list built once
-/// would keep the language it happened to be built in.
+/// The collecting screens say what they collect and where it came from. A tool
+/// that only gathers what the engines already worked out has no source of its
+/// own, and says so with [SourceRef.unaccounted] rather than borrowing one.
+SourceRef? _sourceOf(String id) => switch (id) {
+  'analysis' => const SourceRef.method('stiffness solution'),
+  'frame' => const SourceRef.method('stiffness solution'),
+  'frame-loads' => const SourceRef.entered('this project\'s loads'),
+  'straining-actions' => const SourceRef.method('envelope over live patterns'),
+  'influence' => const SourceRef.method('unit-load theorem'),
+  'charts' => const SourceRef.code('6-1, 4-2', page: '4-31'),
+  'geotech' => const SourceRef.entered('this site\'s soil'),
+  'aggregate' => null, // 'collects the engines\' own results'),
+  'schedules' => null, // 'collects the engines\' own results'),
+  'bar-schedules' => null, // 'collects the engines\' own results'),
+  'autocad' => null, // 'draws the sheets the engines sized'),
+  'reports' => null, // 'prints the sheets the engines sized'),
+  _ => null,
+};
+
+/// The shelf is the catalogue's tools group, read from the catalogue.
+///
+/// It used to name two subjects by hand - the structural analysis and the
+/// influence-line calculation - and leave the other twelve screens of the same
+/// group where they were. The reader who is mid-calculation does not know which
+/// group a screen was filed under: he knows he needs the aggregate, or a bar
+/// schedule, or the sheet set, and he looks for it on the page whose whole job
+/// is to be one place. So the page draws every calculation tool the catalogue
+/// carries, in the catalogue's order, and adds only what a card needs that the
+/// catalogue does not hold - its drawing, its icon, and where its numbers come
+/// from.
+///
+/// The page itself, the projects, the settings and the about are not tools and
+/// stay off it: they are the bar and the drawer's own doors, and a card that
+/// opens the page the reader is standing on is a circle, not a door.
+const _notTools = {'tools', 'projects', 'settings', 'about'};
+
 List<_Group> _toolGroups() => [
   _Group(
-    'Structural analysis',
-    'The frame, solved and drawn, before anything is designed on it.',
-    [_entryFrom('analysis'), _entryFrom('frame')],
-  ),
-  _Group(
-    'Influence lines',
-    'One load moving over a span, and the line it draws.',
-    [_entryFrom('influence')],
+    'Calculation tools',
+    'Every screen that works a number out, in the catalogue\'s order.',
+    [
+      for (final entry in kNavCatalogue)
+        if (entry.group == NavGroup.tools && !_notTools.contains(entry.id))
+          _entryFrom(entry.id),
+    ],
   ),
 ];
 
@@ -148,11 +174,23 @@ ToolEntry _entryFrom(String id) {
     title: m.title,
     subtitle: m.blurb,
     glyph: glyphOf(m.id),
-    icon: id == 'analysis' ? Icons.account_tree_outlined : Icons.timeline,
+    icon: switch (id) {
+      'analysis' => Icons.account_tree_outlined,
+      'frame' => Icons.timeline,
+      'frame-loads' => Icons.straighten,
+      'straining-actions' => Icons.multiline_chart,
+      'influence' => Icons.show_chart,
+      'charts' => Icons.bar_chart,
+      'geotech' => Icons.terrain,
+      'aggregate' => Icons.grain,
+      'schedules' => Icons.table_chart,
+      'bar-schedules' => Icons.view_list,
+      'autocad' => Icons.architecture,
+      'reports' => Icons.description_outlined,
+      _ => Icons.calculate_outlined,
+    },
     accent: 'other',
-    source: SourceRef.method(
-      tr(id == 'analysis' ? 'stiffness solution' : 'unit-load theorem'),
-    ),
+    source: _sourceOf(id),
     open: m.builder!,
     links: [for (final link in _linksOf(id)) link],
   );
@@ -162,14 +200,8 @@ ToolEntry _entryFrom(String id) {
 /// their door inside the card that owns them: he counts cards, and a second box
 /// on the same subject reads as a second tool.
 List<ToolLink> _linksOf(String id) => switch (id) {
-  'analysis' => [
-    ToolLink(
-      id: 'straining-actions',
-      label: 'Straining actions',
-      icon: Icons.multiline_chart,
-      open: (_) => const FrameActionsScreen(),
-    ),
-  ],
+  // Straining actions has a card of its own on this shelf now, so the analysis
+  // card does not offer it a second time.
   'influence' => [
     ToolLink(
       id: 'internal-forces',
@@ -196,7 +228,7 @@ class ToolsScreen extends StatelessWidget {
     final p = context.palette;
     return Scaffold(
       backgroundColor: p.ground,
-      bottomNavigationBar: const AppBottomBar(current: 'tools'),
+      bottomNavigationBar: AppBottomBar(current: 'tools'),
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -284,8 +316,8 @@ class _ToolsHeader extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           tr(
-            'Everything that helps work a number out, and is not the design of '
-            'a member.',
+            'The screens that work a number out. The design of each member '
+            'is on its own module.',
           ),
           style: TextStyle(
             fontFamily: 'Manrope',
@@ -414,26 +446,31 @@ class _ToolCard extends StatelessWidget {
                         color: p.mutedDeep,
                       ),
                     ),
-                    const SizedBox(height: 2),
                     // Where the number comes from, and nothing else: one line,
                     // because the sentence above it already said what the tool
-                    // does.
-                    Text(
-                      entry.source.line,
-                      // Keyed so a test can hold the section to one source
-                      // line per entry: an entry without one is a number
-                      // asking to be trusted.
-                      key: ValueKey('tools-source-${entry.id}'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
-                        fontSize: 9.5,
-                        height: 1.25,
-                        color: entry.source.colour(p),
+                    // does. A tool that only collects what the engines worked
+                    // out has no source of its own and prints no line at all: a
+                    // NO SOURCE badge on the reports would say the reports are
+                    // unaccounted for, which is not true of them.
+                    if (entry.source != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        entry.source!.line,
+                        // Keyed so a test can hold the section to one source
+                        // line per entry: an entry without one is a number
+                        // asking to be trusted.
+                        key: ValueKey('tools-source-${entry.id}'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontSize: 9.5,
+                          height: 1.25,
+                          color: entry.source!.colour(p),
+                        ),
                       ),
-                    ),
+                    ],
                     for (final link in entry.links)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
@@ -514,8 +551,8 @@ class _ToolsFooter extends StatelessWidget {
               // The count is read off the list, not typed: it said "Two
               // tools" after the frame got its own door.
               trf(
-                '{0} tools. Every other screen in the app keeps the way in it '
-                'already had from the home page.',
+                '{0} tools. Nothing else moved: every screen is still one tap '
+                'from the home page.',
                 ['${_toolGroups().fold<int>(0, (n, g) => n + g.entries.length)}'],
               ),
               style: TextStyle(

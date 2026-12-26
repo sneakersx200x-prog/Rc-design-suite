@@ -2232,18 +2232,18 @@ class _VerticalRow extends StatelessWidget {
     // Arabic only and every equation sits on its own line, left to right.
     final sentence = switch (gate.caseName) {
       VerticalCase.acceleration =>
-        'المركبة الرأسية: مطبقة. البند (١) بيطلبها لكل المنشآت لأن العجلة '
+        'المركبة الرأسية: مطبقة. البند (1) بيطلبها لكل المنشآت لأن العجلة '
             'الرأسية أكبر من الحد.',
       VerticalCase.baseIsolated =>
-        'المركبة الرأسية: مطبقة. البند (١) بيطلبها للمنشآت المعزولة زلزالياً.',
+        'المركبة الرأسية: مطبقة. البند (1) بيطلبها للمنشآت المعزولة زلزاليا.',
       VerticalCase.prestressed =>
-        'المركبة الرأسية: مطبقة. البند (١) بيطلبها للكمرات سابقة الإجهاد.',
+        'المركبة الرأسية: مطبقة. البند (1) بيطلبها للكمرات سابقة الإجهاد.',
       VerticalCase.beamCarryingColumn =>
-        'المركبة الرأسية: مطبقة. البند (١) بيطلبها للكمرات الحاملة للأعمدة.',
+        'المركبة الرأسية: مطبقة. البند (1) بيطلبها للكمرات الحاملة للأعمدة.',
       VerticalCase.longSpan =>
-        'المركبة الرأسية: مطبقة. البند (١) بيطلبها للعناصر ذات البحور الطويلة.',
+        'المركبة الرأسية: مطبقة. البند (1) بيطلبها للعناصر ذات البحور الطويلة.',
       VerticalCase.cantilever =>
-        'المركبة الرأسية: مطبقة. البند (١) بيطلبها للكوابيل الطويلة، والرقم '
+        'المركبة الرأسية: مطبقة. البند (1) بيطلبها للكوابيل الطويلة، والرقم '
             'المطبوع للحد محتاج مراجعة.',
       null =>
         gate.applies == null
@@ -2260,7 +2260,7 @@ class _VerticalRow extends StatelessWidget {
         'جدول (8-5) ص.124',
       ),
       if (gate.caseName == VerticalCase.acceleration)
-        ('a_vg > 0.25g', 'البند (١) ص.145'),
+        ('a_vg > 0.25g', 'البند (1) ص.145'),
       if (vv != null)
         (
           'V_v = ${vv.toStringAsFixed(1)} kN  ·  T₁ = '
@@ -2273,7 +2273,7 @@ class _VerticalRow extends StatelessWidget {
       ),
       (
         'E(Fy) = ${values.baseShearKN.toStringAsFixed(1)} kN',
-        'الاتجاه التاني مأخوذ مساوياً للأول لأن المنشأ منتظم في المسقط، '
+        'الاتجاه التاني مأخوذ مساويا للأول لأن المنشأ منتظم في المسقط، '
             'وده افتراض الصفحة مش رقم من البند',
       ),
     ];
@@ -2310,7 +2310,7 @@ class _VerticalRow extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 3),
-          Text('التوليفات الثلاثة، البند (٢):', style: style),
+          Text('التوليفات الثلاثة، البند (2):', style: style),
           for (final c in combinations)
             Padding(
               padding: const EdgeInsets.only(top: 2, right: 8),

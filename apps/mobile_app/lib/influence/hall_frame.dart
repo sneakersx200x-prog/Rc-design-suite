@@ -209,7 +209,7 @@ HallFrameResult analyzeHallFrame(
     method: 'حل إطار غير محدد بمحرك الإطار',
     source: g.type == HallFrameType.fixed
         ? 'محاضرة 8 ص 12 (مثبت)'
-        : 'محاضرة 8 ص 11 (٢ مفصلي)',
+        : 'محاضرة 8 ص 11 (2 مفصلي)',
     residual: s.globalResidual,
     members: memberForces,
   );

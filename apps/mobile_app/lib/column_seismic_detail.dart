@@ -149,8 +149,8 @@ String _governorInEnglish(String governedBy) => switch (governedBy) {
   '8 d_b' => '8 d_b',
   '6 d_b' => '6 d_b',
   '24 d_s' => '24 d_s',
-  'نصف أصغر بُعد' => 'half the smaller side',
-  '١٥٠ مم' => '150 mm',
+  'نصف أصغر بعد' => 'half the smaller side',
+  '150 مم' => '150 mm',
   _ => governedBy,
 };
 

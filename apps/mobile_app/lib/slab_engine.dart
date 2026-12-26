@@ -541,7 +541,7 @@ class SlabInputs {
     final as = asMinPerMetreMm2;
     return [
       Computed(
-        'العمق الفعّال | Effective depth d',
+        'العمق الفعال | Effective depth d',
         d.toStringAsFixed(1),
         'mm',
         'd = t - cover - db/2',
@@ -579,7 +579,7 @@ class SlabInputs {
         'CHOOSE(fire band, 20,25,30,40,50)',
         covReq == null ? Verification.review : Verification.codeVerified,
         covReq == null
-            ? 'السلسلة لم تُحل | the cover chain did not resolve'
+            ? 'السلسلة لم تحل | the cover chain did not resolve'
             : 'Inputs!C1886; cl 2-4-4-3-2-1, Table 2-25, pp 2-38 and 2-39. The prose on 2-38 says 30 mm '
                   'gives two hours while the table gives 25 mm for carbonate aggregate at 2 h; the table is '
                   'the operative one.',

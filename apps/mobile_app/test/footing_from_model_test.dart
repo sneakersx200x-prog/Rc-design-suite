@@ -66,9 +66,9 @@ void main() {
       expect(r.sizeLM, closeTo(l, 0.001), reason: '$code ($what) L');
     }
 
-    row('C1-G1', 1026.6, 2.25, 2.25, 'corner');
+    row('C1-G1', 1021.7961581962522, 2.25, 2.25, 'corner');
     row('C2-G1', 2009.9, 2.65, 2.70, 'edge');
-    row('C4-G1', 1749.3, 2.60, 2.60, 'edge');
+    row('C4-G1', 1736.3959163925042, 2.55, 2.55, 'edge');
     row('C5-G1', 2919.6, 3.10, 3.10, 'interior');
 
     // And the one that matters: no pad may be smaller than its own service

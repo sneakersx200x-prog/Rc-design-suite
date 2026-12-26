@@ -403,7 +403,7 @@ BoreholesRead readBoreholes(String raw) {
             'الجسة $holeId: الطبقة ${i + 1} بتبدأ من '
             '${cur.fromM.toStringAsFixed(2)} م واللي قبلها بتخلص عند '
             '${prev.toM.toStringAsFixed(2)} م، يعني في تراكب. '
-            'عدّل الحدين لحد ما يتقابلوا.',
+            'عدل الحدين لحد ما يتقابلوا.',
         en:
             'Borehole $holeId: layer ${i + 1} starts at '
             '${cur.fromM.toStringAsFixed(2)} m and the one above ends at '
@@ -415,7 +415,7 @@ BoreholesRead readBoreholes(String raw) {
       return (
         ar:
             'الجسة $holeId: في فجوة من '
-            '${prev.toM.toStringAsFixed(2)} لـ ${cur.fromM.toStringAsFixed(2)} م. '
+            '${prev.toM.toStringAsFixed(2)} ل ${cur.fromM.toStringAsFixed(2)} م. '
             'كل طبقة لازم تبدأ من عند نهاية اللي فوقها.',
         en:
             'Borehole $holeId: there is a gap from '
@@ -700,9 +700,9 @@ const String kSampleSoilRefusalAr =
     // or the closing bracket of the list lands on the wrong side of the
     // line: an unisolated run is laid out left to right, and the bracket
     // after it goes with the run instead of with the sentence.
-    'الطبقات لسه عيّنة لحد ما تعدّل بيانات طبقة '
+    'الطبقات لسه عيّنة لحد ما تعدل بيانات طبقة '
     '(النوع، من/إلى، \u2066SPT\u2069، \u2066cu\u2069 أو \u2066φ\u2069، \u2066q_all\u2069) '
-    'أو تضيف جستك؛ منسوب الأرض ومنسوب المياه لوحدهم مش بيخلّوا التربة بتاعتك، '
+    'أو تضيف جستك؛ منسوب الأرض ومنسوب المياه لوحدهم مش بيخلوا التربة بتاعتك، '
     'لأنهم مش بيقولوا حاجة عن مقاومتها.';
 
 /// The sample sentence in the language the screen is being read in.
@@ -736,20 +736,20 @@ String noLayerAtFoundingRefusal({
   bool inGap = false,
 }) => inGap
     ? (arabic
-          ? 'مفيش طبقة مسجّلة عند منسوب التأسيس '
+          ? 'مفيش طبقة مسجلة عند منسوب التأسيس '
                 '${foundingDepthM.toStringAsFixed(2)} م — المنسوب واقع في فجوة بين '
-                'الطبقات المسجّلة. التوصية التلقائية مش هتطلع على غياب بيانات: '
-                'كمّل الفجوة أو صحّح المنسوب.'
+                'الطبقات المسجلة. التوصية التلقائية مش هتطلع على غياب بيانات: '
+                'كمل الفجوة أو صحح المنسوب.'
           : 'No layer is recorded at the founding level of '
                 '${foundingDepthM.toStringAsFixed(2)} m - the level falls in a gap '
                 'between the recorded layers. The automatic recommendation is '
                 'withheld rather than drawn from missing data: fill the gap, or '
                 'correct the level.')
     : (arabic
-          ? 'مفيش طبقة مسجّلة عند منسوب التأسيس '
+          ? 'مفيش طبقة مسجلة عند منسوب التأسيس '
                 '${foundingDepthM.toStringAsFixed(2)} م — الطبقات بتنتهي عند '
                 '${layersEndM.toStringAsFixed(2)} م. التوصية التلقائية مش هتطلع على '
-                'غياب بيانات: مدّد الطبقات لمنسوب التأسيس أو صحّح المنسوب.'
+                'غياب بيانات: مدد الطبقات لمنسوب التأسيس أو صحح المنسوب.'
           : 'No layer is recorded at the founding level of '
                 '${foundingDepthM.toStringAsFixed(2)} m - the layers end at '
                 '${layersEndM.toStringAsFixed(2)} m. The automatic recommendation '
@@ -872,9 +872,9 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
     kind = FoundationKind.piles;
     reasons.add(
       FoundationReason(
-        'قدرة التحمل المسموحة ${i.allowableBearingKpa.toStringAsFixed(0)} kPa أقل من ١٠٠ kPa — '
+        'قدرة التحمل المسموحة ${i.allowableBearingKpa.toStringAsFixed(0)} kPa أقل من 100 kPa — '
             'الطبقة السطحية مش شايلة المنشأ، والخوازيق بتنقل الحمل لطبقة أعمق',
-        'أصل هندسي: حد ١٠٠ kPa للتحول للخوازيق',
+        'أصل هندسي: حد 100 kPa للتحول للخوازيق',
         textEn:
             'Allowable bearing pressure ${i.allowableBearingKpa.toStringAsFixed(0)} kPa '
             'is below 100 kPa - the surface layer cannot carry the structure, and '
@@ -900,8 +900,8 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
       FoundationReason(
         'المساحة المطلوبة ${requiredArea.toStringAsFixed(0)} م² = '
             '${(areaFraction * 100).toStringAsFixed(0)}٪ من مسقط المنشأ — القواعد هتتلامس، واللبشة '
-            'توزّع الحمل على المساحة كلها',
-        'أصل هندسي: حد ٥٠٪ من المسقط',
+            'توزع الحمل على المساحة كلها',
+        'أصل هندسي: حد 50٪ من المسقط',
         textEn:
             'The required area, ${requiredArea.toStringAsFixed(0)} m2, is '
             '${(areaFraction * 100).toStringAsFixed(0)}% of the footprint - the '
@@ -919,9 +919,9 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
       reasons.add(
         FoundationReason(
           'ضلع القاعدة ${perFootingSide.toStringAsFixed(2)} م مقابل بحر '
-              '${i.columnSpacingM.toStringAsFixed(2)} م — القاعدتين هيقربوا من بعض أقل من ٠٫٥ م، '
+              '${i.columnSpacingM.toStringAsFixed(2)} م — القاعدتين هيقربوا من بعض أقل من 0.5 م، '
               'فتتصبوا مشتركة',
-          'أصل هندسي: حد ٠٫٥ م بين قاعدتين',
+          'أصل هندسي: حد 0.5 م بين قاعدتين',
           textEn:
               'The footing side, ${perFootingSide.toStringAsFixed(2)} m, against a '
               'bay of ${i.columnSpacingM.toStringAsFixed(2)} m - the two footings '
@@ -937,7 +937,7 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
           'قدرة التحمل ${i.allowableBearingKpa.toStringAsFixed(0)} kPa والمساحة المطلوبة '
               '${requiredArea.toStringAsFixed(0)} م² (${(areaFraction * 100).toStringAsFixed(0)}٪ من '
               'المسقط) — القواعد المنفصلة شايلة ومفيش تلامس',
-          'أصل هندسي: حد ٥٠٪ من المسقط',
+          'أصل هندسي: حد 50٪ من المسقط',
           textEn:
               'Allowable bearing pressure ${i.allowableBearingKpa.toStringAsFixed(0)} kPa '
               'and a '
@@ -955,7 +955,7 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
         i.allowableBearingKpa > 0
             ? 'قدرة التحمل ${i.allowableBearingKpa.toStringAsFixed(0)} kPa كافية لقواعد منفصلة، '
                   'ومفيش طبقة ضعيفة تحت منسوب التأسيس'
-            : 'قدرة التحمل مش مُدخلة، فالتوصية مبنية على نوع التربة بس — دخّل القدرة من تقرير '
+            : 'قدرة التحمل مش مدخلة، فالتوصية مبنية على نوع التربة بس — دخل القدرة من تقرير '
                   'الجسات وارجع للنتيجة',
         'أصل هندسي',
         textEn: i.allowableBearingKpa > 0
@@ -976,7 +976,7 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
     reasons.add(
       FoundationReason(
         'منسوب المياه الجوفية ${gwt.toStringAsFixed(1)} م عند أو فوق منسوب التأسيس '
-            '${i.foundingDepthM.toStringAsFixed(1)} م — الحفر هيحتاج نزح، وده بيرجّح ${kind.labelAr} '
+            '${i.foundingDepthM.toStringAsFixed(1)} م — الحفر هيحتاج نزح، وده بيرجح ${kind.labelAr} '
             'في التكلفة',
         'مدخل من تقرير الجسات',
         textEn:
@@ -1051,14 +1051,14 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
                 'computed over a bay of ${i.columnSpacingM.toStringAsFixed(2)} m',
           )
         : (
-            'مشتركة: محتاجة بحر الأعمدة المُدخل عشان تتحسب',
+            'مشتركة: محتاجة بحر الأعمدة المدخل عشان تتحسب',
             'Combined: it needs the column bay entered before it can be computed',
           ),
   FoundationKind.raft =>
     areaFraction > 0
         ? (
             'لبشة: المساحة المطلوبة ${(areaFraction * 100).toStringAsFixed(0)}٪ من المسقط، '
-                'أقل من حد اللبشة (٥٠٪)',
+                'أقل من حد اللبشة (50٪)',
             'Raft: the required area is '
                 '${(areaFraction * 100).toStringAsFixed(0)}% of the footprint, '
                 'under the raft line (50%)',
@@ -1164,9 +1164,9 @@ class PileTypeInfo {
 const double kPileBaseReviewKpa = 10000;
 
 const String kPileBasis =
-    'الكود ٢٠٣ مفيهوش بند خوازيق: مفيش أنواع ولا سعة '
+    'الكود 203 مفيهوش بند خوازيق: مفيش أنواع ولا قدرة '
     'ولا مسافات ولا حد أدنى لتسليح الخازوق. اللي فيه بس قص وثقب الهامة، ورد فعل الخازوق في '
-    'القص، وزيادة الكانات ٥Ø بحد أدنى ٢ م زلزالياً';
+    'القص، وزيادة الكانات 5Ø بحد أدنى 2 م زلزاليا';
 
 const String kPileBasisEn =
     'Code 203 has no pile clause: no types, no capacity, no spacing and no '
@@ -1194,12 +1194,12 @@ const Map<PileType, PileTypeInfo> pileTypes = {
     bulb: false,
     casing: false,
     construction:
-        'حفر بالبريمة أو البكت ثم صب الخرسانة في الحفرة، وقد تُبطَّن مؤقتاً',
+        'حفر بالبريمة أو البكت ثم صب الخرسانة في الحفرة، وقد تبطن مؤقتا',
     constructionEn:
         'Drilled or augered, then concreted in the hole, with temporary casing '
         'where the ground needs it',
     useAr:
-        'الأكثر شيوعاً في مصر؛ مناسبة للتربة الطينية والرملية وللأقطار الكبيرة',
+        'الأكثر شيوعا في مصر؛ مناسبة للتربة الطينية والرملية وللأقطار الكبيرة',
     useEn:
         'The commonest pile in Egypt; suits clay, sand and the larger '
         'diameters',
@@ -1214,7 +1214,7 @@ const Map<PileType, PileTypeInfo> pileTypes = {
     k: 1.00,
     bulb: false,
     casing: false,
-    construction: 'خازوق خرساني سابق الصب يُدق بمطرقة، والتربة بتتضغط حواليه',
+    construction: 'خازوق خرساني سابق الصب يدق بمطرقة، والتربة بتتضغط حواليه',
     constructionEn:
         'A precast concrete pile driven by hammer; the ground is compacted '
         'around it',
@@ -1225,7 +1225,7 @@ const Map<PileType, PileTypeInfo> pileTypes = {
   ),
   PileType.underReamed: PileTypeInfo(
     type: PileType.underReamed,
-    labelAr: 'مصبوبة بقاعدة موسّعة',
+    labelAr: 'مصبوبة بقاعدة موسعة',
     labelEn: 'under-reamed',
     shaftMinMm: 300,
     shaftMaxMm: 600,
@@ -1237,7 +1237,7 @@ const Map<PileType, PileTypeInfo> pileTypes = {
     constructionEn:
         'Drilled, then the base is reamed out under the shaft; a shaft can carry '
         'more than one bulb',
-    useAr: 'تربة طينية متماسكة؛ القاعدة الموسّعة بترفع الارتكاز بدون قطر كبير',
+    useAr: 'تربة طينية متماسكة؛ القاعدة الموسعة بترفع الارتكاز بدون قطر كبير',
     useEn:
         'Stiff clay; the bulb raises the end bearing without a large diameter',
   ),
@@ -1255,7 +1255,7 @@ const Map<PileType, PileTypeInfo> pileTypes = {
     constructionEn:
         'A driven tube with a compacted gravel plug, concreted as the tube is '
         'withdrawn',
-    useAr: 'قاعدة موسّعة بترفع الارتكاز في التربة الطينية المتماسكة',
+    useAr: 'قاعدة موسعة بترفع الارتكاز في التربة الطينية المتماسكة',
     useEn: 'A widened base raises the end bearing in stiff clay',
   ),
   PileType.microPile: PileTypeInfo(
@@ -1672,8 +1672,8 @@ PileCapacityResult pileCapacity(PileInputs i) {
         // fill, where zero skin is the ordinary reading and not a gap.
         if (l.kind == SoilKind.fill) {
           notes.add(
-            'طبقة الردم من ${from.toStringAsFixed(1)} لـ'
-            '${to.toStringAsFixed(1)} م مش داخلة في الاحتكاك (صفر) — عادةً، '
+            'طبقة الردم من ${from.toStringAsFixed(1)} ل'
+            '${to.toStringAsFixed(1)} م مش داخلة في الاحتكاك (صفر) — عادة، '
             'ولو عايزها تتحسب إدخل φ',
           );
           notesEn.add(
@@ -1684,7 +1684,7 @@ PileCapacityResult pileCapacity(PileInputs i) {
         } else {
           review = true;
           notes.add(
-            'طبقة ${l.kind.labelAr} من ${from.toStringAsFixed(1)} لـ'
+            'طبقة ${l.kind.labelAr} من ${from.toStringAsFixed(1)} ل'
             '${to.toStringAsFixed(1)} م: ${l.sptN > 0 ? 'فيها SPT = ${l.sptN} بس مفيش φ' : 'مفيش φ ولا SPT'}. '
             'الاحتكاك فيها اتحسب صفر، والسعة أقل من الحقيقة — إدخل φ من التقرير '
             '(أو العلاقة اللي التقرير استخدمها) قبل ما تعتمد الرقم',

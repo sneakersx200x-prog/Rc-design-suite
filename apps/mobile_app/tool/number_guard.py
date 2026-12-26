@@ -43,6 +43,12 @@ COMPUTATION = re.compile(r'(engine|_design|interaction|_check|check_|rule|punch|
 # aggregate` (the code's, printed in the clause) and `d + 60` (nobody's).
 CITATION = re.compile(r'(Table\s*\(?\d|Eq\.?\s*\[?\d|Cl\.?\s*\d|'
                       r'ECP|p\.\s*\d|page\s+\d|'
+                      # A clause written as its number alone: 6-31-a,
+                      # 4-2-2-7, 6-2-5-2-6. The column slenderness limit
+                      # had its clause in the comment above and read as a
+                      # bare number because the comment named no table and
+                      # no page, only 6-31-a.
+                      r'\b\d+-\d+(-[0-9a-zA-Z]+)*\b|'
                       r'جدول|بند|معادلة)', re.I)
 
 LIFECYCLE = {'build', 'createState', 'initState', 'dispose', 'didChangeDependencies',
@@ -70,6 +76,16 @@ def strip_code(line):
     line = re.sub(r'//.*$', '', line)
     line = re.sub(r"'([^'\\]|\\.)*'", "''", line)
     line = re.sub(r'"([^"\\]|\\.)*"', '""', line)
+    # A string that opens on this line and closes on another - a note written
+    # over several lines - leaves its text behind after the pairs above are
+    # taken out. The beam notes are one: eight numbers in a sentence read as
+    # eight decisions. Anything from an unmatched quote on is text.
+    quote = line.find("'")
+    other = line.find('"')
+    if other >= 0 and (quote < 0 or other < quote):
+        quote = other
+    if quote >= 0:
+        line = line[:quote]
     return line
 
 
@@ -95,7 +111,7 @@ def citation_above(lines, index, span=30):
         if not line:
             continue
         if CITATION.search(line):
-            text = re.sub(r'^[/ ]+|\*+', '', line).strip()[:90]
+            text = re.sub(r'^[/ ]+|\*+', '', line).replace(chr(34), '').strip()[:90]
             if re.search(r'Table|جدول|Cl\.|cl\.|بند|Eq', line, re.I):
                 return text
             if best is None:

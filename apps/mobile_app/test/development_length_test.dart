@@ -24,13 +24,19 @@ void main() {
     );
   });
 
-  test('تركيبة مش في المنقول: رفض بنصه، مفيش رقم', () {
+  // This test used to assert a refusal: outside the one transcribed row the
+  // function returned no length and said it would not guess. The equation now
+  // answers instead, with the code's own 35 phi / 400 floor, and the
+  // transcribed row still governs where it exists - so the refusal is gone by
+  // design and the numbers below are the equation's own.
+  test('تركيبة مش في المنقول: المعادلة بترد، والأرضية 35φ/400', () {
     final r = developmentLengthMm(fcuMPa: 25, fyMPa: 400, barDiaMm: 16);
-    expect(r.ldMm, isNull);
-    expect(r.blocked, contains('25'));
-    expect(r.blocked, contains('مش هخمّنه'));
-    final f = developmentLengthMm(fcuMPa: 30, fyMPa: 360, barDiaMm: 16);
-    expect(f.ldMm, isNull);
+    expect(r.blocked, isNull);
+    expect(r.ldMm, closeTo(852, 1.0));
+    final f = developmentLengthMm(fcuMPa: 25, fyMPa: 240, barDiaMm: 16);
+    expect(f.ldMm, closeTo(560, 1.0));
+    final g = developmentLengthMm(fcuMPa: 30, fyMPa: 240, barDiaMm: 16);
+    expect(g.ldMm, closeTo(560, 1.0));
   });
 
   test('الاستقامة: نصف عمق العمود مقابل Ld', () {

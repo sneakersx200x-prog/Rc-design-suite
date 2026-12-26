@@ -954,7 +954,7 @@ _ScheduleSet _buildScheduleSet(
       'lap in axial tension',
       'AXT1',
       note:
-          '4-2-5-4-1, item هـ, printed 4-58, forbids lap splices entirely in a member under axial '
+          '4-2-5-4-1, item ه, printed 4-58, forbids lap splices entirely in a member under axial '
           'tension: those bars must be welded or mechanically coupled, staggered at least '
           '750 mm apart. It is a prohibition, not a length, so no lap in this set can '
           'satisfy it by being longer',

@@ -560,8 +560,8 @@ List<StepValue> seismicMinimumSteps(
       'seismic_concentrated',
       'REVIEW: 6-8-3-3-3 (أ) p.6-91 بيطلب تركيز تسليح رأسي عند كل نهاية من نهايات الحائط '
           'وكذلك عند الأركان وأماكن تقاطعات الحوائط حسب شكل (6-43)، و(د) بيربط أسياخ التركيز '
-          'بكانات حسب 6-8-2-3-2. والبند مش بيحدد نسبة ولا قطر للتركيز، والمحرك مش بيوزّع أسياخ، '
-          'ومدخلات الدليل مفيهاش مخطط يقرأ منه الأركان والتقاطعات — فالسطر بيسمّي الشرط ومش بيحسب أسياخ.',
+          'بكانات حسب 6-8-2-3-2. والبند مش بيحدد نسبة ولا قطر للتركيز، والمحرك مش بيوزع أسياخ، '
+          'ومدخلات الدليل مفيهاش مخطط يقرأ منه الأركان والتقاطعات — فالسطر بيسمي الشرط ومش بيحسب أسياخ.',
     ),
   );
 
@@ -610,13 +610,13 @@ CriticalRegion criticalRegionLength({
   if (withoutCap > cap) {
     return CriticalRegion(
       lengthMm: cap,
-      governedBy: 'سقف ٢ × L_w',
+      governedBy: 'سقف 2 × L_w',
       capped: true,
     );
   }
   return CriticalRegion(
     lengthMm: withoutCap,
-    governedBy: sixth > wallLengthMm ? 'سُدس الارتفاع h_w/6' : 'طول الحائط L_w',
+    governedBy: sixth > wallLengthMm ? 'سدس الارتفاع h_w/6' : 'طول الحائط L_w',
     capped: false,
   );
 }
@@ -781,7 +781,7 @@ class WallsEngine {
 
   static String get amplificationConflict =>
       ' · معامل تضخيم القص للحائط المطيل = '
-      '${ar(ductileAmplification.toStringAsFixed(2)).replaceAll('.', '٫')} — '
+      '${ar(ductileAmplification.toStringAsFixed(2)).replaceAll('.', '.')} — '
       'مطابق للمطبوع على p.6-102 (إجهاد الشد في التسليح = ١٫٢٥ × إجهاد '
       'الخضوع) وللورقة (شيت المدخلات I500). الكود مش بيقول «اضرب القص '
       'المرن في ١٫٢٥»: بيقول القص التصميمي بيتحدد على أساس إن شد التسليح '
@@ -851,7 +851,7 @@ class WallsEngine {
           'vertical_steel',
           'REVIEW: الحائط من غير تسليح رأسي، فهو من فئة الحوائط غير المسلحة (خرسانة عادية) 6-5-3، '
               'والمحرك ده بيصمم الحائط المسلح بالبندين 6-5-2-1-1 و6-5-2-1-2 بس. '
-              'الحدود والتسليح الأدنى وتخفيض السعة بيرجعوا للبند 6-5-3 نفسه، '
+              'الحدود والتسليح الأدنى وتخفيض القدرة بيرجعوا للبند 6-5-3 نفسه، '
               'ومفيش رقم هنا محسوب بالمسار المسلح، فالمراجعة هندسية.',
         ),
       ];
@@ -866,7 +866,7 @@ class WallsEngine {
           'vertical_steel',
           'REVIEW: حالة القطاع (شد كلي، ضغط كلي، أو انحناء على وش واحد) مش معروفة. '
               'محتاج N و M مش صفر عشان إجهاد الوشين يتحسب، واللي بيحدد صف جدول 6-14. '
-              'بـ N = ${fmt(i.n, 0)} ك.ن وM = ${fmt(i.m, 0)} ك.ن.م مفيش حالة تتقرأ، ومفيش نسبة تسليح تتحسب.',
+              'ب N = ${fmt(i.n, 0)} ك.ن وM = ${fmt(i.m, 0)} ك.ن.م مفيش حالة تتقرأ، ومفيش نسبة تسليح تتحسب.',
         ),
       ];
     }
@@ -894,12 +894,12 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'type',
-        '${ductile ? "حائط ذو مطاولة" : "حائط قصير (low-rise)"} — hw/lw = ${fmt(aspect, 2)} ${ductile ? "≥ ٢" : "أقل من ٢"} (تصنيف المحرك: مفيش بند بيطبع النسبة دي؛ 6-8-1-1 p.6-78 بيعرّف الحائط بنسبة lw/t ≥ ٥) · «قصير» هنا نسبة hw/lw، ومش «حائط قصير» بتاع الشيت (R10) اللي معناها λ أقل من ١٥ · المرتبط محتاج بيانات فتحات وكمرات رابطة',
+        '${ductile ? "حائط ذو مطاولة" : "حائط قصير (low-rise)"} — hw/lw = ${fmt(aspect, 2)} ${ductile ? "≥ ٢" : "أقل من 2"} (تصنيف المحرك: مفيش بند بيطبع النسبة دي؛ 6-8-1-1 p.6-78 بيعرّف الحائط بنسبة lw/t ≥ ٥) · «قصير» هنا نسبة hw/lw، ومش «حائط قصير» بتاع الشيت (R10) اللي معناها λ أقل من ١٥ · المرتبط محتاج بيانات فتحات وكمرات رابطة',
         StepBasis.code,
       ),
     );
 
-    // ٣ — slenderness on the effective height, Tables 6-13-a/b p.6-59
+    // 3 — slenderness on the effective height, Tables 6-13-a/b p.6-59
     final limitShort = i.braced ? shortBraced : shortUnbraced;
     // Table 6-13-b p.6-59: braced with rho > 1% takes 40, braced with
     // rho <= 1% takes 45, unbraced takes 30.
@@ -915,7 +915,7 @@ class WallsEngine {
       ),
     );
 
-    // ٤ — k, eq 6-54 / 6-55, p.6-59 و6-60
+    // 4 — k, eq 6-54 / 6-55, p.6-59 و6-60
     out.add(
       StepValue.computed(
         'k',
@@ -927,8 +927,8 @@ class WallsEngine {
     // The wall's own steel rules, 6-5-2-6 p.6-61 p.6-61 and Table 6-14 p.6-62.
     // They are needed by the method gate (٥) as well as by steps ٩ and ١٠.
     // The wall's own steel rules, 6-5-2-2-1-2 printed p.6-61 and Table 6-14
-    // p.6-62. They are needed by the method gate (٥) as well as by steps ٩ and
-    // ١٠, and they are computed once, in sixFiveSteel, because the design
+    // p.6-62. They are needed by the method gate (5) as well as by steps 9 and
+    // 10, and they are computed once, in sixFiveSteel, because the design
     // engine asks the same question and the seismic row compares against it.
     final ac = i.t * i.lw; // gross wall section, mm2
     final highStrength = i.fy >= 350.0;
@@ -952,8 +952,8 @@ class WallsEngine {
     final axialFactor = s65.axialFactor;
     final asProvided = i.rho / 100.0 * ac;
 
-    // ٥ — simplified method gate, 6-5-2-1-2 p.6-60. Its verdict is carried
-    // into ٧ and ٨: the code forbids the method for this wall, so those steps
+    // 5 — simplified method gate, 6-5-2-1-2 p.6-60. Its verdict is carried
+    // into 7 and 8: the code forbids the method for this wall, so those steps
     // must not present numbers from it.
     final e = i.n > 0 ? i.m / i.n * 1000.0 : double.infinity; // mm
     final inCore = e <= i.t / 6.0;
@@ -974,16 +974,16 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'method',
-        'أ) المحصلة ${inCore ? "داخل" : "برّه"} القلب (e = ${fmt(e)} مم، القلب ${fmt(i.t / 6.0)} مم) · ب) التسليح ${fmt(i.rho, 2)}٪ يعني ${fmt(asProvided, 0)} مم² مقابل As_min = ${fmt(asMinTotalMm2, 0)} مم² (${floorGoverns ? "الأرضية ٠٫٥٪ على A_creq" : "نسبة الحالة على المقطع"}) · ج) t = ${fmt(i.t, 0)} ≥ ${fmt(math.max(minThickness, tNeeded), 0)} مم — الحكم: ${simplifiedOk ? "الطريقة المبسطة مسموحة (6-5-2-1-2)، والسعة من 6-56" : "الطريقة المبسطة مش مسموحة: شرط ${!inCore
+        'أ) المحصلة ${inCore ? "داخل" : "بره"} القلب (e = ${fmt(e)} مم، القلب ${fmt(i.t / 6.0)} مم) · ب) التسليح ${fmt(i.rho, 2)}٪ يعني ${fmt(asProvided, 0)} مم² مقابل As_min = ${fmt(asMinTotalMm2, 0)} مم² (${floorGoverns ? "الأرضية ٠٫٥٪ على A_creq" : "نسبة الحالة على المقطع"}) · ج) t = ${fmt(i.t, 0)} ≥ ${fmt(math.max(minThickness, tNeeded), 0)} مم — الحكم: ${simplifiedOk ? "الطريقة المبسطة مسموحة (6-5-2-1-2)، والسعة من 6-56" : "الطريقة المبسطة مش مسموحة: شرط ${!inCore
                   ? "أ (المحصلة برّه القلب)"
                   : !thickOk
                   ? "ج (السمك)"
-                  : "ب (التسليح)"} فشل — فالحائط بيتصمم كقطاع عمود بالمسار العام 6-5-2-1-1 (p.6-58) طبقاً للبنود 6-4-4 إلى 6-4-6، وسعة 6-56 مش منطبقة"}',
+                  : "ب (التسليح)"} فشل — فالحائط بيتصمم كقطاع عمود بالمسار العام 6-5-2-1-1 (p.6-58) طبقا للبنود 6-4-4 إلى 6-4-6، وسعة 6-56 مش منطبقة"}',
         StepBasis.code,
       ),
     );
 
-    // ٥ب — the seismic floor on the thickness, cl 6-8-3-2 printed p.6-90
+    // 5ب — the seismic floor on the thickness, cl 6-8-3-2 printed p.6-90
     // (PDF 283) with figure 6-42 on p.6-91: in the critical region the thickness may not be below one
     // tenth of the clear storey height. It is a floor on the dimension, and the
     // gate above is a condition on the method, so they are two rows and each
@@ -995,17 +995,17 @@ class WallsEngine {
         '${thickness.governingClause}: t = ${fmt(i.t, 0)} مم مقابل '
             '${fmt(thickness.governing, 0)} مم — '
             '${thickness.ok(i.t) ? "مقبول" : "مرفوض: أقل من الحد"}'
-            '${thickness.floorMm == null ? "" : " · 6-8-3-2: ٠٫١ × الارتفاع الصافي ${fmt(i.hw, 0)} = ${fmt(thickness.floorMm!, 0)} مم"}'
+            '${thickness.floorMm == null ? "" : " · 6-8-3-2: 0.1 × الارتفاع الصافي ${fmt(i.hw, 0)} = ${fmt(thickness.floorMm!, 0)} مم"}'
             ' · 6-5-2-1-2-ج (بوابة الطريقة المبسطة): ${fmt(thickness.gateMm, 0)} مم'
             ' · ${thickness.note}',
         StepBasis.code,
       ),
     );
 
-    // ٦ — minimum eccentricity. **6-4-3, borrowed from the columns chapter.**
+    // 6 — minimum eccentricity. **6-4-3, borrowed from the columns chapter.**
     // The walls chapter's own clause, 6-5-3-3 p.6-63, is scoped by the sentence
     // above 6-5-3-1 to walls considered unreinforced ("تختص المتطلبات الواردة
-    // في البند ٦-٥-٣ بالحوائط التي تُعتبر غير مسلحة"), so a reinforced shear
+    // في البند 6-5-3 بالحوائط التي تعتبر غير مسلحة"), so a reinforced shear
     // wall does not fall under it, and the walls chapter gives no eccentricity
     // floor for a reinforced wall. 6-4-3 puts the floor at 0.05 of the section
     // dimension **in that direction**, not less than 20 mm - so it is a floor
@@ -1017,10 +1017,10 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'emin',
-        'e_min في اتجاه السمك = ${fmt(emin)} مم (٥٪ × ${fmt(i.t, 0)}) · '
-            'e_min في اتجاه البحر = ${fmt(eminSpan)} مم (٥٪ × ${fmt(i.lw, 0)}) — '
-            'والاتنين بحد أدنى ٢٠ مم · البند 6-4-3 مستعار من باب الأعمدة لأن بند '
-            'الحوائط 6-5-3-3 مقيّد بالحوائط غير المسلحة، وباب الحوائط مابيدي حد '
+        'e_min في اتجاه السمك = ${fmt(emin)} مم (5٪ × ${fmt(i.t, 0)}) · '
+            'e_min في اتجاه البحر = ${fmt(eminSpan)} مم (5٪ × ${fmt(i.lw, 0)}) — '
+            'والاتنين بحد أدنى 20 مم · البند 6-4-3 مستعار من باب الأعمدة لأن بند '
+            'الحوائط 6-5-3-3 مقيد بالحوائط غير المسلحة، وباب الحوائط مابيدي حد '
             'للامركزية لحائط مسلح · الحد لكل اتجاه على حدة، واتجاه البحر كان ناقص '
             'من المحرك',
         StepBasis.code,
@@ -1032,7 +1032,7 @@ class WallsEngine {
     final delta = lambda * lambda * i.t / 2000.0;
     final madd = i.n * delta / 1000.0;
 
-    // ٧ — design moment. The general route (6-5-2-1-1-أ p.6-58) designs the wall
+    // 7 — design moment. The general route (6-5-2-1-1-أ p.6-58) designs the wall
     // as a column section by 6-4-4..6-4-6. Its moments are 6-38 and 6-39
     // (p.6-46), and 6-4-5-2 scopes them to slender members; a wall that is not
     // slender carries M2 and P·e_min alone. With one moment given M1 = M2.
@@ -1061,7 +1061,7 @@ class WallsEngine {
       ),
     );
 
-    // ٨ — second-order moment: 6-4-5-2 p.6-45/46, slender members only.
+    // 8 — second-order moment: 6-4-5-2 p.6-45/46, slender members only.
     if (slender) {
       out.add(
         StepValue.computed(
@@ -1080,7 +1080,7 @@ class WallsEngine {
       );
     }
 
-    // ٩ — vertical steel, 6-5-2-6 p.6-61 p.6-61 and Table 6-14 p.6-62.
+    // 9 — vertical steel, 6-5-2-6 p.6-61 p.6-61 and Table 6-14 p.6-62.
     final asMinPerM = asMinTotalMm2 / i.lw * 1000.0;
     out.add(
       StepValue.computed(
@@ -1092,7 +1092,7 @@ class WallsEngine {
       ),
     );
 
-    // ١٠ — horizontal steel, 6-5-2-2 p.6-62.
+    // 10 — horizontal steel, 6-5-2-2 p.6-62.
     final hRatio = highStrength ? 0.25 : 0.30;
     final asH = hRatio / 100.0 * ac;
     final asHPerM = hRatio / 100.0 * i.t * 1000.0;
@@ -1104,7 +1104,7 @@ class WallsEngine {
       ),
     );
 
-    // ١٠ب — central vertical steel, 6-8-3-3-3 printed p.6-91: at each end of
+    // 10ب — central vertical steel, 6-8-3-3-3 printed p.6-91: at each end of
     // the wall, in the corners and where walls meet, bar not below 12 mm and the
     // steel not below 0.1 per cent of the gross section outside the critical
     // region and 0.2 per cent inside it. It was a sentence in this engine and
@@ -1122,7 +1122,7 @@ class WallsEngine {
       ),
     );
 
-    // ١٠ج — 6-8-3-3-2-ج printed p.6-91, and the clause asks for **ties, not
+    // 10ج — 6-8-3-3-2-ج printed p.6-91, and the clause asks for **ties, not
     // more horizontal steel**: when the vertical distributed steel is above 1
     // per cent of the section, a closed hoop of not less than 8 mm or a quarter
     // of the vertical bar, whichever is larger, ties the vertical and the
@@ -1149,7 +1149,7 @@ class WallsEngine {
             ),
     );
 
-    // ١١ — axial capacity, eq 6-56 p.6-61.
+    // 11 — axial capacity, eq 6-56 p.6-61.
     final pu = 0.8 * 0.35 * i.fcu * ac * axialFactor / 1000.0;
     out.add(
       StepValue.computed(
@@ -1159,7 +1159,7 @@ class WallsEngine {
       ),
     );
 
-    // ١٢ — shear of a shear wall, 6-8-3-5 pp.6-92/6-93. The number is the printed
+    // 12 — shear of a shear wall, 6-8-3-5 pp.6-92/6-93. The number is the printed
     // heading read in its true order: this book prints a chapter-6 clause with its
     // groups reversed on the page, so 6-8-4-3 on paper is 6-8-3-5 in the clause
     // tree, and the number 6-8-4-1 is a transposition of 6-8-3-4. The walls sheet has no
@@ -1200,9 +1200,9 @@ class WallsEngine {
           'shear',
           'q_u = ${fmt(demand, 3)} م.ب${ductile ? " (× ${fmt(qAct, 3)} بمعامل ${fmt(ductileAmplification, 1)})" : ""} مقابل q_max = ${fmt(capacity, 3)} م.ب — ${ok ? "مقبول" : "مرفوض"}'
               '$amplificationConflict'
-              ' · αc = ${fmt(alphaC, 3)} عند hw/lw = ${fmt(aspect, 2)}، وq_max = ٠٫٩ αc √(fcu/γc) + μst fy/γs${capped ? " (مسقوف عند ٠٫٥٥ √(fcu/γc))" : ""}'
+              ' · αc = ${fmt(alphaC, 3)} عند hw/lw = ${fmt(aspect, 2)}، وq_max = 0.9 αc √(fcu/γc) + μst fy/γs${capped ? " (مسقوف عند 0.55 √(fcu/γc))" : ""}'
               ' · المساحة t × Lw = ${fmt(area, 0)} مم² — البند 6-8-3-5 بيدي q_max بس ومش بيحدد عمق فعال، فالمساحة مقطع الحائط الكامل'
-              '${ductile ? " · ذو مطاولة: القص التصميمي مضروب في ${fmt(ductileAmplification, 1)}${concreteMayBeDropped ? " والخرسانة مش محسوبة في المنطقة الحرجة: N = ${fmt(i.n, 0)} ك.ن أقل من ٠٫٠٥ f_cu A_c = ${fmt(0.05 * i.fcu * area / 1000, 0)} ك.ن (6-8-3-5-ب، p.6-93)" : " والخرسانة محسوبة: N = ${fmt(i.n, 0)} ك.ن ≥ ٠٫٠٥ f_cu A_c = ${fmt(0.05 * i.fcu * area / 1000, 0)} ك.ن، فالشرط اللي بيسمح بإهمالها مش متحقق (6-8-3-5-ب، p.6-93)"}" : " · قصير: مفيش معامل تضخيم ومفيش إهمال للخرسانة — القاعدتين للحوائط ذات المطاولة"}',
+              '${ductile ? " · ذو مطاولة: القص التصميمي مضروب في ${fmt(ductileAmplification, 1)}${concreteMayBeDropped ? " والخرسانة مش محسوبة في المنطقة الحرجة: N = ${fmt(i.n, 0)} ك.ن أقل من 0.05 f_cu A_c = ${fmt(0.05 * i.fcu * area / 1000, 0)} ك.ن (6-8-3-5-ب، p.6-93)" : " والخرسانة محسوبة: N = ${fmt(i.n, 0)} ك.ن ≥ 0.05 f_cu A_c = ${fmt(0.05 * i.fcu * area / 1000, 0)} ك.ن، فالشرط اللي بيسمح بإهمالها مش متحقق (6-8-3-5-ب، p.6-93)"}" : " · قصير: مفيش معامل تضخيم ومفيش إهمال للخرسانة — القاعدتين للحوائط ذات المطاولة"}',
           StepBasis.code,
         ),
       );
@@ -1242,7 +1242,7 @@ class WallsEngine {
       );
     }
 
-    // ١٤ — fire, 2-4-4-3-2-5 p.2-40 and Table 2-29 p.2-41.
+    // 14 — fire, 2-4-4-3-2-5 p.2-40 and Table 2-29 p.2-41.
     final fm = i.fireMin;
     const durations = [30, 60, 90, 120, 180, 240];
     const durAr = {
@@ -1299,8 +1299,8 @@ class WallsEngine {
         );
       }
     }
-    // ١٥ — seismic, 6-8-1 p.6-80 p.6-80. The critical-region length is written
-    // for ductile walls; whether this wall is one comes from step ٢.
+    // 15 — seismic, 6-8-1 p.6-80 p.6-80. The critical-region length is written
+    // for ductile walls; whether this wall is one comes from step 2.
     // A grade comparison, NOT a check: no page has been read that imposes the
     // 25 MPa floor, so the engine must not refuse a design on it. It is printed
     // as information and named as such, rather than printed as a ✓/✗ that
@@ -1315,7 +1315,7 @@ class WallsEngine {
       StepValue.computed(
         'seismic',
         ductile
-            ? 'المنطقة الحرجة = ${fmt(criticalLen, 0)} مم — أكبر من سدس الارتفاع الكلي (${fmt(i.hw / 6.0, 0)}) وطول الحائط (${fmt(i.lw, 0)})، والحاكم ${critical.governedBy}${critical.capped ? " (السقف طبّق: ٢ × ${fmt(i.lw, 0)} = ${fmt(2.0 * i.lw, 0)} مم، وبدون السقف كان ${fmt(i.hw / 6.0 > i.lw ? i.hw / 6.0 : i.lw, 0)} مم)" : ""} · رتبة الخرسانة ${fmt(i.fcu, 0)} ${gradeOk ? "≥" : "أقل من"} ٢٥ (معلومة: المحرك مابيمنعش التصميم على الرتبة، لأن البند اللي بيفرض الحد الأدنى لسه ما اتقرأش)'
+            ? 'المنطقة الحرجة = ${fmt(criticalLen, 0)} مم — أكبر من سدس الارتفاع الكلي (${fmt(i.hw / 6.0, 0)}) وطول الحائط (${fmt(i.lw, 0)})، والحاكم ${critical.governedBy}${critical.capped ? " (السقف طبق: ٢ × ${fmt(i.lw, 0)} = ${fmt(2.0 * i.lw, 0)} مم، وبدون السقف كان ${fmt(i.hw / 6.0 > i.lw ? i.hw / 6.0 : i.lw, 0)} مم)" : ""} · رتبة الخرسانة ${fmt(i.fcu, 0)} ${gradeOk ? "≥" : "أقل من"} ٢٥ (معلومة: المحرك مابيمنعش التصميم على الرتبة، لأن البند اللي بيفرض الحد الأدنى لسه ما اتقرأش)'
             : 'حائط قصير (خطوة ٢): الكود بيصنّفه p.6-78 ويقول بيقاوم الزلزال بمقاومة القص مش بتبديد الطاقة'
                   ' · تسليح 6-8-3-3 العام ينطبق: الستة سطور اللي بعده، كل شرط بسنده (p.6-91)'
                   ' · المنطقة الحرجة ومعامل تضخيم القص للحوائط ذات المطاولة بس (p.6-80 وp.6-93)'
