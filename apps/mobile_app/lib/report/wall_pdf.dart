@@ -14,6 +14,7 @@ import '../wall_engine.dart';
 import 'report_fonts.dart';
 import 'drawing_palette.dart';
 import 'report_shell.dart';
+import '../verdict_order.dart';
 
 class WallPdfReport {
   const WallPdfReport({
@@ -263,15 +264,12 @@ class WallPdfReport {
     // The seismic minimum is the third way a wall fails: it can clear both
     // routes and still be under 0.25 % of 6-8-3-3-1, which is the wall this
     // clause exists for. A sheet that says PASS over it says the wrong thing.
-    final failed =
-        w.capacityCheck.startsWith('FAIL') ||
-        w.momentCheck.startsWith('FAIL') ||
-        w.seismicVerticalCheck.startsWith('FAIL');
-    final review =
-        !failed &&
-        (w.capacityCheck.startsWith('REVIEW') ||
-            w.momentCheck.startsWith('REVIEW') ||
-            w.seismicVerticalCheck.startsWith('REVIEW'));
+    // The same reducer the sheet status and the screen use, over every check
+    // the wall carries: three of eight was the subset that let a wall over its
+    // steel maximum print a PASS.
+    final line = wallSheetStatus(w);
+    final failed = line.startsWith('FAIL');
+    final review = line.startsWith('REVIEW');
     final word = failed ? 'FAIL' : (review ? 'REVIEW' : 'PASS');
     final colour = failed
         ? PdfColor.fromInt(0xFF9B1C1C)
@@ -418,16 +416,28 @@ class WallPdfReport {
 }
 
 /// The one-line state of a wall for the set's member list.
-String wallSheetStatus(WallDesign w) {
-  if (w.capacityCheck.startsWith('FAIL')) return w.capacityCheck;
-  if (w.momentCheck.startsWith('FAIL')) return w.momentCheck;
-  // 6-8-3-3-1 fails a wall that both routes above pass, so it is asked before
-  // the word PASS is printed anywhere.
-  if (w.seismicVerticalCheck.startsWith('FAIL')) return w.seismicVerticalCheck;
-  if (w.capacityCheck.startsWith('REVIEW')) return w.capacityCheck;
-  if (w.momentCheck.startsWith('REVIEW')) return w.momentCheck;
-  if (w.seismicVerticalCheck.startsWith('REVIEW')) {
-    return w.seismicVerticalCheck;
-  }
-  return 'PASS on both routes; wall code/model not otherwise verified';
-}
+///
+/// The order is the rule: FAIL first, then REVIEW (which includes a check that
+/// never ran), and PASS only when every check on the wall has a word and none
+/// of them is a fail or a review.
+///
+/// It used to read three checks with `startsWith` and return
+/// 'PASS on both routes' for anything else. A check that never ran has an empty
+/// string, which starts with neither FAIL nor REVIEW, so a wall with a dead
+/// check read as a pass. A check that is silent is not a check that passed.
+String wallSheetStatus(WallDesign w) => worstVerdict(
+  <String>[
+    w.capacityCheck,
+    w.momentCheck,
+    w.seismicVerticalCheck,
+    w.steelMaxCheck,
+    w.steelSpacingCheck,
+    w.seismicVerticalBarCheck,
+    w.seismicHorizontalCheck,
+    w.slendernessCheck,
+  ],
+  passLine: 'PASS on both routes; wall code/model not otherwise verified',
+  emptyLine:
+      'REVIEW: a check on this wall has no verdict at all, so the '
+      'wall is not closed',
+);

@@ -213,16 +213,31 @@ class FamilyVerdictStrip extends StatelessWidget {
 /// the fire requirement is a REVIEW; a row that passes the arithmetic but has
 /// no verified code model is OPEN, never CLEAN.
 String columnGroupStatus(ColumnGroupResult g, {required bool fireCoverPass}) {
+  // The order is the rule: a failure first, then anything not computed, and a
+  // pass last. A group with no axial demand and no size has nothing computed,
+  // and it used to land on the pass at the bottom of this function because no
+  // branch claimed it.
   if (g.axialUtil > 1.0 || g.bendingUtil > 1.0) {
     return 'FAIL: a utilisation over 1.0';
   }
   if (!g.publishedCarriesDemand) {
     return 'FAIL: the published size does not carry its own demand';
   }
+  if (g.puKN <= 0 || g.bMm <= 0 || g.hMm <= 0) {
+    return 'REVIEW: no demand or no size on this group, so nothing was '
+        'computed and nothing is claimed';
+  }
+  if (!g.axialUtil.isFinite || !g.bendingUtil.isFinite) {
+    return 'REVIEW: a utilisation is not a number, so the row is not closed';
+  }
   if (!fireCoverPass) {
     return 'REVIEW: cover below the fire requirement';
   }
-  return 'PASS on the arithmetic; the column model is not verified against a code clause';
+  // A row whose arithmetic passes but whose model is not verified against a
+  // clause is a review, not a pass. The sentence said both things at once and
+  // the reader takes the first word, so the word is the one that is true.
+  return 'REVIEW: the arithmetic passes, and the column model is not verified '
+      'against a code clause';
 }
 
 /// What one slab sheet claims. The plate coefficient table is now identified in

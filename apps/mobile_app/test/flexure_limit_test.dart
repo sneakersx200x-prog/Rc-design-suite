@@ -1,7 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/beam_engine.dart';
 
-// A section past Mu,lim must never be reported as passing flexure.
+// A section past Mu,lim must never be reported as passing flexure on the
+// strength of the limit steel alone. Since cl ٤-٢-١-٢-٤-د was implemented
+// (printed p.4-8), past the limit is not a refusal any more: the section is
+// designed with compression steel, and these cases now guard that design
+// instead of the refusal that used to stand in its place.
 //
 // The defect these cases were written against: BeamResult.flexureOk was
 // `muLimTop > 0`, which is true whenever a limit was computed, whatever the
@@ -52,44 +56,62 @@ void main() {
     expect(r.flexureLine, startsWith('PASS'));
   });
 
-  test('a section past its limit fails flexure, and says so on the face', () {
+  test('a section past its limit is designed with compression steel, and the '
+      'row says which clause', () {
     final r = _beam(depth: 400, muPos: 150);
-    expect(
-      r.flexureOk,
-      isFalse,
-      reason: 'M+ 150 against a limit of 96.4 kN.m was reported as a pass',
-    );
-    expect(r.flexureLine, startsWith('FAIL'));
+    // 150 against Mu,lim 96.4: past the limit, so cl ٤-٢-١-٢-٤-د carries the
+    // excess on A's. The tension steel is the limit steel plus the compression
+    // steel's share, and the face passes because it is designed, not because
+    // the limit was ignored.
+    expect(r.muLimBottom, closeTo(96.4, 1.5));
+    expect(r.asPrimePos, greaterThan(0));
+    expect(r.doublyNote, contains('doubly reinforced'));
+    expect(r.doublyNote, contains('item 1'));
+    expect(r.flexureOk, isTrue);
+    expect(r.flexureLine, startsWith('PASS'));
     expect(r.flexureLine, contains('M+ 150.0'));
   });
 
-  test('the hogging face is read too', () {
+  test('the hogging face is designed the same way, with the compression steel '
+      'at the bottom', () {
     final r = _beam(depth: 400, muNeg: 150);
-    expect(r.flexureOk, isFalse);
+    expect(r.muLimTop, closeTo(85.7, 1.5));
+    expect(r.asPrimeNegLeft, greaterThan(0));
+    expect(r.asPrimeNegRight, greaterThan(0));
+    expect(r.doublyNote, contains('hogging left face'));
+    expect(r.flexureOk, isTrue);
     expect(r.flexureLine, contains('M- 150.0'));
   });
 
-  test('the stair landing beam no longer passes past its limit', () {
+  test('the stair landing beam is refused by the clause, not by a placeholder', () {
     // lib/stair_detailing.dart sets the landing depth from span/10 and reads
-    // `passes: r.sectionOk && r.flexureOk`. This is that section shape, at a
-    // moment past its limit: 60 kN.m on 250 x 300 against 50.2.
+    // `passes: r.sectionOk && r.flexureOk`. This is that section shape: 60
+    // kN.m on 250 x 300 against Mu,lim 50.2.
+    //
+    // It is still a false, and now for a reason the clause gives: at 300 mm
+    // deep with this cover, d' is 41 mm, so d'/d is 0.158 and item 1 of
+    // p.4-9 is not waived; the compression steel at x_max 82.9 mm reaches only
+    // 303 N/mm2 against f_y/γ_s 347.8, so the moment Eq [4-6] assumes is not
+    // developed. A shallow beam past its limit is refused by the clause itself.
     final r = _beam(depth: 300, muPos: 60, q: 15);
-    expect(r.sectionOk, isTrue, reason: 'the shear is fine; the moment is not');
-    expect(
-      r.sectionOk && r.flexureOk,
-      isFalse,
-      reason: 'this is the expression the landing beam reported as a pass',
-    );
+    expect(r.sectionOk, isTrue, reason: 'the shear is fine');
+    expect(r.asPrimePos, greaterThan(0));
+    expect(r.doublyOk, isFalse);
+    expect(r.doublyNote, contains('FAIL | p.4-9 item 1'));
+    expect(r.sectionOk && r.flexureOk, isFalse);
   });
 
-  test('steel stops growing past the limit instead of looking like a design', () {
+  test('past the limit the steel is a design, and it says what it is', () {
     final under = _beam(depth: 400, muPos: 96);
     final over = _beam(depth: 400, muPos: 150);
-    // Uncapped, the quadratic kept answering: the 150 kN.m case returned about
-    // 1550 mm2 against about 770 for the limit case, and nothing on the result
-    // said the formula had left its range.
-    expect(over.asPos, closeTo(under.asPos, 30));
-    expect(over.review, isNotNull);
-    expect(over.review!, contains('compression steel'));
+    // Under the limit: the singly reinforced answer, no compression steel, no
+    // doubly note. Past it: a larger tension steel carried with A's, and a note
+    // that names the clause and the conditions. The old row gave the limit
+    // steel for any moment at all and said the formula had left its range.
+    expect(under.asPrimePos, 0);
+    expect(under.doublyNote, isEmpty);
+    expect(over.asPrimePos, greaterThan(0));
+    expect(over.asPos, greaterThan(under.asPos));
+    expect(over.doublyNote, isNotEmpty);
   });
 }

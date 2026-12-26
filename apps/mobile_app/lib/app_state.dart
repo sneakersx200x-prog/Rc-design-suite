@@ -545,6 +545,29 @@ class AppState {
   /// moment he typed. A project whose footings already came from a model keeps
   /// them; the starter example is only what an older project without one still
   /// opens on.
+  /// How many passes the last reseed took, and whether it settled.
+  ///
+  /// The screen prints the drift either way. These two say whether the button
+  /// closed it or ran out of passes, so "still differs" is not mistaken for
+  /// "not tried again".
+  int lastReseedPasses = 0;
+  bool lastReseedSettled = false;
+
+  static bool _sameSizes(
+    Map<String, (double, double, double)> a,
+    Map<String, (double, double, double)> b,
+  ) {
+    if (a.length != b.length) return false;
+    for (final e in a.entries) {
+      final other = b[e.key];
+      if (other == null) return false;
+      if ((e.value.$1 - other.$1).abs() > 1e-9) return false;
+      if ((e.value.$2 - other.$2).abs() > 1e-9) return false;
+      if ((e.value.$3 - other.$3).abs() > 1e-9) return false;
+    }
+    return true;
+  }
+
   /// Re-designs every footing on the load the chain gives it now, replacing the
   /// number the row was seeded with.
   ///
@@ -575,37 +598,68 @@ class AppState {
       for (final r in old.design().results)
         r.code: (r.sizeBM, r.sizeLM, r.thicknessMm),
     };
-    final fresh = FootingsProject.fromModel(
-      m,
-      buildingChain,
-      columnDesign: settledColumns,
-    );
-    for (final row in fresh.columns) {
-      for (final was in old.columns) {
-        if (was.code != row.code || !was.momentsEntered) continue;
-        row.mxKNm = was.mxKNm;
-        row.myKNm = was.myKNm;
-        row.momentsEntered = true;
+    // The config the rows are designed on travels with them. `fromModel` hands
+    // back a project with a default one - no soil, no founding depth, no
+    // grades, no haunch - and this call used to take it: the button that
+    // re-designs every footing on the chain's load left the screen with no
+    // design at all, which reads as "nothing to see" rather than as a refusal.
+    final carried = old.config;
+    // And the load is read again after the rows are built, because the rows
+    // change it: a footing has a thickness, the thickness gives the column a
+    // length, the length gives the chain the column's own weight. One pass left
+    // the footings designed on the load of the building before them - the drift
+    // this button exists to close. It is iterated until the sizes stop moving,
+    // and the loop is capped: a design that will not settle is a disagreement
+    // the screen still prints, not a loop that never returns.
+    var previous = <String, (double, double, double)>{};
+    var settled = false;
+    var passes = 0;
+    for (var pass = 0; pass < 6; pass++) {
+      final fresh = FootingsProject.fromModel(
+        m,
+        buildingChain,
+        columnDesign: settledColumns,
+      );
+      fresh.config = carried;
+      for (final row in fresh.columns) {
+        for (final wasRow in old.columns) {
+          if (wasRow.code != row.code || !wasRow.momentsEntered) continue;
+          row.mxKNm = wasRow.mxKNm;
+          row.myKNm = wasRow.myKNm;
+          row.momentsEntered = true;
+        }
       }
+      FootingsProject.shared = fresh;
+      passes = pass + 1;
+      final now = <String, (double, double, double)>{
+        for (final r in fresh.design().results)
+          r.code: (r.sizeBM, r.sizeLM, r.thicknessMm),
+      };
+      if (previous.isNotEmpty && _sameSizes(previous, now)) {
+        settled = true;
+        break;
+      }
+      previous = now;
     }
-    FootingsProject.shared = fresh;
+    lastReseedPasses = passes;
+    lastReseedSettled = settled;
     saveFootings();
-    final now = <String, (double, double, double)>{
-      for (final r in fresh.design().results)
-        r.code: (r.sizeBM, r.sizeLM, r.thicknessMm),
-    };
+    final now = previous;
+    // Every row is reported, including the ones that had no size before: a
+    // project whose design refused had nothing in `was`, and this used to hand
+    // back an empty list - the button that had just designed twelve footings
+    // said it had done nothing.
     return [
       for (final e in now.entries)
-        if (was.containsKey(e.key))
-          (
-            code: e.key,
-            oldB: was[e.key]!.$1,
-            oldL: was[e.key]!.$2,
-            oldT: was[e.key]!.$3,
-            newB: e.value.$1,
-            newL: e.value.$2,
-            newT: e.value.$3,
-          ),
+        (
+          code: e.key,
+          oldB: was[e.key]?.$1 ?? 0,
+          oldL: was[e.key]?.$2 ?? 0,
+          oldT: was[e.key]?.$3 ?? 0,
+          newB: e.value.$1,
+          newL: e.value.$2,
+          newT: e.value.$3,
+        ),
     ];
   }
 
@@ -625,12 +679,29 @@ class AppState {
     // The old config comes across, and the two values computed from this
     // project's loads are set on the new object rather than on the old one.
     final carried = FootingsProject.shared.config;
+    // The chain the screen shows, not a bare one built from the model alone.
+    // `LoadChain.build(m)` carries no walls and no beam weight, so a row seeded
+    // from it is a footing sized for less than the column carries: 426.77 kN at
+    // C1 where the chain says 766.71, and every row on the screen said the
+    // difference. One chain, the one the screen compares against.
+    final chain = buildingChain;
     final fresh = FootingsProject.fromModel(
       m,
-      buildingChain,
+      chain,
       columnDesign: settledColumns,
     );
     fresh.config = carried;
+    // A project seeded before its loads were entered gets rows with no load in
+    // them: the columns are there, which is what the screen needs, but the
+    // seeding is not done. Leaving the flag set left twelve rows carrying zero
+    // under twelve columns and nothing that would ever fill them.
+    //
+    // The test is the rows themselves - did this seeding get a load out of the
+    // chain - and not the shape of the chain. A chain is the wrong thing to ask
+    // about a project's loads: it was `links`, then `storeys` on another tree,
+    // and either name can be empty for reasons that have nothing to do with
+    // whether a footing has a load.
+    fresh.seededFromModel = fresh.columns.any((c) => c.puKN > 0);
     FootingsProject.shared = fresh;
     syncFootingsConfig();
   }
@@ -1026,6 +1097,32 @@ class AppState {
       project = null;
       startedOnOpen = false;
       _bump();
+    }
+    valueRevision.value++;
+  }
+
+  /// The same write, several keys at once, with the footings seeded once at
+  /// the end.
+  ///
+  /// `touch` re-seeds the footings on every load it writes, because a load that
+  /// changes after the seed changes every pad's axial load. That is right for a
+  /// field the reader is typing into and wrong for the eight fields of one
+  /// module entered together: the fixture that enters the loads took 6.1
+  /// seconds, and 5.9 of them were the same twelve footings designed again for
+  /// each of eight keys. One write, one re-seed.
+  void touchAll(String module, Map<String, Object?> values) {
+    final p = project;
+    if (p == null) return;
+    for (final e in values.entries) {
+      p.setValue(module, e.key, e.value);
+    }
+    store.saveSoon(p);
+    if (module == 'loads' && loadsResult != null) {
+      if (!FootingsProject.shared.seededFromModel) {
+        seedFootingsFromModel();
+      } else {
+        reseedFootingsFromChain();
+      }
     }
     valueRevision.value++;
   }

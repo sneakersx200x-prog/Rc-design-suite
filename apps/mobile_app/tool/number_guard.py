@@ -20,7 +20,10 @@ UI = re.compile(
 
 DECISION = re.compile(r'passes|verdict|ratio|status|fail|limit|ok\b|check', re.I)
 COMPARE = re.compile(r'(>=|<=|(?<![<>=!])\s[<>]\s)')
-NUMBER = re.compile(r'(?<![\w.])(\d+(?:\.\d+)?)(?![\w.])')
+# A scientific literal is one number, not a digit and an exponent. The old
+# pattern read `1e-9` as 1 and 9, so a tolerance in a record comparison in
+# app_state.dart came back as three deciding 9s and stopped the tree.
+NUMBER = re.compile(r'(?<![\w.])(\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)(?![\w.])')
 LAYOUT = re.compile(r'SizedBox|EdgeInsets|fontSize|padding|radius|opacity|duration|'
                     r'Duration|letterSpacing|width:|height:|Icon|Color|offset|'
                     r'BorderRadius|Spacer|gap|minHeight|maxWidth|lineHeight|elevation|'
@@ -129,7 +132,7 @@ def citation_above(lines, index, span=30):
     return best
 
 
-def literal_rows():
+def literal_rows(provided=None):
     """Every engineering literal that sits in a decision or a printed number.
 
     The rule is not "a number is bad". It is "a number that decides something
@@ -138,7 +141,7 @@ def literal_rows():
     how `350`, `30`, `0.995`, `18` and `60` each printed a confident answer.
     """
     rows = []
-    for rel, text in sorted(sources().items()):
+    for rel, text in sorted((provided or sources()).items()):
         if UI.search(rel):
             continue
         lines = text.splitlines()
@@ -159,6 +162,8 @@ def literal_rows():
                 literal = m.group(1)
                 if literal in BENIGN:
                     continue
+                if 'e' in literal.lower():
+                    continue  # 1e-9, 1e6: a scale or a tolerance, not a decision
                 # A number inside a clause or equation reference is a citation,
                 # not a decision: "the lesser of [4-46-a] to [4-46-c]" decides
                 # with the phrase, and 46 is the number of the clause it cites.
@@ -522,3 +527,54 @@ def _dart_files():
             if f.endswith('.dart'):
                 out.append(os.path.relpath(os.path.join(base, f), root))
     return out
+
+
+def selftest():
+    """The reader, checked against the cases that broke it.
+
+    A guard that only tests its rules tests half of itself: the rules can be
+    perfect and the reader still wrong. `1e-9` was read as 1 and 9 and stopped
+    the tree on ci39 for three hours. Each case below is a fault the reader had,
+    or would have had, written down as a line of Dart.
+    """
+    cases = [
+        ('a tolerance is not a decision',
+         {'engine/a_engine.dart': 'bool same(a, b) => (a - b).abs() > 1e-9;'},
+         lambda rows: not any(r['literal'] in ('1', '9') for r in rows)),
+        ('a clause number in the comment is a source',
+         {'engine/b_engine.dart':
+          '// 6-31-a carries the note for fewer than four storeys\n'
+          'double limit(int storeys) => storeys < 4 ? 0.6 : 0.2 + 0.1 * storeys;'},
+         lambda rows: any(r['citation'] and '6-31-a' in r['citation'] for r in rows)),
+        ('a note over two lines is text, not eight numbers',
+         {'engine/c_engine.dart':
+          'const note = \'ITEM ك, printed 4-42: 0.0025 and 0.0030 and 200 and 240 \'\n'
+          "    'and 400 and 420 at 21 per cent';\n"},
+         lambda rows: rows == []),
+        ('a bare limit that decides is found',
+         {'engine/d_engine.dart': 'double sp(double capped) => capped < 50 ? 50 : capped;'},
+         lambda rows: any(r['literal'] == '50' for r in rows)),
+        ('a loop bound is the shape of the code',
+         {'engine/e_engine.dart': 'void go() { for (var r = 0; r < 6; r++) { use(r); } }'},
+         lambda rows: rows == []),
+        ('a widget gap is not engineering',
+         {'screens_screen.dart': 'Widget g() => const SizedBox(width: 12.0);'},
+         lambda rows: rows == []),
+    ]
+    bad = 0
+    for label, tree, ok in cases:
+        rows = literal_rows(provided=tree)
+        if not ok(rows):
+            print('  !! %s' % label)
+            for r in rows:
+                print('       saw %s at %s:%d' % (r['literal'], r['file'], r['line']))
+            bad += 1
+        else:
+            print('  ok %s' % label)
+    print('number guard selftest: %d case(s), %d bad' % (len(cases), bad))
+    return 1 if bad else 0
+
+
+if __name__ == '__main__':
+    import sys as _sys
+    _sys.exit(selftest() if '--selftest' in _sys.argv else 0)

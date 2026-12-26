@@ -724,6 +724,31 @@ def selftest():
     return 1 if bad else 0
 
 
+def _analysed():
+    """The analyser's errors, or an empty list.
+
+    `dart analyze` exits 1 on an error or a warning, so both fail the gate:
+    the tree has neither, and a gate that ignores a warning is a gate that
+    lets one back in.
+    """
+    import subprocess
+    try:
+        r = subprocess.run(
+            ['dart', 'analyze', '.'],
+            capture_output=True, text=True, timeout=600)
+    except (FileNotFoundError, PermissionError, OSError):
+        return ['no usable `dart` on PATH: the gate cannot prove the tree '
+                'compiles, and a guard that will not answer is better than one '
+                'that answers wrong']
+    except subprocess.TimeoutExpired:
+        return ['`dart analyze` did not finish in ten minutes']
+    if r.returncode == 0:
+        return []
+    lines = [l.strip() for l in (r.stdout + r.stderr).splitlines()
+             if ' error ' in l or l.strip().startswith('error')]
+    return lines or ['`dart analyze` failed with no error line: ' + r.stdout[-400:]]
+
+
 def main(argv):
     if '--selftest' in argv:
         return selftest()
@@ -731,9 +756,49 @@ def main(argv):
         return counts()
     if '--suggest' in argv:
         return suggest()
+    # A gate that reads its inputs and never asks whether the tree compiles can
+    # say green on a tree that does not build: a constant can be registered in
+    # the ledger and referenced in the code without being declared anywhere, and
+    # every check below reads files, not a compiler. That happened tonight -
+    # the register went green and `beam_engine.dart` did not compile - so the
+    # analysis is a condition of the gate, not a step beside it.
+    analysed = _analysed()
+    if analysed:
+        print('capability gate: FAILED (analysis)')
+        print('  lost: the tree does not analyse, so nothing below is proven')
+        for line in analysed:
+            print('  !! ' + line)
+        return 1
     failures, rows, _, _, _, gaps = check()
     if failures:
         print('capability gate: FAILED (%d)' % len(failures))
+        # Say what is lost, not only that something is. A gate that prints "red"
+        # and a hundred lines is a gate people learn to skip; the first line has
+        # to name the shape of the loss, so a reader knows in one second whether
+        # a capability went missing or a number has no source.
+        shapes = [
+            ('capabilities in lib/ with no register row',
+             ('and no row in the register covers it', 'is in no row',
+              'and no row covers it')),
+            ('proofs that do not hold',
+             ('the proof file', 'has no test named', 'is skipped', 'does not import',
+              'tagged', 'holds no test that runs', 'has no walk')),
+            ('engineering numbers with no source',
+             ('is in no row of tool/engineering-literals.tsv',)),
+            ('ledger rows outliving their number',
+             ('no longer has it',)),
+            ('orphan functions',
+             ('computes something and nothing calls it', 'orphan')),
+            ('the floor',
+             ('the floor', 'below the floor', 'floor allows')),
+        ]
+        counted = []
+        for label, needles in shapes:
+            hit = sum(1 for f in failures if any(x in f for x in needles))
+            if hit:
+                counted.append('%s: %d' % (label, hit))
+        if counted:
+            print('  lost: ' + '; '.join(counted))
         for f in failures:
             print('  !! ' + f)
         return 1

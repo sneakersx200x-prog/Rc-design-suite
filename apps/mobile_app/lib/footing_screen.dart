@@ -209,7 +209,7 @@ class _FootingScreenState extends State<FootingScreen> {
         child: Text(
           design.config.serviceRatioCapped
               ? trf(
-                  'Service / factored ratio: {0} — this is the ceiling of '
+                  'Factored / service ratio: {0} — this is the ceiling of '
                   'Tables!C101, not the ratio of this project\'s loads.',
                   [
                     design.config.serviceRatio?.toStringAsFixed(4) ??
@@ -217,7 +217,7 @@ class _FootingScreenState extends State<FootingScreen> {
                   ],
                 )
               : trf(
-                  'Service / factored ratio: {0} — from this project\'s own '
+                  'Factored / service ratio: {0} — from this project\'s own '
                   'loads (ultimate floor load / service floor load).',
                   [
                     design.config.serviceRatio?.toStringAsFixed(4) ??
@@ -374,8 +374,14 @@ class _FootingScreenState extends State<FootingScreen> {
       // nothing beside it reads as the whole check, and the sheet does not
       // carry a settlement number to copy either (checked in b501m: the
       // footings sheet has none).
-      : 'PASS on bearing pressure only; settlement is not checked: no settlement '
-            'engine, and the allowable entered carries the report\'s own value';
+      // The word was PASS and the colour beside it was review, and the comment
+      // above this function already said why: an element whose model is not
+      // verified is OPEN, not CLEAN. Settlement is a co-condition of bearing in
+      // cl. 3-5-3 and this app has no settlement engine, so the row has not
+      // passed - it has passed the half of the clause it can compute.
+      : 'REVIEW: bearing pressure only, and settlement is not checked: no '
+            'settlement engine, and the allowable entered carries the '
+            'report\'s own value';
 
   Widget _footingRow(int i, FootingResult f) {
     final selected = i == _selected;

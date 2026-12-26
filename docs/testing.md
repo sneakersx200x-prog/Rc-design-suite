@@ -51,15 +51,6 @@ So: a golden for review, a pair in the data test for correctness.
 `matchesGoldenFile`. Regenerate with `flutter test <file> --update-goldens`, then
 look at the PNG: a golden that passes can still be an unreadable drawing.
 
-## A cache key is a guard's blind spot
-
-`building_screen` caches its column convergence and redraws only when the key
-changes. The key was the geometry, so when the column config started carrying
-the project's cover, the cached design would have survived the fix: correct code,
-stale answer, and nothing red. The cover and the fire period are in the key now,
-and any cached design that starts reading a new input owes its key that input -
-the test suite cannot see a stale cache, because the code it calls is right.
-
 ## A harness that builds its own `MaterialApp` forgets the state the screen reads
 
 Four tests failed in one night, and every one of them looked like something

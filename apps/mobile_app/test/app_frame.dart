@@ -1,3 +1,8 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/app_state.dart';
@@ -169,14 +174,18 @@ void enterLoads({
   double live = 2,
   double roofLive = 2,
 }) {
-  AppState.instance.touch('loads', 'gConc', gConc);
-  AppState.instance.touch('loads', 'finishes', finishes);
-  AppState.instance.touch('loads', 'plaster', plaster);
-  AppState.instance.touch('loads', 'partitions', partitions);
-  AppState.instance.touch('loads', 'extra', extra);
-  AppState.instance.touch('loads', 'roofFinishes', roofFinishes);
-  AppState.instance.touch('loads', 'live', live);
-  AppState.instance.touch('loads', 'roofLive', roofLive);
+  // One write, one re-seed: eight separate touches designed the twelve footings
+  // eight times, and this fixture is in every test that has a footing in it.
+  AppState.instance.touchAll('loads', {
+    'gConc': gConc,
+    'finishes': finishes,
+    'plaster': plaster,
+    'partitions': partitions,
+    'extra': extra,
+    'roofFinishes': roofFinishes,
+    'live': live,
+    'roofLive': roofLive,
+  });
 }
 
 /// The footings screen's three inputs, at the sample's own numbers.
@@ -255,4 +264,110 @@ void enterDesignInputs({String project = 'design'}) {
   PileCapProject.shared = PileCapProject(
     input: const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
   );
+}
+
+/// Photographs a tall page as a stack of slices, one golden each.
+///
+/// A page photographed in one frame is a frame the run can die on: 1080 x 9600
+/// is 10.4 million pixels, and the comparison holds both images as raw bytes.
+/// On this machine that killed the process part-way through the suite, and
+/// every test after it was reported "did not complete" - seven screens that
+/// were never photographed and never compared, while the run still printed a
+/// failure count as if they had been.
+///
+/// So the page is laid out one slice tall and scrolled by an exact number of
+/// logical pixels for each slice: `jumpTo`, never `ensureVisible`, because the
+/// offset has to be the same number on every run or the golden fails at random.
+/// The slice count is part of the record: a page that grows from 8400 to 9600
+/// physical pixels shows up as another slice, not as a pixel difference in the
+/// last one, and a page that shrinks fails on the count with its name.
+/// The app's faces, and the icon font, loaded once for a whole file.
+///
+/// A golden recorded without them is a picture of a different app: the Latin
+/// face falls back to a test font, the Arabic line becomes a row of boxes, and
+/// every icon - the back arrow, the menu, the flag, the five in the bottom bar
+/// - draws as an empty square. hall_frame_golden_test loaded the two text faces
+/// and not the icons, so its three masters carry real icons and its three
+/// renders carry boxes, and the difference read as "an old golden" when it was
+/// the harness that was missing a font.
+Future<void> loadAppFonts() async {
+  const files = <String, String>{
+    'Manrope': 'assets/fonts/Manrope.ttf',
+    'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
+    'MaterialIcons': 'test/fixtures/fonts/MaterialIcons-Regular.otf',
+  };
+  for (final entry in files.entries) {
+    final file = File(entry.value);
+    if (!file.existsSync()) continue;
+    final loader = FontLoader(entry.key);
+    loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
+    await loader.load();
+  }
+}
+
+/// The viewport a slice is photographed in: set it before the app is pumped.
+///
+/// A page sized after the app has already laid out is a page that answers a
+/// question about the old size: the home measured 1402.9 pixels this way and
+/// 2107.8 when the app was built at the slice size from the first frame, so the
+/// two slices stopped in the middle of the checks. The size has to be the one
+/// the app was born in.
+void sliceViewport(
+  WidgetTester tester, {
+  double sliceHeight = 800,
+  double devicePixelRatio = 3.0,
+}) {
+  tester.view.devicePixelRatio = devicePixelRatio;
+  tester.view.physicalSize = Size(1080, sliceHeight * devicePixelRatio);
+  addTearDown(tester.view.reset);
+}
+
+Future<void> expectGoldenSlices(
+  WidgetTester tester,
+  Finder finder, {
+  required String goldenBase,
+  required int expectedSlices,
+  double sliceHeight = 800,
+}) async {
+  final scrollable = find.byType(Scrollable).first;
+  final state = tester.state<ScrollableState>(scrollable);
+
+  // The page's own height, measured from the scroll it was given, not assumed
+  // from the old master's pixel count.
+  //
+  // Measured until it stops growing: a lazy list builds what fits its viewport,
+  // so the extent it reports on the frame after a resize is short - the home
+  // read 1402.9 that way and was really 2107.8, and the two slices taken on
+  // that number stopped in the middle of the checks.
+  var pageHeight =
+      state.position.maxScrollExtent + state.position.viewportDimension;
+  for (var pass = 0; pass < 3; pass++) {
+    await tester.pumpAndSettle();
+    final next =
+        state.position.maxScrollExtent + state.position.viewportDimension;
+    if ((next - pageHeight).abs() < 0.5) break;
+    pageHeight = next;
+  }
+  // The step is the viewport the page actually got, not the height the view was
+  // asked for: the bottom bar and the system insets take 121 of the 800, so a
+  // slice of 800 at 800-pixel steps leaves a band that is never photographed.
+  final step = state.position.viewportDimension;
+  final slices = (pageHeight / step).ceil();
+  if (slices != expectedSlices) {
+    throw TestFailure(
+      '$goldenBase: the page is ${pageHeight.toStringAsFixed(1)} logical '
+      'pixels and takes $slices slices of $step, not $expectedSlices. '
+      'A page that changes height changes the number of pictures it is; record '
+      'the new count with the page, do not squeeze it into the old one.',
+    );
+  }
+
+  for (var i = 0; i < slices; i++) {
+    // The last slice stops where the page stops: an exact offset per slice, so
+    // the picture is the same every run.
+    final offset = (i * step).clamp(0.0, state.position.maxScrollExtent);
+    state.position.jumpTo(offset);
+    await tester.pumpAndSettle();
+    await expectLater(finder, matchesGoldenFile('$goldenBase.slice$i.png'));
+  }
 }

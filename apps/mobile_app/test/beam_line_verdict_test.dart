@@ -71,9 +71,12 @@ void main() {
         columnWidthM: m.columnSideM,
       )!,
     );
-    expect(expected.verdict, BeamVerdict.fail);
+    // Not a pass: either nothing fits under the headroom, or the section that
+    // does leans on compression steel (cl ٤-٢-١-٢-٤-د), and the screen prints
+    // the verdict and the reason it computed.
+    expect(expected.verdict, isNot(BeamVerdict.pass));
     await pumpScreen(tester, m);
-    expect(find.text('FAIL'), findsOneWidget);
+    expect(find.text(expected.verdict.en), findsOneWidget);
     expect(find.text(expected.reason), findsOneWidget);
   });
 

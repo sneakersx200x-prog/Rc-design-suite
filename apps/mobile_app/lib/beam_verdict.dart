@@ -115,6 +115,20 @@ BeamVerdictResult beamVerdictOf(BeamLineDesign line) {
     );
   }
 
+  // cl ٤-٢-١-٢-٤-د, printed p.4-8: a section that leans on compression steel
+  // is not a plain pass. It is a beam with top steel sized for a moment, which
+  // is harder to build and harder to inspect, and the clause's own item 4
+  // prefers a larger section. A verdict that said «passes» without saying this
+  // is the same defect as a green row with no numbers.
+  if (d.reliesOnCompressionSteel) {
+    return BeamVerdictResult(
+      BeamVerdict.review,
+      d.compressionSteelLine.isEmpty
+          ? 'this section leans on compression steel (cl ٤-٢-١-٢-٤-د, p.4-8)'
+          : d.compressionSteelLine,
+    );
+  }
+
   return const BeamVerdictResult(
     BeamVerdict.pass,
     'every check that ran passed',
