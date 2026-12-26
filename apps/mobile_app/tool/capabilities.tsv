@@ -109,3 +109,82 @@ module.straining-actions	module	Straining actions	lib/frame_actions_screen.dart	
 module.projects	module	Projects	lib/projects_screen.dart	test/screens_from_home_test.dart::walk:ProjectsScreen; test/no_project_dialog_test.dart::the PDF button offers the way to a project	proven
 module.settings	module	Settings	lib/settings_screen.dart	test/screens_from_home_test.dart::walk:SettingsScreen; test/language_switch_keeps_state_test.dart::the screen keeps its state across a language switch	proven
 module.about	module	About	lib/ownership.dart	test/screens_from_home_test.dart::walk:AboutScreen; test/app_name_test.dart::the app calls itself ASTRUCT	proven
+engine.app_version	engine	app version	lib/app_version.dart	test/app_commit_test.dart::the binary knows which commit it was built from	proven
+engine.assistant_assistant_search	engine	assistant assistant search	lib/assistant/assistant_search.dart	test/assistant_search_test.dart::every module the assistant names has steps	proven
+engine.assistant_online_online_client	engine	assistant online online client	lib/assistant/online/online_client.dart	test/online_assistant_test.dart::no key, no door, and the reason is named	proven
+engine.bar_schedule	engine	bar schedule	lib/bar_schedule.dart	test/bar_schedule_counts_test.dart::slab S1, bottom bar B1: bars across the long span at the design spacing	proven
+engine.bar_schedules	engine	bar schedules	lib/bar_schedules.dart	test/anchorage_tables_test.dart::a plain bar without a hook is refused, not given a number	proven
+engine.bar_spacing	engine	bar spacing	lib/bar_spacing.dart	test/combined_footing_dxf_test.dart::the sheet carries the engine geometry	proven
+engine.beam_design	engine	beam design	lib/beam_design.dart	test/bar_schedule_counts_test.dart::beam X1-1, link S1: links along the span at the design spacing	proven
+engine.beam_loads	engine	beam loads	lib/beam_loads.dart	test/bar_schedule_counts_test.dart::beam X1-1, link S1: links along the span at the design spacing	proven
+engine.beam_notes	engine	beam notes	lib/beam_notes.dart	test/beam_notes_test.dart::the beam shear note is his cell, character for character	proven
+engine.building_model	engine	building model	lib/building_model.dart	test/analysis_test.dart::every line has a frame, and every frame balances	proven
+check.column_biaxial_check	check	column biaxial check	lib/column_biaxial_check.dart	test/column_biaxial_check_test.dart::his C5-G1 comes out on his own numbers	proven
+engine.column_interaction	engine	column interaction	lib/column_interaction.dart	test/biaxial_contour_test.dart::the exponent is the table, by the axial ratio	proven
+engine.column_seismic_detail	engine	column seismic detail	lib/column_seismic_detail.dart	test/column_seismic_detail_test.dart::the strong-column order is not triggered below 0.04 A_g f_cu	proven
+engine.crack_width	engine	crack width	lib/crack_width.dart	test/crack_width_test.dart::at nearly the same area, a thicker bar gives a wider crack	proven
+engine.design_bar_schedule_table	engine	design bar schedule table	lib/design/bar_schedule_table.dart	test/zz_clear_spacing_visual_test.dart::slab schedule, aggregate $agg	proven
+engine.design_home_premium	engine	design home premium	lib/design/home_premium.dart	test/home_cards_test.dart::two cards to a row, each half the page less the gap	proven
+engine.design_pile_cap_section_drawing	engine	design pile cap section drawing	lib/design/pile_cap_section_drawing.dart	test/drawing_data_changes_test.dart::two pile caps are two drawings, and their steel is on them	proven
+engine.design_tie_detail_drawing	engine	design tie detail drawing	lib/design/tie_detail_drawing.dart	test/column_tie_screen_test.dart::every group row carries its own tie	proven
+engine.development_length	engine	development length	lib/development_length.dart	test/anchorage_tables_test.dart::table 4-9 as read: 55 phi at f_cu 25, and the equation under it	proven
+engine.diagnostics_crash_log	engine	diagnostics crash log	lib/diagnostics/crash_log.dart	test/crash_log_test.dart::a failure is written down and read back	proven
+engine.drawing_units	engine	drawing units	lib/drawing_units.dart	test/drawing_units_test.dart::${metres} m reads the same on the screen and on the sheet	proven
+engine.dxf_column_dxf	engine	dxf column dxf	lib/dxf/column_dxf.dart	test/beam_dxf_test.dart::the beam DXF carries the design it was drawn from	proven
+engine.dxf_dxf_document	engine	dxf dxf document	lib/dxf/dxf_document.dart	test/beam_call_one_place_test.dart::the schedule, the sheet and the drawing print one call	proven
+engine.dxf_dxf_set	engine	dxf dxf set	lib/dxf/dxf_set.dart	test/dxf_set_test.dart::the set carries every drawing, in its own cell	proven
+engine.dxf_footing_dxf	engine	dxf footing dxf	lib/dxf/footing_dxf.dart	test/dxf_set_test.dart::the set carries every drawing, in its own cell	proven
+engine.dxf_shop_sheet	engine	dxf shop sheet	lib/dxf/shop_sheet.dart	test/shop_sheets_test.dart::the cover lists every sheet that exists, and no other	proven
+engine.dxf_shop_sheets	engine	dxf shop sheets	lib/dxf/shop_sheets.dart	test/dxf_palette_test.dart::the set has sheets to check	proven
+engine.dxf_stair_sheet	engine	dxf stair sheet	lib/dxf/stair_sheet.dart	test/shop_set_guard_test.dart::the set is the twelve sheets	proven
+engine.equation_rows	engine	equation rows	lib/equation_rows.dart	test/equation_rows_test.dart::the q_cu equation printed is the one the engine applied	proven
+engine.eval_evaluator	engine	eval evaluator	lib/eval/evaluator.dart	test/beam_sheet_test.dart::beam row 10 reads what the workbook caches	proven
+engine.eval_value	engine	eval value	lib/eval/value.dart	test/eval_oracle_test.dart::evaluator matches the workbook on $sheet	proven
+engine.family_verdict	engine	family verdict	lib/family_verdict.dart	test/family_verdict_test.dart::an unverified family is OPEN with its count, never CLEAN	proven
+engine.feedback_feedback_capture	engine	feedback feedback capture	lib/feedback/feedback_capture.dart	test/feedback_report_test.dart::a report keeps its shape through JSON	proven
+engine.flange_width	engine	flange width	lib/flange_width.dart	test/flange_width_test.dart::b_e is the smallest of the three terms, and the term is named	proven
+engine.footings_project	engine	footings project	lib/footings_project.dart	test/bar_schedule_sample_test.dart::the sample elements are not in the building list	proven
+engine.frame3_for_model	engine	frame3 for model	lib/frame3_for_model.dart	test/column_frame_moment_test.dart::the column moment is the frame\'s share, not the beam hogging	proven
+engine.frame3d	engine	frame3d	lib/frame3d.dart	test/column_stiffness_8_7_1_test.dart::the clause moves the governing column moments by under 3 per cent	proven
+check.frame_joint_checks	check	frame joint checks	lib/frame_joint_checks.dart	test/frame_joint_checks_test.dart::a frame the clause does not ask is not asked, and says which clause governs	proven
+engine.frame_loads	engine	frame loads	lib/frame_loads.dart	test/frame_loads_test.dart::the frame is loaded from the same load model as the beams	proven
+engine.influence_development_length	engine	influence development length	lib/influence/development_length.dart	test/development_length_clauses_test.dart::the transcribed row still governs where it exists	proven
+engine.influence_equation	engine	influence equation	lib/influence/equation.dart	test/equation_test.dart::assertLatinEquation بترمي على العربي وبتعدي على اللاتيني	proven
+engine.influence_frame_system	engine	influence frame system	lib/influence/frame_system.dart	test/frame_system_test.dart::البحور والأعماق زي المحاضرة بالحرف	proven
+engine.influence_influence_line	engine	influence influence line	lib/influence/influence_line.dart	test/beam_influence_simple_test.dart::V_A و V_B عند الحمل في النص	proven
+engine.influence_joint_shear	engine	influence joint shear	lib/influence/joint_shear.dart	test/joint_shear_test.dart::جدول kj زي ما هو منقول، ونوع ٢ أصغر من نوع ١ في كل خانة	proven
+engine.influence_label_layout	engine	influence label layout	lib/influence/label_layout.dart	test/truss_label_layout_test.dart::كل الليبلات اتحطت، واحد لكل عضو	proven
+engine.influence_load_train	engine	influence load train	lib/influence/load_train.dart	test/load_train_negative_test.dart::a line that is negative everywhere reports its real maximum	proven
+engine.influence_truss_solver	engine	influence truss solver	lib/influence/truss_solver.dart	test/influence_beam_test.dart::reactions follow P(L-a)/L and Pa/L at two load positions	proven
+engine.ld_code	engine	ld code	lib/ld_code.dart	test/ld_code_test.dart::fbu, Eq 4-67	proven
+engine.line_frame	engine	line frame	lib/line_frame.dart	test/column_analysis_required_test.dart::with no analysis at all, no column is designed and every one is named	proven
+engine.load_chain	engine	load chain	lib/load_chain.dart	test/chain_propagation_end_to_end_test.dart::the load goes footing, pile, soil, and the pile divides it	proven
+engine.panelled_beams	engine	panelled beams	lib/panelled_beams.dart	test/panelled_beams_test.dart::the panelled beam gets the clause minimum, and says which governs	proven
+engine.plan_editor	engine	plan editor	lib/plan_editor.dart	test/plan_beam_judge_test.dart::a member drawn from a grid column to a placed column is the member the 3D draws	proven
+engine.plan_editor_plan_canvas	engine	plan editor plan canvas	lib/plan_editor/plan_canvas.dart	test/plan_editor_columns_test.dart::a column drawn on the screen is a row, and survives a restart	proven
+engine.plan_editor_plan_doc	engine	plan editor plan doc	lib/plan_editor/plan_doc.dart	test/dashboard_screen_test.dart::the dashboard reads one building, and the module list opens	proven
+engine.plan_editor_plan_geometry	engine	plan editor plan geometry	lib/plan_editor/plan_geometry.dart	test/drawing_units_test.dart::${metres} m reads the same on the screen and on the sheet	proven
+engine.portal_frame_influence	engine	portal frame influence	lib/portal_frame_influence.dart	test/portal_frame_influence_test.dart::the segmented solve reproduces the single-member engine	proven
+engine.portal_frame_steel	engine	portal frame steel	lib/portal_frame_steel.dart	test/portal_frame_schedule_test.dart::every row weighs what its own count and cut say	proven
+engine.report_beam_pdf	engine	report beam pdf	lib/report/beam_pdf.dart	test/beam_call_one_place_test.dart::the schedule, the sheet and the drawing print one call	proven
+engine.report_column_drawing_pdf	engine	report column drawing pdf	lib/report/column_drawing_pdf.dart	test/column_drawing_pdf_test.dart::the column drawing builds at A4 and at phone width	proven
+engine.report_column_pdf	engine	report column pdf	lib/report/column_pdf.dart	test/report_action_test.dart::the file lands on disk as a PDF, named after the project	proven
+engine.report_combined_footing_pdf	engine	report combined footing pdf	lib/report/combined_footing_pdf.dart	test/set_export_test.dart::the combined footing screen sends both of its sheets	proven
+engine.report_report_shell	engine	report report shell	lib/report/report_shell.dart	test/doc_language_leak_test.dart::the Arabic sheet carries no new English word	proven
+engine.report_slab_pdf	engine	report slab pdf	lib/report/slab_pdf.dart	test/report_consistency_test.dart::the slab sheet agrees with itself	proven
+engine.report_stair_pdf	engine	report stair pdf	lib/report/stair_pdf.dart	test/stair_dxf_test.dart::the sheet prints the numbers the stair screen prints	proven
+engine.ribbed_slab	engine	ribbed slab	lib/ribbed_slab.dart	test/ribbed_curtailment_test.dart::a two-way or continuous panel claims no cut-off	proven
+engine.slab_deflection	engine	slab deflection	lib/slab_deflection.dart	test/slab_deflection_panel_test.dart::panel S1: the deflection and the limit it is held against	proven
+engine.slab_thickness_path	engine	slab thickness path	lib/slab_thickness_path.dart	test/simply_supported_slab_takes_thirty_test.dart::simply_supported_slab_takes_thirty	proven
+engine.slab_two_way	engine	slab two way	lib/slab_two_way.dart	test/bar_schedule_counts_test.dart::slab S1, bottom bar B1: bars across the long span at the design spacing	proven
+engine.slabs_screen	engine	slabs screen	lib/slabs_screen.dart	test/slabs_sentence_reads_the_bays_test.dart::the slab sentence reads the bays on screen	proven
+engine.stair_bars	engine	stair bars	lib/stair_bars.dart	test/stair_dxf_test.dart::the sheet prints the numbers the stair screen prints	proven
+engine.stair_drawings	engine	stair drawings	lib/stair_drawings.dart	test/saw_tooth_test.dart::the section is designed on t_av, the average of t1 and t2	proven
+engine.stair_space	engine	stair space	lib/stair_space.dart	test/project_values_not_defaults_test.dart::a stair with no grade is refused, not designed on 25 MPa	proven
+engine.update_sha256	engine	update sha256	lib/update/sha256.dart	test/apk_download_test.dart::a file that matches the published hash is kept and is installable	proven
+engine.update_update_dialog	engine	update update dialog	lib/update/update_dialog.dart	test/update_dialog_test.dart::a release with no usable hash is never offered	proven
+check.verification_element_checks	check	verification element checks	lib/verification/element_checks.dart	test/verification_data_test.dart::every element family is walked by this audit	proven
+engine.wall_interaction	engine	wall interaction	lib/wall_interaction.dart	test/equation_rows_test.dart::Eq 6-56 is printed with the wall’s own area and k	proven
+engine.wind_gates	engine	wind gates	lib/wind_gates.dart	test/wind_test.dart::the sign rule of p. 7-84: 0.1 on the windward face, 1.2 leeward	proven
+engine.wind_special	engine	wind special	lib/wind_special.dart	test/wind_test.dart::the sign rule of p. 7-84: 0.1 on the windward face, 1.2 leeward	proven
+engine.wind_tables	engine	wind tables	lib/wind_tables.dart	test/climate_tables_test.dart::the twenty-seven governorates are all named, and the eleven the wind table does not print are the eleven this list says	proven

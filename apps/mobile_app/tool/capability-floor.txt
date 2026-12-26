@@ -8,7 +8,7 @@
 #       with its reason in tool/capability-gaps.tsv.
 #
 # Moving either number is a commit of its own, and the message says why.
-rows=105
+rows=184
 gaps=4
 # Engineering numbers in tool/engineering-literals.tsv whose source is still
 # `bare`. The list only falls: a new number that decides something fails.
