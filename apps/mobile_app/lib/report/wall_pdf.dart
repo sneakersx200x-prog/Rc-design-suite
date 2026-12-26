@@ -14,6 +14,7 @@ import '../wall_engine.dart';
 import 'report_fonts.dart';
 import 'drawing_palette.dart';
 import 'report_shell.dart';
+import '../verdict_order.dart';
 
 class WallPdfReport {
   const WallPdfReport({
@@ -418,16 +419,29 @@ class WallPdfReport {
 }
 
 /// The one-line state of a wall for the set's member list.
-String wallSheetStatus(WallDesign w) {
-  if (w.capacityCheck.startsWith('FAIL')) return w.capacityCheck;
-  if (w.momentCheck.startsWith('FAIL')) return w.momentCheck;
-  // 6-8-3-3-1 fails a wall that both routes above pass, so it is asked before
-  // the word PASS is printed anywhere.
-  if (w.seismicVerticalCheck.startsWith('FAIL')) return w.seismicVerticalCheck;
-  if (w.capacityCheck.startsWith('REVIEW')) return w.capacityCheck;
-  if (w.momentCheck.startsWith('REVIEW')) return w.momentCheck;
-  if (w.seismicVerticalCheck.startsWith('REVIEW')) {
-    return w.seismicVerticalCheck;
-  }
-  return 'PASS on both routes; wall code/model not otherwise verified';
-}
+///
+/// The order is the rule: FAIL first, then REVIEW (which includes a check that
+/// never ran), and PASS only when every check on the wall has a word and none
+/// of them is a fail or a review.
+///
+/// It used to read three checks with `startsWith` and return
+/// 'PASS on both routes' for anything else. A check that never ran has an empty
+/// string, which starts with neither FAIL nor REVIEW, so a wall with a dead
+/// check read as a pass. A check that is silent is not a check that passed.
+String wallSheetStatus(WallDesign w) => worstVerdict(
+      <String>[
+        w.capacityCheck,
+        w.momentCheck,
+        w.seismicVerticalCheck,
+        w.steelMaxCheck,
+        w.steelSpacingCheck,
+        w.seismicVerticalBarCheck,
+        w.seismicHorizontalCheck,
+        w.slendernessCheck,
+      ],
+      passLine: 'PASS on both routes; wall code/model not otherwise verified',
+      emptyLine: 'REVIEW: a check on this wall has no verdict at all, so the '
+          'wall is not closed',
+    );
+
+
