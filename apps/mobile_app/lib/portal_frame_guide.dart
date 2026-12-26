@@ -39,7 +39,7 @@ const UsageGuide portalFrameGuide = UsageGuide(
     UsageStep(
       '٥',
       'المواد والغطا',
-      'f_cu و fy والغطا. الغطا بيدخل في التمكين (٢φ) وفي عمق الحديد الفعّال.',
+      'fcu و fy والغطا. الغطا بيدخل في التمكين (٢φ) وفي عمق الحديد الفعّال.',
     ),
     UsageStep(
       '٦',

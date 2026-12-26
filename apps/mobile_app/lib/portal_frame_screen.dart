@@ -174,7 +174,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     // Named with where it comes from: a missing grade is entered in the
     // project's materials, not here.
     if (!_ok(_fcu.text)) {
-      out.add('${tr('f_cu')} (${tr('from project materials')})');
+      out.add('${tr('fcu')} (${tr('from project materials')})');
     }
     if (!_ok(_fy.text)) {
       out.add('${tr('fy')} (${tr('from project materials')})');
@@ -336,7 +336,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
       // Read-only: the grades belong to the project and are changed in its
       // materials, not here. The frame shows what it designs on.
       ValueRow.field(
-        label: tr('f_cu'),
+        label: tr('fcu'),
         controller: _fcu,
         min: 20,
         max: 60,
