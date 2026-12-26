@@ -233,7 +233,11 @@ void enterDesignInputs({String project = 'design'}) {
   enterSurvey();
   enterCover();
   enterLoads();
-  enterFootingInputs();
+  // The rows on the load the chain gives them, not on nothing: a project seeds
+  // its footings when it opens, which is before any fixture has entered the
+  // loads, and a row designed on nothing prints Pu 0 under a pad at the minimum
+  // size - a screen that looks designed and is not.
+  enterFootingsFromModel();
   // The two strengths and the bar: enterCover() enters the covers, not these.
   AppState.instance.touch('slab', 'fcu', 30.0);
   AppState.instance.touch('slab', 'fy', 400.0);

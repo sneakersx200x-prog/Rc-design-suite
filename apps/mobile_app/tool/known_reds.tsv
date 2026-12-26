@@ -8,4 +8,5 @@ footing_assumptions_test.dart	the three rows are on the INPUTS tab, in English	T
 combined_footing_result_first_test.dart	the strip is above the first section, and names the worst ratio	Fails once the combined footing designs: the strip is not above the first section, or the worst ratio is not named.	todo-01MA9S45QYVPNGFHJ0JT2A7ER1
 arabic_screens_test.dart	the beams screen prints Arabic	Latin words with no translation are on the beams screen: Beams, BEAMS, BY, LINE, PASS.	todo-01MAPB61CJ8G3F361C7MADW6QJ
 arabic_screens_test.dart	the columns screen prints Arabic	Latin words with no translation are on the columns screen: Columns, COLUMNS, STOREY, GROUPS, REVIEW.	todo-01MAPB61CJ8G3F361C7MADW6QJ
+arabic_screens_test.dart	the bar schedules screen prints Arabic	Latin words with no translation are on the bar schedules screen: Bar, SCHEDULES / BARS, Elements, Counted, and the whole paragraph under the title.	todo-01MAPB61CJ8G3F361C7MADW6QJ
 # note	set_export_test	prints "loading ... [E]" when the runner shuts down after 9/9 passed in 3m07s on Flutter 3.50.3; the tool's shutdown artifact, not a failing test, and no owner because it is not a red.
