@@ -50,6 +50,7 @@ lib/development_length.dart 203 16
 lib/dxf/footing_dxf.dart 203 2
 lib/dxf/pile_cap_dxf.dart 203 1
 lib/dxf/stair_dxf.dart 203 3
+lib/ec_modulus.dart 203 5
 lib/equation_rows.dart 203 11
 lib/family_verdict.dart 203 8
 lib/flange_width.dart 203 14

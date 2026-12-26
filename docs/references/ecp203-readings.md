@@ -1532,3 +1532,24 @@ and read in none.
 **How it was read.** Page image at 600 dpi from the print named above; the
 footer was checked against the chapter title rather than against the
 neighbouring page's number, which is the mistake this file records twice.
+
+## Chapter four, the crack-width pages: 4-66 to 4-70 (read 26 Dec 2026)
+
+The offset is +80 in this run and the footers are printed «<page>-٤», so the
+number on the right of the dash is the chapter. Read one page at a time against
+its own content, not against its neighbour's number: two of the five were first
+placed wrongly by reading the dash backwards, and one citation was reported
+wrong on that misreading before the pages were opened again.
+
+| printed | PDF | what is on it |
+| --- | --- | --- |
+| 4-66 | 146 | the crack-width section's own pages: ٢-٣-٤-٢-٣ «أسس اختيار العوامل التي تؤثر على التحكم في التشريخ» heading, and the run that 4-83 to 4-85 sit in |
+| 4-67 | 147 | **Eq [4-83]** w_k = beta s_rm eps_sm, **[4-84]** s_rm = 50 + 0.25 k1 k2 (phi/rho_r), **[4-85]** eps_srm = (sigma_s/Es)(1 - beta1 beta2 (f_sr/f_s)^2) |
+| 4-68 | 148 | **جدول (11-4)** the four exposure classes and what each one covers; no numbered equation |
+| 4-69 | 149 | **جدول (12-4)** w_kmax = 0.30 / 0.20 / 0.15 / 0.10 for classes 1 to 4, and the definitions of phi, beta, beta1, beta2, k1 and k; no numbered equation |
+| 4-70 | 150 | **Eq [4-86]** k2 = (eps1 + eps2) / (2 eps1), with rho_r = As/Acef and the strain definitions under it; then 2. on intrinsic imposed deformation |
+
+**Two consequences for the code.** `element_checks.dart:661` cites [4-86] on
+p.4-70 and that is right - the equation is there, and it is the k2 the crack
+width reads. And the four w_kmax limits the crack check uses, 0.30 / 0.20 /
+0.15 / 0.10, are جدول (12-4) on p.4-69, not a table on p.4-70.

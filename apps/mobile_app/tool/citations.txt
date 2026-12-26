@@ -16,6 +16,18 @@
 #   criterion K_r >= 0.50, and the adjacent spacing under the span limit as
 #   the other condition - either one makes the footing rigid. The engine
 #   carried 0.050 and required both, and this reading is what corrected it.
+# verified - read on printed p.2-23 (PDF 51, footer ٢٣-٢) on 26 Dec 2026:
+#   «٢-٣-٢-٣-١ معايير المرونة» gives E_c = 4400 sqrt(f_cu) as Eq [2-1], and
+#   ٢-٣-٢-٣-٢ gives Poisson's ratio 0.20 uncracked (Eq [2-2-a]) and 0.00 cracked
+#   (Eq [2-2-b]). This is what lib/ec_modulus.dart computes, and it is why the
+#   footing no longer refuses its crack check for want of an Ec.
+2-3-2-3-1
+# verified - read on printed p.2-23 (PDF 51, footer ٢٣-٢) on 26 Dec 2026:
+#   ٢-٣-٢-٣ is the heading «خواص التشكل والتغير البعدي للخرسانة» and its two
+#   items are ٢-٣-٢-٣-١ (the modulus, Eq [2-1]) and ٢-٣-٢-٣-٢ (Poisson's ratio,
+#   0.20 uncracked and 0.00 cracked, Eq [2-2-a] and [2-2-b]).
+2-3-2-3
+2-3-2-3-2
 6-7-3
 # verified - read on printed p.6-16: 6-2-4 covers a slab or beam grid whose span
 #   ratio lies between 1.0 and 1.5, analysed by yield-line theory, and it says
@@ -346,6 +358,11 @@
 8-4-1-3
 
 # PENDING means the app cites it and nobody has read it yet. It is not a claim
+# 2-3-2-1 - cited in lib/ec_modulus.dart. On 26 Dec 2026 the tail of its
+#   list was seen on p.2-23 (the 0.85 splitting and 0.60 pure-bending factors on
+#   the tensile strength) but not the clause's own head, so it is pending and
+#   not verified.
+2-3-2-1
 # pending - cited in lib/ and in no other group: added because a number in the
 #   code that the register does not know is a number nobody is waiting to read.
 #   The seven-chapter numbers carry 201 because they are wind clauses: the
@@ -788,6 +805,7 @@
 2-1-1-3-4 | the printed number of clause 4-3-1-1-2, read on p.4-62 (PDF 142, footer ٦٢-٤): «٢-١-١-٣-٤ زيادة مقدار الترخيم مع الزمن», with Eq [4-73] alpha = xi/(1 + 50 mu') and the xi values 1.00 / 1.20 / 1.40 / 2.00 at 3 months, 6 months, 12 months and five years. The clause prints no sustained share of the live load; it names «الجزء الدائم من الأحمال الحية» and leaves the value to the designer
 2-3-4-2-3 | the printed heading «٢-٣-٤-٢-٣ أسس اختيار العوامل التي تؤثر على التحكم في التشريخ» on p.4-66 (PDF 146, footer ٦٦-٤), the clause the crack-width equations sit under; the page above it prints «٢-٣-٤ حالات حدود التشريخ»
 4-85 | Eq [4-85], printed on p.4-67 (PDF 147, footer ٦٧-٤): eps_srm = (sigma_s/Es)(1 - beta1 beta2 (f_sr/f_s)^2), beside [4-83] w_k = beta s_rm eps_sm and [4-84] s_rm = 50 + 0.25 k1 k2 (phi/rho_r). An equation number, not a clause
+4-86 | Eq [4-86], printed on p.4-70 (PDF 150, footer ٧٠-٤): k2 = (eps1 + eps2) / (2 eps1), the coefficient on the strain distribution between cracks, with eps1 and eps2 the larger and smaller edge strains at the cracking stage, and rho_r = As/Acef defined under it. An equation number, not a clause; the k2 the crack width reads is this one
 6-8-3-5 | the clause whose printed number is 6-8-4-3
 6-65 | Eq [6-65], the shear a shear wall resists, printed p.6-92 - an equation, not a clause
 
