@@ -47,13 +47,22 @@ double? columnSpliceMm(
   required double? fy,
 }) {
   if (fcu == null || fy == null) return null;
-  return 1.3 *
-      developmentLengthMm(
-        phiMm: barMm,
-        fy: fy,
-        fcu: fcu,
-        surface: BarSurface.deformed,
-      );
+  // L_d is the printed table (4-9) on p.4-53 while fy <= 500: its footnote
+  // sends Eq [4-66] to fy above 500, and γ_c is now read (1.50, Eq [3-15-a],
+  // printed p.3-5), so the two agree - 55.9φ from the equation against 55φ in
+  // the table at fcu 25. The 1.3 is not part of L_d: it is the code's factor on
+  // the SPLICE where the section holds under twice what is required, item ج on
+  // printed 4-58, and a column joint splices every bar at one section.
+  final double? ld = lapTableGoverns(fy)
+      ? lapLengthTable9Mm(fcu: fcu, fy: fy, diaMm: barMm)
+      : developmentLengthMm(
+          phiMm: barMm,
+          fy: fy,
+          fcu: fcu,
+          surface: BarSurface.deformed,
+        );
+  if (ld == null) return null;
+  return 1.3 * ld;
 }
 
 /// The bend diameter the hook table gives, printed 4-52: 4 phi for steel 240,
@@ -63,7 +72,8 @@ double? columnSpliceMm(
 ///
 /// The rule itself lives in development_length.dart, because the stair module
 /// needs it too and drew 4 phi on its own for a while. One function, one answer.
-double bendDiameterMm(double phiMm) => bendDiameterFor(phiMm: phiMm);
+double bendDiameterMm(double phiMm) =>
+    bendDiameterFor(phiMm: phiMm, fy: kStirrupFyMpa);
 
 /// The developed length of one quarter-turn bend along the bar's centreline, at
 /// the bend diameter of the table on printed 4-52: a quarter of a turn of radius
@@ -233,7 +243,6 @@ String clearSpacingLineText(ClearSpacingCheck c) =>
 ElementSchedule slabElementSchedule(
   TwoWayDesign d, {
   String code = '',
-  double fcu = 30,
   double coverMm = 20,
 
   /// The project's own nominal maximum aggregate, mm. Null - the default - is a
@@ -241,7 +250,8 @@ ElementSchedule slabElementSchedule(
   /// instead of a schedule whose spacing was never checked.
   double? nominalMaxAggMm,
 }) {
-  final rows = slabBarSchedule(d, fcu: fcu);
+  // The grade the panel was designed on, from the design itself.
+  final rows = slabBarSchedule(d);
   final id = code;
   if (nominalMaxAggMm == null) {
     return noAggregateSchedule(
@@ -549,6 +559,20 @@ List<ElementSchedule> beamElementSchedules(
     );
 
     final spacing = d.stirrupSpacingMm;
+    // No spacing means no row used to be added at all, so a footing whose
+    // links the design did not detail lost its link row and looked like a
+    // footing with no links rather than one nobody counted.
+    if (!(spacing > 0 && d.stirrupBarMm > 0)) {
+      rows.add(
+        BarScheduleRow.uncounted(
+          mark: 'LINKS',
+          role: 'links',
+          cannotCount:
+              'the design gave no link spacing for this footing, so there is '
+              'no link layout to schedule',
+        ),
+      );
+    }
     if (spacing > 0 && d.stirrupBarMm > 0) {
       final positions = (spanMm / spacing).ceil() + 1;
       // A four-branch web is detailed as two closed links at each position, so
@@ -1614,8 +1638,9 @@ ElementSchedule oneWayPanelSchedule(
   required double shortSpan,
   required double longSpan,
   String code = '',
-  double fcu = 30,
 }) {
+  // The grade the panel was designed on, from the design itself.
+  final fcu = r.fcu;
   final id = code;
   final prefix = id.isEmpty ? '' : '$id-';
   final shortMm = shortSpan * 1000;

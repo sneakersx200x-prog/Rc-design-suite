@@ -12,7 +12,7 @@
 import 'plan_doc.dart';
 
 /// One line of the key.
-enum PlanLegendSymbol { wall, column, beam, opening }
+enum PlanLegendSymbol { slab, wall, column, beam, opening }
 
 class PlanLegendEntry {
   const PlanLegendEntry(this.symbol, this.label);
@@ -25,13 +25,27 @@ class PlanLegendEntry {
 
 /// The key for this drawing, in the order the elements were built: the walls,
 /// the columns, the members above the slab, the holes in it.
-List<PlanLegendEntry> planLegend(PlanDoc doc) => [
+List<PlanLegendEntry> planLegend(PlanDoc doc, {bool hasSlab = false}) => [
+  // The slab the engine solves is the project's grid outline, and it was not
+  // on the sheet at all: a man drawing a hole had nothing to put it in.
+  if (hasSlab)
+    const PlanLegendEntry(
+      PlanLegendSymbol.slab,
+      'SLAB · the project\'s grid outline',
+    ),
   if (doc.walls.isNotEmpty)
     const PlanLegendEntry(PlanLegendSymbol.wall, 'WALL'),
   if (doc.columns.isNotEmpty)
     const PlanLegendEntry(PlanLegendSymbol.column, 'COLUMN'),
   if (doc.beams.isNotEmpty)
-    const PlanLegendEntry(PlanLegendSymbol.beam, 'BEAM above slab'),
+    // Two engines design beams, and a sheet that drew both as one dashed line
+    // left him to remember which was which. The line he drew is a member the
+    // Beams screen designs; the frame solves the grid's own beams, which are
+    // not on this sheet.
+    const PlanLegendEntry(
+      PlanLegendSymbol.beam,
+      'BEAM above slab · you drew it: the Beams screen designs it',
+    ),
   if (doc.openings.isNotEmpty)
     const PlanLegendEntry(PlanLegendSymbol.opening, 'OPENING'),
 ];
@@ -59,5 +73,7 @@ List<PlanCount> planCounts(PlanDoc doc) => [
   PlanCount(doc.walls.length, 'W', always: true),
   PlanCount(doc.beams.length, 'B'),
   PlanCount(doc.columns.length, 'C', always: true),
-  PlanCount(doc.openings.length, 'O'),
+  // V for a void, not O for an opening: an O in a count badge is read as a
+  // zero, and "10" for one hole is a wrong count printed as a right one.
+  PlanCount(doc.openings.length, 'V'),
 ];

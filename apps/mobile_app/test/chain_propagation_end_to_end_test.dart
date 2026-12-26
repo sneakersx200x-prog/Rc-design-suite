@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/app_state.dart';
 import 'package:astruct/building_model.dart';
+import 'package:astruct/beam_loads.dart';
 import 'package:astruct/load_chain.dart';
 
 import 'app_frame.dart';
@@ -70,14 +71,40 @@ void main() {
     // chain working, and the second one is worked from the two designs rather
     // than written down: the depth is the beam design's to give.
     const slabAtSoil = 5 * 180 * 0.5;
+    // The hop that is measured here is the moment, not the depth. A heavier
+    // floor raises every line's moment (X2 103.5 -> 107.2 kNm, Y2 and Y3
+    // 218.1 -> 225.9 on his building), and the depth does not move at this
+    // step because the bigger moment still fits the section the search had
+    // already chosen: it steps in 50 mm and takes the lightest area. This
+    // assertion used to read `greaterThan(0)` on the beam weight, which was
+    // true when the depths stepped 500 -> 550 and 700 -> 750 before the
+    // redistribution lowered the moments. For that assertion to be right
+    // again, the load step would have to be big enough to cross the next
+    // 50 mm section, which 0.5 kN/m2 does not.
+    final heavier = _model(areal: 13.353);
+    for (final line in m.beamLines) {
+      final before = designBeamLineWithLoads(m, line)!;
+      final after = designBeamLineWithLoads(heavier, line)!;
+      expect(
+        after.redistributedMomentKNm,
+        greaterThan(before.redistributedMomentKNm),
+        reason: '${line.name} takes more moment when the floor is heavier',
+      );
+      // Not that the depth rises: that it never falls. A beam that gets
+      // shallower under more load is the failure worth catching here, and a
+      // beam that stays the same is the search working as designed.
+      expect(
+        after.design.depthMm,
+        greaterThanOrEqualTo(before.design.depthMm),
+        reason: '${line.name} never gets shallower under more load',
+      );
+    }
     final beamsGrown =
         beamWeightPerFloor(_model(areal: 13.353)) -
         beamWeightPerFloor(_model());
-    expect(
-      beamsGrown,
-      greaterThan(0),
-      reason: 'a heavier floor designs a deeper beam',
-    );
+    // Measured, not promised: today it is exactly zero, and if the depths
+    // ever start moving again the soil identity below says so by failing.
+    expect(beamsGrown, 0, reason: 'no line changed section at this step');
     expect(
       b.soilTotalKN - a.soilTotalKN,
       closeTo(slabAtSoil + 5 * beamsGrown, 1e-6),

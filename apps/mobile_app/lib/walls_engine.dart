@@ -910,7 +910,8 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'slender',
-        'λt = (k·H) / t = ${fmt(lambda)} — ${isShort ? "حائط قصير، أقل من الحد ${fmt(limitShort, 0)}" : "حائط نحيف: λt ≥ حد الحوائط القصيرة ${fmt(limitShort, 0)}، وحد الحوائط النحيفة ${fmt(limitSlender, 0)}"}',
+        'λt = (k·H) / t = ${fmt(lambda)} — ${isShort ? "حائط قصير، أقل من الحد ${fmt(limitShort, 0)}" : "حائط نحيف: λt ≥ حد الحوائط القصيرة ${fmt(limitShort, 0)}، وحد الحوائط النحيفة ${fmt(limitSlender, 0)}"}'
+            '${i.braced ? " · الحدود دي لحدود الحوائط المقيّدة جانبياً، والتقييد هنا مدخلاتك (bracing = ١) — وشرط البند 6-5-1 فقرة ٣ على p.6-58 (تصميم الحوائط لتحمل ٢٫٥٪ من إجمالي الأحمال الرأسية للمبنى كأحمال أفقية) مش مطبق في المحرك" : ""}',
         StepBasis.code,
       ),
     );

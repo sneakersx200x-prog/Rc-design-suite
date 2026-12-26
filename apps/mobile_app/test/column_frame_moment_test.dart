@@ -1,14 +1,24 @@
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/beam_loads.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/column_engine.dart';
+import 'package:astruct/frame3_for_model.dart';
 import 'package:astruct/line_frame.dart';
 
 import 'engine_fixtures.dart';
 
-// The column's joint moment now comes from the plane frame, not from the full
-// hogging of the beam line. This holds the wiring: the moment on the card is the
-// frame's share, and it is smaller than the hogging it replaced.
+// The column's joint moment comes from the frame, not from the full hogging of
+// the beam line. This holds the wiring: the moment on the card is the frame's
+// share, and it is smaller than the hogging it replaced.
+//
+// The frame is the space one now. The plane frame per line gives a column the
+// whole of its own line's joint moment because the perpendicular beams that
+// share it are not in that frame - 13.62 kNm at C8 against the space frame's
+// 7.53 on this fixture. The space frame is the analysis the design runs on, and
+// the elastic joint moment it gives stays printed beside the design moment the
+// steel is checked against.
 
 void main() {
   // The grades are the project's and the app has no fallback for them: without
@@ -30,16 +40,49 @@ void main() {
   // comparing it with the single all-spans-loaded case would test a path the
   // design no longer takes.
   final frame = solveLineFrameEnveloped(model, x2);
+  // The space frame's envelope over its cases, which is what the design reads.
+  final space = frame3Envelope(model, fcuMpa: 30);
 
   test('the column moment is the frame\'s share, not the beam hogging', () {
     // C8 is the interior column on X2's line at support index 2.
     final c8 = design.groups.firstWhere((g) => g.code == 'C8-G1');
     // The design takes the envelope over the storeys, so it is the largest of
     // the per-storey moments at that joint, not one storey's value.
+    // The design takes the envelope over the storeys, so it is the largest of
+    // the space frame's moments at that column, not one storey's value.
+    // The design reads the group's own storeys, not the building's maximum. A
+    // group of three storeys built with one section carries the worst moment in
+    // its own three, and the worst moment in the building belongs to whichever
+    // group holds that storey.
     final byStorey = [
+      for (final m in space.moments)
+        if (m.columnId == 'C8') m.momentXKNm.abs(),
+    ];
+    expect(byStorey, isNotEmpty, reason: 'the space frame has no C8');
+    const fpg = 3; // ColumnsConfig.floorsPerGroup
+    final storeys = design.config.nFloors;
+    final to = math.min(fpg, storeys);
+    final own = [
+      for (final m in space.moments)
+        if (m.columnId == 'C8' && m.storey <= to) m.momentXKNm.abs(),
+    ];
+    expect(own, isNotEmpty, reason: 'the space frame has no C8 in group 1');
+    expect(c8.mxKNm, closeTo(own.reduce((a, b) => a > b ? a : b), 1e-6));
+    expect(
+      own.reduce((a, b) => a > b ? a : b),
+      lessThanOrEqualTo(byStorey.reduce((a, b) => a > b ? a : b)),
+      reason: 'a group cannot carry more than the building',
+    );
+    // And the plane frame's share is still the larger of the two, which is why
+    // the space frame is the analysis: 13.62 against 7.53 here.
+    final planeByStorey = [
       for (final level in frame!.momentByStoreyKNm) level[2].abs(),
     ];
-    expect(c8.mxKNm, closeTo(byStorey.reduce((a, b) => a > b ? a : b), 1e-6));
+    expect(
+      c8.mxKNm,
+      lessThan(planeByStorey.reduce((a, b) => a > b ? a : b)),
+      reason: 'the space frame distributes the joint the plane frame cannot',
+    );
     expect(
       c8.mxKNm,
       lessThan(hogging),

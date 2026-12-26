@@ -27,6 +27,16 @@ LAYOUT = re.compile(r'SizedBox|EdgeInsets|fontSize|padding|radius|opacity|durati
                     r'fontWeight|strokeWidth|blurRadius|TextStyle|Sized|margin')
 
 # A conversion, a tolerance or a half: not a number anyone decided.
+# A screen is not a computation, whatever its name says. `footing_screen.dart`
+# matches the engine pattern on `footing_`, and the gate then asked the ledger
+# to justify `text.length <= 9` - a check on how long a label is, not a number
+# of the building. A gate that asks about numbers that are not engineering
+# numbers teaches people to write rows with no meaning in them, and then it is
+# green over nothing. So the ledger is asked about numbers that decide
+# something in a file that computes; a screen that does hold a real constant
+# gets an exception here, with its reason, not a row that says nothing.
+UI_FILE = re.compile(r'_screen\.dart$')
+
 BENIGN = {'0', '1', '2', '3', '4', '6', '8', '12', '100', '1000', '1e6', '1e9',
           '0.5', '1e-3', '1e-6', '1e-8', '1e-9', '1e-12'}
 
@@ -196,6 +206,8 @@ def literal_failures():
     seen = {}
     for row in rows:
         key = (row['file'], row['literal'])
+        if UI_FILE.search(row['file']):
+            continue
         seen[key] = seen.get(key, 0) + 1
         if key not in ledger:
             failures.append('%s:%d: the number %s decides something (%s) and is '
@@ -203,6 +215,10 @@ def literal_failures():
                             % (row['file'], row['line'], row['literal'],
                                row['code'][:80]))
     for key in ledger:
+        # A row that already names a screen stays valid: the number is there and
+        # somebody sourced it. The gate simply stops asking for new ones.
+        if UI_FILE.search(key[0]):
+            continue
         if key not in seen:
             failures.append('tool/engineering-literals.tsv lists %s in %s, and '
                             'the file no longer has it: a ledger row that '
@@ -446,3 +462,63 @@ def write_orphan_list():
             since = row['since'] if row else '0.0'
             fh.write('%s\tlib/%s:%d\t%s\t%s\n' % (name, rel, line, reason, since))
     print('orphan-functions.tsv: %d rows' % len(orphans))
+
+
+NAMED_CONSTANT = re.compile(r'\bconst\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(-?[0-9])')
+
+
+# A constant whose name says it is a count, a step or a tolerance is not an
+# engineering number: it decides how the code runs, not what the building is.
+# Named, so the counter can say 166 named (144 engineering-looking, 22 other)
+# and the number that matters is the one people read.
+NON_ENGINEERING_NAME = re.compile(
+    r'(max|min|iter|retry|retries|attempt|count|index|tries|limit|steps|tol|'
+    r'tolerance|epsilon|eps|digits|decimals|prec)', re.I)
+
+
+def engineering_named_constants():
+    """How many named constants in computation files look like engineering."""
+    eng = 0
+    for rel in sorted(_dart_files()):
+        if UI_FILE.search(rel) or not COMPUTATION.search(rel):
+            continue
+        text = _read(os.path.join(APP, 'lib', rel))
+        for m in NAMED_CONSTANT.finditer(text):
+            if not NON_ENGINEERING_NAME.search(m.group(1)):
+                eng += 1
+    return eng
+
+
+def named_constant_counts():
+    """(in computational files, of which a ledger row names the number).
+
+    A bare number in a decision is caught by the ledger; a *named* constant is
+    not, and the named ones are where the engineering choice usually lives:
+    `smallestScale = 1/25`, a beam drawn at 1:80, a wall at 1:160. They carry no
+    row, so nothing but a comment and a test keeps them. This counts them and
+    says how many are registered, so the size of that gap is printed on every
+    run instead of being estimated. It is a report, not a verdict: a named
+    constant is a deliberate act, and failing on it would teach people to inline
+    the number to get green.
+    """
+    ledger = literal_ledger()
+    total = registered = 0
+    for rel in sorted(_dart_files()):
+        if UI_FILE.search(rel) or not COMPUTATION.search(rel):
+            continue
+        text = _read(os.path.join(APP, 'lib', rel))
+        for m in NAMED_CONSTANT.finditer(text):
+            total += 1
+            if (rel, m.group(2)) in ledger:
+                registered += 1
+    return total, registered, engineering_named_constants()
+
+
+def _dart_files():
+    out = []
+    root = os.path.join(APP, 'lib')
+    for base, _dirs, files in os.walk(root):
+        for f in files:
+            if f.endswith('.dart'):
+                out.append(os.path.relpath(os.path.join(base, f), root))
+    return out

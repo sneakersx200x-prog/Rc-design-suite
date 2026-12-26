@@ -223,3 +223,57 @@ class MValueTile extends StatelessWidget {
     );
   }
 }
+
+/// A number and its unit, in that order, whatever direction the page runs in.
+///
+/// In an Arabic paragraph a Latin unit is laid out in front of the digits it
+/// belongs to, and a row prints «kN·m 112.5» where it means 112.5 kN·m: the
+/// same figure, read as another one. The run is set left to right and wrapped
+/// in an isolate, so neither the paragraph's direction nor the text around it
+/// can reorder it. [inText] is the same rule for a figure inside a sentence,
+/// so a screen that has to keep a number in its prose does not write the rule
+/// again.
+class MNumberUnit extends StatelessWidget {
+  const MNumberUnit(
+    this.number, {
+    super.key,
+    this.unit = '',
+    this.style,
+    this.textAlign,
+  });
+
+  final String number;
+  final String unit;
+  final TextStyle? style;
+  final TextAlign? textAlign;
+
+  /// The figure and the unit that follows it, taken from a cell that may hold
+  /// words instead. Null when the cell does not start with a figure: «مش
+  /// محسوب» is not a number, and a cell of words keeps the page's direction.
+  static (String, String)? split(String cell) {
+    final m = RegExp(r'^\s*([-+]?\d[\d.,]*)\s*(.*)$').firstMatch(cell);
+    if (m == null) return null;
+    return (m.group(1)!, m.group(2)!.trim());
+  }
+
+  /// Every figure with its unit inside a sentence, isolated so the sentence
+  /// cannot lay the unit out in front of its digits.
+  static String inText(String text) =>
+      text.replaceAllMapped(_run, (m) => '\u2066${m[0]}\u2069');
+
+  // Longest first, so a figure with «kN·m» is one run and not «kN» with an
+  // «·m» left outside it: a unit that is only half inside the isolate is a
+  // unit the paragraph can still move.
+  static final RegExp _run = RegExp(
+    r'[-+]?\d[\d,]*(?:\.\d+)?\s?'
+    r'(?:kN·m|kN\.m|kN/m²|kN/m2|kN/m|kNm|kN|kPa|MPa|mm²|mm2|mm|m³|m3|m²|m2|m|%|°|kg|طن|كجم)',
+  );
+
+  @override
+  Widget build(BuildContext context) => Text(
+    inText(unit.isEmpty ? number : '$number $unit'),
+    textDirection: TextDirection.ltr,
+    textAlign: textAlign,
+    style: style,
+  );
+}

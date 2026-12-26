@@ -12,9 +12,10 @@
 // a design, and nothing on the screen calls them anything else.
 import 'dart:convert';
 
+import 'building_chain.dart';
 import 'building_model.dart';
+import 'column_engine.dart';
 import 'footing_engine.dart';
-import 'load_chain.dart';
 import 'loads_engine.dart';
 
 class FootingColumn {
@@ -28,6 +29,10 @@ class FootingColumn {
     required this.myKNm,
     this.dowelCount = 8,
     this.momentsEntered = true,
+    this.frameMxKNm,
+    this.frameMyKNm,
+    this.momentsFromFrame = false,
+    this.puKnown = true,
   });
 
   final String code;
@@ -43,6 +48,58 @@ class FootingColumn {
   /// screen calls it what it is. Zero is a moment; "not entered" is not.
   bool momentsEntered;
 
+  /// The moment the frame analysis produced for the storey this footing is
+  /// under, or null when no analysis ran. It is held beside the value in use,
+  /// not instead of it: the field stays his to type, and the screen prints
+  /// this number next to it with the difference.
+  double? frameMxKNm;
+  double? frameMyKNm;
+
+  /// True when a moment in use is below the frame's for that axis.
+  ///
+  /// A footing designed on less than the frame gave it is a footing sized for
+  /// a load the building does not have. The row carries REVIEW and says both
+  /// numbers; it does not quietly redesign on the frame's value, because the
+  /// number he typed may be right for a reason the app does not know (a
+  /// basement wall, a tied footing) and it is his to defend.
+  bool get momentBelowFrame {
+    if (!momentsEntered) return false;
+    final fx = frameMxKNm, fy = frameMyKNm;
+    const tol = 0.05; // kNm: a printed rounding is not a reduction
+    if (fx != null && mxKNm < fx - tol) return true;
+    if (fy != null && myKNm < fy - tol) return true;
+    return false;
+  }
+
+  /// The moment in use minus the frame's, for the axis that is below it, or
+  /// null when neither is.
+  String? get momentDifferenceText {
+    if (!momentBelowFrame) return null;
+    final parts = <String>[];
+    final fx = frameMxKNm, fy = frameMyKNm;
+    if (fx != null && mxKNm < fx - 0.05) {
+      parts.add('Mx ${mxKNm.toStringAsFixed(1)} / ${fx.toStringAsFixed(1)}');
+    }
+    if (fy != null && myKNm < fy - 0.05) {
+      parts.add('My ${myKNm.toStringAsFixed(1)} / ${fy.toStringAsFixed(1)}');
+    }
+    return parts.join(' · ');
+  }
+
+  /// Whether the two moments are the frame's: the joint moment the column
+  /// design gives that column at its base. Not his number, so a redesign may
+  /// refresh it, and not a zero, so the row must not call itself axial-only.
+  bool momentsFromFrame;
+
+  /// False when the row came from the model before the loads existed: the
+  /// column is real and its code is real, and its axial load is not computed
+  /// yet. The screen shows the row and says so, rather than hiding the column
+  /// or printing a zero that reads as a load.
+  bool puKnown;
+
+  /// A row with a moment, from either source, is not an axial-only row.
+  bool get hasMoments => momentsEntered || momentsFromFrame;
+
   FootingInput toInput() => FootingInput(
     code: code,
     type: type,
@@ -52,6 +109,8 @@ class FootingColumn {
     mxKNm: mxKNm,
     myKNm: myKNm,
     dowelCount: dowelCount,
+    frameMxKNm: frameMxKNm,
+    frameMyKNm: frameMyKNm,
   );
 }
 
@@ -76,13 +135,39 @@ class FootingsProject {
   /// This is the fix for the defect the chain found: the footings screen used
   /// to open on four example rows with typed loads (C1 1500 kN for a column the
   /// chain says carries 481.99), and a footing designed on an example is a
-  /// footing designed on the wrong number. The moments are not known here, so
-  /// the rows are marked as not having them instead of carrying a zero that
-  /// reads like one.
-  factory FootingsProject.fromModel(BuildingModel model, LoadChain chain) {
+  /// footing designed on the wrong number.
+  ///
+  /// [columnDesign] is the settled design the columns screen and the report
+  /// print. With it, each row takes the section that design adopted for the
+  /// bottom group and the joint moment the frame gives that column at its base:
+  /// without it every footing is the model's one provisional 500 and every
+  /// footing is concentric, which is a footing designed on less than it carries.
+  /// A design that has not settled is not passed in at all - its moments come
+  /// from sections it no longer adopts - and the rows then say the moments are
+  /// missing instead of carrying a zero that reads like one.
+  ///
+  /// One design owns the section and the moment together. The frame's number
+  /// reaches the row through this design's base moment and nowhere else: a
+  /// second wiring for the same moment is how a footing drawing came to show a
+  /// different column than the column screen for the same corner.
+  factory FootingsProject.fromModel(
+    BuildingModel model,
+    BuildingChain chain, {
+    ColumnsDesign? columnDesign,
+    bool puKnown = true,
+  }) {
     final rows = <FootingColumn>[];
     for (final c in model.columns) {
-      final perFloor = chain.arrivingAt(c.id).fold(0.0, (a, l) => a + l.loadKN);
+      final group = columnDesign == null
+          ? null
+          : _bottomGroup(columnDesign, '${c.id}-G1');
+      final section = group == null || group.bMm <= 0
+          ? model.columnSideM * 1000
+          : group.bMm;
+      // What the column carries at its base: every storey's own share that
+      // stands on it, plus the column itself once. `arrivingAt` was the
+      // one-floor question; on a building the answer is `baseLoadOf`.
+      final base = chain.baseLoadOf(c.id);
       rows.add(
         FootingColumn(
           code: c.id,
@@ -91,17 +176,40 @@ class FootingsProject {
             'edge' => FootingType.edge,
             _ => FootingType.interior,
           },
-          puKN: perFloor * model.floors,
-          columnBMm: model.columnSideM * 1000,
-          columnHMm: model.columnSideM * 1000,
-          mxKNm: 0,
-          myKNm: 0,
+          puKN: base,
+          columnBMm: section,
+          columnHMm: group == null || group.hMm <= 0
+              ? model.columnSideM * 1000
+              : group.hMm,
+          // The moment at the foundation, from the frame's own base moment: the
+          // joint moment one floor up is not what the ground takes.
+          mxKNm: group == null ? 0 : group.mxBaseKNm,
+          myKNm: group == null ? 0 : group.myBaseKNm,
+          puKnown: puKnown,
           momentsEntered: false,
+          momentsFromFrame: group != null,
+          // The frame's own number for the same joint, kept beside the one
+          // in use so the row can say when his is below it. It comes from
+          // the same settled design: one design, one moment, two uses.
+          frameMxKNm: group?.mxBaseKNm,
+          frameMyKNm: group?.myBaseKNm,
         ),
       );
     }
     return FootingsProject(columns: rows, seededFromModel: true);
   }
+
+  /// The frame's moment at the base of the first storey: the storey a
+  /// ground-floor footing sits under.
+  ///
+  /// The storey lists run bottom first, so the base joint is the first entry.
+  /// It is named here rather than indexed at the call site, and it is
+  /// explicitly *not* "whatever index the caller happens to hold": a footing
+  /// under a basement wall is not the first storey, and taking its number from
+  /// the first entry would be a different footing's moment. Such a case needs
+  /// its own storey index and has none here.
+  static double? firstStoreyFrameMoment(List<double> byStorey) =>
+      byStorey.isEmpty ? null : byStorey.first;
 
   /// The project the app is working on. One instance, so a column the engineer
   /// edits on the footings screen is the same column the schedules and the
@@ -298,6 +406,9 @@ class FootingsProject {
         // Whether the two moments are his. A row saved without this flag would
         // come back claiming a zero moment it never had.
         'moments': c.momentsEntered,
+        // And whether they are the frame's, which is not the same thing: a
+        // derived moment is refreshed by a redesign, his is not.
+        'frameMoments': c.momentsFromFrame,
         'dowels': c.dowelCount,
       },
   ];
@@ -409,6 +520,7 @@ class FootingsProject {
           // Absent means the file predates the flag, and its moments were
           // typed by him: that is what the old screen only let him do.
           momentsEntered: (e['moments'] as bool?) ?? true,
+          momentsFromFrame: (e['frameMoments'] as bool?) ?? false,
         ),
       );
     }
@@ -434,7 +546,11 @@ class FootingsProject {
     if (dowelCount != null) c.dowelCount = dowelCount;
     if (type != null) c.type = type;
     // A moment he types is his, and the row stops calling itself axial only.
-    if (mxKNm != null || myKNm != null) c.momentsEntered = true;
+    // It also stops being the frame's: his number wins over the derived one.
+    if (mxKNm != null || myKNm != null) {
+      c.momentsEntered = true;
+      c.momentsFromFrame = false;
+    }
   }
 
   /// A two-by-two grid: four interior columns, two edge, one corner, with the
@@ -480,4 +596,14 @@ class FootingsProject {
       dowelCount: 6,
     ),
   ];
+}
+
+/// The column design's row for one column and group, or null when the design
+/// has none for it. The design numbers its rows 'C8-G1', the same code the
+/// columns screen prints, so the footing and the column card name one member.
+ColumnGroupResult? _bottomGroup(ColumnsDesign design, String code) {
+  for (final g in design.groups) {
+    if (g.code == code) return g;
+  }
+  return null;
 }

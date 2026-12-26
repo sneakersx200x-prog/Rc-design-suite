@@ -17,6 +17,9 @@ import 'design/tokens.dart';
 import 'family_verdict.dart';
 import 'design/element_status.dart';
 import 'l10n.dart';
+import 'verification/element_checks.dart';
+import 'verification/verification_tab.dart';
+import 'load_chain.dart';
 import 'punching_engine.dart';
 import 'number_input.dart';
 
@@ -123,6 +126,37 @@ class _PunchingScreenState extends State<PunchingScreen> {
     return parseNumber(t);
   }
 
+  /// The building's own punching force: the largest load any column puts into
+  /// the slab a floor, from the load chain.
+  ///
+  /// Qup was a number typed here and nothing else, so the check could pass on a
+  /// 400 kN the building does not carry, or fail on one it carries more than.
+  /// The chain has the number: the column's reaction a floor, the beams' own
+  /// weight included, and the governing column is the one punching is checked
+  /// for. The typed field stays his, and the screen prints the chain's beside
+  /// it.
+  ({String code, double kn})? get _chainQup {
+    final model = AppState.instance.model;
+    if (model.columns.isEmpty) return null;
+    final chain = LoadChain.build(model);
+    String? code;
+    var best = 0.0;
+    for (final c in model.columns) {
+      final total = chain.arrivingAt(c.id).fold(0.0, (a, l) => a + l.loadKN);
+      if (total <= 0) continue;
+      if (total > best) {
+        best = total;
+        code = c.id;
+      }
+    }
+    if (code == null) return null;
+    // What the links arriving at one column carry IS one floor's load: the beam
+    // ends hand the column a storey's share, and arrivingAt returns those links,
+    // not a running total down the building. Dividing by the storey count here
+    // would check a fifth of the force the slab actually puts in.
+    return (code: code, kn: best);
+  }
+
   /// The constants the block divides by, with the project's grade on them.
   ///
   /// f_cu was the app's own 30 here, and the capacity goes with sqrt(fcu): a
@@ -137,7 +171,9 @@ class _PunchingScreenState extends State<PunchingScreen> {
   /// Null until the four dimensions and the punching force are held: a design
   /// from half an input is not a design.
   PunchDesign? get _design {
-    final a = _num(_a), b = _num(_b), d = _num(_d), qup = _num(_qup);
+    final a = _num(_a), b = _num(_b), d = _num(_d);
+    // His number when he typed one, the building's when he did not.
+    final qup = _num(_qup) ?? _chainQup?.kn;
     if (a == null || b == null || d == null || qup == null) return null;
     if (a <= 0 || b <= 0 || d <= 0) return null;
     return PunchInput(
@@ -192,10 +228,14 @@ class _PunchingScreenState extends State<PunchingScreen> {
       unsetInputs: [if (_noGrade) 'f_cu'],
       stateWord: ElementStatus.fromFamily(family).label(),
       stateColor: ElementStatus.fromFamily(family).colour(context),
-      tabs: [tr('SHEAR'), tr('EXACT')],
+      tabs: [tr('SHEAR'), tr('EXACT'), tr('CHECKS AND TESTS')],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
-      children: _tab == 0 ? _shear(d) : _exact(d),
+      children: _tab == 0
+          ? _shear(d)
+          : (_tab == 1
+                ? _exact(d)
+                : [VerificationTab(sheet: punchingVerification(d))]),
     );
   }
 
@@ -303,6 +343,18 @@ class _PunchingScreenState extends State<PunchingScreen> {
       _field('b', _b, 'mm', 'C272'),
       _field('d', _d, 'mm', 'C273'),
       _field('Qup', _qup, 'kN', 'C274'),
+      if (_chainQup case final c?) ...[
+        _kv(tr('Qup from the chain'), _f(c.kn, 1), 'kN', '${c.code}, a floor'),
+        // The one direction that is unsafe: a number below what the building
+        // carries checks a force the slab does not see. Above it is his call.
+        if ((_num(_qup) ?? 0) > 0 && _num(_qup)! < c.kn - 0.05)
+          _kv(
+            tr('Qup is below the chain'),
+            _f(_num(_qup)!, 1),
+            'kN',
+            '${c.code} carries ${_f(c.kn, 1)} a floor',
+          ),
+      ],
       const SizedBox(height: 10),
       SectionLabel(tr('CRITICAL PERIMETER AND CAPACITY, EQ 4-46')),
       if (d == null)

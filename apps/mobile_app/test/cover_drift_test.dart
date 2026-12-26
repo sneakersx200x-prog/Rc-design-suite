@@ -34,6 +34,8 @@ void main() {
     a.touch('cover', 'column', 40);
     a.touch('cover', 'beam', 30);
     a.touch('cover', 'slab', 25);
+    // The fire row is read at a period, so this test sets the one it means.
+    a.touch('cover', 'fireHours', 2);
 
     final covers = coverInputsFromAppState();
     expect(covers.columnMm, 40);

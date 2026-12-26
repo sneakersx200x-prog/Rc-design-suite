@@ -18,10 +18,12 @@ import 'package:astruct/design/home_premium.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/building_screen.dart';
 import 'package:astruct/design/splash_premium.dart';
+import 'package:astruct/design/start_screen.dart';
 import 'package:astruct/column_screen.dart';
 import 'package:astruct/projects_screen.dart';
 import 'package:astruct/project_store.dart';
 import 'package:astruct/slab_screen.dart';
+import 'package:astruct/design/hero_asset.dart';
 import 'package:astruct/design/splash_vector.dart';
 import 'package:astruct/main.dart';
 
@@ -89,8 +91,33 @@ Future<void> _loadFonts() async {
 Future<void> pumpHome(WidgetTester tester) async {
   await tester.pumpWidget(const RcDesignSuiteApp());
   await tester.pumpAndSettle();
-  await tester.tap(find.textContaining('Get started'));
-  await tester.pumpAndSettle();
+  // The home used to sit behind a splash whose action read 'Get started'. The
+  // app opens on StartScreen now, and its action reads 'Start a design'
+  // (Arabic: a different word again), so a text tap is a trap in both
+  // languages. Take the action the button carries, not the words on it.
+  // A test that has already put a project on the app opens straight on the
+  // dashboard, with no start screen in the tree; one that has not still comes
+  // through it.
+  // And the app's own two-second warm-up, which starts on the first frame:
+  // left pending, the test ends with a live timer and fails on the timer rather
+  // than on its picture. Pumped here, once, for every test that opens the app.
+  await tester.pump(const Duration(seconds: 2, milliseconds: 100));
+  final start = find.byType(StartScreen);
+  if (start.evaluate().isNotEmpty) {
+    tester.widget<StartScreen>(start).onStart!();
+    await tester.pumpAndSettle();
+  }
+}
+
+/// The home opens on the project now, and the modules are a tab at the foot of
+/// it, not a grid on the first page. A test that wants a module taps through
+/// this first; a test that wants the home itself does not.
+Future<void> openModules(WidgetTester tester) async {
+  final modules = find.text('Modules');
+  if (modules.evaluate().isNotEmpty) {
+    await tester.tap(modules.first);
+    await tester.pumpAndSettle();
+  }
 }
 
 void main() {
@@ -131,9 +158,9 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await pumpHome(tester);
-    // The home names Slabs twice now: the module grid entry and the design page
-    // tile that opens the screen. The subtitle picks the tile.
-    await tester.tap(find.text('Panel by panel'));
+    await openModules(tester);
+    enterDesignInputs();
+    await tester.tap(find.text('Slabs'));
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(RcDesignSuiteApp),
@@ -146,7 +173,9 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await pumpHome(tester);
-    await tester.tap(find.text('Panel by panel'));
+    await openModules(tester);
+    enterDesignInputs();
+    await tester.tap(find.text('Slabs'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('RESULTS'));
     await tester.pumpAndSettle();
@@ -174,6 +203,10 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
+    // Pumped before the images are precached: precacheImage hangs the load on
+    // an element, and before the first pump there is no Container in the tree,
+    // so the precache threw Bad state and the comparison was never reached.
+    await tester.pumpWidget(appFrame(const SplashPremium(onStart: _noop)));
     await tester.runAsync(() async {
       for (final a in ['assets/brand/mark.png', 'assets/brand/hero.jpg']) {
         await precacheImage(
@@ -182,7 +215,6 @@ void main() {
         );
       }
     });
-    await tester.pumpWidget(appFrame(const SplashPremium(onStart: _noop)));
     // The photograph drifts forever, so this screen never settles: pump past
     // the settle animation instead of waiting for quiet.
     await tester.pump(const Duration(milliseconds: 700));
@@ -197,17 +229,24 @@ void main() {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
-      await tester.runAsync(() async {
-        for (final a in ['assets/brand/mark.png', 'assets/brand/hero.jpg']) {
-          await precacheImage(
-            AssetImage(a),
-            tester.element(find.byType(Container).first),
-          );
-        }
-      });
+      // Pumped first, then decoded: precacheImage hangs the load on an
+      // element, and before the first pump there is no Container in the tree -
+      // the same defect the premium splash above was fixed for, still here.
       await tester.pumpWidget(
         appFrame(SplashVector(onStart: _noop, withPhoto: v.$2)),
       );
+      // And the plates the rotator actually shows, which are the three webp
+      // files, not the mark.png/hero.jpg pair the premium splash uses: the
+      // picture was never decoded, so the splash recorded as a black screen
+      // with its type on it.
+      await tester.runAsync(() async {
+        for (final p in HeroPlates.all) {
+          await precacheImage(
+            AssetImage(p.asset),
+            tester.element(find.byType(SplashVector)),
+          );
+        }
+      });
       await tester.pump(const Duration(milliseconds: 700));
       await expectLater(
         find.byType(SplashVector),
@@ -220,13 +259,15 @@ void main() {
     tester.view.physicalSize = const Size(1080, 3600);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
+    // Pumped first: precacheImage hangs the load on an element, and before the
+    // first pump there is no Container in the tree to hang it on.
+    await tester.pumpWidget(appFrame(const HomePremium()));
     await tester.runAsync(() async {
       await precacheImage(
         const AssetImage('assets/brand/mark_small.png'),
-        tester.element(find.byType(Container).first),
+        tester.element(find.byType(HomePremium)),
       );
     });
-    await tester.pumpWidget(appFrame(const HomePremium()));
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(HomePremium),
@@ -239,7 +280,9 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await pumpHome(tester);
-    await tester.tap(find.textContaining('Beams'));
+    await openModules(tester);
+    enterDesignInputs();
+    await tester.tap(find.text('Beams'));
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(RcDesignSuiteApp),
@@ -252,6 +295,7 @@ void main() {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
+      enterDesignInputs();
       await tester.pumpWidget(appFrame(const SlabScreen()));
       await tester.pumpAndSettle();
       if (t != 'GEOMETRY') {
@@ -270,6 +314,7 @@ void main() {
       tester.view.physicalSize = const Size(1080, 2600);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
+      enterDesignInputs();
       await tester.pumpWidget(appFrame(const ColumnScreen()));
       await tester.pumpAndSettle();
       if (t != 'GROUPS') {
@@ -386,7 +431,9 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await pumpHome(tester);
-    await tester.tap(find.textContaining('Columns'));
+    await openModules(tester);
+    enterDesignInputs();
+    await tester.tap(find.text('Columns'));
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(RcDesignSuiteApp),
@@ -399,7 +446,9 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await pumpHome(tester);
-    await tester.tap(find.textContaining('Columns'));
+    await openModules(tester);
+    enterDesignInputs();
+    await tester.tap(find.text('Columns'));
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(RcDesignSuiteApp),
@@ -412,7 +461,9 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await pumpHome(tester);
-    await tester.tap(find.textContaining('Footings'));
+    await openModules(tester);
+    enterDesignInputs();
+    await tester.tap(find.text('Footings'));
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(RcDesignSuiteApp),
@@ -425,7 +476,9 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await pumpHome(tester);
-    await tester.tap(find.textContaining('Footings'));
+    await openModules(tester);
+    enterDesignInputs();
+    await tester.tap(find.text('Footings'));
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(RcDesignSuiteApp),
@@ -438,6 +491,8 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await pumpHome(tester);
+    await openModules(tester);
+    enterDesignInputs();
     await tester.tap(find.text('Pile cap').first);
     await tester.pumpAndSettle();
     await expectLater(
@@ -451,10 +506,12 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await pumpHome(tester);
+    await openModules(tester);
+    enterDesignInputs();
     // The tile list grew past the phone viewport, so a tile below the fold has
     // to be scrolled to before it can be tapped.
     await tester.scrollUntilVisible(
-      find.text('Pile cap').first,
+      find.text('Pile cap'),
       200,
       scrollable: find.byType(Scrollable).first,
     );

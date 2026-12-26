@@ -1,15 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'bar_schedule.dart';
 import 'design/sheet_scaffold.dart';
 import 'dxf/dxf_document.dart';
 import 'dxf/dxf_export_button.dart';
 import 'dxf/stair_dxf.dart';
+import 'design/bar_schedule_table.dart';
 import 'design/stair_view.dart';
 import 'design/tokens.dart';
 import 'design/usage_guide.dart';
 import 'guide_steps.dart';
 import 'l10n.dart';
+import 'verification/element_checks.dart';
+import 'verification/verification_tab.dart';
 import 'number_input.dart';
 import 'report/export_button.dart';
 import 'report/stair_pdf.dart';
@@ -38,7 +42,6 @@ class StairsScreen extends StatefulWidget {
 
 class _StairsScreenState extends State<StairsScreen> {
   final StairsProject _project = StairsProject.shared;
-  int _tab = 0;
 
   StairSpaceResult get layout => _project.layout;
   StairDetail get detail => _project.detail;
@@ -80,15 +83,28 @@ class _StairsScreenState extends State<StairsScreen> {
           ? 'DOES NOT FIT'
           : (detail.refused
                 ? 'NOT DESIGNED'
-                : (detail.passes ? 'CHECKS PASS' : 'REVIEW')),
+                // No stair check is a deflection check: the list holds the
+                // steel, the spacing, the anchorage, the bend fit, the
+                // cantilever projection, the waist and the comfort relation.
+                // A stair whose every check ran and passed has still not been
+                // checked for deflection, so it is PARTIAL and says which part.
+                : (detail.passes
+                      ? tr('PARTIAL · deflection not computed')
+                      : 'REVIEW')),
       stateColor: !l.fits
           ? MColors.fail
           : (detail.refused
                 ? MColors.fail
                 : (detail.passes ? MColors.pass : MColors.review)),
-      tabs: const ['SPACE', 'DESIGN', 'STEEL', 'DRAWINGS', 'INPUTS', 'GUIDE'],
-      tabIndex: _tab,
-      onTab: (i) => setState(() => _tab = i),
+      // One screen, not seven doors. The tabs were SPACE, DESIGN, STEEL,
+      // DRAWINGS, INPUTS, GUIDE and CHECKS AND TESTS, and a reader who opened
+      // the wrong one saw a number with nothing above it to explain it. The
+      // order below is the order the rest of the app is moving to - what he
+      // enters, what came out, what the code says about it, the bars, the
+      // drawing - so every element reads the same way down the page.
+      tabs: const [],
+      tabIndex: 0,
+      onTab: (_) {},
       actions: [
         // The guide, as a button in the header: as a row above the answer it
         // pushed the answer 47 px down, and this screen's own test holds the
@@ -115,25 +131,38 @@ class _StairsScreenState extends State<StairsScreen> {
           ),
       ],
       footer: null,
-      children: switch (_tab) {
-        0 => _spaceTab(context),
-        // The guide is the rules behind the numbers, not this stair's numbers,
-        // so it is offered whatever state the stair is in: a reader who cannot
-        // design yet can still read why.
-        5 => _guideTab(context),
-        // DESIGN, STEEL and DRAWINGS are all built from a detailed flight. A
-        // stair the space refused has none, so those three print the refusal
-        // with its number instead of a schedule for a stair that is not there.
-        _ when !l.fits => _refusedTab(context),
-        // The space fits and the materials do not: the tabs that read the
-        // design say which value is missing and where it is entered, rather
-        // than a flight designed on a grade nobody entered.
-        _ when detail.refused => _noMaterialsTab(context),
-        1 => _designTab(context),
-        2 => _steelTab(context),
-        3 => _drawingsTab(context),
-        _ => _inputsTab(context),
-      },
+      children: [
+        // What he enters. Both halves of the input are here - the space the
+        // stair has, and the materials it is designed with - because a stair
+        // whose riser comes from one and whose steel comes from the other is
+        // still one set of inputs.
+        ..._spaceTab(context),
+        ..._inputsTab(context),
+        // A stair the space refused has no flight, so the rest says which
+        // input is missing instead of printing a schedule for a stair that is
+        // not there. The same for a flight the materials refused.
+        if (!l.fits)
+          ..._refusedTab(context)
+        else if (detail.refused)
+          ..._noMaterialsTab(context)
+        else ...[
+          // What came out.
+          ..._designTab(context),
+          // What the code says about it.
+          ..._checksSection(context),
+          // The bars, in the app's one schedule table, and under it the cut
+          // and bend of each mark - the line that shows a cut length adding up
+          // stays on the screen, because a single number is a number to trust
+          // and the legs beside it are a number to check.
+          ..._scheduleSection(context),
+          ..._steelTab(context),
+          // The four views a site reads.
+          ..._drawingsTab(context),
+        ],
+        // The rules behind the numbers, last: a reader who cannot design yet
+        // can still read why.
+        ..._guideTab(context),
+      ],
     );
   }
 
@@ -579,13 +608,21 @@ class _StairsScreenState extends State<StairsScreen> {
       // The check, from the engine's own verdict. The screen used to compare the
       // entered number against the minimum itself, so the engine's check had no
       // reader and the two could disagree about the same waist.
+      // The verdict, from the engine, in three states: PASS, FAIL, and PARTIAL
+      // when the minimum was never computed. PARTIAL is not a softer FAIL - it
+      // says the check could not be made, which is a different sentence from
+      // the waist being too thin.
       SheetValue(
         label: 'Thickness check',
-        value: r.thicknessPasses ? 'PASS' : 'FAIL',
+        value: r.thicknessState,
         unit: '',
         source: r.thicknessVerdict,
-        state: r.thicknessPasses ? 'OK' : 'FAIL',
-        stateColor: r.thicknessPasses ? MColors.pass : MColors.fail,
+        state: !r.thicknessComputed
+            ? 'REVIEW'
+            : (r.thicknessPasses ? 'OK' : 'FAIL'),
+        stateColor: !r.thicknessComputed
+            ? MColors.review
+            : (r.thicknessPasses ? MColors.pass : MColors.fail),
       ),
       SheetValue(
         label: 'Self weight',
@@ -623,7 +660,10 @@ class _StairsScreenState extends State<StairsScreen> {
       SheetValue(
         label: 'Steel per step',
         value: r.asPerStepMm2.toStringAsFixed(0),
-        unit: 'mm2/step',
+        // The unit column is 44 px wide on every sheet in the app: 'mm2/step'
+        // ellipsised to 'mm2/...' and the row read as a truncated number. The
+        // label already says per step, so the unit is the area alone.
+        unit: 'mm2',
         source:
             'S = going (${(r.goingM * 1000).round()} mm), 1.0 m = width; '
             'reference p.18-19',
@@ -631,7 +671,7 @@ class _StairsScreenState extends State<StairsScreen> {
       SheetValue(
         label: 'Bars per step',
         value: '${r.barsPerStep}',
-        unit: 'bars / step',
+        unit: 'no.',
         source: 'per step, not the S1 count across the width',
       ),
       SheetValue(
@@ -702,123 +742,58 @@ class _StairsScreenState extends State<StairsScreen> {
     ],
   ];
 
+  /// Whether the site tests are open. Closed: forty laboratory clauses between
+  /// the checks and the bar schedule is a page where the thing a man needs is
+  /// off the bottom of the screen.
+  bool _siteTestsOpen = false;
+
+  /// The checks the design made, and the site tests the code asks for.
+  List<Widget> _checksSection(BuildContext context) => [
+    VerificationTab(
+      sheet: stairVerification(_project.design, detail),
+      siteTestsOpen: _siteTestsOpen,
+      onToggleSiteTests: () => setState(() => _siteTestsOpen = !_siteTestsOpen),
+    ),
+  ];
+
+  /// The bar schedule, in the app's one table: mark, bar, shape, cut, number,
+  /// weight. This screen printed its own rows in its own order, so the stair was
+  /// the one element whose schedule a reader had to learn before reading it.
+  List<Widget> _scheduleSection(BuildContext context) {
+    final d = detail;
+    return [
+      const SectionLabel('BAR SCHEDULE', trailing: 'CUT AND BENT'),
+      BarScheduleTable(
+        rows: [
+          for (final m in d.marks)
+            BarScheduleRow(
+              mark: m.mark,
+              role: m.role,
+              diameterMm: m.diameterMm,
+              // A cranked bar is bent at both kinks; everything else here is
+              // straight or a distribution bar, which has no bend to state.
+              shape: m.shape.contains('crank')
+                  ? ScheduleShape.cranked
+                  : ScheduleShape.straight,
+              cutMm: m.cutLengthMm,
+              count: m.count,
+              spacingMm: m.spacingMm,
+              rule: m.source,
+            ),
+        ],
+        totalKg: d.totalMassKg,
+        notes: [for (final n in d.notes) tr(n)],
+      ),
+      const SizedBox(height: 12),
+    ];
+  }
+
   List<Widget> _steelTab(BuildContext context) {
     final d = detail;
     return [
       const SectionLabel('BAR MARKS', trailing: 'CUT AND BENT'),
       for (final m in d.marks) _markCard(context, m),
       const SizedBox(height: 12),
-      const SectionLabel('CHECKS', trailing: 'EVERY ONE NAMED'),
-      for (final c in d.checks)
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 5),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                c.passes
-                    ? (c.unverified ? Icons.help : Icons.check_circle)
-                    : Icons.error,
-                size: 15,
-                color: c.passes
-                    ? (c.unverified ? MColors.review : MColors.pass)
-                    : MColors.fail,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            tr(c.name),
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: context.palette.ink,
-                            ),
-                          ),
-                        ),
-                        // Every number carries one of the two tags, with no
-                        // exception: a row a reader cannot classify is a row he
-                        // has to take on trust.
-                        Padding(
-                          padding: const EdgeInsets.only(left: 6),
-                          child: Text(
-                            c.tag.label,
-                            style: TextStyle(
-                              fontSize: 8,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.3,
-                              color: c.tag == StairTag.codeVerified
-                                  ? MColors.pass
-                                  : context.palette.muted,
-                            ),
-                          ),
-                        ),
-                        if (c.unverified)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 1,
-                            ),
-                            decoration: BoxDecoration(
-                              color: MColors.review.withValues(alpha: 0.16),
-                              borderRadius: BorderRadius.circular(5),
-                            ),
-                            child: Text(
-                              'REVIEW',
-                              style: TextStyle(
-                                fontSize: 8,
-                                fontWeight: FontWeight.w800,
-                                color: MColors.review,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    Text(
-                      '${tr(c.detail)}\n${tr(c.source)}',
-                      style: TextStyle(
-                        fontSize: 10,
-                        height: 1.4,
-                        color: context.palette.muted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      const SizedBox(height: 10),
-      SheetValue(
-        label: 'Steel in the stair',
-        value: d.totalMassKg.toStringAsFixed(0),
-        unit: 'kg',
-        source: 'd squared over 162.2, the sheet own weight rule',
-      ),
-      SheetValue(
-        label: 'Anchorage Ld',
-        value: d.ldMm.toStringAsFixed(0),
-        unit: 'mm',
-        source: 'Eq 4-66, page 4-50, minimum on 4-51',
-      ),
-      SheetValue(
-        label: 'Crank angle',
-        value: d.crank.angleDeg.toStringAsFixed(1),
-        unit: 'deg',
-        source: 'the slope of the flight',
-      ),
-      SheetValue(
-        label: 'Bend diameter',
-        value: (d.crank.bendRadiusMm * 2).toStringAsFixed(0),
-        unit: 'mm',
-        source: 'printed 4-52: D = 6 phi for a high-grade bar up to 25 mm',
-      ),
-      const SizedBox(height: 10),
       for (final n in d.notes) _note(context, tr(n)),
     ];
   }
@@ -1059,7 +1034,7 @@ class _StairsScreenState extends State<StairsScreen> {
     final governing = f.governingCoverMm;
     final fireText = f.fireApplies
         ? 'fire ${f.fireMinimumMm.toStringAsFixed(0)} '
-              '(${f.aggregate.label}, ${f.fireHours.round()} h, ${f.tableName})'
+              '(${f.aggregate.label}, ${f.fireHours?.round() ?? '-'} h, ${f.tableName})'
         : 'fire not transcribed';
     // The durability value is the one read off the exposure table for this
     // member. Until it is entered it says so; it is never filled in from the
@@ -1326,7 +1301,7 @@ class _StairsScreenState extends State<StairsScreen> {
       _note(
         context,
         tr(
-          'L_d is developed from the support face, so the bearing plus this '
+          'Ld is developed from the support face, so the bearing plus this '
           'width is the length the landing bars develop into. 0 means the '
           'project has not stated one and the anchorage check fails and names '
           'it. It comes from the beams in the model, not from a number in the '
@@ -1376,7 +1351,7 @@ class _StairsScreenState extends State<StairsScreen> {
       _numField(
         context,
         'fy',
-        base.fy!,
+        base.fy ?? 0,
         (v) => _setBase(base.copyWith(fy: v)),
         'N/mm2',
       ),

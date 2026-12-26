@@ -65,6 +65,59 @@ class RibLimitFailure {
       '$required';
 }
 
+/// The figures the ribbed and waffle checks compare against, and the clause each
+/// one is printed in.
+///
+/// Every one of them is the print's, read on the page by the citation owner:
+/// 6-2-2-1 on p.6-14, 6-2-3 on pp.6-15 and 6-16, and 6-2-2-4 on p.6-15. What
+/// the engine had wrong was not the figures but the clause they were filed
+/// under, and the measurement two of them are taken on - see
+/// [RibbedDimensions.spacingMeasuredMm]. They are still project inputs, because
+/// a project may design to a tighter figure than the code's, and the inputs tab
+/// prints the clause under each box.
+///
+/// The defaults are the printed figures, so no design moves when a project has
+/// not touched them.
+class RibbedLimits {
+  const RibbedLimits({
+    this.spacingRibbedMm = 700,
+    this.spacingWaffleMm = 1500,
+    this.ribWidthFloorMm = 100,
+    this.toppingFloorMm = 50,
+    this.bearingMm = 200,
+  });
+
+  /// The largest clear space between ribs in a ribbed slab, and the largest
+  /// spacing between rib centres in a waffle.
+  final double spacingRibbedMm, spacingWaffleMm;
+
+  /// The floor on the rib width, before the fraction of the depth is taken.
+  final double ribWidthFloorMm;
+
+  /// The floor on the topping, before the fraction of the spacing is taken.
+  final double toppingFloorMm;
+
+  /// The smallest bearing a panel is designed on.
+  final double bearingMm;
+
+  double spacingFor(RibbedKind kind) =>
+      kind == RibbedKind.ribbed ? spacingRibbedMm : spacingWaffleMm;
+
+  /// Where each figure is printed, in the reader's language.
+  String source(String field, {required bool arabic}) {
+    final clause = switch (field) {
+      'spacingRibbed' => '6-2-2-1',
+      'spacingWaffle' => '6-2-3',
+      'ribWidthRibbed' || 'ribWidthWaffle' => '6-2-2-1',
+      'toppingRibbed' => '6-2-2-1',
+      'toppingWaffle' => '6-2-3',
+      'bearing' => '6-2-2-4',
+      _ => '6-2-2-1',
+    };
+    return clause;
+  }
+}
+
 /// The dimensions of a ribbed panel that the code puts limits on.
 class RibbedDimensions {
   const RibbedDimensions({
@@ -73,6 +126,7 @@ class RibbedDimensions {
     required this.ribWidthMm,
     required this.toppingMm,
     required this.depthMm,
+    this.limits = const RibbedLimits(),
   });
 
   final RibbedKind kind;
@@ -116,8 +170,40 @@ class RibbedDimensions {
   double get ribWidthFromDepthMm =>
       depthMm / (kind == RibbedKind.ribbed ? 3 : 4);
 
-  /// The largest spacing the code allows: 700 mm ribbed, 1500 mm waffle.
-  double get spacingLimitMm => kind == RibbedKind.ribbed ? 700 : 1500;
+  /// The figures this panel is held against: the project's, or the defaults
+  /// when it has set none.
+  final RibbedLimits limits;
+
+  /// The largest spacing the panel is held to: 700 mm ribbed, 1500 mm waffle
+  /// by default, and the project's own figure when it has one.
+  double get spacingLimitMm => limits.spacingFor(kind);
+
+  /// True where the clause measures the spacing CENTRE TO CENTRE rather than as
+  /// the clear space between ribs.
+  ///
+  /// The two are different measurements and the print says so in different
+  /// words: 6-2-2-1 on p.6-14 limits «المسافة الخالصة بين الأعصاب (e)» - the
+  /// CLEAR space - to 700 mm, and 6-2-3 on p.6-15 lets the distance between rib
+  /// axes «(b + e)» rise to 1.5 m. Comparing a waffle's clear space with 1500
+  /// let a panel through with its centres 120 mm over the limit.
+  bool get spacingIsCentres => kind == RibbedKind.waffle;
+
+  /// The number the spacing limit is compared against, measured the way the
+  /// clause measures it: e for a ribbed slab, b + e for a waffle.
+  double get spacingMeasuredMm =>
+      spacingIsCentres ? ribSpacingMm + ribWidthMm : ribSpacingMm;
+
+  /// The two floors the clause puts on the rib width and the topping: 100 mm or
+  /// a fraction of the depth, 50 mm or a fraction of the spacing, whichever is
+  /// larger. Exposed so the verification tab can print the limit each
+  /// dimension was held against instead of a pass with no number behind it.
+  double get widthFloorMm => limits.ribWidthFloorMm > ribWidthFromDepthMm
+      ? limits.ribWidthFloorMm
+      : ribWidthFromDepthMm;
+
+  double get toppingFloorMm => limits.toppingFloorMm > toppingFromSpacingMm
+      ? limits.toppingFloorMm
+      : toppingFromSpacingMm;
 
   /// Every limit this panel does not meet. Empty means it meets all of them.
   List<RibLimitFailure> failures() {
@@ -125,22 +211,20 @@ class RibbedDimensions {
     final clause = kind == RibbedKind.ribbed
         ? '6-2-2-1 p.6-14'
         : '6-2-3 p.6-15';
-    if (ribSpacingMm > spacingLimitMm) {
+    if (spacingMeasuredMm > spacingLimitMm) {
       out.add(
         RibLimitFailure(
           clause: clause,
           what: kind == RibbedKind.ribbed
-              ? 'the clear space between ribs'
-              : 'the spacing between rib centres',
+              ? 'the clear space between ribs, e'
+              : 'the spacing between rib centres, b + e',
           required: 'not more than ${spacingLimitMm.toStringAsFixed(0)} mm',
-          given: ribSpacingMm,
+          given: spacingMeasuredMm,
           unit: 'mm',
         ),
       );
     }
-    final widthFloor = 100.0 > ribWidthFromDepthMm
-        ? 100.0
-        : ribWidthFromDepthMm;
+    final widthFloor = widthFloorMm;
     if (ribWidthMm < widthFloor) {
       out.add(
         RibLimitFailure(
@@ -155,9 +239,7 @@ class RibbedDimensions {
         ),
       );
     }
-    final toppingFloor = 50.0 > toppingFromSpacingMm
-        ? 50.0
-        : toppingFromSpacingMm;
+    final toppingFloor = toppingFloorMm;
     if (toppingMm < toppingFloor) {
       out.add(
         RibLimitFailure(
@@ -778,6 +860,7 @@ TransverseRibs transverseRibsFor({
 class RibSteel {
   const RibSteel({
     required this.momentPerRibKNm,
+    required this.momentLimitKNm,
     required this.effectiveDepthMm,
     required this.asRequiredMm2,
     required this.asMinMm2,
@@ -789,6 +872,13 @@ class RibSteel {
   /// The moment one rib carries: the moment per metre times its tributary
   /// width, which is the rib spacing.
   final double momentPerRibKNm;
+
+  /// The moment at which this rib section reaches the end of its singly
+  /// reinforced range, f_cd b d^2 / 2. It is the same number [flexureAs]
+  /// answers infinity from, written out so the row that reports
+  /// [overStressed] can print the two moments it compared instead of a word.
+  final double momentLimitKNm;
+
   final double effectiveDepthMm;
 
   /// The steel the moment asks for, or the minimum when that is larger.
@@ -813,6 +903,32 @@ class RibSteel {
 /// use the app's own slab functions (flexureAs, and the four-term floor of
 /// 6-2-1-2-3 read on the gross rib section b·t, not on d), so a rib and a solid
 /// strip of the same depth cannot end up with two different minimums.
+///
+/// The width the minimum is taken on has been raised twice as a defect and is
+/// settled here so it is not raised a third time. The note under 4-2-1-2-ح
+/// item 1, p.4-10, read at 600 dpi - «فى حالة القطاعات بشكل T و L يتم حساب
+/// الحد الأدنى لصلب التسليح باستخدام عرض الجذع» - puts a T or L section's
+/// minimum on the WEB width, not the flange; that word was first read as
+/// «الجناح» at 120 dpi and corrected on a 600 dpi crop, which is recorded in
+/// docs/references/ecp203-readings.md. And that note belongs to the beam
+/// clause: the floor here is 6-2-1-2-3, a slab clause, and no reading of it
+/// carries a T or L note at all. The rib IS the web and the topping is the
+/// flange, so the web reading is the one both clauses give.
+///
+/// Reading it as the flange instead was measured on a 500 mm clear / 120 mm rib
+/// / 250 mm deep / f_cu 30 / f_y 400 section: the floor goes from 45.0 mm2 to
+/// 232.5 mm2, a normally loaded rib is built at 232.5 instead of its moment's
+/// 168.1, and a lightly loaded one at 232.5 instead of 45.0. That is +38 per
+/// cent of steel on every normal rib and 5.2 times on a light one, and it moves
+/// the row from "the moment governs" to "the minimum governs" on every panel.
+/// Safe to be wrong about, and still the user's money on every rib.
+///
+/// WHERE THIS STRING BELONGS ON SCREEN: not under the rib row. He wants the
+/// design screen uncluttered and a source line under every row is the opposite
+/// of that, and he still will not accept a number he cannot trace. So this
+/// basis is what the per-element verification tab shows for the ribbed slab's
+/// minimum - the tab is where he goes to trace a number - and it is written
+/// here in full so that tab can take it rather than rewrite it.
 ///
 /// Null when a dimension is not positive: a section that is not described
 /// cannot be designed, and a zero here would print a number that looks like a
@@ -852,14 +968,20 @@ RibSteel? ribSteelFor({
   final over = asFlex.isInfinite || asFlex.isNaN;
   return RibSteel(
     momentPerRibKNm: mRib,
+    momentLimitKNm: fcd * ribWidthMm * d * d / 2e6,
     effectiveDepthMm: d,
     asRequiredMm2: over ? double.infinity : (asFlex > asMin ? asFlex : asMin),
     asMinMm2: asMin,
     governedByMinimum: !over && asFlex <= asMin,
     overStressed: over,
     basis:
-        'flexure: the app\'s flexureAs at b = rib width; minimum: 6-2-1-2-3 '
-        'on b·t',
+        'flexure: the app\'s flexureAs at b = the rib; minimum: the four-term '
+        'floor of 6-2-1-2-3 on b·t, b = the rib width. The rib is the web and '
+        'the topping is the flange. The note under 4-2-1-2-ح item 1 p.4-10, a '
+        'T or L section\'s minimum taken on the web width, says the same and '
+        'belongs to the beam clause; 6-2-1-2-3 carries no such note, so reading '
+        'it as the flange here would take a beam\'s word to a slab and move a '
+        'number that word does not govern.',
   );
 }
 
@@ -1150,6 +1272,11 @@ class RibbedPanelDesign {
 
   final RibbedDimensions dimensions;
 
+  /// The figures this panel was held against - the project's, or the defaults
+  /// when the project has set none. Carried here so the refusal sentence and
+  /// the verification row read the same numbers the design did.
+  RibbedLimits get limits => dimensions.limits;
+
   /// The dimensional limits this panel does not meet. Empty means it meets all
   /// of them; the panel is still designed, because a limit is a code question
   /// the engineer answers, not a crash.
@@ -1218,10 +1345,10 @@ class RibbedPanelDesign {
   /// Why it is refused, in words for the screen. Empty when it is not.
   String get refusalReason {
     if (spanCheck != null && spanCheck!.impossible) return spanCheck!.caveat;
-    if (bearingMm != null && bearingMm! < kRibbedBearingMm) {
+    if (bearingMm != null && bearingMm! < limits.bearingMm) {
       return 'The bearing is ${bearingMm!.toStringAsFixed(0)} mm. 6-2-2-4 '
           'p.6-15 asks for a bearing of at least '
-          '${kRibbedBearingMm.toStringAsFixed(0)} mm, so the panel is not '
+          '${limits.bearingMm.toStringAsFixed(0)} mm, so the panel is not '
           'designed on this one.';
     }
     if (rib != null && topping != null && transverse != null) return '';

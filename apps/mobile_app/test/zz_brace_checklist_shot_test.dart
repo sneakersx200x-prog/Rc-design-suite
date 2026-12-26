@@ -75,7 +75,7 @@ void main() {
       },
     );
     await pumpIt(tester, const ColumnsConfig(fcu: 30, fy: 400));
-    expect(find.text('توزيع متماثل تقريباً في المسقط'), findsOneWidget);
+    expect(find.text('توزيع متماثل تقريبا في المسقط'), findsOneWidget);
     expect(find.text('مفيش شرط متأكد - حدود غير المقيد'), findsOneWidget);
     await shot(tester, 'brace-checklist-none.png');
   });

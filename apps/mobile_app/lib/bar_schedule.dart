@@ -28,6 +28,13 @@ import 'aggregate_engine.dart' show spacingRequirement;
 double stoppedBarExtensionM({required double ldM, required double dMm}) =>
     ldM + 0.30 * dMm / 1000;
 
+/// True when [lapLengthM] took its 1.3 factor because the steel areas were not
+/// entered rather than because the section carries under twice what it needs.
+bool lapStaggeredOnUnknownAreas({
+  required double asRequired,
+  required double asProvided,
+}) => asRequired <= 0 || asProvided <= 0;
+
 /// Lap length, cl. 4-2-5-4-1 p.4-57 and p.4-58. Null when a lap is not allowed.
 double? lapLengthM({
   required bool tension,
@@ -41,9 +48,15 @@ double? lapLengthM({
   bool moreThanHalfSpliced = false,
 }) {
   if (memberInAxialTension) return null;
-  final underTwice =
-      asRequired > 0 && asProvided > 0 && asProvided < 2 * asRequired;
-  final stagger = underTwice || moreThanHalfSpliced;
+  final known = asRequired > 0 && asProvided > 0;
+  final underTwice = known && asProvided < 2 * asRequired;
+  // The 1.3 is what the clause asks for when the section holds under twice what
+  // is required. With the two areas not entered the ratio is unknown, and the
+  // old expression took the SHORTER lap - a lap 30% short of what the code
+  // asks, printed as though it were right. The unknown takes the longer, and
+  // the caller says so on the row: a number that is long because it is unknown
+  // must not look like a number that was computed.
+  final stagger = underTwice || moreThanHalfSpliced || !known;
   if (tension) return ldTensionM * (stagger ? 1.3 : 1.0);
   var lap = ldCompressionM;
   if (fy > 420) {

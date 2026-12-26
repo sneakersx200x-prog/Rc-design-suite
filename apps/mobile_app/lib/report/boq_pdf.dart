@@ -364,8 +364,80 @@ class BoqPdfReport {
       subject: '$kAppName design report',
       creator: SetPdfReport.creator,
     );
-    doc.addPage(page(f, doc, sheetNumber: 1, sheetCount: 1));
+    final sheets = _sheets;
+    for (var i = 0; i < sheets.length; i++) {
+      doc.addPage(
+        _sheetOf(
+          f,
+          doc,
+          sectionsOf: sheets[i],
+          first: i == 0,
+          last: i == sheets.length - 1,
+          sheetNumber: i + 1,
+          sheetCount: sheets.length,
+        ),
+      );
+    }
     return doc.save();
+  }
+
+  /// Priced lines one sheet carries.
+  ///
+  /// Measured on the Bill of quantities, 2026-12-26: the parity and export
+  /// fixtures put the page 11.7 pt over its foot with every section on one
+  /// sheet, and the sheet's own rows are 14.1 pt each, so one line's worth of
+  /// air is the difference between printing and refusing. Twelve: the sheet
+  /// also carries the scope paragraph, the totals and the five-row NOT CARRIED
+  /// list, and at nineteen lines those together are 11.7 pt past the foot -
+  /// twelve leaves the room the other sheets have, and the bill prints two
+  /// sheets instead of one.
+  static const int linesPerPage = 12;
+
+  /// The sections split into sheets, in order: as many as fit, then the rest.
+  /// A section is never cut in half - its heading and its lines travel
+  /// together, or a reader meets a list of numbers under no name.
+  List<List<BoqSection>> get _sheets {
+    final secs = sections();
+    final out = <List<BoqSection>>[];
+    var cur = <BoqSection>[];
+    var n = 0;
+    for (final s in secs) {
+      if (cur.isNotEmpty && n + s.lines.length > linesPerPage) {
+        out.add(cur);
+        cur = <BoqSection>[];
+        n = 0;
+      }
+      cur.add(s);
+      n += s.lines.length;
+    }
+    if (cur.isNotEmpty) out.add(cur);
+    return out.isEmpty ? [<BoqSection>[]] : out;
+  }
+
+  /// How many sheets this bill takes. The set's cover and every footer read
+  /// this number, so it is the same split the pages are built from.
+  int get sheetCount => _sheets.length;
+
+  /// Every sheet of the bill, numbered from [first] out of [total].
+  List<pw.Page> pages(
+    ReportFonts f,
+    pw.Document doc, {
+    required int first,
+    required int total,
+  }) {
+    final sheets = _sheets;
+    return [
+      for (var i = 0; i < sheets.length; i++)
+        _sheetOf(
+          f,
+          doc,
+          sectionsOf: sheets[i],
+          first: i == 0,
+          last: i == sheets.length - 1,
+          sheetNumber: first + i,
+          sheetCount: total,
+        ),
+    ];
   }
 
   pw.Page page(
@@ -373,8 +445,43 @@ class BoqPdfReport {
     pw.Document doc, {
     int sheetNumber = 1,
     int sheetCount = 1,
+  }) => _sheetOf(
+    f,
+    doc,
+    sectionsOf: _sheets.first,
+    first: true,
+    last: _sheets.length == 1,
+    sheetNumber: sheetNumber,
+    sheetCount: sheetCount,
+  );
+
+  /// The rest of the bill, on its own sheet.
+  pw.Page continuationPage(
+    ReportFonts f,
+    pw.Document doc, {
+    int index = 1,
+    int sheetNumber = 2,
+    int sheetCount = 2,
+  }) => _sheetOf(
+    f,
+    doc,
+    sectionsOf: _sheets[index],
+    first: false,
+    last: index == _sheets.length - 1,
+    sheetNumber: sheetNumber,
+    sheetCount: sheetCount,
+  );
+
+  pw.Page _sheetOf(
+    ReportFonts f,
+    pw.Document doc, {
+    required List<BoqSection> sectionsOf,
+    required bool first,
+    required bool last,
+    int sheetNumber = 1,
+    int sheetCount = 1,
   }) {
-    final secs = sections();
+    final secs = sectionsOf;
     return ReportShell.page(
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
@@ -398,8 +505,10 @@ class BoqPdfReport {
         ),
       ],
       flow: [
-        pw.Text(scopeText, style: f.t(7.4, color: ReportShell.muted)),
-        pw.SizedBox(height: 8),
+        if (first) ...[
+          pw.Text(scopeText, style: f.t(7.4, color: ReportShell.muted)),
+          pw.SizedBox(height: 8),
+        ],
         for (var i = 0; i < secs.length; i++) ...[
           if (i > 0) pw.SizedBox(height: 6),
           ReportShell.section(f, lang, secs[i].heading, [
@@ -415,66 +524,68 @@ class BoqPdfReport {
               ),
           ]),
         ],
-        pw.SizedBox(height: 8),
-        ReportShell.section(f, lang, 'NOT CARRIED, AND WHY', [
-          ReportShell.row(
-            f,
-            lang,
-            'Walls',
-            'no quantity',
-            '',
-            '$wallCount walls are designed on the Wall pages; that engine picks no bar and '
-                'rolls up no steel or concrete, so a line would be a guess',
-            'REVIEW',
-          ),
-          ReportShell.row(
-            f,
-            lang,
-            'Combined footing steel',
-            'no quantity',
-            '',
-            'the sheet designs the area per metre and the bar count, but rolls nothing into '
-                'kilograms, so no line is printed',
-            'REVIEW',
-          ),
-          ReportShell.row(
-            f,
-            lang,
-            'Slabs and beams, concrete',
-            'no quantity',
-            '',
-            'no page in this set computes their concrete; the bar schedule carries their '
-                'reinforcement only',
-            'REVIEW',
-          ),
-          ReportShell.row(
-            f,
-            lang,
-            'Wastage',
-            'not applied',
-            '',
-            'no page in this set carries a wastage factor, so every figure here is net',
-            'REVIEW',
-          ),
-          ReportShell.row(
-            f,
-            lang,
-            'Laps',
-            'not included',
-            '',
-            'no page in this set carries lap lengths, so no quantity may assume them',
-            'REVIEW',
-          ),
-          ReportShell.row(
-            f,
-            lang,
-            'Blockwork, finishes, waterproofing',
-            'not in this set',
-            '',
-            'nothing in this set designs them',
-            'REVIEW',
-          ),
-        ]),
+        if (last) ...[
+          pw.SizedBox(height: 8),
+          ReportShell.section(f, lang, 'NOT CARRIED, AND WHY', [
+            ReportShell.row(
+              f,
+              lang,
+              'Walls',
+              'no quantity',
+              '',
+              '$wallCount walls are designed on the Wall pages; that engine picks no bar and '
+                  'rolls up no steel or concrete, so a line would be a guess',
+              'REVIEW',
+            ),
+            ReportShell.row(
+              f,
+              lang,
+              'Combined footing steel',
+              'no quantity',
+              '',
+              'the sheet designs the area per metre and the bar count, but rolls nothing into '
+                  'kilograms, so no line is printed',
+              'REVIEW',
+            ),
+            ReportShell.row(
+              f,
+              lang,
+              'Slabs and beams, concrete',
+              'no quantity',
+              '',
+              'no page in this set computes their concrete; the bar schedule carries their '
+                  'reinforcement only',
+              'REVIEW',
+            ),
+            ReportShell.row(
+              f,
+              lang,
+              'Wastage',
+              'not applied',
+              '',
+              'no page in this set carries a wastage factor, so every figure here is net',
+              'REVIEW',
+            ),
+            ReportShell.row(
+              f,
+              lang,
+              'Laps',
+              'not included',
+              '',
+              'no page in this set carries lap lengths, so no quantity may assume them',
+              'REVIEW',
+            ),
+            ReportShell.row(
+              f,
+              lang,
+              'Blockwork, finishes, waterproofing',
+              'not in this set',
+              '',
+              'nothing in this set designs them',
+              'REVIEW',
+            ),
+          ]),
+        ],
       ],
       showDrawing: false,
       drawing: (height) => pw.SizedBox(height: height),

@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'bar_schedule.dart';
 import 'load_model.dart';
 import 'pile_cap_project.dart';
+import 'building_chain.dart';
 import 'load_chain.dart';
 import 'levels.dart';
 import 'loads_engine.dart';
@@ -12,7 +13,9 @@ import 'building_model.dart';
 import 'frame3_for_model.dart';
 import 'lateral_cases_for_project.dart';
 import 'column_engine.dart';
+import 'column_convergence.dart';
 import 'footing_engine.dart';
+import 'slab_self_weight.dart';
 import 'footings_project.dart';
 import 'seismic_project.dart';
 import 'seismic_engine.dart';
@@ -100,6 +103,9 @@ class AppState {
     adoptStoredTheme();
     adoptStoredLanguage();
     adoptStoredDocumentLanguage();
+    // Before the footings are seeded, so the chain they are sized on is the
+    // one the project's own thickness gives.
+    migrateSlabThickness();
     adoptFootings();
     loadStairs();
     seedFootingsFromModel();
@@ -162,6 +168,7 @@ class AppState {
     adoptStoredTheme();
     adoptStoredLanguage();
     adoptStoredDocumentLanguage();
+    migrateSlabThickness();
     adoptFootings();
     loadStairs();
     seedFootingsFromModel();
@@ -425,6 +432,28 @@ class AppState {
     slabThicknessM: number('model', 'slabThicknessM', 0.14),
     wallKnm2: number('loads', 'wallKnm2', 11.024 / 2.96),
     wallHeightM: number('loads', 'wallHeight', 2.96),
+    // The floor this building has, and - on a hollow-block one - the geometry
+    // the ribbed panel already holds and the block density he entered there.
+    // One home per number: this reads the panel's own keys, it does not keep a
+    // second copy of them.
+    slabKind: text('ribbed', 'floorKind', 'solid') == 'hollowBlock'
+        ? SlabKind.hollowBlock
+        : SlabKind.solid,
+    toppingMm: hasInput('ribbed', 'toppingMm')
+        ? number('ribbed', 'toppingMm', 0)
+        : null,
+    ribWidthMm: hasInput('ribbed', 'ribWidthMm')
+        ? number('ribbed', 'ribWidthMm', 0)
+        : null,
+    ribSpacingMm: hasInput('ribbed', 'ribSpacingMm')
+        ? number('ribbed', 'ribSpacingMm', 0)
+        : null,
+    depthMm: hasInput('ribbed', 'depthMm')
+        ? number('ribbed', 'depthMm', 0)
+        : null,
+    blockKnm3: hasInput('ribbed', 'blockKnm3')
+        ? number('ribbed', 'blockKnm3', 0)
+        : null,
   );
 
   void setLoad(String key, double v) => touch('loads', key, v);
@@ -540,12 +569,17 @@ class AppState {
   reseedFootingsFromChain() {
     final m = model;
     if (m.columns.isEmpty) return const [];
+    if (loadsResult == null) return const [];
     final old = FootingsProject.shared;
     final was = <String, (double, double, double)>{
       for (final r in old.design().results)
         r.code: (r.sizeBM, r.sizeLM, r.thicknessMm),
     };
-    final fresh = FootingsProject.fromModel(m, loadChain);
+    final fresh = FootingsProject.fromModel(
+      m,
+      buildingChain,
+      columnDesign: settledColumns,
+    );
     for (final row in fresh.columns) {
       for (final was in old.columns) {
         if (was.code != row.code || !was.momentsEntered) continue;
@@ -577,9 +611,28 @@ class AppState {
 
   void seedFootingsFromModel() {
     if (FootingsProject.shared.seededFromModel) return;
+    // No loads, no chain, no footings: every row would carry Pu = 0, and a pad
+    // designed on an axial load of zero comes out at the 0.50 m minimum looking
+    // like a design. The rows stay the starter example - which the screen says
+    // is an example - until the loads exist to seed from.
+    if (loadsResult == null) return;
     final m = model;
     if (m.columns.isEmpty) return;
-    FootingsProject.shared = FootingsProject.fromModel(m, LoadChain.build(m));
+    // The soil, the founding depth, the allowable and the grades are the
+    // project's, and the new list is a new object: seeding used to replace the
+    // one that held them, so a project seeded after its soil was entered lost
+    // the soil and the design refused for a reason the screen could not name.
+    // The old config comes across, and the two values computed from this
+    // project's loads are set on the new object rather than on the old one.
+    final carried = FootingsProject.shared.config;
+    final fresh = FootingsProject.fromModel(
+      m,
+      buildingChain,
+      columnDesign: settledColumns,
+    );
+    fresh.config = carried;
+    FootingsProject.shared = fresh;
+    syncFootingsConfig();
   }
 
   /// The project's levels: the survey's datum, the model's heights, and the
@@ -598,10 +651,18 @@ class AppState {
     if (raw is! List) return const [];
     final out = <SlabOpening>[];
     for (final e in raw) {
-      if (e is! List || e.length != 4) continue;
+      if (e is! List || (e.length != 4 && e.length != 5)) continue;
       final n = e.whereType<num>().map((v) => v.toDouble()).toList();
-      if (n.length != 4) continue;
-      out.add(SlabOpening(x0: n[0], y0: n[1], x1: n[2], y1: n[3]));
+      if (n.length < 4) continue;
+      out.add(
+        SlabOpening(
+          x0: n[0],
+          y0: n[1],
+          x1: n[2],
+          y1: n[3],
+          level: n.length > 4 ? n[4].toInt() : 0,
+        ),
+      );
     }
     return out;
   }
@@ -610,7 +671,7 @@ class AppState {
     final p = project;
     if (p == null) return;
     p.setValue('model', 'openings', [
-      for (final o in list) [o.x0, o.y0, o.x1, o.y1],
+      for (final o in list) [o.x0, o.y0, o.x1, o.y1, o.level],
     ]);
     store.saveSoon(p);
     valueRevision.value++;
@@ -619,10 +680,34 @@ class AppState {
   /// The load chain over this project: the model's own grid and areal load,
   /// with the footings the footings screen designed under it. One graph, so a
   /// screen that shows a column's load shows the load the beams gave it.
+  /// The footings read this project, so their config has to carry this
+  /// project's numbers before anything designs with them.
+  ///
+  /// The footings screen set the service ratio and the grades, and nothing else
+  /// did. A page that never opened that screen - the chain, the bar schedule, the
+  /// DXF set, the report - designed with a ratio of null, and a footing with no
+  /// ratio is not designed at all: the chain found no footings, so it had no
+  /// column lengths, so no column had a self weight, and the footings screen
+  /// printed no Pu until it had been opened once.
+  void syncFootingsConfig() {
+    FootingsProject.shared.setServiceRatio(serviceRatioFromAppState());
+    final m = materialsFromAppState();
+    FootingsProject.shared.setMaterials(fcu: m.fcu, fy: m.fy);
+  }
+
+  /// The building's load chain: one chain per storey, each from that storey's
+  /// own slab and its own holes, stacked so a column carries what stands on it.
+  ///
+  /// It replaced a single chain multiplied by the number of storeys, which was
+  /// right only while every floor was the same floor. There is one chain now,
+  /// not two: a screen that shows a column's load shows the load the beams gave
+  /// it, and a screen that shows a slab's area shows the area of the storey it
+  /// is looking at.
   LoadChain get loadChain {
     // No design load: no footing is designed. A footing sized on a load the
     // project does not have is a footing for another building, and the chain
     // says the load is missing instead of starting from one.
+    syncFootingsConfig();
     final design = loadsResult == null
         ? FootingsDesign(FootingsProject.shared.config, const [])
         : FootingsProject.shared.design();
@@ -678,6 +763,87 @@ class AppState {
     );
   }
 
+  BuildingChain get buildingChain {
+    // No design load: no footing is designed. A footing sized on a load the
+    // project does not have is a footing for another building, and the chain
+    // says the load is missing instead of starting from one.
+    syncFootingsConfig();
+    final design = loadsResult == null
+        ? FootingsDesign(FootingsProject.shared.config, const [])
+        : FootingsProject.shared.design();
+    final footings = <ChainFooting>[];
+    for (final r in design.results) {
+      final n = columnNumberIn(r.code);
+      if (n == null) continue;
+      footings.add(
+        ChainFooting(
+          code: r.code,
+          columnId: 'C$n',
+          sizeBM: r.sizeBM,
+          sizeLM: r.sizeLM,
+          designedPuKN: r.puKN,
+        ),
+      );
+    }
+    // The column lengths come from the levels: the ground falls across the
+    // plan, so the footing under each column sits at its own level and the
+    // column above it is its own length. A column whose length cannot be
+    // computed is left out of the self weight rather than given a zero.
+    final m = model;
+    final lv = levels;
+    final lengths = <String, double>{};
+    for (final c in m.columns) {
+      final len = lv.columnLengthAt(c.xM, c.yM);
+      if (len != null && len > 0) lengths[c.id] = len;
+    }
+    // The wall on the exterior lines: 25 cm brick and plaster, which is the
+    // 12 to 13 kN/m2 he works to, and the clear height the levels give between
+    // one floor and the slab under the next.
+    final storeyTop = lv.storeyLevelM(1);
+    final clearHeight = storeyTop == null
+        ? 0.0
+        : storeyTop - (lv.groundFloorM ?? storeyTop) - m.slabThicknessM;
+    // The walls stand on the storeys they were drawn on. A project whose walls
+    // are on two of its three storeys is not a project with walls on all three:
+    // the chain would under-report the walls' own weight, and it would look
+    // right because the balance still closes. A project with no wall rows at
+    // all keeps the single wall input on every storey, which is what it had
+    // before walls could be drawn on a sheet.
+    final wallRows = projectWalls() ?? const <WallInput>[];
+    final wallHeightPerStorey = <int, double>{};
+    if (wallRows.isEmpty) {
+      for (var f = 0; f < m.floors; f++) {
+        wallHeightPerStorey[f] = loads.wallHeightM > 0
+            ? loads.wallHeightM
+            : clearHeight;
+      }
+    } else {
+      for (final w in wallRows) {
+        final level = w.level ?? 0;
+        final h = (w.height ?? 0) / 1000;
+        if (h <= 0) continue;
+        final held = wallHeightPerStorey[level] ?? 0;
+        if (h > held) wallHeightPerStorey[level] = h;
+      }
+    }
+    return BuildingChain.build(
+      m,
+      footings: footings,
+      columnLengthsM: lengths,
+      loads: loads,
+      // Every storey is solved from its own slab, with the holes drawn on it.
+      openings: openings,
+      wallKnm2: loads.wallKnm2,
+      wallHeightPerStorey: wallHeightPerStorey,
+      // The piles the pile cap screen designs, when this project stands on
+      // them. Its capacity is the geotechnical report's number; a cap screen
+      // with none leaves it null and the chain prints the share without
+      // claiming it is within a capacity nobody gave.
+      pilesPerFooting: foundationOnPiles ? pileCapPiles : 0,
+      pileCapacityKN: foundationOnPiles ? pileCapCapacityKN : null,
+    );
+  }
+
   /// The areal loads he typed on the Loads screen, with his workbook's values
   /// behind any he has not touched. A screen that computes with loads reads
   /// this, so an edit there reaches the model instead of dying on the screen it
@@ -707,6 +873,66 @@ class AppState {
   /// loads screen used to hold a second copy of it, in mm, which is the same
   /// thickness with two homes and two answers.
   double get slabThicknessMm => number('model', 'slabThicknessM', 0.14) * 1000;
+
+  /// The slab's thickness as the project holds it, or null when it holds none.
+  ///
+  /// One number, one key: the model's. The slab screen used to write its field
+  /// to `slab/thickness` while the loads, the beams, the columns, the footings
+  /// and the load chain all read `model/slabThicknessM`, so a slab typed at
+  /// 160 was designed at 160 and every element under it designed on 140. That
+  /// is the same two-key defect the cover had.
+  double? get slabThicknessMmEntered {
+    final p = project;
+    if (p == null) return null;
+    final m = p.modules['model']?['slabThicknessM'];
+    if (m is! num || m <= 0) return null;
+    return m.toDouble() * 1000;
+  }
+
+  /// The same number as a field shows it, or null when there is none.
+  String? get slabThicknessTextMm {
+    final mm = slabThicknessMmEntered;
+    if (mm == null) return null;
+    return mm == mm.roundToDouble() ? mm.toStringAsFixed(0) : mm.toString();
+  }
+
+  /// Writes the slab's thickness where every reader looks, and takes the old
+  /// key out so it cannot outlive the number it stood for.
+  ///
+  /// Null, or a value that is not a thickness, clears it: a field he emptied
+  /// leaves no thickness rather than the app's 140 standing in for his
+  /// decision.
+  void setSlabThicknessMm(double? mm) {
+    final p = project;
+    if (p == null) return;
+    if (mm == null || mm <= 0) {
+      p.clear('model', 'slabThicknessM');
+    } else {
+      p.setValue('model', 'slabThicknessM', mm / 1000);
+    }
+    p.clear('slab', 'thickness');
+    store.saveSoon(p);
+    valueRevision.value++;
+  }
+
+  /// Moves the thickness the slab screen used to write into the model's key,
+  /// once, when a project opens.
+  ///
+  /// The old key only ever held a number he typed, and it is the number that
+  /// project's slab was designed at, so it moves rather than being dropped: his
+  /// building is the one it was yesterday, except that the loads under it now
+  /// follow the slab instead of the model's 140. It runs before anything reads
+  /// a thickness, so no reader can see the old key and the new one disagree.
+  void migrateSlabThickness() {
+    final p = project;
+    if (p == null) return;
+    final old = p.modules['slab']?['thickness'];
+    if (old is! num || old <= 0) return;
+    p.setValue('model', 'slabThicknessM', old.toDouble() / 1000);
+    p.clear('slab', 'thickness');
+    store.saveSoon(p);
+    valueRevision.value++;
+  }
 
   /// The loads the engine computed, or null while one of his seven inputs is
   /// missing. Everything that prints a design load asks this first.
@@ -747,6 +973,25 @@ class AppState {
       if (v is num && v > 0) out[e.key] = v.toDouble();
     }
     return out;
+  }
+
+  /// The columns' design, as the columns screen and the report print it, or
+  /// null when it did not settle.
+  ///
+  /// The footings take their section and their moments from this. A design that
+  /// has not settled is not handed over: its moments come from sections it no
+  /// longer adopts, which is the defect this round is about, so the footing
+  /// rows keep saying the moments are missing instead of carrying a number from
+  /// a column that does not exist.
+  ColumnsDesign? get settledColumns {
+    final m = model;
+    if (m.columns.isEmpty) return null;
+    final c = convergeColumns(
+      m,
+      overrides: columnOverrides,
+      config: columnsConfigFromAppState(),
+    );
+    return c.converged ? c.design : null;
   }
 
   /// Renames a project, in the store and in the state that screens read.
@@ -790,6 +1035,22 @@ class AppState {
     if (p == null) return;
     p.setValue(module, key, value);
     store.saveSoon(p);
+    // The footings wait for the loads, so the moment the last one is entered is
+    // the moment they can be seeded. Without this the seed never ran in the
+    // real path: the project opens with no loads, the open-time seed returns,
+    // and the pads stayed on the starter example until somebody pressed the
+    // re-seed on the footings screen.
+    if (module == 'loads' && loadsResult != null) {
+      if (!FootingsProject.shared.seededFromModel) {
+        seedFootingsFromModel();
+      } else {
+        // A load that changes after the seed changes every pad's axial load.
+        // The re-seed recomputes Pu and the sizes from the chain and carries
+        // over the moments somebody typed, so the design follows the loads
+        // without wiping his edits.
+        reseedFootingsFromChain();
+      }
+    }
     valueRevision.value++;
   }
 
@@ -1121,7 +1382,10 @@ SlabSettings slabSettingsFromAppState() {
     fy: v('fy'),
     cover: moduleCover() ?? v('cover'),
     barDiameter: v('barDia'),
-    thicknessMm: v('thickness'),
+    // The thickness is the model's one number: the loads compute the slab's
+    // self weight from it, and this screen designs on the same number the
+    // elements under it are loaded from.
+    thicknessMm: AppState.instance.slabThicknessMmEntered,
     durabilityCoverMm: covers.durabilityCoverMm > 0
         ? covers.durabilityCoverMm
         : null,
@@ -1171,6 +1435,20 @@ CoverReadiness coverReadinessFromAppState() {
     return v;
   }
 
+  /// The fire period the project set, or null when it set none. A missing one
+  /// is named in [unset] like any other value the project has not entered, and
+  /// null travels on: a fire row is read at a period, and the app's own two
+  /// hours is not this project's answer.
+  double? readPeriod() {
+    if (p == null) return CoverInputs.firePeriodHours;
+    final v = p.value<num>('cover', 'fireHours')?.toDouble();
+    if (v == null || v <= 0) {
+      unset.add('fire period');
+      return null;
+    }
+    return v;
+  }
+
   // Exposure and aggregate decide the cover, so a guessed one is a guessed
   // requirement: a project that has not chosen them gets no cover verdict.
   String choice(String key, String fallback, String label) {
@@ -1191,7 +1469,10 @@ CoverReadiness coverReadinessFromAppState() {
     beamMm: read('beam', 25, 'beam cover'),
     columnMm: read('column', 25, 'column cover'),
     footingMm: read('footing', 50, 'footing cover'),
-    fireHours: read('fireHours', 2, 'fire period'),
+    // The period the project set, or null when it set none. A project with
+    // no fire period is not a two-hour building, and every fire row says so
+    // rather than borrowing the app's own two hours.
+    fireHours: readPeriod(),
     slabThicknessMm: read('slabThickness', 140, 'slab thickness'),
     slabPlasterMm: a.number('cover', 'slabPlaster', 0),
     beamPlasterMm: a.number('cover', 'beamPlaster', 0),
@@ -1456,6 +1737,12 @@ ColumnsConfig columnsConfigFromAppState({
     // engine's 25 mm when the project states 30 is a column for another
     // building, and the tie it prints is not the tie the drawing shows.
     coverMm: cover.columnMm,
+    // The fire period the project set, or null when it set none. The column's
+    // fire cover row is read at a period; with no period the row claims
+    // nothing, and the screen says so rather than checking against 2 h. The
+    // period goes through as a double: `.round()` turned a 1.5 h project into
+    // 2 h, which is the four-hour row's neighbour and not its own.
+    fireHours: AppState.instance.projectFireHours,
     // The same three states the screen uses: a DXF or a schedule that does not
     // carry this flag draws the ordinary tie spacing on a column the screen
     // detailed as seismic, and the two documents disagree about one column.

@@ -8,12 +8,18 @@ import 'package:astruct/footing_engine.dart';
 import 'package:astruct/l10n.dart';
 import 'package:astruct/footings_project.dart';
 
+import 'app_frame.dart';
+
 // The sheet's three assumptions were engine constants that happened to equal
 // his workbook's values: 0.30 m of working space, 100 mm of blinding, 0.60 m of
 // assumed thickness. Right today by coincidence, and nothing on the screen said
 // the value had never been asked for. They are fields now, and this pins that
 // the project carries them into the config the engine reads.
 void main() {
+  // The screen designs only with its inputs: a test that asserts a figure
+  // on a project with no loads is asserting the refusal.
+  setUp(enterDesignInputs);
+
   // One shared footing project: a value left behind is a footing
   // the next test did not enter.
   setUp(() {

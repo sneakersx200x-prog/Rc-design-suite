@@ -6,11 +6,12 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/app_state.dart';
 import 'package:astruct/column_screen.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/project_store.dart';
 import 'package:astruct/design/system/tokens.dart';
 
-import 'app_frame.dart';
+import 'loads_fixture.dart';
 
 // The columns card end to end, tall enough to carry the fire block that the
 // short capture cut off. A screenshot that stops before the claim is not
@@ -34,17 +35,40 @@ void main() {
   setUpAll(_loadFonts);
 
   testWidgets('the columns card including the fire block', (tester) async {
+    // A project that is a project: the grid, his two grades, the cover and the
+    // loads. The card is the card of a designed column, and the app designs
+    // nothing on values nobody entered - an empty project is a refusal, not a
+    // card, and the test was reading the refusal as a missing row.
+    AppState.instance.project = Project(
+      name: 'card',
+      modules: {
+        'app': {'language': 'en', 'theme': 'light'},
+        'model': {
+          'xSpans': [5.0, 5.0, 5.0],
+          'ySpans': [6.0, 6.0],
+          'floors': 5,
+          'storeyHeightM': 3.1,
+        },
+        'slab': {'fcu': 30.0, 'fy': 400.0},
+        'cover': {
+          'slab': 20.0,
+          'beam': 25.0,
+          'column': 25.0,
+          'footing': 40.0,
+          'slabThickness': 140.0,
+          'columnLeast': 400.0,
+          'fireHours': 2,
+          'exposure': 'carbonation',
+          'aggregate': 'carbonate',
+          'aggregateSize': 20.0,
+        },
+      },
+    );
+    putLoadsFor(AppState.instance.project!, 12.853);
+    addTearDown(() => AppState.instance.project = null);
     tester.view.physicalSize = const Size(1080, 9000);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    // The screen reads the project it is designing for: without one it draws
-    // its empty state and the row it opens does not exist. The sheet test
-    // sets one the same way.
-    final project = AppState.instance.startProjectIfNone('column fire');
-    enterLoads();
-    enterCover();
-    project.setValue('slab', 'fcu', 30.0);
-    project.setValue('slab', 'fy', 400.0);
     await tester.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,

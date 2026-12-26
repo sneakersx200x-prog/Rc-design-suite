@@ -26,6 +26,7 @@ class WindGate {
     required this.what,
     required this.passed,
     required this.why,
+    this.notComputed = false,
     this.clause = '',
     this.page = '',
     this.effect = '',
@@ -39,6 +40,12 @@ class WindGate {
   final String what;
 
   final bool passed;
+
+  /// True when the gate had nothing to compare: h/d was not entered, so there
+  /// is no ratio to hold against the table. A gate with nothing to compare is
+  /// not a gate that failed - the caller paints it as a missing check and says
+  /// which number it is waiting for.
+  final bool notComputed;
 
   /// What the code says about the condition.
   final String why;
@@ -159,10 +166,15 @@ class DSqrtQCheck {
 
 /// The chimney's height over its diameter against the top of the table.
 WindGate chimneyHdGate(double hd) => WindGate(
-  code: hd > chimneyHdTop + 1e-9
+  code: hd <= 0
+      ? 'CHIMNEY_HD_NOT_ENTERED'
+      : hd > chimneyHdTop + 1e-9
       ? 'CHIMNEY_HD_ABOVE_TABLE'
       : 'CHIMNEY_HD_IN_TABLE',
-  what: 'h/d = ${hd.toStringAsFixed(2)} against the printed 1, 7 and 25',
+  what: hd <= 0
+      ? 'h/d is not entered, so there is no ratio to hold against the table'
+      : 'h/d = ${hd.toStringAsFixed(2)} against the printed 1, 7 and 25',
+  notComputed: hd <= 0,
   passed: hd <= chimneyHdTop + 1e-9 && hd > 0,
   why:
       'tables (7-6) and (7-7) print three h/d columns and stop at 25. Above it '

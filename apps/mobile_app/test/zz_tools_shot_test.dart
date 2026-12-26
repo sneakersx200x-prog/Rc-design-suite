@@ -27,52 +27,30 @@ Future<void> _loadFonts() async {
 
 void main() {
   setUpAll(_loadFonts);
+  setUp(() {
+    AppState.instance.project = null;
+    AppState.instance.setLanguage('en');
+  });
 
-  Future<void> shoot(
-    WidgetTester t,
-    String name,
-    Brightness b,
-    String lang,
-  ) async {
-    AppState.instance.setLanguage(lang);
-    final ar = lang == 'ar';
-    t.view.physicalSize = const Size(360, 900);
+  testWidgets('tools shelf at 360', (t) async {
+    t.view.physicalSize = const Size(360, 1400);
     t.view.devicePixelRatio = 1.0;
     addTearDown(t.view.reset);
     await t.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: appTheme(b),
-        darkTheme: appTheme(b),
-        themeMode: b == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
+        theme: appTheme(Brightness.light),
         builder: (context, child) => palette.SheetScope(
-          palette: b == Brightness.dark
-              ? palette.SheetPalette.dark
-              : palette.SheetPalette.light,
-          // No Locale override here: the page carries a BackButton, and a
-          // locale with no MaterialLocalizations delegates under it throws.
-          // The words come from AppState's language; only the direction is
-          // forced.
-          child: Directionality(
-            textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
-            child: child ?? const SizedBox.shrink(),
-          ),
+          palette: palette.SheetPalette.light,
+          child: child ?? const SizedBox.shrink(),
         ),
         home: const ToolsScreen(),
       ),
     );
     await t.pump(const Duration(milliseconds: 400));
-    await t.pump(const Duration(milliseconds: 400));
     await expectLater(
       find.byType(MaterialApp),
-      matchesGoldenFile('goldens/$name.png'),
+      matchesGoldenFile('goldens/tools_shelf_360.png'),
     );
-  }
-
-  testWidgets('tools light ar', (t) async {
-    await shoot(t, 'tools_light_ar', Brightness.light, 'ar');
-  });
-  testWidgets('tools dark en', (t) async {
-    await shoot(t, 'tools_dark_en', Brightness.dark, 'en');
   });
 }

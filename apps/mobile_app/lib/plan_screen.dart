@@ -11,6 +11,7 @@ import 'design/rectangle_plan.dart';
 import 'design/site_geometry.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
+import 'plan_editor.dart';
 import 'plan_draw_section.dart';
 import 'plan_editor/plan_doc.dart';
 import 'plan_editor/plan_editor_screen.dart';
@@ -245,9 +246,56 @@ class PlanScreenState extends State<PlanScreen> {
       // he draws on does not show.
       drawnColumns: appModel.drawnColumns,
       drawnBeams: appModel.drawnBeams,
-      openings: _appliedOpenings,
+      // The walls he drew on the sheet. The 3D draws a box per wall from this
+      // list and from nothing else, so a model that leaves it out is a building
+      // with no walls however many he drew. The drawing is read first and the
+      // project's own wall rows are the fallback, for a project whose walls were
+      // entered on the walls screen and never drawn.
+      walls: _drawnWalls(appModel.walls),
+      // The holes in the floor, drawn on the sheet beside the site's openings:
+      // a plan that cuts a hole the 3D fills in is two buildings.
+      openings: [..._appliedOpenings, ..._drawnHoles],
     );
   }
+
+  /// The walls of the drawing, as the 3D wants them: a line, its thickness and
+  /// the height it stands to.
+  ///
+  /// The drawing carries no height of its own. It takes the height of the row it
+  /// already owns on the walls screen, so a wall he raised there is drawn at
+  /// that height; a wall with no row yet takes the storey height, which is the
+  /// height a wall drawn on this building stands to.
+  List<WallNode>? _drawnWalls(List<WallNode>? fallback) {
+    final storeyH = parseNumber(_storey.text) ?? 3.1;
+    final held = <String, double>{
+      for (final w in fallback ?? const <WallNode>[]) w.id: w.heightM,
+    };
+    final out = <WallNode>[
+      for (final r in _drawn.walls)
+        WallNode(
+          id: r.id,
+          x0: r.a.dx,
+          y0: r.a.dy,
+          x1: r.b.dx,
+          y1: r.b.dy,
+          thicknessM: r.thicknessM,
+          heightM: (r.storeId != null ? held[r.storeId] : null) ?? storeyH,
+        ),
+    ];
+    if (out.isNotEmpty) return out;
+    return fallback;
+  }
+
+  /// The holes drawn on the sheet, as polygons on the plan.
+  List<List<SitePoint>> get _drawnHoles => [
+    for (final o in _drawn.openings)
+      [
+        SitePoint(o.a.dx, o.a.dy),
+        SitePoint(o.b.dx, o.a.dy),
+        SitePoint(o.b.dx, o.b.dy),
+        SitePoint(o.a.dx, o.b.dy),
+      ],
+  ];
 
   void _add(List<TextEditingController> list, double v) {
     setState(
@@ -340,7 +388,12 @@ class PlanScreenState extends State<PlanScreen> {
       title: 'Model',
       subtitle: 'GRID / COLUMNS / TRIBUTARY',
       stateWord: trf('{0} COLUMNS', ['${cols.length}']),
-      stateColor: MColors.selection,
+      // The chip's ink, darkened until it clears the page it is drawn on: the
+      // selection blue is the sheet's own colour and on the light theme it sat
+      // at a fifth of the title's contrast, so "12 COLUMNS" was there and
+      // unreadable. ModuleInk.on is the app's own answer to that, and it leaves
+      // the dark sheet untouched.
+      stateColor: ModuleInk.on(MColors.selection, context.palette),
       tabs: const ['PLAN', 'ELEMENTS', '3D'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
@@ -706,18 +759,14 @@ class PlanScreenState extends State<PlanScreen> {
           padding: const EdgeInsets.fromLTRB(13, 10, 11, 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            color: MColors.selection.withValues(alpha: 0.12),
+            color: context.palette.brand.withValues(alpha: 0.10),
             border: Border.all(
-              color: MColors.selection.withValues(alpha: 0.55),
+              color: context.palette.brand.withValues(alpha: 0.45),
             ),
           ),
           child: Row(
             children: [
-              const Icon(
-                Icons.architecture,
-                size: 18,
-                color: MColors.selection,
-              ),
+              Icon(Icons.architecture, size: 18, color: context.palette.brand),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -725,13 +774,13 @@ class PlanScreenState extends State<PlanScreen> {
                   children: [
                     Text(
                       tr('DRAW THE PLAN'),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: ['NotoSansArabic'],
+                        fontFamilyFallback: const ['NotoSansArabic'],
                         fontSize: 10,
                         letterSpacing: 1.4,
                         fontWeight: FontWeight.w800,
-                        color: MColors.selection,
+                        color: context.palette.brand,
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -745,11 +794,7 @@ class PlanScreenState extends State<PlanScreen> {
                   ],
                 ),
               ),
-              const Icon(
-                Icons.chevron_right,
-                size: 18,
-                color: MColors.selection,
-              ),
+              Icon(Icons.chevron_right, size: 18, color: context.palette.brand),
             ],
           ),
         ),
@@ -916,6 +961,28 @@ class PlanScreenState extends State<PlanScreen> {
         ),
       ),
       const SizedBox(height: 6),
+      // The drawing first: it is the thing the reader came to see, and the
+      // thing the sections below it describe. It used to sit last, behind two
+      // and a half screens of scroll, under a tab called PLAN.
+      SectionLabel('PLAN, DRAWN', trailing: tr('from the project')),
+      // The surface is the project's own footprint, not a 20 by 15 sheet: the
+      // plan he draws on is the plan he has, so the drawing fills the surface
+      // instead of sitting in the bottom half of an empty one.
+      ..._drawingEntry(),
+      const SizedBox(height: 12),
+      PlanDrawSection(
+        metresAcross: m.widthM,
+        metresDeep: m.depthM,
+        // The grid's own columns, drawn where they stand. The section used to
+        // mark only the columns he placed by hand, so a model with twelve
+        // columns from the grid drew an empty plan under a line that counted
+        // them.
+        gridColumns: [
+          for (final c in cols)
+            PlanColumnMark(at: Offset(c.xM, c.yM), id: c.id),
+        ],
+      ),
+      const SizedBox(height: 18),
       // The grid is the only place the size is set. The rectangle is what
       // the grid adds up to, printed as a value rather than offered as a
       // second field: two writable controls for one dimension is how a
@@ -1187,19 +1254,6 @@ class PlanScreenState extends State<PlanScreen> {
           fontFamilyFallback: const ['NotoSansArabic'],
         ),
       ),
-      // The plan drawn by hand, after the grid it is derived from: the walls
-      // the project holds are on it, and a line he draws and calls a wall is
-      // written back to the list the walls screen reads. The gap above it is
-      // the section's own: the line over it runs to the right edge, and two
-      // lines that touch are two lines nobody reads.
-      const SizedBox(height: 22),
-      SectionLabel('PLAN, DRAWN', trailing: tr('from the project')),
-      // The surface is the project's own footprint, not a 20 by 15 sheet: the
-      // plan he draws on is the plan he has, so the drawing fills the surface
-      // instead of sitting in the bottom half of an empty one.
-      ..._drawingEntry(),
-      const SizedBox(height: 12),
-      PlanDrawSection(metresAcross: m.widthM, metresDeep: m.depthM),
       const SizedBox(height: 18),
     ];
   }

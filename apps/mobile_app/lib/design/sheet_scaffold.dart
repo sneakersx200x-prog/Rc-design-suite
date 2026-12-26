@@ -6,7 +6,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app_route.dart';
+import '../assistant/assistant_screen.dart';
 import '../app_state.dart';
+import '../assistant/assistant_action.dart';
+import '../feedback/feedback_action.dart';
 import '../l10n.dart';
 import 'app_bottom_bar.dart';
 import 'element_status.dart';
@@ -163,7 +166,16 @@ class SheetScaffold extends StatelessWidget {
                                     'Not computed: the project has not set {0}.',
                                     [unsetInputs.join(', ')],
                                   )),
-                      actions: actions,
+                      // The two doors every sheet carries: the assistant,
+                      // which answers from the guides, and the flag, which
+                      // makes a report of the screen it is standing on. In the
+                      // chrome rather than on thirty screens, so a screen that
+                      // forgets them cannot exist.
+                      actions: [
+                        ...?actions,
+                        AssistantAction(screenTitle: title),
+                        FeedbackAction(screen: title, subtitle: subtitle),
+                      ],
                     ),
                     SheetTabs(tabs: tabs, index: tabIndex, onTap: onTab),
                     if (AppState.instance.startedOnOpen) const _StartedOnOpen(),
@@ -392,24 +404,35 @@ class SheetTopBar extends StatelessWidget {
               // thumb target wants: this bar is one row of a sheet, and every
               // pixel an empty margin takes is a pixel the screen's name loses.
               if (actions != null)
-                IconButtonTheme(
-                  data: IconButtonThemeData(
-                    style: IconButton.styleFrom(
-                      minimumSize: const Size(34, 34),
-                      padding: EdgeInsets.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      iconSize: 18,
-                      // An action reads as an action. At the default onSurface
-                      // variant these two sat at a third of the title's contrast
-                      // and read as disabled buttons rather than exports.
-                      foregroundColor: context.palette.ink.withValues(
-                        alpha: 0.82,
+                // The actions scale down rather than run off the bar: with the
+                // assistant and the flag in the chrome, a screen that passes two
+                // of its own put four icons and a chip on a 360 dp row and the
+                // row overflowed by 29 px. A bar that keeps every door and
+                // shrinks it a few percent is better than a bar that loses one.
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: IconButtonTheme(
+                      data: IconButtonThemeData(
+                        style: IconButton.styleFrom(
+                          minimumSize: const Size(34, 34),
+                          padding: EdgeInsets.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          iconSize: 18,
+                          // An action reads as an action. At the default onSurface
+                          // variant these two sat at a third of the title's contrast
+                          // and read as disabled buttons rather than exports.
+                          foregroundColor: context.palette.ink.withValues(
+                            alpha: 0.82,
+                          ),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: actions!,
                       ),
                     ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: actions!,
                   ),
                 ),
               // The drawer's button sits beside the chip, not beside the name:
@@ -438,10 +461,10 @@ class SheetTopBar extends StatelessWidget {
               // The chip keeps its own slot in the bar, and the name keeps
               // its whole word: the name is bounded and the chip takes the
               // width it needs, so neither paints over the other.
-              if (stateWord != null && stateColor != null) ...[
-                const SizedBox(width: 6),
-                _chip(context),
-              ],
+              // Always in the bar: see _chip. A screen that has not computed
+              // its state says so rather than leaving the slot empty.
+              const SizedBox(width: 6),
+              _chip(context),
             ],
           ),
         ],
@@ -457,7 +480,13 @@ class SheetTopBar extends StatelessWidget {
   /// text size the bar ran off its edge. A status is read after the name, not
   /// instead of it, so it gets its own line.
   Widget _chip(BuildContext context) {
-    if (stateWord == null || stateColor == null) return const SizedBox.shrink();
+    // A screen with no word still has a state, and the state it has is "not
+    // known". Hiding the chip left the page showing a design with no verdict on
+    // it at all, which is the one thing a status chip exists to prevent: a
+    // reader cannot tell "not checked" from "checked and fine" when neither is
+    // printed. So the chip is always there; a missing word reads as such.
+    final word = stateWord ?? tr('not computed');
+    final colour = stateColor ?? context.palette.muted;
     return ConstrainedBox(
       constraints: BoxConstraints(
         maxWidth: onMenu == null
@@ -466,7 +495,7 @@ class SheetTopBar extends StatelessWidget {
       ),
       child: Tooltip(
         message: stateHint == null ? '' : tr(stateHint!),
-        child: StateChip(word: stateWord!, color: stateColor!),
+        child: StateChip(word: word, color: colour),
       ),
     );
   }
@@ -831,15 +860,42 @@ class SheetField extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    label,
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: ['NotoSansArabic'],
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: context.palette.inkSoft,
-                    ),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          label,
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontFamilyFallback: const ['NotoSansArabic'],
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: context.palette.inkSoft,
+                          ),
+                        ),
+                      ),
+                      // "What is this?" beside every field, because the
+                      // question arrives while he is looking at the field. It
+                      // opens the assistant on the field's own name, which is
+                      // the word the guide uses for it.
+                      const SizedBox(width: 4),
+                      InkWell(
+                        onTap: () => Navigator.of(context).push(
+                          appRoute<void>(
+                            (_) => AssistantScreen(initialQuestion: label),
+                          ),
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                        child: Padding(
+                          padding: const EdgeInsets.all(2),
+                          child: Icon(
+                            Icons.help_outline,
+                            size: 12,
+                            color: context.palette.mutedDeep,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   if (source != null) ...[
                     const SizedBox(height: 2),
@@ -944,7 +1000,7 @@ class SheetValue extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    label,
+                    tr(label),
                     style: MTypeSheet.of(context).item.copyWith(
                       fontFamily: 'Manrope',
                       fontFamilyFallback: ['NotoSansArabic'],
@@ -989,7 +1045,7 @@ class SheetValue extends StatelessWidget {
                     // The state word is a note on the value, not a badge: no box,
                     // no border, just the word in the colour that carries meaning.
                     Text(
-                      state!,
+                      tr(state!),
                       style: MTypeSheet.of(context).meta.copyWith(
                         fontFamily: 'Manrope',
                         fontFamilyFallback: ['NotoSansArabic'],
@@ -1002,10 +1058,10 @@ class SheetValue extends StatelessWidget {
                   ],
                   Expanded(
                     child: Text(
-                      [?source, ?note].join('   '),
+                      [?source, ?note].map(tr).join('   '),
                       style: MTypeSheet.of(context).meta.copyWith(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: ['NotoSansArabic'],
+                        fontFamilyFallback: const ['NotoSansArabic'],
                       ),
                     ),
                   ),

@@ -306,7 +306,7 @@ void main() {
 // so a man who picked it got a checked-looking design on a number that belongs
 // to another row. It is a REVIEW until the page says what its row says.
 void _mediumWeightTests() {
-  test('medium weight does not borrow the carbonate 250', () {
+  test('medium weight prints its own 250, cell for cell', () {
     final r = computeAggregate(
       const AggregateInputs(
         nominalMaxMm: 20,
@@ -317,20 +317,48 @@ void _mediumWeightTests() {
         largestBarMm: 16,
       ),
     );
-    expect(r.fire.state, CheckState.review);
-    expect(r.fire.columnMinLeastDimensionMm, 0);
+    // p.2-41 prints the medium-weight row identical to the carbonate row:
+    // 200, 200, 250, 250, 300, 400. It is the page's own number, not borrowed.
+    expect(r.fire.state, CheckState.pass);
+    expect(r.fire.columnMinLeastDimensionMm, 250);
     expect(r.fire.text, contains('متوسط الوزن'));
+    expect(r.fire.text, contains('مطبوع مطابق'));
   });
 
-  test('the column dimension check refuses to judge medium weight', () {
+  test('the column dimension check judges medium weight at 250', () {
     final c = columnDimensionCheck(
       leastMm: 250,
       kind: AggregateType.mediumWeight,
       fireHours: 2,
     );
-    expect(c.requiredMm, 0);
+    expect(c.requiredMm, 250);
     expect(c.pass, isTrue);
-    expect(c.line, contains('مش مقروء'));
+    expect(c.line, contains('ساعة'));
+  });
+
+  test('the period is the table\'s own row, not a default', () {
+    // p.2-41: carbonate 200, 200, 250, 250, 300, 400 at 0.5, 1, 1.5, 2, 3, 4.
+    double req(double h) => columnDimensionCheck(
+      leastMm: 1000,
+      kind: AggregateType.carbonate,
+      fireHours: h,
+    ).requiredMm;
+    expect(req(0.5), 200);
+    expect(req(1), 200);
+    expect(req(1.5), 250);
+    expect(req(2), 250);
+    expect(req(3), 300);
+    expect(req(4), 400);
+    // A period the table does not print claims nothing.
+    expect(req(5), 0);
+    expect(
+      columnDimensionCheck(
+        leastMm: 1000,
+        kind: AggregateType.siliceous,
+        fireHours: 1.5,
+      ).requiredMm,
+      250,
+    );
   });
 
   test('carbonate still gets its own 250 and siliceous its 300', () {

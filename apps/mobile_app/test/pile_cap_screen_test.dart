@@ -33,6 +33,13 @@ void main() {
   setUpAll(_loadManrope);
 
   Future<void> open(WidgetTester tester) async {
+    // The screen designs whatever the shared project holds, so the test states
+    // that project instead of inheriting it: the starter cap carries no grades,
+    // and a screen opened on it shows the refusal panel rather than a design.
+    PileCapProject.resetShared();
+    PileCapProject.shared.update(
+      PileCapProject.shared.input.copyWith(fcu: 30, fy: 400),
+    );
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
@@ -47,7 +54,10 @@ void main() {
     await open(tester);
 
     // The screen shows the engine's own answers, not a table read from a file.
-    expect(find.textContaining('${design.checks.length} CHECKS'), findsWidgets);
+    // It counts the checks in the header's own row - «Over limit n of N» - and
+    // no longer prints a bare «13 CHECKS», which is what this test used to
+    // look for while the screen had already stopped printing it.
+    expect(find.textContaining('of ${design.checks.length}'), findsWidgets);
     expect(
       find.textContaining(design.pileLoadMaxKn.toStringAsFixed(1)),
       findsWidgets,

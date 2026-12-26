@@ -4,6 +4,8 @@ import 'app_state.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
+import 'verification/element_checks.dart';
+import 'verification/verification_tab.dart';
 import 'panelled_beams.dart';
 
 // ---- panelled beams (الكمرات المتقاطعة) -------------------------------------
@@ -123,7 +125,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
       barMm: 22,
       fcu: fcu,
       fy: fy,
-      // cl 4-2-1-2-ج: 0.25 per cent of A_c for mild steel, 0.15 to 0.18 for
+      // cl 4-2-1-2-4-ج: 0.25 per cent of A_c for mild steel, 0.15 to 0.18 for
       // deformed. The grade says which, at the same boundary the bend diameter
       // uses in development_length.dart. Not stated stays null and the mild
       // figure stands in, which is the heavier of the two.
@@ -183,10 +185,14 @@ class _PanelledScreenState extends State<PanelledScreen> {
       stateColor: _unset.isNotEmpty || refused || invalid
           ? context.palette.review
           : context.palette.pass,
-      tabs: const ['DESIGN', 'INPUTS'],
+      tabs: const ['DESIGN', 'INPUTS', 'CHECKS AND TESTS'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
-      children: _tab == 0 ? _designTab(b1, b2, invalid) : _inputsTab(),
+      children: _tab == 0
+          ? _designTab(b1, b2, invalid)
+          : (_tab == 1
+                ? _inputsTab()
+                : [VerificationTab(sheet: panelledVerification(b1, b2))]),
     );
   }
 
@@ -319,7 +325,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
             label: tr('Steel As'),
             value: entry.$2!.asMm2.toStringAsFixed(0),
             unit: 'mm²',
-            source: '4-2-1-2-ج p.4-10',
+            source: '4-2-1-2-4-ج p.4-10',
             note:
                 '${entry.$2!.bars} · ${entry.$2!.layers} layer(s) · '
                 '${entry.$2!.governedByMinimum ? tr('the minimum governs') : tr('the moment governs')} · '
@@ -452,7 +458,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
                   value: beam.asMm2.toStringAsFixed(0),
                   unit: 'mm²',
                   source:
-                      'minimum 4-2-1-2-ج p.4-10: '
+                      'minimum 4-2-1-2-4-ج p.4-10: '
                       '${beam.asMinClauseMm2.toStringAsFixed(0)} mm2. '
                       'Lecture 2 slide 30: 1.1/fy b d = '
                       '${beam.asMinMm2.toStringAsFixed(0)} mm2, practice.',

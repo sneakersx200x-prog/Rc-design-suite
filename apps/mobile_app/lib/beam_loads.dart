@@ -241,9 +241,14 @@ BeamLineDesign? designBeamLineWithLoads(
       ? 0.0
       : (lm.liveFactor * live / designLoad).clamp(0.0, 1.0);
   var depthMm = 0.0;
-  var usedInputs = BeamDesignInputs(fcu: gradeFcu, fy: gradeFy);
+  var usedInputs = BeamDesignInputs(
+    fcu: gradeFcu,
+    fy: gradeFy,
+    elementLabel: line.name,
+  );
   late BeamDesign d;
   late ContinuousBeamResult r;
+  ContinuousBeamResult? serviceResult;
   var envelope = const BeamPatternEnvelope(
     maxAbsMomentKNm: 0,
     maxHoggingKNm: 0,
@@ -254,6 +259,17 @@ BeamLineDesign? designBeamLineWithLoads(
     redistributedMaxHoggingKNm: 0,
     redistributedMaxSaggingKNm: 0,
   );
+  // The service case, from the same loads before the factors: the same slab
+  // chain, the same wall and the same self weight at 1.0, on the same spans in
+  // the same solve shape. No ratio between the two is computed and neither is
+  // scaled to get the other, because the factors are exactly what makes them
+  // different -- and a service moment from a different beam than the one being
+  // built would be worse than none.
+  final lmService = model.loads;
+  final serviceIntensity =
+      (lmService.totalDeadKnm2 ?? 0) + (lmService.liveKnm2 ?? 0);
+  final serviceSlab = computeBeamLineLoads(model, line, serviceIntensity);
+  var serviceSelf = 0.0;
   var self = 0.0;
   for (var pass = 0; pass < 2; pass++) {
     final w = <double>[];
@@ -268,6 +284,17 @@ BeamLineDesign? designBeamLineWithLoads(
       for (var i = 0; i < line.beams.length; i++)
         BeamSpan(lengthM: line.beams[i].spanM, wKnm: w[i]),
     ]).solve();
+    // The service moments the checks run on, beside the factored ones the
+    // section is designed on: same spans, same panel chain, no factors.
+    if (serviceSlab != null) {
+      serviceResult = ContinuousBeam([
+        for (var i = 0; i < line.beams.length; i++)
+          BeamSpan(
+            lengthM: line.beams[i].spanM,
+            wKnm: serviceSlab.momentKNm[i] + wall + serviceSelf,
+          ),
+      ]).solve();
+    }
     // The live load is patterned: every span loaded, alternate spans, and each
     // span on its own, with the dead load on all of them. The section is
     // designed for the envelope, not for the all-spans-loaded case.
@@ -299,6 +326,7 @@ BeamLineDesign? designBeamLineWithLoads(
       columnWidthM: columnWidthM,
     );
     usedInputs = BeamDesignInputs(
+      elementLabel: line.name,
       // The grades the project holds, passed in rather than taken from the
       // engine's own defaults: a beam designed on a grade the project does not
       // carry is a beam for another building.
@@ -355,9 +383,17 @@ BeamLineDesign? designBeamLineWithLoads(
       hoggingOverrideKNm: envelope.designHoggingKNm,
       saggingOverrideKNm: envelope.designSaggingKNm,
     );
-    d = designBeamLine(r, usedInputs);
+    d = designBeamLine(
+      r,
+      usedInputs,
+      // Both from the same beam: the factored solve above and the service
+      // solve beside it run on the same spans with the same self weight.
+      serviceMomentKNm: serviceResult?.maxSagging.abs() ?? 0,
+      serviceHoggingKNm: serviceResult?.maxHogging.abs() ?? 0,
+    );
     if (d.depthMm <= 0) break;
     depthMm = d.depthMm;
+    serviceSelf = self;
     // His AB: concrete weight of the web below the slab.
     self =
         25.0 *

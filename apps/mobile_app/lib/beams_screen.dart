@@ -13,6 +13,8 @@ import 'l10n.dart';
 import 'guide_steps.dart';
 import 'load_model.dart';
 import 'app_route.dart';
+import 'verification/element_checks.dart';
+import 'verification/verification_tab.dart';
 
 // Beams, from the app's own model: every beam line in the building, its load,
 // its section and its steel, with no workbook in the path. His file stays the
@@ -114,13 +116,32 @@ BuildingModel beamsModelOfProject() {
 void warmBeamVerdicts() => beamSheetFor(beamsModelOfProject());
 
 class _BeamsScreenState extends State<BeamsScreen> {
+  /// 0 is the list, 1 is the checks and tests.
+  int _tab = 0;
+
+  /// The line whose checks the tab shows, by name. Null opens on the governing
+  /// line: the one whose verdict is worst, and among equals the one that needs
+  /// the most steel. He looks at that one first every time, and walks to a
+  /// particular line only when something on it looks wrong.
+  String? _pickedLine;
+
   /// The building the project holds: its own bays, floors and load, so a grid
   /// he typed is the grid the beams are designed on. With no project it opens
   /// on the app's default building rather than on nothing.
   /// The areal load is not typed here any more: it is derived from the
   /// project's one load model, the same dead and live the frame is loaded
   /// from, so the two screens cannot disagree about the load on a slab.
-  late LoadModel loads = AppState.instance.loads;
+  /// Read against the project's value revision, not once at construction. It
+  /// was a `late` field, so a thickness or a live load he changed after the
+  /// sheet opened left the sheet printing the number it opened on - the value
+  /// existed and the screen had a copy of it from before.
+  int? _readRevision;
+  LoadModel? _loadsRead;
+
+  LoadModel get loads {
+    _readIfStale();
+    return _loadsRead!;
+  }
 
   /// The project's design load, or null while a load is missing: the screen
   /// says which box is empty instead of designing on the app's own number.
@@ -128,7 +149,28 @@ class _BeamsScreenState extends State<BeamsScreen> {
 
   /// The heights the project actually holds, one per storey: the single
   /// height is only what a project with equal storeys opens on.
-  late BuildingModel model = beamsModelOfProject();
+  /// The same rule for the building: a bay or a storey he changes is read on
+  /// the next read rather than kept from the frame the sheet opened on.
+  ///
+  /// Held against the revision rather than rebuilt on every access, because
+  /// `beamLines` is computed and a getter that built a model per call would
+  /// rebuild the grid several times in one frame.
+  BuildingModel? _modelRead;
+
+  BuildingModel get model {
+    _readIfStale();
+    return _modelRead!;
+  }
+
+  /// Re-reads the project when its values have changed since the last read.
+  void _readIfStale() {
+    final rev = AppState.instance.valueRevision.value;
+    if (_readRevision == rev && _loadsRead != null && _modelRead != null)
+      return;
+    _readRevision = rev;
+    _loadsRead = AppState.instance.loads;
+    _modelRead = beamsModelOfProject();
+  }
 
   /// Every line designed, once.
   ///
@@ -203,9 +245,9 @@ class _BeamsScreenState extends State<BeamsScreen> {
                 : 'not designed: ${beamLineRefusal(model, lines.first) ?? 'the loads are not entered'}.')
           : '${worst.verdict.en}: ${worst.reason}. '
                 '${failing.isEmpty ? 'All ${verdicts.length} lines pass.' : '${failing.length} of ${verdicts.length} lines ask something; the first is: ${failing.first.reason}.'}',
-      tabs: const ['BEAMS'],
-      tabIndex: 0,
-      onTab: (_) {},
+      tabs: const ['BEAMS', 'CHECKS AND TESTS'],
+      tabIndex: _tab,
+      onTab: (i) => setState(() => _tab = i),
       actions: [
         IconButton(
           tooltip: tr('Frame loads'),
@@ -215,90 +257,171 @@ class _BeamsScreenState extends State<BeamsScreen> {
                   .push(appRoute<void>((_) => const FrameLoadsScreen())),
         ),
       ],
-      children: [
-        // The guide is content about this sheet's own steps, not a general
-        // action: named where a reader looks for content, not a book icon in
-        // the bar beside the frame-loads button.
-        GuideRow(
-          title: 'Beam guide',
-          subtitle: 'ECP 203/2025 · every step, its clause and its page',
-          onTap: () => Navigator.of(context).push(
-            appRoute<void>(
-              (_) => GuideStepsScreen(
-                title: tr('Beam guide'),
-                subtitle: tr(
-                  'ECP 203/2025 · every step, its clause and its page',
+      children: _tab == 1
+          ? _checksTab(context)
+          : [
+              // The guide is content about this sheet's own steps, not a general
+              // action: named where a reader looks for content, not a book icon in
+              // the bar beside the frame-loads button.
+              GuideRow(
+                title: 'Beam guide',
+                subtitle: 'ECP 203/2025 · every step, its clause and its page',
+                onTap: () => Navigator.of(context).push(
+                  appRoute<void>(
+                    (_) => GuideStepsScreen(
+                      title: tr('Beam guide'),
+                      subtitle: tr(
+                        'ECP 203/2025 · every step, its clause and its page',
+                      ),
+                      steps: beamGuideStepData(),
+                    ),
+                  ),
                 ),
-                steps: beamGuideStepData(),
               ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                tr('Every beam line in the model, designed by the app'),
-                style: Type.body(p),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      tr('Every beam line in the model, designed by the app'),
+                      style: Type.body(p),
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: Space.xs),
+              const SizedBox(height: Space.xs),
+              Text(
+                tr(
+                  'No file is needed for this list. The load is the panel reduction for the slab plus the '
+                  'wall and the beam\'s own weight, both factored; the analysis is a continuous beam over '
+                  'each line\'s own spans. Tap a line for its shear, moment and steel.',
+                ),
+                style: Type.caption(p),
+              ),
+              const SizedBox(height: Space.md),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(tr('Design load'), style: Type.caption(p)),
+                  ),
+                  Text(
+                    loadKnm2 == null
+                        ? tr('not entered')
+                        : '${loadKnm2!.toStringAsFixed(3)} kN/m²',
+                    style: Type.value(p).copyWith(fontSize: 13),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Space.lg),
+              for (var i = 0; i < lines.length; i++) ...[
+                if (sheet.designs[i] case final d?)
+                  _LineRow(
+                    line: lines[i],
+                    design: d,
+                    onTap: () => Navigator.of(context).push(
+                      appRoute<void>(
+                        (_) => BeamLineScreen(line: lines[i], model: model),
+                      ),
+                    ),
+                  )
+                else
+                  // A line that cannot be designed is a row that says so. Leaving it
+                  // out of the list made the sheet look complete: the line existed in
+                  // the model, the reader counted nine rows and the tenth was gone.
+                  _RefusedLineRow(
+                    line: lines[i],
+                    why:
+                        beamLineRefusal(model, lines[i]) ??
+                        'the loads are not entered',
+                    // A refused line still has a page, and that page says what is
+                    // missing: the row is the way to it, not a dead end.
+                    onTap: () => Navigator.of(context).push(
+                      appRoute<void>(
+                        (_) => BeamLineScreen(line: lines[i], model: model),
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: Space.sm),
+              ],
+            ],
+    );
+  }
+
+  /// The checks and tests tab: the governing line first, a pick for any other,
+  /// and the rows the line's own design produced. Nothing here is computed: the
+  /// numbers are the design's, and the design is the one the list drew.
+  List<Widget> _checksTab(BuildContext context) {
+    final p = Palette.of(Theme.of(context).brightness);
+    final designed = [
+      for (final line in model.beamLines)
+        if (designBeamLineWithLoads(
+              model,
+              line,
+              columnWidthM: model.columnSideM,
+            )
+            case final d?)
+          (line.name, d),
+    ];
+    if (designed.isEmpty) {
+      return [
         Text(
           tr(
-            'No file is needed for this list. The load is the panel reduction for the slab plus the '
-            'wall and the beam\'s own weight, both factored; the analysis is a continuous beam over '
-            'each line\'s own spans. Tap a line for its shear, moment and steel.',
+            'No beam line can be designed yet, so there is no check to show. '
+            'The list tab says what each line is missing.',
           ),
           style: Type.caption(p),
         ),
-        const SizedBox(height: Space.md),
-        Row(
-          children: [
-            Expanded(child: Text(tr('Design load'), style: Type.caption(p))),
-            Text(
-              loadKnm2 == null
-                  ? tr('not entered')
-                  : '${loadKnm2!.toStringAsFixed(3)} kN/m²',
-              style: Type.value(p).copyWith(fontSize: 13),
-            ),
-          ],
-        ),
-        const SizedBox(height: Space.lg),
-        for (var i = 0; i < lines.length; i++) ...[
-          if (sheet.designs[i] case final d?)
-            _LineRow(
-              line: lines[i],
-              design: d,
-              onTap: () => Navigator.of(context).push(
-                appRoute<void>(
-                  (_) => BeamLineScreen(line: lines[i], model: model),
-                ),
-              ),
-            )
-          else
-            // A line that cannot be designed is a row that says so. Leaving it
-            // out of the list made the sheet look complete: the line existed in
-            // the model, the reader counted nine rows and the tenth was gone.
-            _RefusedLineRow(
-              line: lines[i],
-              why:
-                  beamLineRefusal(model, lines[i]) ??
-                  'the loads are not entered',
-              // A refused line still has a page, and that page says what is
-              // missing: the row is the way to it, not a dead end.
-              onTap: () => Navigator.of(context).push(
-                appRoute<void>(
-                  (_) => BeamLineScreen(line: lines[i], model: model),
-                ),
-              ),
-            ),
-          const SizedBox(height: Space.sm),
-        ],
-      ],
+      ];
+    }
+    // The governing line: the worst verdict, and among equals the line that
+    // needs the most steel. A line the engine refused is the worst verdict
+    // there is, so it is what opens.
+    designed.sort((a, b) {
+      final va = beamVerdictOf(a.$2).verdict.priority;
+      final vb = beamVerdictOf(b.$2).verdict.priority;
+      if (va != vb) return va.compareTo(vb);
+      return b.$2.design.asPosMm2.compareTo(a.$2.design.asPosMm2);
+    });
+    final picked = designed.firstWhere(
+      (e) => e.$1 == _pickedLine,
+      orElse: () => designed.first,
     );
+    return [
+      Text(
+        tr('The governing line is the one that opens'),
+        style: Type.caption(p),
+      ),
+      const SizedBox(height: Space.xs),
+      Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: [
+          for (final e in designed)
+            InkWell(
+              onTap: () => setState(() => _pickedLine = e.$1),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                decoration: BoxDecoration(
+                  color: e.$1 == picked.$1 ? p.surface : null,
+                  border: Border.all(
+                    color: e.$1 == picked.$1 ? p.textPrimary : p.border,
+                  ),
+                ),
+                child: Text(
+                  e.$1,
+                  style: Type.caption(p).copyWith(
+                    fontWeight: e.$1 == picked.$1
+                        ? FontWeight.w700
+                        : FontWeight.w400,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+      const SizedBox(height: Space.md),
+      VerificationTab(sheet: beamVerification(picked.$2.design)),
+    ];
   }
 }
 

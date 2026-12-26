@@ -4,6 +4,9 @@ import 'package:engineering_core/engineering_core.dart'
     show BrickType, MixInputs, MortarMix;
 
 import 'aggregate_engine.dart' show kDefaultKind, kDefaultNominalMaxMm;
+import 'assistant/assistant_screen.dart';
+import 'assistant/online/online_section.dart';
+import 'feedback/feedback_action.dart';
 import 'materials/material_inputs.dart';
 import 'app_state.dart';
 import 'error_log_screen.dart';
@@ -174,6 +177,57 @@ class SettingsScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 14),
+        const SizedBox(height: 26),
+        // The optional model, with its three fields and the two sentences
+        // about who pays and where the key is kept.
+        const OnlineAssistantSection(),
+        const SizedBox(height: 22),
+        // The assistant and the reports, from the one screen that is a list of
+        // doors. Both are also in every sheet's top bar; this is where a reader
+        // looks for them when he is not on a sheet.
+        GestureDetector(
+          onTap: () =>
+              Navigator.of(context)
+                  .push(appRoute<void>((_) => const AssistantScreen())),
+          behavior: HitTestBehavior.opaque,
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  t('The engineering assistant', 'المساعد الهندسي'),
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 12.5,
+                    color: p.textPrimary,
+                  ),
+                ),
+              ),
+              Icon(Icons.chevron_right, size: 18, color: p.textSecondary),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        GestureDetector(
+          onTap: () => openFeedbackScreen(context),
+          behavior: HitTestBehavior.opaque,
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  t('Problem reports', 'البلاغات'),
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 12.5,
+                    color: p.textPrimary,
+                  ),
+                ),
+              ),
+              Icon(Icons.chevron_right, size: 18, color: p.textSecondary),
+            ],
+          ),
+        ),
         const SizedBox(height: 26),
         GestureDetector(
           onTap: () =>

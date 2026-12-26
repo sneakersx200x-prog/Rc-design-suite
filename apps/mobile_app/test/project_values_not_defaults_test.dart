@@ -72,12 +72,12 @@ void main() {
         AppState.instance.setLanguage('ar');
         final schedule = footingsRefusedSchedule(configAt(qAllow: null));
         expect(schedule.rows, hasLength(1));
-        expect(schedule.rows.single.cannotCount, contains('قدرة التحمّل'));
+        expect(schedule.rows.single.cannotCount, contains('قدرة التحمل'));
         expect(schedule.rows.single.cannotCount, contains('مش مدخلة'));
         AppState.instance.setLanguage('en');
         final english = footingsRefusedSchedule(configAt(qAllow: null));
         expect(english.rows.single.cannotCount, contains('Not entered:'));
-        expect(english.rows.single.cannotCount, contains('قدرة التحمّل'));
+        expect(english.rows.single.cannotCount, contains('قدرة التحمل'));
         AppState.instance.setLanguage('en');
       },
     );

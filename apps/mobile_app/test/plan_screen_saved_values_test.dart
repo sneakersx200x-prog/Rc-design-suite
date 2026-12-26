@@ -51,6 +51,16 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const MaterialApp(home: PlanScreen()));
     await tester.pump();
+    // The drawing comes first on the PLAN tab now, so the grid's fields are
+    // below the fold and a lazy list does not build them. The walk scrolls to
+    // them, which is what a reader does.
+    await tester.scrollUntilVisible(
+      find.text('THE GRID'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+      maxScrolls: 60,
+    );
+    await tester.pump();
   }
 
   Future<void> saveHisBuilding() async {

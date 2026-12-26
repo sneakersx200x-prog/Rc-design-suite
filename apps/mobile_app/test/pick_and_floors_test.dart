@@ -56,6 +56,10 @@ String? _caption(WidgetTester tester) {
 }
 
 void main() {
+  // The screen designs only with its inputs: a test that asserts a figure
+  // on a project with no loads is asserting the refusal.
+  setUp(enterDesignInputs);
+
   testWidgets('nothing is selected until a part is tapped', (tester) async {
     await _pump(tester);
     expect(_painter(tester).selected, isNull);

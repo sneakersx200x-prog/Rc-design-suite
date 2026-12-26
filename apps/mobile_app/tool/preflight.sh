@@ -64,6 +64,11 @@ step format "$DART" format --output=none --set-exit-if-changed .
 step generated-pending-clauses python3 tool/gen_pending_clauses.py --check
 step generated-read-clauses python3 tool/gen_read_clauses.py --check
 step generated-app-version python3 tool/gen_app_version.py --check
+# The assistant prints each clause with whether it was read on the page or only
+# taken from an index, and that answer is a copy of tool/citations.txt. A copy
+# that drifts is an app telling the engineer a clause was read when nobody read
+# it, which is the one thing the assistant must not do.
+step generated-citation-status python3 tool/gen_citation_status.py --check
 step analyze "$FLUTTER" analyze --no-fatal-infos
 # 'live' is the socket test: it measures this machine's network, not the tree
 # being committed. Excluded here and in both workflows, run on demand with

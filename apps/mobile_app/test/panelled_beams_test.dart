@@ -279,7 +279,7 @@ void _secondExample() {
     });
 
     test('the panelled beam gets the clause minimum, and says which governs', () {
-      // cl 4-2-1-2-ج p.4-10. Before this the steel was the flexure alone and
+      // cl 4-2-1-2-4-ج p.4-10. Before this the steel was the flexure alone and
       // the minimum was never compared with it.
       //
       // 250 x 600 with a 120 slab on a 4 x 4 m panel: A_c = 246000 mm2 and the
@@ -306,7 +306,7 @@ void _secondExample() {
       expect(light.governedByMinimum, isTrue);
       expect(light.asMm2, closeTo(615.0, 1.0));
       expect(light.bars, '4 phi 16');
-      expect(light.minNote, contains('٤-٢-١-٢-ج'));
+      expect(light.minNote, contains('٤-٢-١-٢-٤-ج'));
 
       final heavy = run(35.0);
       expect(heavy.asFlexMm2, greaterThan(heavy.asMinMm2));

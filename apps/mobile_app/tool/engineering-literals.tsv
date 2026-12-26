@@ -20,6 +20,11 @@ analysis/closed_form.dart	9	3	bare
 analysis/line_shapes.dart	9	1	bare
 analysis/line_solver.dart	9	5	unit: the exponent of the 1e-9 tolerance that merges two ordinates at the same station: two readings closer than that are one point, not two, and the line must not carry a duplicate
 app_version.dart	7	2	bare
+assistant/assistant_screen.dart	12.5	1	unresolved:a font size, not an engineering value
+assistant/assistant_search.dart	0.45	1	unresolved:how far below the best score a hit may fall and still be shown
+assistant/assistant_search.dart	2.0	1	unresolved:the weight the check line carries in the search score
+assistant/online/online_client.dart	200	1	unresolved:the start of the HTTP success range
+assistant/online/online_client.dart	300	1	unresolved:the end of the HTTP success range
 bar_schedule.dart	0.13	1	code:compression lap above fy 420 takes the larger of Ld and max(24 phi, 0.13 fy phi), cl. 4-2-5-4-1 p.4-57
 bar_schedule.dart	24	2	code:the same rule's 24 phi term, cl. 4-2-5-4-1 p.4-57
 bar_schedule.dart	420	1	code:the grade above which the compression lap takes the larger of the two, cl. 4-2-5-4-1 p.4-57
@@ -146,6 +151,7 @@ cover_inputs.dart	120	1	code:The beam width bands of جدول ٢-٢٦, no interp
 cover_inputs.dart	180	3	code:The beam width bands of جدول ٢-٢٦, no interpolation between them: a 150 mm
 cover_inputs.dart	250	1	code:The beam width bands of جدول ٢-٢٦, no interpolation between them: a 150 mm
 cover_inputs.dart	40	1	code:Note (أ) on p 2-41: where the cover outside the links exceeds 40 mm the
+crack_width.dart	0.0	1	unit:the zero a section with no steel or no lever arm returns - no stress in it, not a figure anyone chose
 design/bar_schedule_table.dart	0.05	1	bare
 design/dashboard_screen.dart	1.0	1	unresolved:the limit 1.00 is what the ratio itself means, not a clause - the report prints it as WITHIN or OVER at report/combined_footing_pdf.dart:186 and the combined footing screen compares the same way at combined_footing_screen.dart:825
 design/home_premium.dart	0.6	1	bare
@@ -164,27 +170,6 @@ development_length.dart	25	1	code:printed 4-52 under table (4-7): 6 phi from 6 t
 development_length.dart	500	1	code:the page above table (4-9) on printed 4-53: above f_y 500, L_d is Eq [4-66] and not the table
 diagnostics/crash_log.dart	300	1	unresolved:a log truncation length, not an engineering number
 drawing_units.dart	0.05	1	unit:a half of a tenth of a millimetre: the rounding tolerance that decides whether a length is printed whole (12000) or with one decimal (12345.6). It is a printing tolerance, not a design value.
-dxf/column_dxf.dart	0.0	2	bare
-dxf/column_dxf.dart	0.001	2	bare
-dxf/column_dxf.dart	0.3	2	bare
-dxf/column_dxf.dart	0.7	2	bare
-dxf/column_dxf.dart	25	3	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
-dxf/column_dxf.dart	30	3	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
-dxf/column_dxf.dart	35	2	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
-dxf/column_dxf.dart	350	1	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
-dxf/column_dxf.dart	36	1	bare
-dxf/column_dxf.dart	38	1	bare
-dxf/column_dxf.dart	40	2	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
-dxf/column_dxf.dart	42	1	bare
-dxf/column_dxf.dart	45	3	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
-dxf/column_dxf.dart	450	1	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
-dxf/column_dxf.dart	50	1	bare
-dxf/column_dxf.dart	53	1	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
-dxf/column_dxf.dart	55	1	bare
-dxf/column_dxf.dart	57	1	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
-dxf/column_dxf.dart	60	1	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
-dxf/column_dxf.dart	65	1	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
-dxf/column_dxf.dart	67	1	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
 dxf/dxf_document.dart	180	2	bare
 dxf/dxf_document.dart	400	1	unit:the break between A4's 297 mm and A3's 420 mm - a paper, not a length
 dxf/dxf_document.dart	500	1	unit:the break between A3's 420 mm and A2's 594 mm - a paper, not a length
@@ -206,6 +191,7 @@ dxf/shop_sheets.dart	200	1	bare
 dxf/shop_sheets.dart	5	1	bare
 dxf/shop_sheets.dart	75	1	bare
 dxf/stair_sheet.dart	72	1	bare
+dxf/stair_sheet.dart	9	1	unit: the exponent of the 1e-9 tolerance that lets a drawing at exactly the scale it needs pass, so 20.000000001 is not pushed to 25
 equation_rows.dart	0.0	1	bare
 equation_rows.dart	0.16	1	bare
 equation_rows.dart	4.0	1	bare
@@ -213,6 +199,8 @@ equation_rows.dart	9	7	bare
 eval/evaluator.dart	1.0	1	bare
 eval/value.dart	1.0	1	bare
 family_verdict.dart	1.0	2	bare
+feedback/feedback_capture.dart	1.0	1	unresolved:the pixel ratio a report's picture is taken at
+feedback/feedback_capture.dart	220	1	unresolved:how many lines of the screen a report carries
 flange_width.dart	80	2	code:are tighter than the T's: cl 6-3-1-9 gives L2/10 instead of L2/5 (half)
 footing_engine.dart	0.0005	1	bare
 footing_engine.dart	0.05	2	bare
@@ -225,6 +213,7 @@ footing_engine.dart	25	1	code:Table 4-13, p 4-72 (PDF 152), the general column: 
 footing_engine.dart	280	1	code:cl. 6-7-1 item 2, p.6-69: the clause divides on the STEEL TYPE and on f_cu, and
 footing_engine.dart	5	2	unit: a 5 mm tolerance on the banded-steel spacing check (Eq 6-59's band must sit inside the mesh spacing, and the last 5 mm is not a bar position)
 footing_engine.dart	9	2	code:6-7-1 sets the thickness and says nothing about anchorage.
+footings_project.dart	0.05	2	unit: a tolerance on the comparison that flags a footing moment below the frame's: 0.05 kNm is under the printed one-decimal rounding, so a number rounded to the same tenth is not read as a reduction
 footing_screen.dart	0.02	2	bare
 footing_screen.dart	0.08	1	bare
 footing_screen.dart	0.55	1	bare
@@ -410,6 +399,7 @@ portal_frame_steel.dart	60	1	layout: the same floor for the panel's height in lo
 projects_screen.dart	0.55	1	bare
 projects_screen.dart	7	1	bare
 punching_engine.dart	0.0	1	code:C275, Fig 4-13.
+punching_screen.dart	0.05	1	unresolved:a tolerance on comparing a typed punching force with the chain's, in kN, not a design number
 report/beam_pdf.dart	0.002	1	bare
 report/beam_pdf.dart	0.51	1	bare
 report/beam_pdf.dart	80	2	bare
@@ -420,7 +410,7 @@ report/column_pdf.dart	0.02	1	bare
 report/combined_footing_pdf.dart	1.0	4	code:'the lesser of the three 4-46 expressions',
 report/report_page.dart	10.5	1	bare
 report/report_page.dart	7.6	1	bare
-report/report_shell.dart	90	1	bare
+report/report_shell.dart	0.01	1	unit: the page-fit tolerance: a sheet is refused only when its flow is more than one hundredth of a point past its limit, so a rounding error at the boundary does not refuse a page that fits and does not let one that does not fit print
 report/slab_pdf.dart	0.002	1	bare
 report/slab_pdf.dart	0.51	1	bare
 report/slab_pdf.dart	60	1	layout: the smallest height in points left for the plan drawing before the page throws instead of pushing words off the sheet (see the comment at report/slab_pdf.dart:303)
@@ -433,13 +423,9 @@ report/stair_pdf.dart	5	1	unresolved:the stair detail is drawn at 1:5 - a presen
 report/stair_pdf.dart	60	1	bare
 reports_screen.dart	1024	2	bare
 ribbed_slab.dart	1.05	1	code:The effective span of 6-2-1-1-1 p.6-3.
-ribbed_slab.dart	100.0	1	code:: '6-2-3 p.6-15';
-ribbed_slab.dart	1500	1	bare
 ribbed_slab.dart	3.0	1	code:'6-2-2-2 p.6-15 prints these spans as 500 mm, 400 mm and 700 mm; they are '
 ribbed_slab.dart	5	1	bare
-ribbed_slab.dart	50.0	1	bare
 ribbed_slab.dart	7.0	1	code:'6-2-2-2 p.6-15 prints these spans as 500 mm, 400 mm and 700 mm; they are '
-ribbed_slab.dart	700	1	bare
 ribbed_slab.dart	9	2	code:Which term of 6-2-1-1-1 set the effective span.
 seismic_detailing.dart	5.0	1	code:Table (8-8) p.155 and 6-8-2-1 p.6-81: kLimitedResponseFactor, the R of the limited grade. 4.25 is this x 0.85 and is computed, so it has no literal and no row
 seismic_engine.dart	0.0	2	code:Eq (8-11) to (8-14) p.125. S_d is in multiples of g, so the base shear is
@@ -466,10 +452,10 @@ seismic_engine.dart	4.0	3	code:No equation past 4 s (8-5 p.122, 8-14 p.125). | a
 seismic_engine.dart	50.0	1	code:8-7-3-5-2 (١) p.145: «الكوابيل الأفقية وشبه الأفقية ذات البحور التي تزيد على ٥٠.٠ أمتار» — 50.0 m as printed; odd for a load code and flagged for review, not corrected
 seismic_engine.dart	60.0	1	code:6-8-2-3 p.6-86: a flat slab inside a frame of adequate ductility is not
 seismic_screen.dart	22	1	bare
-slab_deflection.dart	0.37	1	code:Eq 4-71-b and 4-71-c: the tensile strength the cracking moment is built on.
-slab_deflection.dart	0.6	1	code:Eq 4-71-b and 4-71-c: the tensile strength the cracking moment is built on.
+slab_deflection.dart	0.37	1	code:Eq 4-71-c on p.4-61 (read): f_ctr = 0.37 sqrt(fcu) N/mm2 for fy > 500 N/mm2
+slab_deflection.dart	0.6	1	code:Eq 4-71-b on p.4-61 (read): f_ctr = 0.6 sqrt(fcu) N/mm2 for fy <= 500 N/mm2
 slab_deflection.dart	1.0	1	code:Eq 4-70: the effective moment of inertia.
-slab_deflection.dart	500	1	code:Eq 4-71-b and 4-71-c: the tensile strength the cracking moment is built on.
+slab_deflection.dart	500	1	code:the fy boundary between Eq 4-71-b and 4-71-c on p.4-61 (read): 500 N/mm2, printed with both branches
 slab_engine.dart	1.0	2	code:return '$base  ·  the deflection calculation is not waived: Table 4-10 '
 slab_engine.dart	1.15	1	bare
 slab_engine.dart	280	2	code:The steel ratio of 6-2-1-2-3, as this engine reads it. Public so another
@@ -544,6 +530,16 @@ update/sha256.dart	56	2	bare
 update/sha256.dart	64	3	bare
 update/update_dialog.dart	0.0	1	bare
 update/update_dialog.dart	1.0	1	bare
+verification/element_checks.dart	1.0	2	unit:1.0 is the whole of the ratio the utilisation checks compare against - demand equal to capacity - not a clause value
+verification/element_checks.dart	1.70	1	code:Eq 4-46-c on p.4-28 - the absolute 1.70 N/mm2 ceiling on the punching resistance q_cup, and the row states it as its own limit
+verification/element_checks.dart	75	2	unresolved:75 mm is the app's own buildability floor for stirrup spacing (stirrup_buildable, verdict review and not fail); no clause of the code gives it, and the row says so on its face
+verification/element_checks.dart	9	22	unit:the exponent of the 1e-9 float tolerance on the "at least as much as" comparisons, so a section at its minimum is not read as under it
+verification/verification_check.dart	9	2	unit:the exponent of the 1e-9 tolerance in the within test, so a value on its limit passes
+verification/verification_tab.dart	0.0	1	unit:the empty end of the bar's width factor, a bar with nothing to show
+verification/verification_tab.dart	0.005	1	unit:a half of one percent, so a bar that lands on its bound prints as at the bound rather than just over it
+verification/verification_tab.dart	1.0	2	unit:1.0 is the ratio a bar at its bound reads (:309) and the full end of the bar's width factor (:387)
+verification/verification_tab.dart	64	1	unresolved:the width of the verdict column in the checks table, a layout number
+verification/verification_tab.dart	66	1	unresolved:the width of the limit column in the checks table, a layout number
 wall_engine.dart	0.0	1	code:'FAIL λ ${lambda.toStringAsFixed(2)} > ${_n(lambdaLimit)} (Table 6-1)';
 wall_engine.dart	0.25	1	code:cl 6-5-2-2-1, printed p.6-61: the horizontal distributed steel floor where fy is 350 N/mm2 or more
 wall_engine.dart	0.30	1	code:cl 6-5-2-2-1, printed p.6-61: the horizontal distributed steel floor for mild steel, below fy 350
@@ -604,3 +600,35 @@ wind_tables.dart	1.20	2	code:table: 'table (7-10)',
 wind_tables.dart	10	3	code:Figure (7-7), p. 96: C_f for a fence or a billboard.
 wind_tables.dart	180	1	bare
 wind_tables.dart	9	21	code:The table as the code names it: "table (7-3)".
+stiffness_note_text.dart	9	2	unit: the exponent of 1e-9, a float tolerance on comparing this project's stiffness with the clause's, so 0.70 against 0.7000000001 is not read as a declared difference
+assistant/assistant_screen.dart	12.5	1	unresolved:a font size, not an engineering value
+assistant/assistant_search.dart	0.45	1	unresolved:how far below the best score a hit may fall and still be shown
+assistant/assistant_search.dart	2.0	1	unresolved:the weight the check line carries in the search score
+assistant/online/online_client.dart	200	1	unresolved:the start of the HTTP success range
+assistant/online/online_client.dart	300	1	unresolved:the end of the HTTP success range
+feedback/feedback_capture.dart	220	1	unresolved:how many lines of the screen a report carries
+feedback/feedback_capture.dart	1.0	1	unresolved:the pixel ratio a report's picture is taken at
+slab_deflection.dart	200000	1	code:4-3-1-3-1-2 - the modulus of steel, Es = 200 000 N/mm2, the value the cracked-section analysis and Eq [4-85] divide by; the print names Es and this is its conventional value in the Egyptian code
+development_length.dart	450	1	code:table (4-9) printed p.4-53 - the f_y column break: the row group for f_y at or above 450 N/mm2 (grades 450 and 500), whose L_d factors are 67, 65, 57, 53 and 50 phi
+development_length.dart	350	1	code:table (4-9) printed p.4-53 - the second f_y column break: the row group for f_y at or above 350 (grade 400), whose L_d factors are 60, 55, 50, 45, 42 and 40 phi
+development_length.dart	25	1	code:table (4-9) printed p.4-53 - the first f_cu column break; a cell below it is a dash for the f_y 500 row, because that grade is not permitted at f_cu 20
+development_length.dart	30	1	code:table (4-9) printed p.4-53 - the f_cu column break at 30 N/mm2: the cell to its left is the value for f_cu 25
+development_length.dart	35	1	code:table (4-9) printed p.4-53 - the f_cu column break at 35 N/mm2: the cell to its left is the value for f_cu 30
+development_length.dart	40	1	code:table (4-9) printed p.4-53 - the f_cu column break at 40 N/mm2, and on the floor of item ج the multiplier of the bar diameter (40 phi) before the 300 mm minimum
+development_length.dart	45	1	code:table (4-9) printed p.4-53 - the f_cu column break at 45 N/mm2: the cell to its left is the value for f_cu 40
+development_length.dart	67	1	code:table (4-9) printed p.4-53 - L_d in bar diameters, f_y at or above 450 with f_cu below 30
+development_length.dart	65	1	code:table (4-9) printed p.4-53 - L_d in bar diameters, f_y at or above 450 with f_cu 30 to 35
+development_length.dart	57	1	code:table (4-9) printed p.4-53 - L_d in bar diameters, f_y at or above 450 with f_cu 35 to 40
+development_length.dart	53	1	code:table (4-9) printed p.4-53 - L_d in bar diameters, f_y at or above 450 with f_cu 40 to 45
+development_length.dart	50	1	code:table (4-9) printed p.4-53 - L_d in bar diameters, f_y at or above 450 with f_cu 45 and above; and the f_y 400 value at f_cu 35 to 40
+development_length.dart	60	1	code:table (4-9) printed p.4-53 - L_d in bar diameters, f_y 350 to 450 with f_cu below 25
+development_length.dart	55	1	code:table (4-9) printed p.4-53 - L_d in bar diameters, f_y 350 to 450 with f_cu 25 to 30
+development_length.dart	42	1	code:table (4-9) printed p.4-53 - L_d in bar diameters, f_y 350 to 450 with f_cu 40 to 45
+development_length.dart	38	1	code:table (4-9) printed p.4-53 - L_d in bar diameters, f_y 240 or 280 with f_cu below 25
+development_length.dart	36	1	code:table (4-9) printed p.4-53 - L_d in bar diameters, f_y 240 or 280 with f_cu 25 to 30
+development_length.dart	300	1	code:item ج on printed p.4-51 - the floor of the development length for a deformed bar: 40 phi or 300 mm, whichever is greater
+development_length.dart	300.0	1	code:item ج on printed p.4-51 - the floor of the development length for a deformed bar: 40 phi or 300 mm, whichever is greater
+dxf/column_dxf.dart	0.001	1	not a constant: a float tolerance, so a bar whose y equals the centre inset to within a thousandth of a millimetre is counted on the centre line rather than beside it
+dxf/column_dxf.dart	0.0	1	not a constant: the value a bar takes when there is no end zone to measure from, and the ratio printed when the section has no longer side - a guard against dividing by zero, not a length
+dxf/column_dxf.dart	0.3	1	presentation: the hook is drawn as a share of the bend radius, 0.3 of it before the hook and 0.7 through the hook, so the steel sits where the bar actually bends
+dxf/column_dxf.dart	0.7	1	presentation: the hook is drawn as a share of the bend radius, 0.3 of it before the hook and 0.7 through the hook, so the steel sits where the bar actually bends

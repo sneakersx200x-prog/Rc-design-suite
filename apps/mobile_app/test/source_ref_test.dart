@@ -102,8 +102,13 @@ void main() {
         ),
       );
       expect(find.textContaining('● code'), findsOneWidget);
+      // The page marker prints as `p.3-5`, without the space after the dot,
+      // and that is deliberate: SourceLine draws the reference as its own
+      // left-to-right run so an Arabic paragraph cannot reorder the digits,
+      // and `p.` with a space breaks that run into two. The old expectation
+      // was the badge-less label form, which no screen prints any more.
       expect(
-        find.textContaining('ECP 203-2025 Eq 3-15, p. 3-5'),
+        find.textContaining('ECP 203-2025 Eq 3-15, p.3-5'),
         findsOneWidget,
       );
       expect(find.textContaining('◇ office'), findsOneWidget);

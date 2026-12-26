@@ -6,11 +6,13 @@ import 'package:material_ui/material_ui.dart';
 
 import 'building_model.dart';
 import 'app_state.dart';
+import 'project_reads.dart';
 import 'app_route.dart';
 import 'column_biaxial_check.dart';
 import 'column_convergence.dart';
 import 'column_brace_checklist.dart';
 import 'column_engine.dart';
+import 'stiffness_note_text.dart';
 import 'column_reference.dart';
 import 'column_seismic_checklist.dart';
 import 'column_seismic_detail.dart';
@@ -26,6 +28,8 @@ import 'design/element_status.dart';
 import 'design/tie_detail_drawing.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
+import 'verification/element_checks.dart';
+import 'verification/verification_tab.dart';
 import 'guide_steps.dart';
 import 'report/column_pdf.dart';
 import 'report/report_action.dart';
@@ -103,7 +107,10 @@ class _ColumnScreenState extends State<ColumnScreen> {
   /// geometry he typed. It used to open on `BuildingModel()`, so changing a span
   /// or a storey height in the project never reached the column numbers - the
   /// screen designed a building that was not his, silently.
-  late final BuildingModel _model = widget.model ?? AppState.instance.model;
+  ProjectRead<BuildingModel>? _modelRead;
+  BuildingModel get _model => (_modelRead ??= ProjectRead<BuildingModel>(
+    () => widget.model ?? AppState.instance.model,
+  ))();
 
   /// The config every design on this screen runs on, built from the project.
   ///
@@ -121,16 +128,19 @@ class _ColumnScreenState extends State<ColumnScreen> {
     braceUniformLoads: _braceUniformLoads,
   );
 
-  late final ColumnsDesign _base = modelColumnDesign(
-    _model,
-    _config,
-    const {},
-    null,
-    null,
-    const {},
-    null,
-    AppState.instance.lateralCasesForFrame,
-  );
+  ProjectRead<ColumnsDesign>? _baseRead;
+  ColumnsDesign get _base => (_baseRead ??= ProjectRead<ColumnsDesign>(
+    () => modelColumnDesign(
+      _model,
+      _config,
+      const {},
+      null,
+      null,
+      const {},
+      null,
+      AppState.instance.lateralCasesForFrame,
+    ),
+  ))();
 
   @override
   void dispose() {
@@ -238,7 +248,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
       stateColor: ElementStatus.fromFamily(
         FamilyVerdict.of(design.groups.map(_statusOf)),
       ).colour(context),
-      tabs: [tr('GROUPS'), tr('DETAIL')],
+      tabs: [tr('GROUPS'), tr('DETAIL'), tr('CHECKS AND TESTS')],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       children: [
@@ -316,7 +326,14 @@ class _ColumnScreenState extends State<ColumnScreen> {
         const _ColumnSeismicControl(),
       ];
     }
-    return _tab == 0 ? _groups() : _detail();
+    if (_tab == 0) return _groups();
+    if (_tab == 1) return _detail();
+    if (design.groups.isEmpty) return _groups();
+    return [
+      VerificationTab(
+        sheet: columnVerification(_row, lambdaLimit: design.config.lambdaLimit),
+      ),
+    ];
   }
 
   /// This group's seismic detailing, held to the clause the frame's grade
@@ -908,7 +925,27 @@ class _ColumnScreenState extends State<ColumnScreen> {
   /// support and that is a property of the methods, not an error in either.
   Widget _twoMethods(ColumnGroupResult g) {
     final his = hisBeamEndMoments[g.code];
-    if (his == null) return const SizedBox.shrink();
+    if (his == null) {
+      // The block stays and says which number it is waiting for: a block that
+      // vanishes reads as "nothing to report" instead of "one of the two
+      // methods has no moment to show".
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Text(
+          tr(
+            'Two methods: the beam\'s end moment at this support is not '
+            'computed, so only the frame solve is shown',
+          ),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 9.5,
+            height: 1.45,
+            color: context.palette.muted,
+          ),
+        ),
+      );
+    }
     final line = TextStyle(
       fontFamily: 'Manrope',
       fontFamilyFallback: const ['NotoSansArabic'],
@@ -1054,16 +1091,24 @@ class _ColumnScreenState extends State<ColumnScreen> {
         ),
         const SizedBox(height: 6),
         Text(
-          trf(
-            'Cover, our own check: {0} mm against {1} mm required for {2} h ({4}). {3}',
-            [
-              design.config.coverMm.toStringAsFixed(0),
-              design.config.fireCoverRequired.toStringAsFixed(0),
-              design.config.fireHours.toString(),
-              design.fireCoverPass ? tr('Passes.') : tr('Fails.'),
-              arName('جدول\u00A02-28'),
-            ],
-          ),
+          design.config.fireCoverRequired <= 0
+              // No period in the project, or a period whose row is not
+              // transcribed: no requirement, so no verdict either. "Against
+              // 0 mm" would read as a check that passed on nothing.
+              ? tr(
+                  'No fire period is set, so the fire cover is not checked '
+                  'against جدول 2-28',
+                )
+              : trf(
+                  'Cover, our own check: {0} mm against {1} mm required for {2} h ({4}). {3}',
+                  [
+                    design.config.coverMm.toStringAsFixed(0),
+                    design.config.fireCoverRequired.toStringAsFixed(0),
+                    design.config.fireHours?.toString() ?? tr('not set'),
+                    design.fireCoverPass ? tr('Passes.') : tr('Fails.'),
+                    arName('جدول\u00A02-28'),
+                  ],
+                ),
           style: TextStyle(
             fontFamily: 'Manrope',
             fontFamilyFallback: const ['NotoSansArabic'],
@@ -1297,8 +1342,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
         child: Text(
           tr(
             'Pu is the beam line\'s own support reaction at this column, the largest any load pattern '
-            'puts there, times the beam\'s reaction correction factor. The joint moments below come from '
-            'the plane frame, which is what says how the joint shares.',
+            'puts there, times the beam\'s reaction correction factor. The joint moments below are the '
+            '3D frame\'s - one space frame for the whole building - and it is what says how each joint '
+            'shares.',
           ),
           style: TextStyle(
             fontFamily: 'Manrope',
@@ -1340,6 +1386,34 @@ class _ColumnScreenState extends State<ColumnScreen> {
               fontSize: 10.5,
               height: 1.35,
               color: context.palette.ink,
+            ),
+          ),
+        ),
+      // What the moments above were solved on. Under the rows, because it
+      // describes the numbers and not the card: a moment from a frame of one
+      // stiffness is not a moment from a frame of another, and the reader is
+      // owed the difference rather than a tooltip.
+      if (g.mxByStoreyKNm.isNotEmpty || g.myByStoreyKNm.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Text(
+            pickText(
+              stiffnessCardLine(
+                design.config.columnStiffnessFactor,
+                design.config.beamStiffnessFactor,
+                arabic: true,
+              ),
+              stiffnessCardLine(
+                design.config.columnStiffnessFactor,
+                design.config.beamStiffnessFactor,
+              ),
+            ),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9.5,
+              height: 1.35,
+              color: context.palette.muted,
             ),
           ),
         ),
@@ -1816,6 +1890,22 @@ class _ColumnScreenState extends State<ColumnScreen> {
           ),
         ),
         const SizedBox(height: 2),
+        // What is computed and what is transcribed, said on the card: the check
+        // above is the live one for this row, and the sheet's own numbers exist
+        // for a handful of rows. A count is how a gap stops being invisible.
+        Text(
+          trf(
+            'computed for this row · the sheet\'s own numbers cover {0} of {1} rows',
+            ['${design.sheetStrainSites}', '${design.groups.length}'],
+          ),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['NotoSansArabic'],
+            fontSize: 8.5,
+            height: 1.35,
+            color: context.palette.muted,
+          ),
+        ),
         SheetValue(
           label: 'M cap sc x',
           value: r.mCapXKNm.toStringAsFixed(1),
@@ -1874,7 +1964,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Fire, ${covers.fireHours.toStringAsFixed(0)} h',
+          'Fire, ${covers.periodText} h',
           style: TextStyle(
             fontFamily: 'Manrope',
             fontFamilyFallback: ['NotoSansArabic'],

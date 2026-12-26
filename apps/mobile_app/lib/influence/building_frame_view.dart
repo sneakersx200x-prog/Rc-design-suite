@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_state.dart';
 import '../building_model.dart';
 import '../design/system/tokens.dart';
+import 'pick_chip.dart';
 import 'building_frame.dart';
 import 'frame_model.dart';
 import 'frame_painter.dart';
@@ -527,28 +528,7 @@ class _BuildingFrameViewState extends State<BuildingFrameView> {
   );
 
   Widget _pick(Palette p, String label, bool on, VoidCallback tap) =>
-      GestureDetector(
-        onTap: tap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(
-            color: on ? p.brand : Colors.transparent,
-            borderRadius: BorderRadius.circular(Radii.pill),
-            border: Border.all(
-              color: on ? p.brand : p.textSecondary.withValues(alpha: 0.35),
-              width: on ? 1.4 : 1,
-            ),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: on ? p.onBrand : p.textSecondary,
-              fontSize: 11.5,
-              fontWeight: on ? FontWeight.w700 : FontWeight.w500,
-            ),
-          ),
-        ),
-      );
+      PickChip(label: label, on: on, onTap: tap, palette: p);
 
   Widget _card(Palette p, List<Widget> children) => Container(
     margin: const EdgeInsets.only(bottom: 12),

@@ -49,7 +49,7 @@ void main() {
     );
     expect(r.ok, isFalse);
     expect(r.note, contains('6-8-2-1'));
-    expect(r.note, contains('برّه'));
+    expect(r.note, contains('بره'));
   });
 
   test('the row says which column dimension it used', () {

@@ -135,6 +135,7 @@ SlabMinThickness slabMinThickness({
 
 class PanelResult {
   const PanelResult({
+    required this.fcu,
     required this.spanM,
     required this.ratio,
     required this.applicable,
@@ -152,6 +153,11 @@ class PanelResult {
     this.waiverApplies = false,
     this.waiverRequiredMm = 0,
   });
+
+  /// The grade this panel was designed on, so the schedule that turns it into
+  /// bars cuts them on the grade the design used. It used to be a parameter of
+  /// the schedule with a 30 default, and a panel on 25 was scheduled on 30.
+  final double fcu;
   final double spanM;
   final double ratio;
   final bool applicable;
@@ -286,6 +292,7 @@ PanelResult designOneWayPanel({
   );
   if (twoWay) {
     return PanelResult(
+      fcu: fcu,
       spanM: spanM,
       ratio: ratio,
       applicable: false,
@@ -323,6 +330,7 @@ PanelResult designOneWayPanel({
   // 0.12 is the beam value in this code and does not belong on a solid slab.
   final qcu = 0.16 * sqFc;
   return PanelResult(
+    fcu: fcu,
     spanM: spanM,
     ratio: ratio,
     applicable: true,

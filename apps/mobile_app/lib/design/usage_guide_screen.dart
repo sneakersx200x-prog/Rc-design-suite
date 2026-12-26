@@ -5,7 +5,9 @@
 // right: a page nobody can push is a page that does not exist.
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n.dart';
 import 'sheet_scaffold.dart';
+import 'tokens.dart';
 import 'usage_guide.dart';
 
 /// The guide as its own page: the flow, then the steps, then the limits.
@@ -19,8 +21,12 @@ class UsageGuideScreen extends StatelessWidget {
     // The one place a guide picks its language: every line below comes from the
     // localized copy, so a screen set to English never opens an Arabic guide.
     final guide = this.guide.localized();
-    final scheme = Theme.of(context).colorScheme;
-    final muted = scheme.onSurface.withValues(alpha: 0.62);
+    // The sheet's own palette, the one every other sheet screen paints with.
+    // This page used the Material colour scheme, so it came out a different
+    // shade of the same app: two guides opened from two cards looked like two
+    // products.
+    final p = context.palette;
+    final muted = p.muted;
     const arabic = ['NotoSansArabic'];
     TextStyle style(
       double size,
@@ -38,7 +44,11 @@ class UsageGuideScreen extends StatelessWidget {
     return SheetScaffold(
       title: guide.title,
       subtitle: guide.subtitle,
-      // A guide has no numbers to grade, so the bar carries no verdict.
+      // A guide has no numbers to grade, so the bar carries no verdict. It
+      // does carry the count, in the same chip and the same colour the step
+      // guide's bar carries it in: the two kinds of guide read as one page.
+      stateWord: trf('{0} STEPS', ['${guide.steps.length}']),
+      stateColor: MColors.blue500,
       tabs: const [],
       tabIndex: 0,
       onTab: (_) {},
@@ -46,9 +56,9 @@ class UsageGuideScreen extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: scheme.primary.withValues(alpha: 0.08),
+            color: p.brand.withValues(alpha: 0.10),
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: scheme.primary.withValues(alpha: 0.35)),
+            border: Border.all(color: p.brand.withValues(alpha: 0.40)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,7 +67,7 @@ class UsageGuideScreen extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 guide.flow,
-                style: style(12.5, scheme.onSurface, weight: FontWeight.w700),
+                style: style(12.5, p.ink, weight: FontWeight.w700),
               ),
             ],
           ),
@@ -67,11 +77,9 @@ class UsageGuideScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
             decoration: BoxDecoration(
-              color: scheme.onSurface.withValues(alpha: 0.03),
+              color: p.fill.withValues(alpha: 0.35),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                color: scheme.onSurface.withValues(alpha: 0.10),
-              ),
+              border: Border.all(color: p.hairline),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -81,17 +89,12 @@ class UsageGuideScreen extends StatelessWidget {
                   height: 22,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: scheme.onSurface.withValues(alpha: 0.06),
+                    color: p.fill,
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
                     s.n,
-                    style: style(
-                      11,
-                      scheme.onSurface,
-                      weight: FontWeight.w700,
-                      h: 1.1,
-                    ),
+                    style: style(11, p.ink, weight: FontWeight.w700, h: 1.1),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -103,7 +106,7 @@ class UsageGuideScreen extends StatelessWidget {
                         s.title,
                         style: style(
                           12,
-                          scheme.onSurface,
+                          p.ink,
                           weight: FontWeight.w700,
                           h: 1.25,
                         ),

@@ -9,6 +9,8 @@ import 'panel_screen.dart';
 import 'slabs_screen.dart';
 import 'slab_engine.dart';
 import 'l10n.dart';
+import 'verification/element_checks.dart';
+import 'verification/verification_tab.dart';
 import 'number_input.dart';
 import 'app_route.dart';
 
@@ -43,7 +45,7 @@ class _SlabScreenState extends State<SlabScreen> {
     text: AppState.instance.text('slab', 'barDia', 10),
   );
   final _t = TextEditingController(
-    text: AppState.instance.text('slab', 'thickness', 140),
+    text: AppState.instance.slabThicknessTextMm ?? '140',
   );
 
   int _tab = 0;
@@ -59,7 +61,11 @@ class _SlabScreenState extends State<SlabScreen> {
 
   void _syncThickness() {
     if (!mounted) return;
-    final stored = AppState.instance.text('slab', 'thickness', 140);
+    final stored = AppState.instance.slabThicknessTextMm;
+    // Nothing stored is not a number to put in the field: a field he is
+    // halfway through typing, or one he emptied, must not be snapped to the
+    // app's 140 under his fingers.
+    if (stored == null) return;
     // Only when the stored number differs from what this field says. Rewriting
     // the controller on every change meant the field fought the typist: each
     // keystroke was stored, the store bumped, the text was replaced from the
@@ -103,6 +109,15 @@ class _SlabScreenState extends State<SlabScreen> {
   );
 
   void _touch(String key, String v) {
+    // The thickness is the model's one number, not this module's own: the loads
+    // compute the slab's self weight from it, and every element under the slab
+    // reads it. Written to a key of this screen's own it designed the slab at
+    // his number and left the beams, the columns and the footings on 140.
+    if (key == 'thickness') {
+      AppState.instance.setSlabThicknessMm(parseNumber(v));
+      setState(() {});
+      return;
+    }
     AppState.instance.touch('slab', key, parseNumber(v));
     setState(() {});
   }
@@ -176,7 +191,13 @@ class _SlabScreenState extends State<SlabScreen> {
       // the one thickness the floor is built to; the three after it are the
       // solid-slab design for the panel being designed. There used to be two
       // screens here, and two ways to reach a slab number.
-      tabs: [tr('PANELS'), tr('GEOMETRY'), tr('MATERIALS'), tr('RESULTS')],
+      tabs: [
+        tr('PANELS'),
+        tr('GEOMETRY'),
+        tr('MATERIALS'),
+        tr('RESULTS'),
+        tr('CHECKS AND TESTS'),
+      ],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       children: [
@@ -195,7 +216,8 @@ class _SlabScreenState extends State<SlabScreen> {
           ],
           1 => _geometry(),
           2 => _materials(),
-          _ => _results(),
+          3 => _results(),
+          _ => [VerificationTab(sheet: slabVerification(_inputs))],
         },
       ],
     );

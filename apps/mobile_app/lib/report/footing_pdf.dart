@@ -155,9 +155,11 @@ class FootingPdfReport {
                 results[i].code,
                 _size(results[i]),
                 'm × mm',
-                '${_standing(results[i])} · d ${_f(results[i].dActualMm, 0)} · '
+                '${_standing(results[i])} · '
+                    'd ${_f(results[i].dActualMm, 0)} · '
                     'As ${_f(results[i].asB, 0)} / ${_f(results[i].asL, 0)} mm²/m · '
-                    'steel ${_f(results[i].kgTotal, 1)} kg · q ${_f(results[i].maxPressure, 1)} kN/m²',
+                    'steel ${_f(results[i].kgTotal, 1)} kg · q ${_f(results[i].maxPressure, 1)} kN/m² · '
+                    '${_momentSource(results[i])}',
                 _tag(results[i]),
               ),
           ],
@@ -179,6 +181,19 @@ class FootingPdfReport {
           // never reached it is a number that looks sourced.
           '$kSeismicNote',
     );
+  }
+
+  /// Where the design moment came from, printed on the row itself.
+  ///
+  /// A man checking a footing on paper has to know which moment he is checking
+  /// against, and "the app used it" is not an answer. The number is the frame
+  /// analysis's first-storey moment for that column; a row with no analysis
+  /// behind it says so instead of printing a zero.
+  String _momentSource(FootingResult r) {
+    final mx = r.frameMxKNm, my = r.frameMyKNm;
+    if (mx == null && my == null) return 'M not from a frame · ';
+    return 'M from the frame, first storey: '
+        'Mx ${_f(mx ?? 0, 1)} / My ${_f(my ?? 0, 1)} kNm · ';
   }
 
   /// Page two: his twelve rows, the parity case.

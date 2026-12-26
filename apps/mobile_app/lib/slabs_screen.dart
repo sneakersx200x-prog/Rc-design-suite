@@ -20,6 +20,7 @@ import 'slab_panel_3d.dart';
 import 'slab_panel_continuity.dart';
 import 'slab_schedule.dart';
 import 'ribbed_slab.dart' show effectiveSpanMm;
+import 'slab_deflection.dart';
 import 'slab_two_way.dart';
 import 'number_input.dart';
 import 'design/project_model.dart';
@@ -55,8 +56,12 @@ class _SlabPanelListState extends State<SlabPanelList> {
   /// "not entered" instead of a 0 mm that was never entered.
   double? _enteredMm;
 
+  // The model's one thickness, not this module's own key: the loads compute
+  // the slab's self weight from it, and the beams, the columns, the footings
+  // and the load chain all read it. Written to a key of this screen's own it
+  // designed the slab at his number and left every element under it on 140.
   final _thickness = TextEditingController(
-    text: AppState.instance.text('slab', 'thickness', 140),
+    text: AppState.instance.slabThicknessTextMm ?? '140',
   );
   int? _open;
 
@@ -71,7 +76,11 @@ class _SlabPanelListState extends State<SlabPanelList> {
 
   void _syncThickness() {
     if (!mounted) return;
-    final stored = AppState.instance.text('slab', 'thickness', 140);
+    final stored = AppState.instance.slabThicknessTextMm;
+    // Nothing stored is not a number to put in the field: a field he is
+    // halfway through typing, or one he emptied, must not be snapped to the
+    // app's 140 under his fingers.
+    if (stored == null) return;
     if (_thickness.text.trim() != stored.trim()) {
       setState(() => _thickness.text = stored);
     }
@@ -168,18 +177,13 @@ class _SlabPanelListState extends State<SlabPanelList> {
               child: TextField(
                 controller: _thickness,
                 onChanged: (v) {
-                  // An emptied field takes the input back out of the project
-                  // rather than writing the app's opening 140 over his edit.
-                  // Writing a number here is what made an edit look reverted:
-                  // he cleared the thickness, left the screen, came back, and
-                  // the 140 the app opened on was there again as if he had set
-                  // it.
-                  final mm = parseNumber(v);
-                  if (mm == null) {
-                    AppState.instance.clearInput('slab', 'thickness');
-                  } else {
-                    AppState.instance.touch('slab', 'thickness', mm);
-                  }
+                  // An emptied field takes the thickness back out of the
+                  // project rather than writing the app's opening 140 over his
+                  // edit. Writing a number here is what made an edit look
+                  // reverted: he cleared the thickness, left the screen, came
+                  // back, and the 140 the app opened on was there again as if
+                  // he had set it.
+                  AppState.instance.setSlabThicknessMm(parseNumber(v));
                   setState(() {});
                 },
                 textAlign: TextAlign.center,
@@ -591,6 +595,57 @@ class _SlabPanelListState extends State<SlabPanelList> {
   /// the row prints. The row and the badge both read this, so the word at the
   /// top of the screen and the word on a row can never disagree.
 
+  /// The panel's deflection, or null when a value it needs is not there.
+  ///
+  /// The service moment is the design's own coefficient at the service load:
+  /// the factored moment scaled by w_service / w_ultimate, which is exact while
+  /// the coefficient is the same one. Everything else is the design's own
+  /// numbers, so the check is on the section the panel will be built as.
+  SlabPanelDeflection? _deflection(
+    PanelNode p,
+    double thickness,
+    TwoWayDesign tw,
+  ) {
+    final loads = _loads;
+    if (loads == null || _wu == null || _wu! <= 0) return null;
+    final wService = loads.deadFloor + loads.liveFloor;
+    if (wService <= 0) return null;
+    final bar = chooseBar(tw.asPosShort);
+    return slabPanelDeflection(
+      SlabPanelDeflectionInput(
+        shortSpanMm:
+            _effectiveSpanM(
+              (p.x1 - p.x0) < (p.y1 - p.y0) ? (p.x1 - p.x0) : (p.y1 - p.y0),
+              thickness,
+            ).m *
+            1000,
+        thicknessMm: tw.thickness,
+        effectiveDepthMm: tw.dShortMm,
+        fcu: _values.fcu!,
+        fy: _values.fy!,
+        asProvidedMm2: bar.providedMm2,
+        momentServiceKnm: tw.mPosShort * wService / _wu!,
+        wDeadKnm2: loads.deadFloor,
+        wLiveKnm2: loads.liveFloor,
+        zeta: LoadDuration.fiveYearsOrMore.zeta,
+        // The code names "the permanent part of the live loads" and prints no
+        // value for it: it is the designer's, so it comes from the project or
+        // it is null and the long-term part is not computed.
+        sustainedLiveFraction: null,
+        zeta1: LoadDuration.fiveYearsOrMore.zeta,
+        zeta2: LoadDuration.twelveMonths.zeta,
+        // Eq 4-73's compression-steel ratio is taken from the design's own
+        // support steel, not from a field somebody types: a hand-entered value
+        // would let the creep factor change without the design knowing.
+        muDash: tw.asNegShort / (1000 * tw.dShortMm),
+        elasticFactor: 5 / 384,
+        elasticFactorBasis:
+            '5/384 for a span simply supported at both ends - structural '
+            'analysis, not a code value',
+      ),
+    );
+  }
+
   ElementStatus _panelStatus(PanelNode p, double thickness) {
     // A value the project has not set outranks every design question below:
     // nothing here was computed, so nothing here can be a partial pass.
@@ -601,13 +656,27 @@ class _SlabPanelListState extends State<SlabPanelList> {
     if (ratio < 2) {
       final tw = _twoWayDesign(p, thickness);
       if (tw == null) return ElementStatus.partial;
-      final ok = tw.thicknessOk && tw.flexureOk && tw.shearOk;
+      // What decides the design is the checks that ran: the thickness, the
+      // flexure, the shear, and the two instantaneous deflections. A part of
+      // the deflection that was never computed is a MISSING check, not a
+      // failed one - it does not turn the panel into REVIEW. What it does is
+      // keep the panel PARTIAL below, through hasDeflectionPath, so the badge
+      // can never claim more than the app checked.
+      final defl = _deflection(p, thickness, tw);
+      final ok =
+          tw.thicknessOk &&
+          tw.flexureOk &&
+          tw.shearOk &&
+          // The instantaneous checks decide the design; the long-term part
+          // that is not computed is a missing check, not a failed one, and it
+          // is what keeps the panel PARTIAL below.
+          (defl == null || (defl.totalOk && defl.liveOk));
       return ElementStatus.forPanel(
         design: ok ? ElementStatus.working : ElementStatus.review,
         clauseApplies: tw.thicknessPath.clauseApplies,
-        // No deflection path is computed yet. When one is, it decides this,
-        // and the panel stops being PARTIAL by itself.
-        hasDeflectionPath: false,
+        // The calculation is the check now: where it runs it decides, and
+        // where a value it needs is missing the panel stays PARTIAL.
+        hasDeflectionPath: defl != null && defl.longTermComputed,
       );
     }
     // One continuity for the panel, read once and used by the design and by
@@ -1003,6 +1072,51 @@ class _SlabPanelListState extends State<SlabPanelList> {
                           : '${thickness.toStringAsFixed(0)} mm',
                     ),
                     if (tw != null) ...[
+                      // The deflection the panel was held to, when it was
+                      // computed: the number, the limit and the equation.
+                      Builder(
+                        builder: (context) {
+                          final defl = _deflection(p, thickness, tw);
+                          if (defl == null) {
+                            return _kv(
+                              'Deflection',
+                              tr(
+                                'not computed: a value the calculation needs is '
+                                'not entered',
+                              ),
+                            );
+                          }
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // The limit is the code's total one; until the long-term part
+                              // is computed this is the instantaneous total, and
+                              // the row says so rather than passing for the total.
+                              _kv(
+                                'Deflection, instantaneous (dead + live)',
+                                defl.line,
+                              ),
+                              _kv(
+                                'Deflection, after the finishes',
+                                defl.longTermComputed
+                                    ? '${defl.deltaIncrementalMm!.toStringAsFixed(2)} mm (Eq 4-80)'
+                                    : tr(
+                                        'not computed: the sustained share of '
+                                        'the live load is the designer\'s, and '
+                                        'it is not entered',
+                                      ),
+                              ),
+                              _kv(
+                                'Deflection, live instantaneous',
+                                '${defl.deltaLiveInstantMm.toStringAsFixed(2)} '
+                                    'mm against '
+                                    '${defl.limitLiveInstantMm.toStringAsFixed(2)} '
+                                    'mm (L/360, Eq 4-76)',
+                              ),
+                            ],
+                          );
+                        },
+                      ),
                       _kv(
                         'Thickness required / adopted',
                         '${tw.thicknessRequired.toStringAsFixed(0)} / ${tw.thickness.toStringAsFixed(0)} mm',

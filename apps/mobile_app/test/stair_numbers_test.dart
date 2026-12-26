@@ -42,6 +42,31 @@ final _elevCaption = RegExp(r'(\d+) RISERS OF (\d+) mm = (\d+\.\d\d) m');
 /// A level label: `+1.50`.
 final _level = RegExp(r'^\+(\d+\.\d\d)$');
 
+/// The printed terms of a cut line, added: '+ 692.5 + 2647.9 + 692.5 - bend
+/// 0.82' is the sum with the bend taken off.
+double _sumOfLine(String line) {
+  final left = line.split('=').first;
+  var sum = 0.0;
+  var sign = 1.0;
+  for (final raw in left.split(' ')) {
+    final t = raw.trim();
+    if (t.isEmpty) continue;
+    if (t == '+') {
+      sign = 1.0;
+      continue;
+    }
+    if (t == '-') {
+      sign = -1.0;
+      continue;
+    }
+    final n = double.tryParse(t);
+    if (n == null) continue;
+    sum += sign * n;
+    sign = 1.0;
+  }
+  return sum;
+}
+
 void main() {
   void checkOne(StairSpaceInput si, StairInput bi, String where) {
     final d = _detail(si, bi);
@@ -357,7 +382,6 @@ void main() {
       const StairSpaceInput(),
       const StairInput(fy: 400, fcu: 25, coverMm: 20),
     );
-    final s = d.space;
     final s1 = d.marks.firstWhere((m) => m.mark == 'S1');
     final landing = d.landingMm;
 
@@ -370,19 +394,19 @@ void main() {
     final bottomInside = landing - math.min(d.ldMm, landing);
     expect(bottomInside, greaterThan(0));
 
-    // The breakdown on the schedule is the legs the length is made of.
+    // The breakdown on the schedule is the legs the length is made of, and the
+    // legs run to the turns the bar actually makes, not to the support face: a
+    // leg measured from the face puts the inclined run 7.7 mm above the landing
+    // soffit, 1.7 mm clear on a 12 mm bar, which is a bar nobody can build.
+    //
+    // The line is what a man adds up, so the line is what this test reads: the
+    // terms it prints, added, must be the total it prints - the old line read
+    // '630 + 2722 + 630 + 2 x 9.4 = 4001.1' and those terms add to 4000.8.
     expect(s1.lengthBreakdown, isNotNull);
     final parts = s1.lengthBreakdown!.split('=').first.trim();
-    expect(parts, contains('2 x'));
-    expect(
-      s1.cutLengthMm,
-      closeTo(
-        d.ldMm * 2 +
-            s.flightRunMm / math.cos(s.slopeDeg * math.pi / 180) +
-            2 * d.crank.bendProjectionMm,
-        1.0,
-      ),
-    );
+    expect(parts, contains('- bend'));
+    expect(parts, isNot(contains('+ 2 x')));
+    expect(s1.cutLengthMm, closeTo(_sumOfLine(s1.lengthBreakdown!), 0.05));
 
     // Printed so a run of this test says the millimetres out loud.
     // ignore: avoid_print

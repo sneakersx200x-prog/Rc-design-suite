@@ -43,10 +43,16 @@ class SlabOpening {
     required this.x1,
     required this.y1,
     this.label = 'opening',
+    this.level = 0,
   });
 
   final double x0, y0, x1, y1;
   final String label;
+
+  /// The storey whose floor this hole is in. The chain applies the holes to
+  /// the slab it solves; the storey is carried so a hole on the fourth floor
+  /// is not silently a hole in the ground floor's slab.
+  final int level;
 
   double get areaM2 => (x1 - x0).abs() * (y1 - y0).abs();
 
@@ -287,12 +293,39 @@ class LoadChain {
   ];
 
   /// What [id] sends on: the edges that leave it.
+  /// What arrives at an element, in kN: the sum of every edge into it.
+  double loadInto(String id) => _sum([id]);
+
+  /// The element's own weight, in kN: the self-weight edge into it, and nothing
+  /// else. Zero when the element is not a solid the chain weighs.
+  double selfWeightOf(String id) => _sumFrom(kSelfWeight, id);
+
   List<ChainLink> leavingFrom(String id) => [
     for (final l in links)
       if (l.from == id) l,
   ];
 
   /// Every route from a panel to a column, optionally narrowed.
+  /// What one floor's load at this column is made of, so a screen can print an
+  /// equation that produces the number beside it.
+  ///
+  /// The column's floor load is the slab the panels hand it plus the beams' own
+  /// weight and the wall that arrive on the same routes. Printing "area x the
+  /// areal load" against the total was an equation that gave 96.40 kN for a
+  /// number of 237.89: true of the slab's share and of nothing else.
+  ({double areaM2, double panelShareKN, double arrivingKN, double gapKN})
+  floorSplitFor(String columnId) {
+    final area = pathsTo(columnId).fold(0.0, (a, p) => a + p.areaM2);
+    final arriving = arrivingAt(columnId).fold(0.0, (a, l) => a + l.loadKN);
+    final panel = arealKNm2 == null ? 0.0 : area * arealKNm2!;
+    return (
+      areaM2: area,
+      panelShareKN: panel,
+      arrivingKN: arriving,
+      gapKN: arriving - panel,
+    );
+  }
+
   List<ChainPath> pathsTo(String columnId) => [
     for (final p in paths)
       if (p.columnId == columnId) p,
@@ -624,6 +657,18 @@ class LoadChain {
     List<ChainFooting> footings = const [],
     List<SlabOpening> openings = const [],
 
+    /// The storey whose slab this chain solves. A hole on the fourth floor is
+    /// not a hole in the ground floor's slab, and counting it there solves a
+    /// slab nobody drew - in the direction that matters, a slab with a hole it
+    /// does not have gets less steel.
+    int level = 0,
+
+    /// How many floors the chain multiplies one floor's frame by. Null is the
+    /// model's own count, which is what a single-chain screen wants. A building
+    /// chain passes 1 and stacks the storeys itself, so each storey's figures
+    /// are that storey's own and nothing is multiplied twice.
+    int? floorsOverride,
+
     /// The length of each column from the top of its footing to the floor it
     /// carries, by column id, in metres. Empty means the self weight is not
     /// counted, and the chain says so rather than adding a zero.
@@ -667,7 +712,7 @@ class LoadChain {
         elements: const [],
         links: const [],
         paths: const [],
-        floors: model.floors,
+        floors: floorsOverride ?? model.floors,
         arealKNm2: null,
         panelAreaM2: 0,
         footings: footings,
@@ -698,12 +743,16 @@ class LoadChain {
     var panelArea = 0.0;
     var openingArea = 0.0;
     final netAreaOf = <String, double>{};
+    final onThisLevel = [
+      for (final o in openings)
+        if (o.level == level) o,
+    ];
     for (var i = 0; i < nx; i++) {
       for (var j = 0; j < ny; j++) {
         final id = 'S${i * ny + j + 1}';
         final gross = model.xSpans[i] * model.ySpans[j];
         var holes = 0.0;
-        for (final o in openings) {
+        for (final o in onThisLevel) {
           holes += o.areaWithin(xs[i], ys[j], xs[i + 1], ys[j + 1]);
         }
         if (holes > gross) holes = gross;
@@ -878,7 +927,23 @@ class LoadChain {
           ),
         );
       }
-      if (wallKnm2 > 0 && wallHeightM > 0 && exterior) {
+      if (exterior && (wallKnm2 <= 0 || wallHeightM <= 0)) {
+        // An exterior line with no wall in it is a fact the chain states, not a
+        // row it drops: a missing row reads as "there is no wall here" when what
+        // is true is "the wall's weight or its height is not entered". The row
+        // stays and carries the reason, with a load of zero and no claim.
+        links.add(
+          ChainLink(
+            from: kWalls,
+            to: beamId,
+            areaM2: 0,
+            loadKN: 0,
+            basis: wallKnm2 <= 0
+                ? 'not counted: the wall weighs ${_f(wallKnm2)} kN/m2'
+                : 'not counted: the wall is ${_f(wallHeightM)} m high',
+          ),
+        );
+      } else if (exterior) {
         final load = wallKnm2 * wallHeightM * spanM;
         wallTotal += load;
         links.add(
@@ -1181,7 +1246,7 @@ class LoadChain {
       elements: elements,
       links: links,
       paths: paths,
-      floors: model.floors,
+      floors: floorsOverride ?? model.floors,
       arealKNm2: w,
       panelAreaM2: panelArea,
       footings: footings,

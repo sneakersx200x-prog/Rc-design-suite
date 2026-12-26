@@ -497,19 +497,17 @@ AggregateFireEffect fireEffectOf(AggregateType kind, AggregateMember member) {
         table: 'جدول 2-28',
         page: 'p.2-41',
         variesWithAggregate: true,
-        // 0 is «no number»: the medium-weight row is not transcribed, and the
-        // field is a double. The state below says review, so nothing reads it.
-        columnMinLeastDimensionMm: siliceous
-            ? 300
-            : (kind == AggregateType.mediumWeight ? 0 : 250),
-        state: kind == AggregateType.mediumWeight
-            ? CheckState.review
-            : CheckState.pass,
+        // Read whole on p.2-41 (PDF 69, footer «٤١-٢»). The medium-weight row
+        // prints 200, 200, 250, 250, 300, 400 — identical to the carbonate row
+        // cell for cell. Carrying 250 for it is safe because the page prints
+        // the same row twice, not because the two rows are assumed to agree.
+        columnMinLeastDimensionMm: siliceous ? 300 : 250,
+        state: CheckState.pass,
         text: siliceous
             ? 'الجدول بيفصل تلات صفوف، والسيليسي بيرفع أقل بُعد للعمود لـ ٣٠٠ مم عند ساعتين'
             : kind == AggregateType.mediumWeight
-            ? 'الجدول بيفصل تلات صفوف؛ صف الكربوناتي مقروء (٢٥٠ مم عند ساعتين) وصف '
-                  'متوسط الوزن مش مقروء في نسختنا، فمفيش حكم بدل ما ناخد رقمه'
+            ? 'الجدول بيفصل تلات صفوف، وصف متوسط الوزن مطبوع مطابق لصف الكربوناتي '
+                  'بالخانة: ٢٥٠ مم عند ساعتين (p.2-41)'
             : 'الجدول بيفصل تلات صفوف؛ صف الكربوناتي أقل بُعد ٢٥٠ مم عند ساعتين',
       );
     case AggregateMember.wall:
@@ -798,7 +796,13 @@ SpacingRequirement spacingRequirement({
 
   final String governing;
   if (bundle && byBundle >= required - 1e-9) {
-    governing = bundleEquivalentMm > 0 && bundleEquivalentMm >= required - 1e-9
+    governing = bundleEquivalentMm <= 0
+        // Zero is "nobody worked the equivalent diameter out", not a small one,
+        // and the old line read it as the bundle limit and printed that as the
+        // reason - a reason that was never computed.
+        ? 'حد الحزمة (المقاس + ١٥ مم) — والقطر المكافئ للحزمة مش محسوب، '
+              'فالسبب ده ناقص'
+        : bundleEquivalentMm >= required - 1e-9
         ? 'القطر المكافئ للحزمة'
         : 'حد الحزمة (المقاس + ١٥ مم)';
   } else if (byAgg >= required - 1e-9) {
@@ -1093,45 +1097,63 @@ class ColumnDimensionCheck {
 ColumnDimensionCheck columnDimensionCheck({
   required double leastMm,
   required AggregateType kind,
-  required double fireHours,
+  required double? fireHours,
 }) {
-  // Only the two-hour row is transcribed; other periods claim nothing.
-  if (fireHours != 2) {
+  // No period in the project, or a period with no row read: both claim
+  // nothing, and neither may be fed the app's own two hours.
+  if (fireHours == null) {
     return ColumnDimensionCheck(
       leastMm: leastMm,
       requiredMm: 0,
       pass: true,
       line:
-          'مفيش صف مقروء ل $fireHours ساعة في ${ColumnDimensionCheck.table}، '
+          'مفيش مدة حريق متسجلة في المشروع، فمفيش صف من ${ColumnDimensionCheck.table} '
+          'بيتقرا، ومفيش حكم على بعد العمود',
+    );
+  }
+  // The whole table, read on p.2-41 (PDF 69, footer «٤١-٢»), 30 min to 4 h.
+  // Carbonate 200, 200, 250, 250, 300, 400; siliceous 200, 200, 250, 300, 400,
+  // 450; medium weight 200, 200, 250, 250, 300, 400 — the last row printed
+  // identical to the first. A period the table does not print claims nothing.
+  final required = _columnLeastDimensionByPeriod(kind, fireHours);
+  if (required == null) {
+    return ColumnDimensionCheck(
+      leastMm: leastMm,
+      requiredMm: 0,
+      pass: true,
+      line:
+          'مفيش صف لـ $fireHours ساعة في ${ColumnDimensionCheck.table}، '
           'فمفيش حكم على بعد العمود',
     );
   }
-  // Three rows, and only two of them are transcribed. Carbonate is 250 at two
-  // hours and siliceous 300; the medium-weight row is not read in our copy, and
-  // `kind == siliceous ? 300 : 250` gave it the carbonate number — a value
-  // present and compared against something that is not its own. It is a REVIEW
-  // until the page says what its row says.
-  if (kind == AggregateType.mediumWeight) {
-    return ColumnDimensionCheck(
-      leastMm: leastMm,
-      requiredMm: 0,
-      pass: true,
-      line:
-          'صف متوسط الوزن في ${ColumnDimensionCheck.table} مش مقروء في نسختنا، '
-          'فمفيش حكم — ومش بناخد رقم الكربوناتي بدله',
-    );
-  }
-  final required = kind == AggregateType.siliceous ? 300.0 : 250.0;
   return ColumnDimensionCheck(
     leastMm: leastMm,
     requiredMm: required,
     pass: leastMm >= required,
     line: leastMm >= required
-        ? 'أقل بعد ${_mm(leastMm)} مم لا يقل عن ${_mm(required)} المطلوبة عند ساعتين '
-              '(${kind.labelAr})'
-        : 'أقل بعد ${_mm(leastMm)} مم أقل من ${_mm(required)} المطلوبة عند ساعتين '
-              '(${kind.labelAr}) — القطاع نفسه صغير، مش الغطاء',
+        ? 'أقل بعد ${_mm(leastMm)} مم لا يقل عن ${_mm(required)} المطلوبة عند '
+              '${_periodLabel(fireHours)} (${kind.labelAr})'
+        : 'أقل بعد ${_mm(leastMm)} مم أقل من ${_mm(required)} المطلوبة عند '
+              '${_periodLabel(fireHours)} (${kind.labelAr}) — القطاع نفسه صغير، '
+              'مش الغطاء',
   );
+}
+
+String _periodLabel(double hours) => hours == hours.roundToDouble()
+    ? '${hours.toStringAsFixed(0)} ساعة'
+    : '${hours.toStringAsFixed(1)} ساعة';
+
+/// جدول 2-28's column-dimension row, per aggregate and fire period in hours.
+/// Null where the table prints no such period.
+double? _columnLeastDimensionByPeriod(AggregateType kind, double hours) {
+  const periods = <double>[0.5, 1, 1.5, 2, 3, 4];
+  final row = switch (kind) {
+    AggregateType.carbonate => const <double>[200, 200, 250, 250, 300, 400],
+    AggregateType.siliceous => const <double>[200, 200, 250, 300, 400, 450],
+    AggregateType.mediumWeight => const <double>[200, 200, 250, 250, 300, 400],
+  };
+  final i = periods.indexOf(hours);
+  return i < 0 ? null : row[i];
 }
 
 /// How a grain of each type looks, for the 3D picker. The shape is the type's

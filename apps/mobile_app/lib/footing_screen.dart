@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'l10n.dart';
+import 'verification/element_checks.dart';
+import 'verification/verification_tab.dart';
 
 import 'app_route.dart';
 import 'guide_steps.dart';
@@ -110,7 +112,7 @@ class _FootingScreenState extends State<FootingScreen> {
       subtitle: 'FOOTINGS / ISOLATED',
       stateWord: ElementStatus.fromFamily(family).label(),
       stateColor: ElementStatus.fromFamily(family).colour(context),
-      tabs: const ['FOOTINGS', 'DETAIL', 'INPUTS'],
+      tabs: const ['FOOTINGS', 'DETAIL', 'INPUTS', 'CHECKS AND TESTS'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       actions: [
@@ -166,7 +168,9 @@ class _FootingScreenState extends State<FootingScreen> {
       // the depth, the steel and the pressure all come from a thickness nobody
       // entered. The inputs tab stays reachable, so the field that clears it is
       // one tap away and the screen is not a dead end.
-      children: _tab == 2
+      children: _tab == 3 && design.refusal == null && design.results.isNotEmpty
+          ? [VerificationTab(sheet: footingVerification(_row))]
+          : _tab == 2
           ? _inputs()
           : (design.refusal != null ||
                     haunchFromAppState().singleFootingMm == null
@@ -257,9 +261,9 @@ class _FootingScreenState extends State<FootingScreen> {
   double? _chainPuFor(String code) {
     final n = columnNumberIn(code);
     if (n == null) return null;
-    final chain = AppState.instance.loadChain;
-    return chain.arrivingAt('C$n').fold(0.0, (a, l) => a + l.loadKN) *
-        chain.floors;
+    // The column's own base load on the building, the same number the seed
+    // designs on: the screen and the design must read one chain.
+    return AppState.instance.buildingChain.baseLoadOf('C$n');
   }
 
   /// The chain's load against the number this row was designed on.
@@ -269,14 +273,12 @@ class _FootingScreenState extends State<FootingScreen> {
   /// number. The screen says which rows drifted and how far, and gives him the
   /// one action that closes the gap. A row that agrees prints nothing.
   List<Widget> _chainDrift() {
-    final chain = AppState.instance.loadChain;
+    final chain = AppState.instance.buildingChain;
     final drifted = <(String, double, double)>[];
     for (final row in _project.columns) {
       final n = columnNumberIn(row.code);
       if (n == null) continue;
-      final now =
-          chain.arrivingAt('C$n').fold(0.0, (a, l) => a + l.loadKN) *
-          chain.floors;
+      final now = chain.baseLoadOf('C$n');
       if (row.puKN <= 0) continue;
       if ((now - row.puKN).abs() / row.puKN < 0.02) continue;
       drifted.add((row.code, row.puKN, now));
@@ -1034,7 +1036,7 @@ class _FootingScreenState extends State<FootingScreen> {
           // Its own line, not a chip in the header row: on a 360 dp phone the
           // header with the size on it has no room left, and the sentence that
           // says the moment is missing must not be the thing that gets cut.
-          if (!c.momentsEntered) ...[
+          if (!c.hasMoments) ...[
             const SizedBox(height: 6),
             // A warning, not a footnote: a footing sized on the axial load
             // alone is smaller than the real one, and the reader has to be
@@ -1064,6 +1066,25 @@ class _FootingScreenState extends State<FootingScreen> {
                 ),
               ),
             ),
+          ] else if (c.momentsFromFrame) ...[
+            const SizedBox(height: 4),
+            // A number that came from somewhere has to say where. These two are
+            // the frame's joint moments at the column's base, taken from the
+            // column design; he can overwrite either of them, and then they are
+            // his.
+            Text(
+              tr(
+                'Mx and My are the frame\'s joint moments at the column base, '
+                'from the column design. Type over one and it becomes yours.',
+              ),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 9,
+                height: 1.3,
+                color: context.palette.muted,
+              ),
+            ),
           ],
           const SizedBox(height: 6),
           Wrap(
@@ -1079,11 +1100,11 @@ class _FootingScreenState extends State<FootingScreen> {
               _numField(tr('Mx kNm'), c.mxKNm, (v) {
                 _project.update(i, mxKNm: v);
                 _redesign();
-              }, blank: !c.momentsEntered),
+              }, blank: !c.hasMoments),
               _numField(tr('My kNm'), c.myKNm, (v) {
                 _project.update(i, myKNm: v);
                 _redesign();
-              }, blank: !c.momentsEntered),
+              }, blank: !c.hasMoments),
               _numField(tr('column b mm'), c.columnBMm, (v) {
                 _project.update(i, columnBMm: v);
                 _redesign();
@@ -1094,10 +1115,44 @@ class _FootingScreenState extends State<FootingScreen> {
               }),
             ],
           ),
+          // What the frame gave this column, beside the boxes he types in. He
+          // can still type whatever he wants; he can no longer type without
+          // seeing the analysis value and how far his number is from it.
+          if (c.frameMxKNm != null || c.frameMyKNm != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              c.momentBelowFrame
+                  ? trf(
+                      'REVIEW · the frame gives this column Mx {0} / My {1} kNm '
+                      'at the first storey. The moment in use is below it: {2} '
+                      '(in use / frame).',
+                      [
+                        _fmtMoment(c.frameMxKNm),
+                        _fmtMoment(c.frameMyKNm),
+                        c.momentDifferenceText ?? '',
+                      ],
+                    )
+                  : trf(
+                      'the frame gives this column Mx {0} / My {1} kNm '
+                      'at the first storey, and that is the moment in use.',
+                      [_fmtMoment(c.frameMxKNm), _fmtMoment(c.frameMyKNm)],
+                    ),
+              style: TextStyle(
+                fontSize: 9.5,
+                height: 1.35,
+                fontWeight: FontWeight.w700,
+                color: c.momentBelowFrame
+                    ? context.palette.review
+                    : context.palette.muted,
+              ),
+            ),
+          ],
         ],
       ),
     );
   }
+
+  static String _fmtMoment(double? v) => v == null ? '—' : v.toStringAsFixed(1);
 
   /// A number the engineer types. Arabic-Indic digits are the normal input on
   /// his keyboard, so every field parses through parseNumber.
@@ -1113,6 +1168,17 @@ class _FootingScreenState extends State<FootingScreen> {
         : value == value.roundToDouble()
         ? value.toStringAsFixed(0)
         : value.toString();
+    // A load from the chain is 1186.33890625 and the box was cutting its tail
+    // off: the screen was not printing the number it computed. The field keeps
+    // its width and the type gets smaller as the number gets longer, so the
+    // whole number is on the screen at every length this screen produces.
+    final size = text.length <= 6
+        ? 12.0
+        : text.length <= 9
+        ? 10.5
+        : text.length <= 12
+        ? 9.0
+        : 8.0;
     return SizedBox(
       width: width,
       child: TextFormField(
@@ -1121,7 +1187,7 @@ class _FootingScreenState extends State<FootingScreen> {
         style: TextStyle(
           fontFamily: 'Manrope',
           fontFamilyFallback: const ['NotoSansArabic'],
-          fontSize: 12,
+          fontSize: size,
           color: context.palette.ink,
         ),
         decoration: InputDecoration(

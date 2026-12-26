@@ -23,7 +23,7 @@ String coverVerdictLine(CoverInputs covers, CoverField f) {
   if (!f.fireValueTranscribed && f.key != 'footing') {
     return trf(
       '{0} {1} mm: no fire row is transcribed at {2} h, so no fire verdict is claimed ({3})',
-      [label, got, covers.fireHours.toString(), cite()],
+      [label, got, covers.periodText, cite()],
     );
   }
   if (!f.fireApplies) {

@@ -23,10 +23,21 @@ class BeamInput {
     required this.y0,
     required this.x1,
     required this.y1,
+    this.widthMm,
+    this.level,
   });
 
   final String id;
   final double x0, y0, x1, y1;
+
+  /// The width the member was drawn at, in millimetres, or null on a row
+  /// written before a drawing could carry one. A member that says 300 and is
+  /// designed at the project's 250 is a drawing that lies about its own line.
+  final double? widthMm;
+
+  /// The storey this member is on, 0 for the lowest, or null on a row written
+  /// before the drawing could say.
+  final int? level;
 
   double get lengthM => math.sqrt(math.pow(x1 - x0, 2) + math.pow(y1 - y0, 2));
 }
@@ -46,6 +57,8 @@ List<BeamInput>? projectBeams() {
             e['x1'] is num &&
             e['y1'] is num)
           BeamInput(
+            widthMm: (e['b'] as num?)?.toDouble(),
+            level: (e['lvl'] as num?)?.toInt(),
             id: '${e['id'] ?? ''}',
             x0: (e['x0'] as num).toDouble(),
             y0: (e['y0'] as num).toDouble(),
@@ -104,7 +117,15 @@ void _writeBeams(List<BeamInput> beams) {
     'list',
     jsonEncode([
       for (final b in beams)
-        {'id': b.id, 'x0': b.x0, 'y0': b.y0, 'x1': b.x1, 'y1': b.y1},
+        {
+          'id': b.id,
+          'x0': b.x0,
+          'y0': b.y0,
+          'x1': b.x1,
+          'y1': b.y1,
+          if (b.widthMm != null) 'b': b.widthMm,
+          if (b.level != null) 'lvl': b.level,
+        },
     ]),
   );
 }

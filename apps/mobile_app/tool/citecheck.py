@@ -609,7 +609,17 @@ def main():
      allow_code) = read_allow(pathlib.Path(args.allow))
     allow = verified | pending | set(workbook) | printed | absent | set(refs)
     codes = read_codes(pathlib.Path(args.codes))
-    files = sorted(pathlib.Path(args.root).rglob("*.dart"))
+    # A copy of the register is the register, not a citation. citation_status
+    # .dart is written from tool/citations.txt by gen_citation_status.py, and it
+    # holds the numbers the register has already graded - including the four it
+    # grades as "does not exist". Scanning it as citations reports the register
+    # against itself.
+    copies = {"lib/citation_status.dart"}
+    files = sorted(
+        f
+        for f in pathlib.Path(args.root).rglob("*.dart")
+        if f.as_posix() not in copies
+    )
     bad = []
     unknown = []
     nocode = []

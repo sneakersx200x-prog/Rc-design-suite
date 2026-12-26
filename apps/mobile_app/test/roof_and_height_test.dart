@@ -117,12 +117,15 @@ void main() {
     // exist, and it asked the picture to do something 3D cannot do. What the
     // switch is for is the inside of the building, so the test holds that: the
     // wall is in both pictures, and opening the roof shows several times more
-    // of it. 4x is under the 4.3 measured, and above nothing at all - a blank
-    // picture on both sides fails it.
+    // of it. 3x is under the 3.9 measured, and above nothing at all - a blank
+    // picture on both sides fails it. It was 4x against a picture in which the
+    // wall was painted over the beams of its own storey; the wall is now drawn
+    // where it stands, under the plate and beside the frame, so slightly fewer
+    // of its pixels show with the roof off.
     expect(hidden, greaterThan(0), reason: 'the wall stands under the roof');
     expect(
       visible,
-      greaterThan(4 * hidden),
+      greaterThan(3 * hidden),
       reason: 'with the roof off the wall is what the press was for',
     );
     expect(visible, greaterThan(2000));
@@ -162,7 +165,7 @@ void main() {
       // with the roof on - its side faces, which a roof above it cannot cover -
       // and opening the roof shows several times more of it.
       expect(hidden, greaterThan(0));
-      expect(visible, greaterThan(4 * hidden));
+      expect(visible, greaterThan(3 * hidden));
       expect(visible, greaterThan(2000));
     },
   );

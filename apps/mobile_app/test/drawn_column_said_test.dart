@@ -19,6 +19,10 @@ import 'app_frame.dart';
 // looks to see what he has.
 
 void main() {
+  // The screen designs only with its inputs: a test that asserts a figure
+  // on a project with no loads is asserting the refusal.
+  setUp(enterDesignInputs);
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late Directory docs;

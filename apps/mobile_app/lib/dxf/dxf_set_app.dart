@@ -93,6 +93,7 @@ DxfSet appDxfSet({DateTime? date}) {
   }
 
   final footings = footingsForModel(
+    covers: coverInputsFromAppState(),
     model,
     config: footingsConfigFromAppState(),
   );
@@ -225,6 +226,7 @@ List<({String number, String title, DxfDocument sheet})> appShopSheets({
   final isDemo = AppState.instance.project == null;
   final stamp = date ?? DateTime.now();
   final footings = footingsForModel(
+    covers: coverInputsFromAppState(),
     model,
     config: footingsConfigFromAppState(),
   );

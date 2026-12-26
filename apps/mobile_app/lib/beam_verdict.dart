@@ -11,6 +11,7 @@
 // be true at once and the broken one is what a person has to act on.
 
 import 'beam_loads.dart';
+import 'design/element_status.dart';
 import 'cover_inputs.dart';
 
 enum BeamVerdict {
@@ -119,3 +120,23 @@ BeamVerdictResult beamVerdictOf(BeamLineDesign line) {
     'every check that ran passed',
   );
 }
+
+/// The line's state on screen, with the deflection counted.
+///
+/// A beam whose every check ran and passed still has not been checked for
+/// deflection: `beamDeflection` exists and nothing calls it yet, because three
+/// of its inputs - the sustained share of the live load, the two duration
+/// factors and the support factor - are not values this project holds. Until
+/// they are, PASS is PARTIAL: a badge that reads WORKING on a member whose
+/// deflection was never computed is a claim the app has not earned, and an
+/// absent check looks exactly like a passing one.
+ElementStatus beamElementStatus(
+  BeamVerdict verdict, {
+  required bool deflectionComputed,
+}) => switch (verdict) {
+  BeamVerdict.pass =>
+    deflectionComputed ? ElementStatus.working : ElementStatus.partial,
+  BeamVerdict.review => ElementStatus.review,
+  BeamVerdict.fail => ElementStatus.fail,
+  BeamVerdict.inputBlocked => ElementStatus.invalid,
+};

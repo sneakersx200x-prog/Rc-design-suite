@@ -42,6 +42,23 @@ that is cut short still holds what it reached.
 | projects list | - | 12.1 ms open |
 | footings | - | 33.9 ms open |
 
+## The sequence he describes, on the shipping head (`31281e38`)
+
+The thumb's sequence, on the real root and on a real sheet: switch the language,
+switch the theme, switch it again, go back. Debug/JIT.
+
+| what | tap frame | settled |
+|---|---|---|
+| language, on the app root alone | 45.0 ms | 45.2 ms |
+| language, Settings open over the columns sheet | 87.1 ms | 158.6 ms |
+| theme, Settings open over the columns sheet | 26.3 ms | 140.3 ms |
+| back to the columns sheet | 38.4 ms | 107.5 ms |
+| language, Settings open with nothing underneath | 80.0 ms | 119.2 ms |
+
+What this says: the cost is the switch itself - the Settings screen rebuilt -
+not the heavy sheet underneath it (80 ms with nothing under it against 87 ms
+with the columns sheet under it). The app root alone switches in 45 ms.
+
 ## What was actually wrong
 
 1. **The launch frame computed the same building eleven times.** `_dashConcrete`,

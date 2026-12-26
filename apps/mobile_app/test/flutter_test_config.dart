@@ -1,13 +1,148 @@
+// The one place every golden in this suite passes through, so one rule can be
+// asked of all of them.
+//
+// The rule: a golden that is one colour is not a picture. An asset that never
+// decoded, a screen that never painted, a plate that was still black when the
+// frame was taken - each of those records a master that shows nothing, and the
+// comparison then either passes (both blank) or fails with a pixel count that
+// says nothing about why. The splash was recorded that way: black, with its
+// type on it, because `precacheImage` was called before the first pump and
+// threw, and the picture was never decoded.
+//
+// So the frame is measured before it is compared or written: the share of the
+// picture that is its single most common colour, and the share that is neither
+// that colour nor near it. A screen carries cards, rules, ink and a ground; a
+// blank frame carries one colour and a few words.
+
 import 'dart:async';
+import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
-import 'app_fonts.dart';
+import 'package:flutter_test/flutter_test.dart';
 
-/// Runs before every test file in this directory.
-///
-/// The app's faces are loaded here rather than in each file's setUpAll, so a
-/// golden cannot be rendered in a fallback face whether the file is run alone
-/// or beside thirty others.
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
-  await loadAppFonts();
+  goldenFileComparator = BlankGuard(goldenFileComparator);
   await testMain();
+}
+
+/// Wraps the runner's own comparator, so paths, `--update-goldens` and the
+/// failure images all stay exactly as they were.
+class BlankGuard extends GoldenFileComparator {
+  BlankGuard(this._inner);
+
+  final GoldenFileComparator _inner;
+
+  /// The share of the frame that may be one colour and still be a picture.
+  static const double _flatLimit = 0.90;
+
+  /// And the share of the frame that must be something other than that colour
+  /// and the colours near it. Text on a black field is under this.
+  static const double _inkFloor = 0.08;
+
+  @override
+  Future<bool> compare(Uint8List imageBytes, Uri golden) async {
+    await _refuseIfBlank(imageBytes, golden);
+    return _inner.compare(imageBytes, golden);
+  }
+
+  @override
+  Future<void> update(Uri golden, Uint8List imageBytes) async {
+    // Guarded on the way in as well as on the way through: a blank frame must
+    // not become a master, which is how the black splash got recorded.
+    await _refuseIfBlank(imageBytes, golden);
+    return _inner.update(golden, imageBytes);
+  }
+
+  @override
+  Uri getTestUri(Uri key, int? version) => _inner.getTestUri(key, version);
+
+  Future<void> _refuseIfBlank(Uint8List bytes, Uri golden) async {
+    final picture = await measure(bytes);
+    if (picture == null) return; // Could not be read here: not a verdict.
+    if (picture.flatShare < _flatLimit || picture.inkShare >= _inkFloor) {
+      return;
+    }
+    throw TestFailure(
+      'Blank golden "$golden": ${(picture.flatShare * 100).toStringAsFixed(1)}% '
+      'of the frame is one colour (${picture.dominant}) and only '
+      '${(picture.inkShare * 100).toStringAsFixed(1)}% is anything else. '
+      'A picture that is one colour is an asset that never decoded or a screen '
+      'that never painted, not a master: check the images the screen draws '
+      '(precache after the first pump, and the asset names it actually uses).',
+    );
+  }
+}
+
+/// What a frame is made of, in two numbers.
+class FrameInk {
+  const FrameInk(this.flatShare, this.inkShare, this.dominant);
+
+  /// The share of pixels that are the single most common colour.
+  final double flatShare;
+
+  /// The share that is further than [FrameInk.tolerance] from it, in any
+  /// channel: the ink, the cards, the rules.
+  final double inkShare;
+
+  /// The most common colour, as `#rrggbb`.
+  final String dominant;
+
+  static const int tolerance = 24;
+}
+
+/// Measures a PNG. Returns null when the bytes cannot be decoded inside this
+/// zone, so a guard that cannot see never fails a picture it did not measure.
+Future<FrameInk?> measure(Uint8List bytes) async {
+  ui.Codec? codec;
+  ui.Image? image;
+  try {
+    codec = await ui
+        .instantiateImageCodec(bytes)
+        .timeout(const Duration(seconds: 5));
+    final frame = await codec.getNextFrame().timeout(
+      const Duration(seconds: 5),
+    );
+    image = frame.image;
+    final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+    if (data == null) return null;
+    final px = data.buffer.asUint8List();
+    final counts = <int, int>{};
+    final total = px.length ~/ 4;
+    for (var i = 0; i + 3 < px.length; i += 4) {
+      final key = px[i] << 16 | px[i + 1] << 8 | px[i + 2];
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
+    var best = 0;
+    var bestKey = 0;
+    counts.forEach((key, n) {
+      if (n > best) {
+        best = n;
+        bestKey = key;
+      }
+    });
+    final r = bestKey >> 16 & 0xff;
+    final g = bestKey >> 8 & 0xff;
+    final b = bestKey & 0xff;
+    var ink = 0;
+    for (var i = 0; i + 3 < px.length; i += 4) {
+      final d = math.max(
+        (px[i] - r).abs(),
+        math.max((px[i + 1] - g).abs(), (px[i + 2] - b).abs()),
+      );
+      if (d > FrameInk.tolerance) ink++;
+    }
+    return FrameInk(
+      best / total,
+      ink / total,
+      '#${r.toRadixString(16).padLeft(2, '0')}'
+      '${g.toRadixString(16).padLeft(2, '0')}'
+      '${b.toRadixString(16).padLeft(2, '0')}',
+    );
+  } catch (_) {
+    return null;
+  } finally {
+    image?.dispose();
+    codec?.dispose();
+  }
 }

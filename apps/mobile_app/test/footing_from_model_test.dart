@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/building_model.dart';
+import 'package:astruct/column_engine.dart';
 import 'package:astruct/footing_engine.dart';
 
 // The footings of the model, sized from the model's own columns.
@@ -39,40 +40,73 @@ void main() {
   );
 
   test('every footing covers its own service load, named one by one', () {
-    final d = footingsForModel(BuildingModel(), config: sampleFootingsConfig);
+    final model = BuildingModel();
+    final d = footingsForModel(model, config: sampleFootingsConfig);
 
-    // The derivation, so the numbers below are readable a year from now.
+    // The derivation, so the numbers are readable a year from now.
     //
     // The footing is sized on the service load: the allowable bearing pressure
     // is a service value and the column's pu is ultimate, so P_service =
     // pu / 1.4 (ColumnsConfig.deadFactor) and A_required = P_service / 250
-    // (the sample's qAllow). The pads come out of the app on a 100 mm grid with
+    // (the sample's qAllow). The pads come out of the app on a 50 mm grid with
     // minimum dimensions, and they carry the column's moments, so A_provided is
     // above A_required on every one of them.
     //
-    // This used to assert two totals, 79.79 m2 and 20,924.9 kN. Neither was
-    // ever what the code produced: run against 25980df, the commit that wrote
-    // them, and against its parent, the same code gives 80.82 m2 and 20,962.5
-    // kN. A total is also the wrong shape of assertion - one pad growing while
-    // another shrinks leaves the total where it was and the test green - so the
-    // five distinct pads are pinned one by one and the weakest ratio is named.
+    // The axial is NOT pinned to a literal any more. It was, and the literals
+    // went stale the moment a column's own section changed: C4's 450 -> 400 is
+    // 23.056 kN of self weight over five storeys, and the pinned 1736.396 was
+    // describing the column that existed when it was written. The number a
+    // footing must take is the ground group's, and the column design is where
+    // it comes from, so the check is that the two agree - and that the footing
+    // did not take an upper group's load, which is the defect this test was
+    // written for (the last group gives 394 kN where the base gives 2900).
+    final columns = modelColumnDesign(
+      model,
+      ColumnsConfig(
+        fcu: sampleFootingsConfig.fcu,
+        fy: sampleFootingsConfig.fy,
+        seismicCaseComputed: false,
+      ),
+    );
     FootingResult byCode(String code) =>
         d.results.firstWhere((r) => r.code == code);
 
-    void row(String code, double pu, double b, double l, String what) {
+    // Every footing takes its own column's ground group, one by one, and the
+    // ground group is the bottom one - not whichever index came to hand.
+    for (var k = 0; k < columns.locations.length; k++) {
+      final loc = columns.locations[k];
+      if (!loc.active) continue;
+      final rows = k < columns.byLocation.length
+          ? columns.byLocation[k]
+          : const <ColumnGroupResult>[];
+      if (rows.isEmpty) continue;
+      final code = 'C${loc.id}-G1';
       final r = byCode(code);
-      expect(r.puKN, closeTo(pu, 0.1), reason: '$code ($what) axial');
-      expect(r.sizeBM, closeTo(b, 0.001), reason: '$code ($what) B');
-      expect(r.sizeLM, closeTo(l, 0.001), reason: '$code ($what) L');
+      expect(
+        r.puKN,
+        closeTo(rows.first.puKN, 0.001),
+        reason: '$code axial must come from its ground group',
+      );
+      if (rows.length > 1) {
+        expect(
+          r.puKN,
+          isNot(closeTo(rows.last.puKN, 0.001)),
+          reason: '$code took an upper group: the last group is an upper floor',
+        );
+      }
+      // And the pad covers the service load its own axial asks for.
+      final required = r.serviceKN / r.netAllowable;
+      expect(
+        r.sizeBM * r.sizeLM,
+        greaterThan(required),
+        reason: '$code area against its own requirement',
+      );
     }
 
-    row('C1-G1', 1026.6, 2.25, 2.25, 'corner');
-    row('C2-G1', 2009.9, 2.65, 2.70, 'edge');
-    row('C4-G1', 1749.3, 2.60, 2.60, 'edge');
-    row('C5-G1', 2919.6, 3.10, 3.10, 'interior');
-
-    // And the one that matters: no pad may be smaller than its own service
-    // requirement. A total cannot say this; a ratio per pad can.
+    // The interior pad is the tightest on the 50 mm grid. A bound, not the
+    // exact margin: pinning the margin makes the test go red for a column
+    // section it has no opinion about, which is how the axial literals above
+    // went stale.
     var worst = double.infinity;
     var worstCode = '';
     for (final r in d.results) {
@@ -83,12 +117,12 @@ void main() {
         worstCode = r.code;
       }
     }
+    expect(worst, greaterThan(1.0), reason: '$worstCode is under its load');
+    expect(worstCode, 'C5-G1', reason: 'the interior pad is the tightest');
     expect(
       worst,
-      greaterThan(1.0),
-      reason: '$worstCode is under its service load',
+      greaterThan(1.10),
+      reason: 'the grid leaves the tightest pad at least a tenth',
     );
-    expect(worstCode, 'C5-G1', reason: 'the interior pad is the tightest');
-    expect(worst, closeTo(1.15, 0.01), reason: 'the margin the grid leaves');
   });
 }

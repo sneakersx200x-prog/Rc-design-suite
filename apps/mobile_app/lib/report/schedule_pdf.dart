@@ -37,7 +37,14 @@ class SchedulePdfReport {
   /// thing the set's numbering cannot lose. 18 is the count that fits the
   /// taller of the two languages with the note at the foot, measured on the
   /// eighty-member sheet in both languages and looked at.
-  static const int rowsPerPage = 18;
+  /// Sixteen, not eighteen.
+  ///
+  /// Measured on the eighty-member sheet, English and Arabic, 2026-12-26: with
+  /// the ld lines under the table, eighteen rows needed 607.2 pt of flow
+  /// against 578.6 and the Arabic page was 28.5 pt over its foot; sixteen fits
+  /// with the note at the foot. Changing a row height or the note's size
+  /// invalidates this number - re-measure, do not round it.
+  static const int rowsPerPage = 16;
 
   /// The sheets this member takes: one per [rowsPerPage] members.
   int get sheetCount =>
@@ -126,24 +133,20 @@ class SchedulePdfReport {
       flow: [
         ReportShell.section(f, lang, 'BARS BY MEMBER', [
           _header(f),
-          // One member is one block: its row and its ld line break pages
-          // together or not at all. Left as two items the sheet split between
-          // them, and a continuation page opened on an ld line with no mark
-          // above it - a bar's numbers separated from the bar's name.
-          for (final r in rows)
-            pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
-              children: [
-                _row(f, r),
-                // A row whose ld is the same as every other row's does not get
-                // its own copy of the sentence: eighteen identical lines down a
-                // page are noise, and they were also the eighteen lines whose
-                // direction had to be fought. The table carries it once, under
-                // the rows, and only a row that differs keeps its own.
-                if (!uniformLd) _ldLine(f, r),
-              ],
-            ),
-          if (uniformLd && rows.isNotEmpty) _ldLine(f, rows.first),
+          // The members, one line each.
+          for (final r in rows) _row(f, r),
+          // And the ld lines under the table, one per member, each carrying its
+          // mark. They used to sit inside the row they belong to, which is a
+          // second line in every row: at eighteen rows a page that is what put
+          // the Arabic sheet's note inside the footer band, with the sheet at
+          // zero margin and nothing saying so. Under the table the same
+          // eighteen lines are half the height, and a man reading a bar still
+          // finds its ld by its mark.
+          if (rows.isNotEmpty) ...[
+            pw.SizedBox(height: 2),
+            for (final r in uniformLd ? [rows.first] : rows)
+              _ldLine(f, r, withMark: !uniformLd),
+          ],
           if (withTotal) ...[
             pw.SizedBox(height: 3),
             pw.Container(height: 0.5, color: ReportShell.rule),
@@ -230,15 +233,16 @@ class SchedulePdfReport {
   /// is left to right: a line with no Arabic in it cannot be reversed, and a
   /// reader takes the comparison faster than he reads it. What the line means is
   /// said once in the note, in the sheet's language.
-  pw.Widget _ldLine(ReportFonts f, ScheduleRow r) {
+  pw.Widget _ldLine(ReportFonts f, ScheduleRow r, {bool withMark = false}) {
     final verdict = r.ldRequiredMm <= r.ldLeftMm ? 'met' : 'below';
     return pw.Padding(
-      padding: const pw.EdgeInsets.only(left: 34, bottom: 2),
+      padding: pw.EdgeInsets.only(left: withMark ? 0 : 34, bottom: 2),
       child: pw.Directionality(
         textDirection: pw.TextDirection.ltr,
         child: pw.Text(
           ReportShell.say(
             lang,
+            '${withMark ? '${r.mark}  ' : ''}'
             'ld (cl 4-2-5-1) = ${r.ldCodeMm.toStringAsFixed(0)} mm  ·  '
             '0.30d + la = ${r.ldRequiredMm.toStringAsFixed(0)} mm  ·  '
             '(Mu/Qu) = 1.00  ·  la = ${r.ldLeftMm.toStringAsFixed(0)} mm  ·  '

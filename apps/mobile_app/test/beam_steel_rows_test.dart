@@ -55,8 +55,25 @@ void main() {
       reason:
           'hogging ${d.hoggingKNm} kN.m needs $need mm2, card says ${d.asNegMm2}',
     );
-    // And the moment it was sized from is the one it prints.
-    expect(d.hoggingKNm, closeTo(line.result.maxHogging.abs(), 1e-9));
+    // And the moment it was sized from is the one it prints. The card prints
+    // the pair: the redistributed moment beside the elastic one, and the steel
+    // beside the redistributed moment. So the design moment is the
+    // redistributed value, and the elastic one - 10 per cent above at the
+    // interior supports - is the reference, not the demand. For this to hold
+    // with the elastic value the beams would have to be designed before the
+    // redistribution, which is what the card stopped doing.
+    expect(d.hoggingKNm, closeTo(line.redistributedHoggingKNm.abs(), 1e-9));
+    expect(
+      line.elasticHoggingKNm.abs(),
+      closeTo(line.result.maxHogging.abs(), 1e-9),
+    );
+    expect(
+      line.redistributedHoggingKNm.abs(),
+      closeTo(
+        line.elasticHoggingKNm.abs() * (1 - line.redistributionFraction),
+        1e-9,
+      ),
+    );
   });
 
   test('the bottom steel carries the sagging the card prints, flange included', () {

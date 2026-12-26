@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/app_state.dart';
 import 'package:astruct/footings_project.dart';
+import 'package:astruct/pile_cap_engine.dart';
+import 'package:astruct/pile_cap_project.dart';
 import 'package:astruct/footing_engine.dart';
 import 'package:astruct/loads_engine.dart';
 import 'package:astruct/app_theme.dart';
@@ -195,4 +197,62 @@ void enterFootingInputs({
     ..setFoundingDepth(1.5)
     ..setMaterials(fcu: fcu, fy: fy)
     ..setServiceRatio(ServiceRatio(ratio: ratio, raw: ratio, capped: false));
+}
+
+/// The footings screen's rows, designed on the load the chain gives them now.
+///
+/// A project opened through [AppState.startProjectIfNone] seeds its footings at
+/// the moment it opens, and the loads are entered after that, so every row is
+/// designed on nothing and Pu prints 0 - a design that is a number but not this
+/// building's. Re-seeding after the loads is what puts the chain's load on the
+/// row; the soil is then written into the fresh object, which seeding replaces.
+void enterFootingsFromModel({
+  double qAllow = 250,
+  double fcu = 30,
+  double fy = 400,
+}) {
+  // Until it stops moving, and not once: the load a column carries includes
+  // its own weight, which is its length, which is the footing's thickness,
+  // which is the design the soil gives. Seeding before the soil is set designs
+  // on no thickness and the rows come back light; and the screen then says so,
+  // row by row, that the chain gives a load the row was not designed on.
+  for (var pass = 0; pass < 6; pass++) {
+    enterFootingInputs(qAllow: qAllow, fcu: fcu, fy: fy);
+    if (AppState.instance.reseedFootingsFromChain().isEmpty) break;
+  }
+  enterFootingInputs(qAllow: qAllow, fcu: fcu, fy: fy);
+}
+
+/// The whole of what a screen that designs needs, in one call.
+///
+/// A screen with no project, no survey, no loads or no cover does not design:
+/// it names what is missing. A test that asserts a figure, or records a
+/// picture, on a screen opened without these is measuring its own gap - which
+/// is how three slab masters and the hall frame master turned out to be
+/// pictures of refusals.
+void enterDesignInputs({String project = 'design'}) {
+  AppState.instance.startProjectIfNone(project);
+  enterSurvey();
+  enterCover();
+  enterLoads();
+  // The rows on the load the chain gives them, not on nothing: a project seeds
+  // its footings when it opens, which is before any fixture has entered the
+  // loads, and a row designed on nothing prints Pu 0 under a pad at the minimum
+  // size - a screen that looks designed and is not.
+  enterFootingsFromModel();
+  // The two strengths and the bar: enterCover() enters the covers, not these.
+  AppState.instance.touch('slab', 'fcu', 30.0);
+  AppState.instance.touch('slab', 'fy', 400.0);
+  AppState.instance.touch('slab', 'barDia', 10.0);
+  // The haunch: the footings screen refuses on it and the master of a footings
+  // picture that did not enter it is a picture of the refusal. 400 is the
+  // engine's own suggestion for the single footing and 300 for the combined
+  // one, which is what the app opens on.
+  AppState.instance.touch('footings', 'haunchSingle', 400.0);
+  AppState.instance.touch('footings', 'haunchCombined', 300.0);
+  // And the pile cap keeps its own object and reads nothing from AppState, so
+  // the project's two grades leave it refusing until it is given them.
+  PileCapProject.shared = PileCapProject(
+    input: const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+  );
 }

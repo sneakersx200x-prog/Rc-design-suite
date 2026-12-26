@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'analysis_for_model.dart';
 import 'app_state.dart';
+import 'project_reads.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/system/tokens.dart';
 import 'l10n.dart';
@@ -20,8 +21,12 @@ class AnalysisScreen extends StatefulWidget {
 }
 
 class _AnalysisScreenState extends State<AnalysisScreen> {
-  late final ({List<AnalysisLine> lines, String? refusal}) _analysis =
-      analysisForModel(AppState.instance.model);
+  ProjectRead<({List<AnalysisLine> lines, String? refusal})>? _analysisRead;
+  ({List<AnalysisLine> lines, String? refusal}) get _analysis =>
+      (_analysisRead ??=
+          ProjectRead<({List<AnalysisLine> lines, String? refusal})>(
+            () => analysisForModel(AppState.instance.model),
+          ))();
 
   String _n(double v, [int places = 2]) => v.toStringAsFixed(places);
 

@@ -31,12 +31,19 @@ class PlanRun {
     this.thicknessM = 0.25,
     this.storeId,
     this.layer = PlanLayer.walls,
+    this.level = 0,
   });
 
   final String id;
   final Offset a;
   final Offset b;
   final double thicknessM;
+
+  /// The storey this run is on, 0 for the lowest. A drawing of a building is a
+  /// drawing of one storey at a time: the same wall on the ground floor and on
+  /// the fourth are two walls, and a row that cannot say which is which is a
+  /// row the engine has to guess about.
+  final int level;
 
   /// The name this run carries in the project's own list, once it has been
   /// written there. The drawing's id is the drawing's; the store's name is the
@@ -59,6 +66,7 @@ class PlanRun {
     double? thicknessM,
     String? storeId,
     PlanLayer? layer,
+    int? level,
   }) => PlanRun(
     id: id,
     a: a ?? this.a,
@@ -66,6 +74,7 @@ class PlanRun {
     thicknessM: thicknessM ?? this.thicknessM,
     storeId: storeId ?? this.storeId,
     layer: layer ?? this.layer,
+    level: level ?? this.level,
   );
 
   Map<String, Object?> toJson() => {
@@ -75,6 +84,7 @@ class PlanRun {
     't': thicknessM,
     if (storeId != null) 'storeId': storeId,
     'layer': layer.label,
+    if (level != 0) 'lvl': level,
   };
 
   static PlanRun fromJson(Map<String, Object?> j) {
@@ -87,6 +97,7 @@ class PlanRun {
       thicknessM: (j['t'] as num?)?.toDouble() ?? 0.25,
       storeId: j['storeId'] as String?,
       layer: PlanLayer.byLabel('${j['layer'] ?? ''}') ?? PlanLayer.walls,
+      level: (j['lvl'] as num?)?.toInt() ?? 0,
     );
   }
 }
@@ -100,11 +111,15 @@ class PlanColumn {
     this.sizeM = 0.50,
     this.layer = PlanLayer.columns,
     this.storeId,
+    this.level = 0,
   });
 
   final String id;
   final Offset at;
   final double sizeM;
+
+  /// The storey this column is on, 0 for the lowest.
+  final int level;
 
   /// The layer this column is drawn on.
   final PlanLayer layer;
@@ -119,6 +134,7 @@ class PlanColumn {
     'at': [at.dx, at.dy],
     's': sizeM,
     if (storeId != null) 'storeId': storeId,
+    if (level != 0) 'lvl': level,
   };
 
   static PlanColumn fromJson(Map<String, Object?> j) {
@@ -128,6 +144,7 @@ class PlanColumn {
       at: Offset(at[0].toDouble(), at[1].toDouble()),
       sizeM: (j['s'] as num?)?.toDouble() ?? 0.50,
       storeId: j['storeId'] as String?,
+      level: (j['lvl'] as num?)?.toInt() ?? 0,
     );
   }
 }
@@ -141,6 +158,7 @@ class PlanOpening {
     required this.a,
     required this.b,
     this.storeIndex,
+    this.level = 0,
   });
 
   final String id;
@@ -149,6 +167,9 @@ class PlanOpening {
   /// so a hole drawn right-to-left is the same hole as one drawn left-to-right.
   final Offset a;
   final Offset b;
+
+  /// The storey whose floor this hole is in.
+  final int level;
 
   /// Which opening in the project's own list this rectangle is, once it has
   /// been written there. The list is the store's, so the drawing holds the
@@ -270,6 +291,38 @@ class PlanDoc {
     seq: seq ?? this.seq,
   );
 
+  /// This drawing on one storey: what the sheet shows, what he can pick, and
+  /// what the hit test can reach. The document keeps every storey; the sheet
+  /// is one of them.
+  PlanDoc onLevel(int level) => level == 0 && _allOnLevelZero
+      ? this
+      : _copy(
+          runs: [
+            for (final r in runs)
+              if (r.level == level) r,
+          ],
+          columns: [
+            for (final c in columns)
+              if (c.level == level) c,
+          ],
+          openings: [
+            for (final o in openings)
+              if (o.level == level) o,
+          ],
+        );
+
+  bool get _allOnLevelZero =>
+      runs.every((r) => r.level == 0) &&
+      columns.every((c) => c.level == 0) &&
+      openings.every((o) => o.level == 0);
+
+  /// The storeys this drawing has anything on, lowest first.
+  List<int> get levels => {
+    for (final r in runs) r.level,
+    for (final c in columns) c.level,
+    for (final o in openings) o.level,
+  }.toList()..sort();
+
   /// The segments and points the snap engine works from: a beam is a run, and a
   /// point on it is as good a place to start a wall as a point on a wall.
   List<(Offset, Offset)> get segments => [for (final r in runs) (r.a, r.b)];
@@ -322,6 +375,29 @@ class PlanDoc {
     return PlanBox(minX: minX, minY: minY, maxX: maxX, maxY: maxY);
   }
 
+  /// The box the building sets out to: the runs' own centre lines, without the
+  /// thickness around them and without the columns' footprint.
+  ///
+  /// The overall dimension on the sheet is the set-out dimension, so it is the
+  /// distance between the wall lines - 12.000 m on a 12 m grid, not 12.500 m,
+  /// which is what [bounds] reads once a 500 mm column is taken at half its size
+  /// on each side. [bounds] is what the drawing has to fit on the screen; this
+  /// is what the dimension line says.
+  PlanBox? get setOut {
+    if (runs.isEmpty) return null;
+    double minX = double.infinity, minY = double.infinity;
+    double maxX = -double.infinity, maxY = -double.infinity;
+    for (final r in runs) {
+      for (final p in [r.a, r.b]) {
+        if (p.dx < minX) minX = p.dx;
+        if (p.dy < minY) minY = p.dy;
+        if (p.dx > maxX) maxX = p.dx;
+        if (p.dy > maxY) maxY = p.dy;
+      }
+    }
+    return PlanBox(minX: minX, minY: minY, maxX: maxX, maxY: maxY);
+  }
+
   /// The middle of the drawn runs, used to send each wall's dimension line
   /// outwards instead of across the plan.
   Offset? get centroid {
@@ -333,19 +409,34 @@ class PlanDoc {
     return sum / runs.length.toDouble();
   }
 
-  PlanDoc addWall(Offset a, Offset b, {required double thicknessM}) =>
-      _addRun(a, b, thicknessM: thicknessM, layer: PlanLayer.walls);
+  PlanDoc addWall(
+    Offset a,
+    Offset b, {
+    required double thicknessM,
+    int level = 0,
+  }) => _addRun(
+    a,
+    b,
+    thicknessM: thicknessM,
+    layer: PlanLayer.walls,
+    level: level,
+  );
 
   /// A beam drawn by hand: a member whose ends are where he put them, which is
   /// what the grid cannot generate.
-  PlanDoc addBeam(Offset a, Offset b, {required double widthM}) =>
-      _addRun(a, b, thicknessM: widthM, layer: PlanLayer.beams);
+  PlanDoc addBeam(
+    Offset a,
+    Offset b, {
+    required double widthM,
+    int level = 0,
+  }) => _addRun(a, b, thicknessM: widthM, layer: PlanLayer.beams, level: level);
 
   PlanDoc _addRun(
     Offset a,
     Offset b, {
     required double thicknessM,
     required PlanLayer layer,
+    int level = 0,
   }) {
     if (segmentLength(a, b) < 0.02) return this;
     // From the highest name in the drawing, never from how many there are:
@@ -361,13 +452,14 @@ class PlanDoc {
           b: b,
           thicknessM: thicknessM,
           layer: layer,
+          level: level,
         ),
       ],
       seq: n,
     );
   }
 
-  PlanDoc addColumn(Offset at, {required double sizeM}) {
+  PlanDoc addColumn(Offset at, {required double sizeM, int level = 0}) {
     // One column to a point. Placing a second one on the same centre would
     // double the count without drawing anything.
     for (final c in columns) {
@@ -377,14 +469,14 @@ class PlanDoc {
     return _copy(
       columns: [
         ...columns,
-        PlanColumn(id: 'C$n', at: at, sizeM: sizeM),
+        PlanColumn(id: 'C$n', at: at, sizeM: sizeM, level: level),
       ],
       seq: n,
     );
   }
 
   /// A hole in the floor, from two opposite corners.
-  PlanDoc addOpening(Offset a, Offset b) {
+  PlanDoc addOpening(Offset a, Offset b, {int level = 0}) {
     final box = PlanBox(
       minX: math.min(a.dx, b.dx),
       minY: math.min(a.dy, b.dy),
@@ -397,7 +489,7 @@ class PlanDoc {
     return _copy(
       openings: [
         ...openings,
-        PlanOpening(id: 'O$n', a: a, b: b),
+        PlanOpening(id: 'O$n', a: a, b: b, level: level),
       ],
       seq: n,
     );
@@ -540,6 +632,48 @@ class PlanDoc {
       runs: [
         for (final r in runs)
           if (r.id == id) r.copyWith(a: turn(r.a), b: turn(r.b)) else r,
+      ],
+    );
+  }
+
+  /// A run given a new length: the end that was drawn first stays where it is
+  /// and the other one moves along the run, so the dimension changes the
+  /// drawing instead of the drawing being a picture of a number.
+  PlanDoc withLength(String id, double lengthM) {
+    final run = runById(id);
+    if (run == null || lengthM <= 0 || !lengthM.isFinite) return this;
+    final d = run.b - run.a;
+    final len = d.distance;
+    final dir = len < 1e-6 ? const Offset(1, 0) : d / len;
+    final end = run.a + dir * lengthM;
+    if ((end - run.b).distance < 1e-9) return this;
+    return _copy(
+      runs: [
+        for (final r in runs)
+          if (r.id == id) r.copyWith(b: end) else r,
+      ],
+    );
+  }
+
+  /// A column given a new section, held by its centre: the size is drawn in
+  /// plan, so the drawing is where it is seen.
+  PlanDoc withColumnSize(String id, double sizeM) {
+    final c = columnById(id);
+    if (c == null || sizeM <= 0 || !sizeM.isFinite) return this;
+    if ((c.sizeM - sizeM).abs() < 1e-9) return this;
+    return _copy(
+      columns: [
+        for (final k in columns)
+          if (k.id == id)
+            PlanColumn(
+              id: k.id,
+              at: k.at,
+              sizeM: sizeM,
+              layer: k.layer,
+              storeId: k.storeId,
+            )
+          else
+            k,
       ],
     );
   }

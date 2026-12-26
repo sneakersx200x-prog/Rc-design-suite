@@ -33,6 +33,16 @@ DxfDocument stairSheetDxf({
   /// module. A sheet that prints a bare number is a sheet that hides which
   /// check the drawing was made to.
   StairCover? cover,
+
+  /// The level the flight starts from and the level it has to arrive at, in mm
+  /// above the project datum. They are two separate numbers and the check is
+  /// between them, because a plate that reads ONE absolute level out of the
+  /// note and subtracts the stair's rise from it printed «STAIR RISE 3001 mm
+  /// DOES NOT REACH LEVEL 19334 mm - 16333 mm SHORT» in red on a stair that
+  /// rises exactly 3001 mm between two levels 3001 mm apart. A rise is not a
+  /// level and the two cannot be derived from each other.
+  double? baseLevelMm,
+  double? topLevelMm,
   String revision = 'A',
   DateTime? date,
   bool isDemo = true,
@@ -66,12 +76,26 @@ DxfDocument stairSheetDxf({
   // 3000, and a check that uses the printed 167 reports a 6 mm gap that is only
   // rounding.
   final riseMm = detail.space.totalRisers * _riser(detail.space);
-  final levelMm = _levelMm(levelNote);
-  final shortBy = levelMm == null ? 0.0 : (levelMm - riseMm).abs();
-  final riseWarn = levelMm != null && shortBy > 1
-      ? 'STAIR RISE ${riseMm.round()} mm DOES NOT REACH LEVEL '
-            '${levelMm.round()} mm - ${shortBy.round()} mm SHORT'
+  // The rise the two levels ask for, and the check between rise and rise.
+  final neededRiseMm = (baseLevelMm != null && topLevelMm != null)
+      ? topLevelMm - baseLevelMm
       : null;
+  final shortBy = neededRiseMm == null ? 0.0 : (neededRiseMm - riseMm).abs();
+  final riseWarn = neededRiseMm != null && shortBy > 1
+      ? 'STAIR RISE ${riseMm.round()} mm DOES NOT REACH '
+            '${(baseLevelMm! / 1000).toStringAsFixed(3)} m + '
+            '${(neededRiseMm / 1000).toStringAsFixed(3)} m = '
+            '${(topLevelMm! / 1000).toStringAsFixed(3)} m - '
+            '${shortBy.round()} mm ${neededRiseMm > riseMm ? 'SHORT' : 'OVER'}'
+      : null;
+  // The plate's level line: the base, the rise, and the level it arrives at,
+  // each printed as itself. Without both levels it prints the note it was given
+  // rather than a number it made up.
+  final levelLine = (baseLevelMm != null && topLevelMm != null)
+      ? 'BASE ${(baseLevelMm / 1000).toStringAsFixed(3)} m   '
+            'RISE ${(riseMm / 1000).toStringAsFixed(3)} m   '
+            'TO ${(topLevelMm / 1000).toStringAsFixed(3)} m'
+      : levelNote;
 
   final sheet = ShopSheet(
     projectName: projectName,
@@ -87,7 +111,7 @@ DxfDocument stairSheetDxf({
   // same marks twice, so the foot carries the notes and the title only.
   final doc = sheet.build(
     bars: const [],
-    levelLine: levelNote,
+    levelLine: levelLine,
     // The cover the cover module decided, with the check that governs it beside
     // the number.
     coverLine: cover?.line ?? '${detail.coverMm.round()} mm',
@@ -102,7 +126,7 @@ DxfDocument stairSheetDxf({
           '2R + T = ${_comfortText(space)} mm, slope '
           '${space.slopeDeg.toStringAsFixed(1)} deg.',
       'Waist ${detail.waistMm.round()} mm, cover ${detail.coverMm.round()} mm, '
-          'L_d = ${detail.ldMm.round()} mm, steel '
+          'Ld = ${detail.ldMm.round()} mm, steel '
           '${detail.totalMassKg.round()} kg.',
       'Clear height between a flight and the flight over it: '
           '${detail.clearanceMm.round()} mm.',
@@ -209,8 +233,13 @@ void _views(
   // do not fit an A3: with them the best arrangement covers 67.5% and leaves a
   // band of white. These cover 75.4%, and the cells whose scale is off the
   // preferred series say so beside the scale.
-  const sideScale = 34.0, planScale = 35.0, sectionScale = 15.0;
-  const elevPreferred = 17.0;
+  // Standard scales only. A shop drawing is read with a scale rule, and a man
+  // cannot rule a dimension at 1:41. Each view is drawn at the largest standard
+  // scale that fits its cell, and a view that does not fit the one it wanted is
+  // drawn smaller rather than at a number nobody owns: the scale is a promise
+  // about the paper, not a by-product of the fit.
+  const sideScale = 50.0, planScale = 50.0, sectionScale = 20.0;
+  const elevPreferred = 20.0;
   final g = gap * mm;
   final sideCellW = cellW(sheets.side, sideScale);
   final planCellW = cellW(sheets.plan, planScale);
@@ -238,8 +267,11 @@ void _views(
   // on a sheet that goes to a contractor. The scale steps up until the cell is
   // inside the column, and the cell prints the scale it was drawn at.
   var elevScale = elevPreferred;
-  while (cellW(sheets.elevation, elevScale) > colB && elevScale < 200) {
-    elevScale += 1;
+  const nextScale = [5.0, 10.0, 20.0, 25.0, 50.0, 100.0, 200.0];
+  while (cellW(sheets.elevation, elevScale) > colB) {
+    final bigger = nextScale.where((x) => x > elevScale);
+    if (bigger.isEmpty) break;
+    elevScale = bigger.first;
   }
 
   final row1Y = footTop + row2H + g;
@@ -427,11 +459,6 @@ void _views(
 
 /// The level note ("3.100 m", "-1.500 m") in millimetres, or null when it is
 /// not a level at all.
-double? _levelMm(String note) {
-  final m = RegExp(r'(-?\d+(?:\.\d+)?)\s*m').firstMatch(note);
-  if (m == null) return null;
-  return double.parse(m.group(1)!) * 1000;
-}
 
 /// The riser and the going as the sheet prints them: whole millimetres, because
 /// a shop drawing does not dimension a hundredth. Every number that is computed
@@ -489,6 +516,18 @@ String _comfortText(StairSpaceResult space) {
   }
   if (!minX.isFinite) return (w: 1, h: 1);
   return (w: math.max(maxX - minX, 1), h: math.max(maxY - minY, 1));
+}
+
+/// The standard scales a sheet may print, largest drawing first. A view that
+/// does not fit at the one it wanted is drawn at the next one up, smaller.
+const _standardScales = <double>[5, 10, 20, 25, 50, 100];
+
+/// The smallest standard scale that still fits a drawing needing [needed].
+double _nextStandardScale(double needed) {
+  for (final s in _standardScales) {
+    if (s >= needed - 1e-9) return s;
+  }
+  return _standardScales.last;
 }
 
 /// One view in its cell: its geometry at one scale, its own dimensions and
@@ -559,11 +598,18 @@ void _viewGeometry(
   }
   final geoW = math.max(maxX - minX, 1);
   final geoH = math.max(maxY - minY, 1);
-  final fit = fixedScale == null
-      ? math.min(areaW / geoW, areaH / geoH)
-      : (areaW / geoW) < (areaH / geoH) * 0 + fixedScale
-      ? math.min(fixedScale, math.min(areaW / geoW, areaH / geoH))
-      : math.min(fixedScale, math.min(areaW / geoW, areaH / geoH));
+  // The scale this cell prints, chosen from the standard set. `fit` is sheet
+  // units per model millimetre and the printed scale is its reciprocal, and the
+  // two used to be compared as if they were the same units: the cap read
+  // min(50, 3.1) and took 3.1, which is how a cell came to print 1:32 and 1:27
+  // on a sheet whose title block says SCALE 1:100. A man reads a shop drawing
+  // with a scale rule; 1:41 is not a scale anyone owns.
+  final room = math.min(areaW / geoW, areaH / geoH);
+  final chosenScale = math.max(
+    fixedScale ?? 0,
+    _nextStandardScale(sheet.scale / room),
+  );
+  final fit = sheet.scale / chosenScale;
 
   // A cell wider or taller than its drawing centres it: white left in one
   // corner reads as a mistake, white split either side reads as a margin.
@@ -1243,7 +1289,10 @@ void _flightSection(
     (w - 2 * pad - dimAllowW) / geoW,
     (bandH - pad - dimAllowH) / geoH,
   );
-  final fit = fixedScale == null ? room : math.min(fixedScale, room);
+  final fit = fixedScale == null
+      ? room
+      : sheet.scale /
+            math.max(fixedScale, _nextStandardScale(sheet.scale / room));
   final ox = x + pad + dimAllowW + ((w - 2 * pad - dimAllowW) - geoW * fit) / 2;
   final oy = y + pad + dimAllowH + ((bandH - pad - dimAllowH) - geoH * fit) / 2;
 

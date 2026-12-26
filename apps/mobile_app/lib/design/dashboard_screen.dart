@@ -317,7 +317,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ],
         ],
       ),
-      bottomNavigationBar: const AppBottomBar(current: 'home'),
+      // Not const: a const bar is canonicalised, so a rebuild from a language
+      // change compares the identical instance and skips the subtree, and the
+      // words on the bar stay in the language they were built in. The other
+      // three sites were fixed in 4324458f; this one was missed.
+      bottomNavigationBar: AppBottomBar(current: 'home'),
     );
   }
 }

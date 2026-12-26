@@ -204,8 +204,8 @@
    "n": "١٤",
    "id": "STAIR-14",
    "key": "anchorage",
-   "title": "طول التماسك L_d",
-   "cell": "L_d",
+   "title": "طول التماسك Ld",
+   "cell": "Ld",
    "clauses": [
     [
      "معادلة 4-66",

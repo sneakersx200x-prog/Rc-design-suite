@@ -26,6 +26,7 @@ class PlanDrawSection extends StatefulWidget {
     this.height = 220,
     this.metresAcross = 20,
     this.metresDeep = 15,
+    this.gridColumns = const [],
   });
 
   final double height;
@@ -33,6 +34,11 @@ class PlanDrawSection extends StatefulWidget {
   /// The footprint the surface is a plan of. The project's own, so the grid is
   /// his building and not a sheet with room to spare.
   final double metresAcross, metresDeep;
+
+  /// The columns the grid puts on the plan, drawn where they stand. The project
+  /// stores only the columns he placed by hand, so a model whose columns come
+  /// from the grid drew an empty plan under a line that counted them.
+  final List<PlanColumnMark> gridColumns;
 
   @override
   State<PlanDrawSection> createState() => _PlanDrawSectionState();
@@ -64,10 +70,13 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
   }
 
   void _reload() {
-    _fromProjectColumns = [
-      for (final c in projectColumns() ?? const <ColumnInput>[])
-        PlanColumnMark(at: Offset(c.x, c.y), id: c.id),
-    ];
+    final placed = projectColumns() ?? const <ColumnInput>[];
+    _fromProjectColumns = placed.isEmpty
+        ? widget.gridColumns
+        : [
+            for (final c in placed)
+              PlanColumnMark(at: Offset(c.x, c.y), id: c.id),
+          ];
     final walls = projectWalls() ?? const <WallInput>[];
     _fromProject = [
       for (final w in walls)
@@ -602,23 +611,37 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
 /// place it was drawn at and the defaults a new row starts with. Its length is
 /// the line's own, in millimetres, so the drawing and the design cannot
 /// disagree about how long the wall is.
-WallInput wallFromLine(PlanDrawnLine line, String id, {String? layer}) =>
-    WallInput(
-      id: id,
-      layer: layer,
-      x0: line.a.dx,
-      y0: line.a.dy,
-      x1: line.b.dx,
-      y1: line.b.dy,
-      t: 200,
-      length: line.lengthM * 1000,
-      height: 3000,
-      lf: 3000,
-      bracing: 1,
-      support: 1,
-      rhoPct: 0.6,
-      puKn: 0,
-      m2Knm: 0,
-      m1Knm: 0,
-      k: 0.8,
-    );
+/// A wall row from a line drawn on the sheet.
+///
+/// The thickness and the height are the drawing's and the project's, not two
+/// numbers baked in here: a wall drawn at 250 mm was written as 200 mm, so the
+/// engine solved a wall that was not the one on the sheet, and a wall in a
+/// project whose storey is 3.1 m was designed as a 3.0 m wall. The defaults
+/// stay for the callers that have no sheet behind them.
+WallInput wallFromLine(
+  PlanDrawnLine line,
+  String id, {
+  String? layer,
+  double? thicknessMm,
+  double? heightMm,
+  int? level,
+}) => WallInput(
+  id: id,
+  level: level,
+  layer: layer,
+  x0: line.a.dx,
+  y0: line.a.dy,
+  x1: line.b.dx,
+  y1: line.b.dy,
+  t: thicknessMm ?? 200,
+  length: line.lengthM * 1000,
+  height: heightMm ?? 3000,
+  lf: heightMm ?? 3000,
+  bracing: 1,
+  support: 1,
+  rhoPct: 0.6,
+  puKn: 0,
+  m2Knm: 0,
+  m1Knm: 0,
+  k: 0.8,
+);

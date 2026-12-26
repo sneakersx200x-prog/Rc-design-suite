@@ -319,6 +319,7 @@ class PunchPdfReport {
         pw.SizedBox(height: 6),
         _verdict(f),
       ],
+      minDrawingHeight: minDrawingHeight,
       drawing: (height) => pw.CustomPaint(
         size: PdfPoint(
           ReportShell.pageWidth - 2 * ReportShell.sideMargin,
@@ -391,6 +392,21 @@ class PunchPdfReport {
         ],
       ),
     );
+  }
+
+  /// The smallest scale the plan prints at: 1:50, the same as the beam and
+  /// wall sections.
+  static const double smallestScale = 1 / 50;
+
+  /// The height the plan needs at [smallestScale]: the column plus its
+  /// critical perimeter at that scale, and the 22 pt pad above and below.
+  double get minDrawingHeight {
+    const ptPerMm = 2.834645669;
+    const pad = 22.0;
+    final d = design;
+    if (d == null) return 2 * pad;
+    final outer = d.input.bMm + d.input.dMm;
+    return outer * smallestScale * ptPerMm + 2 * pad;
   }
 
   /// The column footprint and the critical perimeter, to scale: the rectangle

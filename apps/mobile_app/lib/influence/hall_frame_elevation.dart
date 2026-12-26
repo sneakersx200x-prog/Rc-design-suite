@@ -175,7 +175,11 @@ class _HallFrameElevationPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
 
     // ---- the members ------------------------------------------------------
-    canvas.drawLine(Offset(px(0), py(0)), Offset(px(0), py(colH)), memberStroke);
+    canvas.drawLine(
+      Offset(px(0), py(0)),
+      Offset(px(0), py(colH)),
+      memberStroke,
+    );
     canvas.drawLine(
       Offset(px(span), py(0)),
       Offset(px(span), py(colH)),
@@ -241,7 +245,12 @@ class _HallFrameElevationPainter extends CustomPainter {
     for (final t in const [0.06, 0.20, 0.80, 0.94]) {
       final x = span * t;
       final yTop = py(topAt(x));
-      _arrow(canvas, Offset(px(x), yTop - tailY), Offset(px(x), yTop - 3), arrow);
+      _arrow(
+        canvas,
+        Offset(px(x), yTop - tailY),
+        Offset(px(x), yTop - 3),
+        arrow,
+      );
     }
     drawLabel(
       canvas,
@@ -393,7 +402,11 @@ class _HallFrameElevationPainter extends CustomPainter {
         dimLine,
       );
       for (final q in [p1, p2, p3]) {
-        canvas.drawLine(Offset(q.dx, q.dy - 4), Offset(q.dx, q.dy + 4), dimLine);
+        canvas.drawLine(
+          Offset(q.dx, q.dy - 4),
+          Offset(q.dx, q.dy + 4),
+          dimLine,
+        );
       }
       final midX = span * 0.26;
       drawLabel(

@@ -102,7 +102,9 @@ void main() {
 
     // The screen, opened by the door the app has, not by being handed in.
     expect(find.byType(ClimateScreen), findsOneWidget);
-    expect(find.text('المنطقة'), findsWidgets);
+    // The proofread gave the place the word «الموقع» and left «المنطقة» to the
+    // zone, so the row this screen is recognised by is «المنطقة الزلزالية».
+    expect(find.text('المنطقة الزلزالية'), findsWidgets);
 
     await tester.tap(find.text('المحافظة'));
     await tester.pumpAndSettle();
