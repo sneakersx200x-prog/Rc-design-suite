@@ -10,8 +10,11 @@ void main() {
     FootingsProject.resetShared();
     AppState.instance.project = null;
     AppState.instance.startProjectIfNone('seed order');
-    expect(FootingsProject.shared.seededFromModel, isFalse,
-        reason: 'a project opens with no loads, so there is nothing to seed');
+    expect(
+      FootingsProject.shared.seededFromModel,
+      isFalse,
+      reason: 'a project opens with no loads, so there is nothing to seed',
+    );
     for (final e in <String, double>{
       'finishes': 1.995,
       'plaster': 0.4,
