@@ -31,10 +31,12 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
 import 'design/element_status.dart';
+import 'design/frame_results_card.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'design/usage_guide.dart';
 import 'design/value_row.dart';
+import 'family_verdict.dart';
 import 'frame_joint_checks.dart';
 import 'l10n.dart';
 import 'portal_frame_drawing.dart';
@@ -771,7 +773,71 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
               ? 'CODE, p.6-84'
               : 'CODE, p.6-87',
         ),
-        for (final c in d.jointChecks) _check(c),
+        FrameResultsCard(
+          verdict: FamilyVerdict(
+            fail: d.jointChecks
+                .where((c) => c.state == FrameJointCheckState.failed)
+                .length,
+            // A clause that does not ask this of this member, and a check
+            // whose input is missing, are both a question the engineer still
+            // owes an answer - not a clean row. They are counted with the
+            // advisory ones so the badge can never read 0 and 0 over a card
+            // full of unanswered rows.
+            review: d.jointChecks
+                .where((c) => c.state != FrameJointCheckState.passed)
+                .length,
+            open: 0,
+            clean: d.jointChecks
+                .where((c) => c.state == FrameJointCheckState.passed)
+                .length,
+            empty: 0,
+          ),
+          // The rows are the engine's own check list - the same list the
+          // element's verification tab reads - so the card and the tab can
+          // never say two different things about one column.
+          checks: [
+            for (final c in d.jointChecks)
+              BoardCheck(
+                // The row's name is short because the board's label column
+                // is short; the clause's own sentence, which is long, goes in
+                // the note under it where it can wrap and still be read.
+                label: '(${isArabic ? c.item : _latinItem(c.item)}) '
+                    '${_checkName(c.key)}',
+                note: [
+                  c.textIn(arabic: isArabic),
+                  if (c.noteIn(arabic: isArabic).isNotEmpty)
+                    c.noteIn(arabic: isArabic),
+                ].join(' — '),
+                value: switch (c.state) {
+                  FrameJointCheckState.passed ||
+                  FrameJointCheckState.failed ||
+                  FrameJointCheckState.advisory =>
+                    '${c.value!.toStringAsFixed(c.decimals)} ${c.unit}'.trim(),
+                  _ => null,
+                },
+                maxLimit: (c.value != null && c.limit != null && c.atMost)
+                    ? '${c.limit!.toStringAsFixed(c.decimals)} ${c.unit}'.trim()
+                    : null,
+                minLimit: (c.value != null && c.limit != null && !c.atMost)
+                    ? '${c.limit!.toStringAsFixed(c.decimals)} ${c.unit}'.trim()
+                    : null,
+                utilisation: (c.value != null &&
+                        c.limit != null &&
+                        c.limit! > 0 &&
+                        c.value! > 0)
+                    ? (c.atMost ? c.value! / c.limit! : c.limit! / c.value!)
+                    : null,
+                state: switch (c.state) {
+                  FrameJointCheckState.passed => BoardState.ok,
+                  FrameJointCheckState.failed => BoardState.review,
+                  FrameJointCheckState.advisory => BoardState.review,
+                  FrameJointCheckState.notAsked ||
+                  FrameJointCheckState.notComputed =>
+                    BoardState.notComputed,
+                },
+              ),
+          ],
+        ),
         const SizedBox(height: 8),
         _note(_verdictAr(d), stateColour),
         _note(
@@ -1245,54 +1311,18 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
   /// One row of 6-8-2-3-2 or 6-8-2-2-3: the letter and what it asks, the number
   /// against the number, and the line that says why. A row with no verdict wears
   /// its own word, never a tick.
-  Widget _check(FrameJointCheck c) => Padding(
-    padding: const EdgeInsets.only(bottom: 5),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              // The row's sentence used to be Arabic only, so the English
-              // screen printed the clause and the page and no sentence at all.
-              // The sentence has an English twin in the engine now, and the
-              // row says the same thing in either language; the letter is the
-              // clause's own, so it is transliterated for the English row.
-              child: Text(
-                isArabic
-                    ? '(${c.item}) ${c.textIn(arabic: true)}'
-                    : '(${_latinItem(c.item)}) ${c.textIn(arabic: false)}',
-                style: _style(10, context.palette.muted),
-              ),
-            ),
-            Text(
-              switch (c.state) {
-                FrameJointCheckState.passed => c.displayLine,
-                FrameJointCheckState.failed => c.displayLine,
-                FrameJointCheckState.advisory => c.displayLine,
-                FrameJointCheckState.notAsked => tr('not asked'),
-                FrameJointCheckState.notComputed => tr('not computed'),
-              },
-              style: _style(10.5, switch (c.state) {
-                FrameJointCheckState.passed => context.palette.pass,
-                FrameJointCheckState.failed => context.palette.fail,
-                FrameJointCheckState.advisory => context.palette.review,
-                _ => context.palette.muted,
-              }),
-            ),
-          ],
-        ),
-        // The note is the sentence that says why, and it has its English twin
-        // beside it: the English row used to carry no note at all, which reads
-        // as a row with nothing behind it.
-        if (c.noteIn(arabic: isArabic).isNotEmpty)
-          Text(
-            c.noteIn(arabic: isArabic),
-            style: _style(9, context.palette.inkSoft),
-          ),
-      ],
-    ),
-  );
+  /// The short name a board row can hold, for a check whose own sentence runs
+  /// to two lines. The sentence itself is not lost: it is the row's note.
+  String _checkName(String key) => switch (key) {
+    'a1' => pickText('أصغر بعد في القطاع', 'least dimension'),
+    'a2' => pickText('نسبة الأسفل للأكبر', 'bottom ratio'),
+    'b' => pickText('بعد العمود مع الكمرة', 'column depth'),
+    'c' => pickText('ΣM_c مقابل 1.2 ΣM_g', 'ΣM_c vs 1.2 ΣM_g'),
+    'so' => pickText('تباعد كانات الوصلة', 'joint stirrup spacing'),
+    'soRest' => pickText('تباعد باقي الكانات', 'stirrup spacing'),
+    'faces' => pickText('الأوجه المحيطة', 'confined faces'),
+    _ => key,
+  };
 
   /// The clause's letter in Latin letters: an English screen does not print
   /// 'أ' any more than an Arabic one prints 'a'.
