@@ -724,6 +724,31 @@ def selftest():
     return 1 if bad else 0
 
 
+def _analysed():
+    """The analyser's errors, or an empty list.
+
+    `dart analyze` exits 1 on an error or a warning, so both fail the gate:
+    the tree has neither, and a gate that ignores a warning is a gate that
+    lets one back in.
+    """
+    import subprocess
+    try:
+        r = subprocess.run(
+            ['dart', 'analyze', '.'],
+            capture_output=True, text=True, timeout=600)
+    except (FileNotFoundError, PermissionError, OSError):
+        return ['no usable `dart` on PATH: the gate cannot prove the tree '
+                'compiles, and a guard that will not answer is better than one '
+                'that answers wrong']
+    except subprocess.TimeoutExpired:
+        return ['`dart analyze` did not finish in ten minutes']
+    if r.returncode == 0:
+        return []
+    lines = [l.strip() for l in (r.stdout + r.stderr).splitlines()
+             if ' error ' in l or l.strip().startswith('error')]
+    return lines or ['`dart analyze` failed with no error line: ' + r.stdout[-400:]]
+
+
 def main(argv):
     if '--selftest' in argv:
         return selftest()
@@ -731,6 +756,19 @@ def main(argv):
         return counts()
     if '--suggest' in argv:
         return suggest()
+    # A gate that reads its inputs and never asks whether the tree compiles can
+    # say green on a tree that does not build: a constant can be registered in
+    # the ledger and referenced in the code without being declared anywhere, and
+    # every check below reads files, not a compiler. That happened tonight -
+    # the register went green and `beam_engine.dart` did not compile - so the
+    # analysis is a condition of the gate, not a step beside it.
+    analysed = _analysed()
+    if analysed:
+        print('capability gate: FAILED (analysis)')
+        print('  lost: the tree does not analyse, so nothing below is proven')
+        for line in analysed:
+            print('  !! ' + line)
+        return 1
     failures, rows, _, _, _, gaps = check()
     if failures:
         print('capability gate: FAILED (%d)' % len(failures))
