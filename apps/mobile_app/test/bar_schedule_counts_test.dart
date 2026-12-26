@@ -169,6 +169,10 @@ void main() {
         // here because the fixture's slab share is zero: with no panel load
         // there is no P/Q difference to carry.
         frameLoadKNm: 100,
+        // Not read here: the schedule counts marks and cuts. It is the design
+        // moment over the load factor, so the row holds a service value below
+        // the design one, as the field says.
+        serviceMomentKNm: design.muKNm / 1.4,
         slabLoadKNm: 0,
         shearLoadKNm: 0,
         wallKNm: 0,
@@ -271,6 +275,10 @@ void main() {
         inputs: inputs,
         designLoadKNm: 100,
         frameLoadKNm: 100,
+        // This test counts bar marks and cuts, and it never reads the service
+        // moment. It is given the design moment over the load factor so the
+        // row holds a service value below the design one, as the field says.
+        serviceMomentKNm: design.muKNm / 1.4,
         slabLoadKNm: 0,
         shearLoadKNm: 0,
         wallKNm: 0,
