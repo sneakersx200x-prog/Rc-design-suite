@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/aggregate_engine.dart';
 import 'package:astruct/clear_spacing.dart';
+import 'package:astruct/levels.dart';
+import 'package:astruct/load_chain.dart';
 import 'package:astruct/pile_cap_engine.dart';
 import 'package:astruct/design/results_board.dart';
 import 'package:astruct/results_board_feed.dart';
@@ -97,5 +99,30 @@ void main() {
         closeTo(ok.requirement.requiredMm / 30, 1e-9),
       );
     }
+  });
+
+  test('a level check that cannot be made is not computed, not a review', () {
+    BoardCheck row(bool? ok) => boardRowFromLevel(
+      LevelCheck(name: 'ground floor level', ok: ok, detail: 'the datum is not entered'),
+    );
+    expect(row(true).state, BoardState.ok);
+    expect(row(false).state, BoardState.fail);
+    expect(row(null).state, BoardState.notComputed);
+    expect(row(null).reason, contains('datum'));
+  });
+
+  test('a chain balance carries both sides, and fails outside the tolerance', () {
+    final ok = boardRowFromChain(
+      const ChainCheck(elementId: 'C5', inKN: 496.513, outKN: 496.513, note: 'the column'),
+    );
+    expect(ok.state, BoardState.ok);
+    expect(ok.value, contains('in'));
+    final leak = boardRowFromChain(
+      const ChainCheck(elementId: 'C5', inKN: 496.5, outKN: 400.0, note: '96.5 kN unaccounted'),
+    );
+    expect(leak.state, BoardState.fail);
+    expect(leak.reason, contains('unaccounted'));
+    // No ratio, no bar: a balance is two sides, not a share of a limit.
+    expect(leak.utilisation, isNull);
   });
 }

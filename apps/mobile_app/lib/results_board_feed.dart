@@ -14,6 +14,8 @@
 import 'aggregate_engine.dart';
 import 'clear_spacing.dart';
 import 'design/results_board.dart';
+import 'levels.dart';
+import 'load_chain.dart';
 import 'pile_cap_engine.dart';
 
 /// One aggregate check, as a board row.
@@ -117,4 +119,44 @@ List<BoardCheck> boardRowsFromClearSpacing(
   String Function(ClearSpacingCheck)? label,
 }) => [
   for (final c in checks) boardRowFromClearSpacing(c, label: label?.call(c)),
+];
+
+/// One level check, as a board row.
+///
+/// `LevelCheck.ok` is null when the comparison cannot be made yet, which is
+/// neither a pass nor a failure: the row is notComputed and the check's own
+/// detail says what it is waiting for. It is never REVIEW, because REVIEW says
+/// something was computed and is doubtful.
+BoardCheck boardRowFromLevel(LevelCheck check) => BoardCheck(
+  label: check.name,
+  state: switch (check.ok) {
+    true => BoardState.ok,
+    false => BoardState.fail,
+    null => BoardState.notComputed,
+  },
+  reason: check.ok == null ? check.detail : null,
+  note: check.ok == null ? null : check.detail,
+);
+
+List<BoardCheck> boardRowsFromLevels(Iterable<LevelCheck> checks) => [
+  for (final c in checks) boardRowFromLevel(c),
+];
+
+/// One chain balance, as a board row.
+///
+/// The chain's check is not a limit but a balance: what goes into an element
+/// has to come out of it. There is no bar to draw, because there is no ratio -
+/// the row carries the two sides and the difference, and its state is the
+/// chain's own answer within the chain's own tolerance.
+BoardCheck boardRowFromChain(ChainCheck check) => BoardCheck(
+  label: 'balance ${check.elementId}',
+  value:
+      '${check.inKN.toStringAsFixed(3)} in / ${check.outKN.toStringAsFixed(3)} out',
+  state: check.ok ? BoardState.ok : BoardState.fail,
+  reason: check.ok ? null : check.note,
+  note: check.ok ? check.note : null,
+);
+
+List<BoardCheck> boardRowsFromChain(Iterable<ChainCheck> checks) => [
+  for (final c in checks) boardRowFromChain(c),
 ];
