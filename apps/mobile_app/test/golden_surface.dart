@@ -1,4 +1,3 @@
-
 /// WHY "THE PICTURE IS A CROP" WAS WRONG, AND WHAT TO MEASURE INSTEAD
 ///
 /// For four rounds this file carried the claim that a golden of a widget in a

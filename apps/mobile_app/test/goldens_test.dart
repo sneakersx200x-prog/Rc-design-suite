@@ -104,7 +104,6 @@ Future<void> pumpHome(WidgetTester tester) async {
   }
 }
 
-
 /// The home opens on the project now, and the modules are a tab at the foot of
 /// it, not a grid on the first page. A test that wants a module taps through
 /// this first; a test that wants the home itself does not.
@@ -115,7 +114,6 @@ Future<void> openModules(WidgetTester tester) async {
     await tester.pumpAndSettle();
   }
 }
-
 
 void main() {
   // The store holds a debounce timer: a test that ends with one
