@@ -3171,17 +3171,23 @@ const Map<String, String> _ar = {
   'every panel, once': 'كل بلاطة مرة واحدة',
   'named below, not dropped': 'مسمّى تحت، مش مسقوط',
   'no footing in the footings screen': 'مفيش قاعدة في شاشة القواعد',
-  'nothing carries it on: no footing under this column': 'مفيش حاجة شايلاه: مفيش قاعدة تحت العمود ده',
+  'nothing carries it on: no footing under this column':
+      'مفيش حاجة شايلاه: مفيش قاعدة تحت العمود ده',
   'split between the beams around it': 'مقسّمة على الكمرات اللي حواليها',
   'taken out of the panels, not carried': 'متشالة من البلاطات، مش متشالة بحمل',
-  'the only line that leaves the last stage short': 'السطر الوحيد اللي بيخلّي المرحلة الأخيرة ناقصة',
-  'the sum of the edges, not a copy of the line above': 'مجموع الوصلات، مش نسخة من السطر اللي فوقه',
-  'BEAM above slab · you drew it: the Beams screen designs it': 'كمرة فوق البلاطة · إنت رسمتها: شاشة الكمرات هي اللي بتصممها',
+  'the only line that leaves the last stage short':
+      'السطر الوحيد اللي بيخلّي المرحلة الأخيرة ناقصة',
+  'the sum of the edges, not a copy of the line above':
+      'مجموع الوصلات، مش نسخة من السطر اللي فوقه',
+  'BEAM above slab · you drew it: the Beams screen designs it':
+      'كمرة فوق البلاطة · إنت رسمتها: شاشة الكمرات هي اللي بتصممها',
   'The drawing, as it stands: the floor is the shape your walls close, and every column, beam and hole on this sheet is in it': 'الرسمة زي ما هي: الأرضية هي الشكل اللي حيطانك بتقفله، وكل عمود وكمرة وفتحة على الشيت دي جواها',
-  'The drawing, as it stands: every wall, column, beam and hole on this sheet': 'الرسمة زي ما هي: كل حيطة وعمود وكمرة وفتحة على الشيت دي',
+  'The drawing, as it stands: every wall, column, beam and hole on this sheet':
+      'الرسمة زي ما هي: كل حيطة وعمود وكمرة وفتحة على الشيت دي',
   'SLAB · the project\'s grid outline': 'البلاطة · محيط شبكة المشروع',
   'The bays are the project\'s: these columns are not a grid, so the drawing sets the walls and not the bays': 'البحور بتاعة المشروع: الأعمدة دي مش شبكة، فالرسمة هي اللي بتحدد الحيطان مش البحور',
-  'ALL DIMENSIONS IN mm · tap for what this screen does not do yet': 'كل الأبعاد بالمليمتر · اضغط تشوف اللي الشاشة دي لسه مش بتعمله',
+  'ALL DIMENSIONS IN mm · tap for what this screen does not do yet':
+      'كل الأبعاد بالمليمتر · اضغط تشوف اللي الشاشة دي لسه مش بتعمله',
   'ALL DIMENSIONS IN mm · NOT IN THIS BUILD: slabs · stairs · chained dimensions · properties · DXF and PDF out of this drawing': 'كل الأبعاد بالمليمتر · مش في البيلد ده: بلاطات · سلالم · أبعاد متسلسلة · خصائص · DXF و PDF من الرسمة دي',
   'no project open: the wall is not saved yet':
       'مفيش مشروع مفتوح: الحيطة مش محفوظة',

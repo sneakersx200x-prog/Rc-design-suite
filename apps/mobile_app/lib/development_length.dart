@@ -301,7 +301,6 @@ double table49Factor({required BarSurface surface, required BarEnd end}) {
 // read; a length that comes from the table is the printed number times the
 // diameter.
 
-
 /// The stirrup steel grade, in N/mm2. A link is cut to a bend diameter that
 /// depends on its grade, and the beam half that designs shear and the half that
 /// cuts the link have to agree on it: one beam was designed on 240 and had its

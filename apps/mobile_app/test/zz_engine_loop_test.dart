@@ -144,8 +144,8 @@ void main() {
     expect(holes, hasLength(1), reason: 'the hole reached the floor');
 
     final wall = walls.single;
-    final wallLength = (Offset(wall.x1!, wall.y1!) - Offset(wall.x0!, wall.y0!))
-        .distance;
+    final wallLength =
+        (Offset(wall.x1!, wall.y1!) - Offset(wall.x0!, wall.y0!)).distance;
     expect(wallLength, closeTo(6.0, 1e-9));
     expect(wall.t, 250, reason: 'the thickness he drew, in millimetres');
 
@@ -186,8 +186,11 @@ void main() {
       closeTo(6.0, 1e-9),
       reason: 'the wall the engine solves is 6 m long',
     );
-    expect(modelWall.thicknessM, closeTo(0.25, 1e-9),
-        reason: 'and 250 mm thick, the thickness on the sheet');
+    expect(
+      modelWall.thicknessM,
+      closeTo(0.25, 1e-9),
+      reason: 'and 250 mm thick, the thickness on the sheet',
+    );
     expect(model.columns.length, greaterThanOrEqualTo(1));
 
     // A hole that removes nothing from the slab is a picture, not a drawing:
@@ -233,10 +236,7 @@ void main() {
             '(${model.xSpans.join(' + ')} × ${model.ySpans.join(' + ')} m)',
       ),
       ('  holes', '${chain.openingAreaM2.toStringAsFixed(2)} m²'),
-      (
-        '  net the chain solves',
-        '${chain.panelAreaM2.toStringAsFixed(2)} m²',
-      ),
+      ('  net the chain solves', '${chain.panelAreaM2.toStringAsFixed(2)} m²'),
       ('LEVELS', '${model.floors} in the project'),
       for (var l = 0; l < model.floors; l++)
         (

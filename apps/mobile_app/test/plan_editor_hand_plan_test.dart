@@ -19,7 +19,6 @@ import 'package:astruct/design/building_3d.dart';
 import 'package:astruct/plan_editor/plan_canvas.dart';
 import 'package:astruct/plan_editor/plan_doc.dart';
 import 'package:astruct/plan_editor/plan_editor_screen.dart';
-import 'package:astruct/plan_editor/plan_outline.dart';
 
 Future<void> _loadFonts() async {
   const fonts = {
@@ -122,8 +121,11 @@ void main() {
 
     // The walls are the ones he drew, standing on that floor.
     final walls = boxes.where((b) => b.kind == 'wall').toList();
-    expect(walls.length % doc.walls.length, 0,
-        reason: 'the six walls he drew, once per storey');
+    expect(
+      walls.length % doc.walls.length,
+      0,
+      reason: 'the six walls he drew, once per storey',
+    );
     expect(walls.length, greaterThanOrEqualTo(doc.walls.length));
 
     await expectLater(

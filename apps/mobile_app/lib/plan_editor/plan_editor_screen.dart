@@ -834,7 +834,6 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
 
   void _onSize(Size s) {
     if (s == _canvasSize) return;
-    final was = _canvasSize;
     _canvasSize = s;
     // A view he set is his: a resize is not a reason to throw it away.
     if (s.width <= 0 || _viewIsHis) return;
@@ -1042,7 +1041,6 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       ],
     );
   }
-
 
   /// Turns the camera to the side the walls are on.
   ///

@@ -20,6 +20,15 @@ import 'dart:ui';
 
 import 'plan_doc.dart';
 
+/// How parallel two walls have to be before their cross product counts as
+/// zero. Unitless: it guards a float, not a length.
+const double _kParallelEpsilon = 1e-9;
+
+/// The shortest bay worth having. A line drawn closer than 50 mm to the edge
+/// of the plan would cut off a sliver a person cannot build or see, so it is
+/// left out of the cut.
+const double _kSliverM = 0.05;
+
 /// The polygon the drawn walls enclose, counter-clockwise, or null when they
 /// enclose nothing (fewer than three walls, or a run that never closes).
 ///
@@ -134,7 +143,7 @@ List<Offset>? drawnOutline(PlanDoc doc) {
           // Straight first, then a right turn, then a left one.
           final cross = dx * ey - dy * ex;
           final dot = dx * ex + dy * ey;
-          if (cross.abs() < 1e-9 && dot > 0) return 0;
+          if (cross.abs() < _kParallelEpsilon && dot > 0) return 0;
           if (cross < 0) return 1;
           return 2;
         }
@@ -169,9 +178,11 @@ List<Offset>? drawnOutline(PlanDoc doc) {
     final cur = best[i];
     final next = best[(i + 1) % best.length];
     final sameX =
-        (prev.dx - cur.dx).abs() < 1e-9 && (cur.dx - next.dx).abs() < 1e-9;
+        (prev.dx - cur.dx).abs() < _kParallelEpsilon &&
+        (cur.dx - next.dx).abs() < _kParallelEpsilon;
     final sameY =
-        (prev.dy - cur.dy).abs() < 1e-9 && (cur.dy - next.dy).abs() < 1e-9;
+        (prev.dy - cur.dy).abs() < _kParallelEpsilon &&
+        (cur.dy - next.dy).abs() < _kParallelEpsilon;
     if (sameX || sameY) continue;
     out.add(cur);
   }
@@ -198,7 +209,7 @@ List<Offset>? drawnOutline(PlanDoc doc) {
   List<double> cut(double lo, double hi, Iterable<double> drawn) {
     final at = <double>[lo];
     for (final v in drawn.toList()..sort()) {
-      if (v > lo + 0.05 && v < hi - 0.05) at.add(v);
+      if (v > lo + _kSliverM && v < hi - _kSliverM) at.add(v);
     }
     at.add(hi);
     if (at.length > 2) return at;

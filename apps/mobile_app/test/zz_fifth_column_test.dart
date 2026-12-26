@@ -85,9 +85,11 @@ void main() {
     final canvas = tester.widget<PlanCanvas>(find.byType(PlanCanvas));
     final rect = tester.getRect(find.byType(PlanCanvas));
     // ignore: avoid_print
-    print('SHEET ${rect.width.toStringAsFixed(1)} x '
-        '${rect.height.toStringAsFixed(1)} at '
-        '${canvas.viewport.pxPerM.toStringAsFixed(2)} px/m');
+    print(
+      'SHEET ${rect.width.toStringAsFixed(1)} x '
+      '${rect.height.toStringAsFixed(1)} at '
+      '${canvas.viewport.pxPerM.toStringAsFixed(2)} px/m',
+    );
 
     await tester.tap(find.text('العمود'));
     await tester.pump();
@@ -103,15 +105,21 @@ void main() {
     }
     final after = tester.widget<PlanCanvas>(find.byType(PlanCanvas)).viewport;
     // ignore: avoid_print
-    print('SCALE before=${scaleBefore.toStringAsFixed(2)} '
-        'after=${after.pxPerM.toStringAsFixed(2)}');
+    print(
+      'SCALE before=${scaleBefore.toStringAsFixed(2)} '
+      'after=${after.pxPerM.toStringAsFixed(2)}',
+    );
     final fifth = _screenOf(tester, const Offset(9, 7));
     // ignore: avoid_print
-    print('FIFTH TAP at $fifth inside=${tester.getRect(find.byType(PlanCanvas)).contains(fifth)}');
+    print(
+      'FIFTH TAP at $fifth inside=${tester.getRect(find.byType(PlanCanvas)).contains(fifth)}',
+    );
     await tester.tapAt(fifth);
     await tester.pump();
     // ignore: avoid_print
-    print('COLUMNS ${tester.widget<PlanCanvas>(find.byType(PlanCanvas)).doc.columns.length}');
+    print(
+      'COLUMNS ${tester.widget<PlanCanvas>(find.byType(PlanCanvas)).doc.columns.length}',
+    );
     await expectLater(
       find.byType(PlanEditorScreen),
       matchesGoldenFile('goldens/zz_fifth_column.png'),

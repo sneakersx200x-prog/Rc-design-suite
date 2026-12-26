@@ -29,10 +29,12 @@ LoadModel _loads() => const LoadModel(
 void main() {
   test('a hole on the second storey is not a hole in the ground floor', () {
     final model = _model();
-    final holes = [
-      const SlabOpening(x0: 1, y0: 1, x1: 3, y1: 3, level: 1),
-    ];
-    final building = BuildingChain.build(model, openings: holes, loads: _loads());
+    final holes = [const SlabOpening(x0: 1, y0: 1, x1: 3, y1: 3, level: 1)];
+    final building = BuildingChain.build(
+      model,
+      openings: holes,
+      loads: _loads(),
+    );
 
     expect(building.storeys, hasLength(2));
     expect(building.storeys[0].openingAreaM2, 0.0);
@@ -49,10 +51,7 @@ void main() {
     expect(building.storeys[1].slabKN, closeTo(92.0 * areal, 1e-6));
     expect(
       building.slabKN,
-      closeTo(
-        building.storeys[0].slabKN! + building.storeys[1].slabKN!,
-        1e-9,
-      ),
+      closeTo(building.storeys[0].slabKN! + building.storeys[1].slabKN!, 1e-9),
     );
   });
 
@@ -70,16 +69,18 @@ void main() {
     );
   });
 
-  test('the building balances: what the storeys put in is what the soil takes',
-      () {
-    final model = _model(floors: 2);
-    final building = BuildingChain.build(
-      model,
-      loads: _loads(),
-      footings: const [],
-    );
-    final slab = building.slabKN;
-    expect(slab, isNotNull);
-    expect(building.differenceKN, isNotNull);
-  });
+  test(
+    'the building balances: what the storeys put in is what the soil takes',
+    () {
+      final model = _model(floors: 2);
+      final building = BuildingChain.build(
+        model,
+        loads: _loads(),
+        footings: const [],
+      );
+      final slab = building.slabKN;
+      expect(slab, isNotNull);
+      expect(building.differenceKN, isNotNull);
+    },
+  );
 }

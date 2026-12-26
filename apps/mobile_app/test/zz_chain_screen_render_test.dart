@@ -61,7 +61,10 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      const MaterialApp(debugShowCheckedModeBanner: false, home: LoadChainScreen()),
+      const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: LoadChainScreen(),
+      ),
     );
     await tester.pump(const Duration(milliseconds: 200));
     await expectLater(
