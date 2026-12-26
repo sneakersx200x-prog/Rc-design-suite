@@ -399,6 +399,11 @@ const Map<String, String> docAr = {
       'قواعد الموديل ده، من أعمدته',
   '{} · d {} · As {} / {} mm²/m · steel {} kg · q {} kN/m²':
       '{} · d {} · As {} / {} مم²/م · حديد {} كجم · q {} kN/m²',
+  '{} · d {} · As {} / {} mm²/m · steel {} kg · q {} kN/m² · {}':
+      '{} · d {} · As {} / {} مم²/م · حديد {} كجم · q {} kN/m² · {}',
+  'M from the frame, first storey: Mx {} / My {} kNm · ':
+      'M من الإطار، الدور الأول: Mx {} / My {} كيلو نيوتن.متر · ',
+  'M not from a frame · ': 'مفيش إطار ورا العزم ده · ',
   'Footings, detail': 'القواعد، التفصيل',
   'Nothing on this sheet is a design: with no allowable bearing pressure there is no size to draw.':
       'مفيش حاجة على الورقة دي تصميم: من غير ضغط تحمل مسموح مفيش مقاس يترسم.',

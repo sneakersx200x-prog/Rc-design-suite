@@ -13,6 +13,7 @@
 import 'dart:convert';
 
 import 'building_model.dart';
+import 'column_engine.dart';
 import 'footing_engine.dart';
 import 'load_chain.dart';
 import 'loads_engine.dart';
@@ -28,6 +29,8 @@ class FootingColumn {
     required this.myKNm,
     this.dowelCount = 8,
     this.momentsEntered = true,
+    this.frameMxKNm,
+    this.frameMyKNm,
   });
 
   final String code;
@@ -43,6 +46,44 @@ class FootingColumn {
   /// screen calls it what it is. Zero is a moment; "not entered" is not.
   bool momentsEntered;
 
+  /// The moment the frame analysis produced for the storey this footing is
+  /// under, or null when no analysis ran. It is held beside the value in use,
+  /// not instead of it: the field stays his to type, and the screen prints
+  /// this number next to it with the difference.
+  double? frameMxKNm;
+  double? frameMyKNm;
+
+  /// True when a moment in use is below the frame's for that axis.
+  ///
+  /// A footing designed on less than the frame gave it is a footing sized for
+  /// a load the building does not have. The row carries REVIEW and says both
+  /// numbers; it does not quietly redesign on the frame's value, because the
+  /// number he typed may be right for a reason the app does not know (a
+  /// basement wall, a tied footing) and it is his to defend.
+  bool get momentBelowFrame {
+    if (!momentsEntered) return false;
+    final fx = frameMxKNm, fy = frameMyKNm;
+    const tol = 0.05; // kNm: a printed rounding is not a reduction
+    if (fx != null && mxKNm < fx - tol) return true;
+    if (fy != null && myKNm < fy - tol) return true;
+    return false;
+  }
+
+  /// The moment in use minus the frame's, for the axis that is below it, or
+  /// null when neither is.
+  String? get momentDifferenceText {
+    if (!momentBelowFrame) return null;
+    final parts = <String>[];
+    final fx = frameMxKNm, fy = frameMyKNm;
+    if (fx != null && mxKNm < fx - 0.05) {
+      parts.add('Mx ${mxKNm.toStringAsFixed(1)} / ${fx.toStringAsFixed(1)}');
+    }
+    if (fy != null && myKNm < fy - 0.05) {
+      parts.add('My ${myKNm.toStringAsFixed(1)} / ${fy.toStringAsFixed(1)}');
+    }
+    return parts.join(' · ');
+  }
+
   FootingInput toInput() => FootingInput(
     code: code,
     type: type,
@@ -52,6 +93,8 @@ class FootingColumn {
     mxKNm: mxKNm,
     myKNm: myKNm,
     dowelCount: dowelCount,
+    frameMxKNm: frameMxKNm,
+    frameMyKNm: frameMyKNm,
   );
 }
 
@@ -76,13 +119,25 @@ class FootingsProject {
   /// This is the fix for the defect the chain found: the footings screen used
   /// to open on four example rows with typed loads (C1 1500 kN for a column the
   /// chain says carries 481.99), and a footing designed on an example is a
-  /// footing designed on the wrong number. The moments are not known here, so
-  /// the rows are marked as not having them instead of carrying a zero that
-  /// reads like one.
-  factory FootingsProject.fromModel(BuildingModel model, LoadChain chain) {
+  /// footing designed on the wrong number.
+  ///
+  /// The moment comes from the analysis when there is one. [frameMoments] is
+  /// the frame's first-storey moment for each column, and the row starts on it:
+  /// a footing designed on a zero because nobody had typed a moment is a
+  /// footing sized for a building with no frame, and the engine has the number.
+  /// Where the map has no entry - no analysis ran, or the analysis refused that
+  /// column - the row is marked as not having a moment instead of carrying a
+  /// zero that reads like one.
+  factory FootingsProject.fromModel(
+    BuildingModel model,
+    LoadChain chain, {
+    Map<String, ({double? mx, double? my})> frameMoments = const {},
+  }) {
     final rows = <FootingColumn>[];
     for (final c in model.columns) {
       final perFloor = chain.arrivingAt(c.id).fold(0.0, (a, l) => a + l.loadKN);
+      final frame = frameMoments[c.id];
+      final hasFrame = frame?.mx != null || frame?.my != null;
       rows.add(
         FootingColumn(
           code: c.id,
@@ -94,14 +149,32 @@ class FootingsProject {
           puKN: perFloor * model.floors,
           columnBMm: model.columnSideM * 1000,
           columnHMm: model.columnSideM * 1000,
-          mxKNm: 0,
-          myKNm: 0,
-          momentsEntered: false,
+          // The analysis value is the starting value, not a suggestion beside
+          // an empty box: the footing the screen opens on is the one the frame
+          // asks for. Both numbers are kept, so the row can show the frame's
+          // beside whatever he types over it.
+          mxKNm: frame?.mx ?? 0,
+          myKNm: frame?.my ?? 0,
+          momentsEntered: hasFrame,
+          frameMxKNm: frame?.mx,
+          frameMyKNm: frame?.my,
         ),
       );
     }
     return FootingsProject(columns: rows, seededFromModel: true);
   }
+
+  /// The frame's moment at the base of the first storey: the storey a
+  /// ground-floor footing sits under.
+  ///
+  /// The storey lists run bottom first, so the base joint is the first entry.
+  /// It is named here rather than indexed at the call site, and it is
+  /// explicitly *not* "whatever index the caller happens to hold": a footing
+  /// under a basement wall is not the first storey, and taking its number from
+  /// the first entry would be a different footing's moment. Such a case needs
+  /// its own storey index and has none here.
+  static double? firstStoreyFrameMoment(List<double> byStorey) =>
+      byStorey.isEmpty ? null : byStorey.first;
 
   /// The project the app is working on. One instance, so a column the engineer
   /// edits on the footings screen is the same column the schedules and the
@@ -480,4 +553,27 @@ class FootingsProject {
       dowelCount: 6,
     ),
   ];
+}
+
+/// The frame's first-storey moment for each column, by column id, in the shape
+/// [FootingsProject.fromModel] takes.
+///
+/// One entry per location, read from its bottom group only: the footing sits
+/// under the first storey, and a group higher up carries a different joint's
+/// moment. A column the analysis did not reach gets no entry, so its footing
+/// row opens with no moment rather than with a zero.
+Map<String, ({double? mx, double? my})> frameBaseMomentsFromDesign(
+  ColumnsDesign design,
+) {
+  final out = <String, ({double? mx, double? my})>{};
+  for (final g in design.groups) {
+    if (g.group != 1) continue;
+    final cut = g.code.lastIndexOf('-');
+    final id = cut <= 0 ? g.code : g.code.substring(0, cut);
+    out[id] = (
+      mx: FootingsProject.firstStoreyFrameMoment(g.mxByStoreyKNm),
+      my: FootingsProject.firstStoreyFrameMoment(g.myByStoreyKNm),
+    );
+  }
+  return out;
 }

@@ -1649,8 +1649,6 @@ DxfDocument columnStoreySheet({
   required String coverNote,
   required int storey,
   required String storeyNote,
-  double fcu = 30,
-  double fy = 400,
 
   /// Whether the bars are bent-hooked, which laps 0.75 of the table's length.
   /// Null prints both lengths: the sheet does not choose for the project.
@@ -1734,12 +1732,20 @@ DxfDocument columnStoreySheet({
                 'the bars are the same in all of them, so they are drawn once '
                 '($storeyNote).',
       'Bars lap above the floor level in the lap zone at the head of the column.',
-      _lapNote(
-        fcu,
-        fy,
-        groups.isEmpty ? 16 : groups.first.barDiaMm,
-        bentHooks: bentHooks,
-      ),
+      // The grades are the config's - the ones the column was designed with.
+      // They used to be two more parameters defaulting to 30 and 400, so a
+      // sheet could print a lap for a project whose grades nobody had entered
+      // and look exactly like one that had.
+      config.fcu == null || config.fy == null
+          ? 'Ld: this project has no concrete and steel grade on the column '
+                'config, so no lap length is printed. The section and the bars '
+                'above are the design\'s; the lap is not guessed.'
+          : _lapNote(
+              config.fcu!,
+              config.fy!,
+              groups.isEmpty ? 16 : groups.first.barDiaMm,
+              bentHooks: bentHooks,
+            ),
       'The links are at the tight spacing over Lc at both ends of the storey and',
       'at the wide spacing between. l_conf is the confine zone: the greater of',
       'the column\'s b, its h, a sixth of the clear height and 450 mm, computed',
@@ -1858,7 +1864,14 @@ DxfDocument columnStoreySheet({
     // The lap zone, named where it is: the band at the head of the column where
     // the bars from the storey above lap onto these.
     doc.text(
-      _lapZoneText(fcu, fy, g.barDiaMm, bentHooks: bentHooks),
+      config.fcu == null || config.fy == null
+          ? 'LAP: no grade on the config'
+          : _lapZoneText(
+              config.fcu!,
+              config.fy!,
+              g.barDiaMm,
+              bentHooks: bentHooks,
+            ),
       x: cx,
       y: cy + h * fit + sheet.smallMm * 0.9,
       heightMm: sheet.smallMm,

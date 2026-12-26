@@ -549,7 +549,11 @@ class AppState {
       for (final r in old.design().results)
         r.code: (r.sizeBM, r.sizeLM, r.thicknessMm),
     };
-    final fresh = FootingsProject.fromModel(m, loadChain);
+    final fresh = FootingsProject.fromModel(
+      m,
+      loadChain,
+      frameMoments: frameBaseMomentsFromDesign(modelColumnDesign(m)),
+    );
     for (final row in fresh.columns) {
       for (final was in old.columns) {
         if (was.code != row.code || !was.momentsEntered) continue;
@@ -583,7 +587,11 @@ class AppState {
     if (FootingsProject.shared.seededFromModel) return;
     final m = model;
     if (m.columns.isEmpty) return;
-    FootingsProject.shared = FootingsProject.fromModel(m, LoadChain.build(m));
+    FootingsProject.shared = FootingsProject.fromModel(
+      m,
+      LoadChain.build(m),
+      frameMoments: frameBaseMomentsFromDesign(modelColumnDesign(m)),
+    );
   }
 
   /// The project's levels: the survey's datum, the model's heights, and the

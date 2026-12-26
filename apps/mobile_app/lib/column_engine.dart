@@ -147,6 +147,14 @@ class ColumnsConfig {
     this.braced = false,
     this.lambdaBraced = 15,
     this.lambdaUnbraced = 10,
+
+    /// ECP 201 cl 8-7-1 stiffness for the frame this design is made on, as a
+    /// fraction of the gross section. The clause's values unless the project
+    /// declares its own: whether a wall is cracked, and what a building's
+    /// elements have already been through, are facts about the building.
+    this.columnStiffnessFactor = kColumnStiffnessFactor,
+    this.beamStiffnessFactor = kBeamStiffnessFactor,
+    this.wallStiffnessFactor = kWallStiffnessFactorUncracked,
     this.muMin = 0.008,
     this.muActive = 0.006,
     this.muMax = 0.04,
@@ -293,6 +301,9 @@ class ColumnsConfig {
   final bool braced;
   final double lambdaBraced;
   final double lambdaUnbraced;
+  final double columnStiffnessFactor;
+  final double beamStiffnessFactor;
+  final double wallStiffnessFactor;
   final double muMin;
   final double muActive;
   final double muMax;
@@ -1391,7 +1402,25 @@ const Map<String, (double, double)> _strainCheck = {
   '24|2': (162.666440806, 61.882933506),
 };
 
-/// The workbook's current state: 12 active locations, two groups each.
+/// A transcription of the workbook, not the workbook.
+///
+/// Every number below was copied out of a build of his sheet and is stored here
+/// as a constant. That makes each one a claim about a file that changes without
+/// telling anyone, and the claim has already gone stale: on 26 Dec 2026 the
+/// values 122.149895833, 62.508229167, 72.548177083, 100.328672917,
+/// 190.040735711, 363.047676201 and 516.679165632 appeared nowhere in the
+/// workbook - not in the Columns sheet and not in Calc - and they were still
+/// being read as the reference the engine was judged against.
+///
+/// So: do not use this function to decide whether the engine is right. The
+/// live reference is the sheet's own joint table, Columns rows 416-434, which
+/// carries the unbalanced moment at each joint and the design moment it
+/// derives. test/column_sheet_joint_table_test.dart holds today's reading of
+/// those cells, with the cells named, and compares the engine against them.
+///
+/// The rule that follows for anything copied from the workbook: either read the
+/// cell, or store the value with the cell it came from and a test that fails
+/// when the two disagree. A bare constant is a claim nobody is checking.
 ColumnsDesign workbookDesign([ColumnsConfig config = const ColumnsConfig()]) =>
     ColumnsDesign(config, [
       ColumnLocation(
@@ -1573,7 +1602,13 @@ ColumnsDesign modelColumnDesign(
   // No grade, no frame: the design below refuses by name on the missing grade,
   // and a frame solved on the engine's own 30 would be a frame of another
   // building whose moments look exactly like this one's.
-  if (lateralCases.isNotEmpty && fcuForFrame != null) {
+  // The space frame is the analysis now, not only when a lateral case is
+  // passed: its gravity envelope is what distributes a joint moment between the
+  // members that meet at it. The plane frame per line gives the column the
+  // whole of its own line's joint moment, because the perpendicular beams that
+  // share it are not in that frame - the interior column read 13.6 and 21.6
+  // kNm there against the space frame's 7.5 and 5.4, on his own building.
+  if (fcuForFrame != null) {
     final e = frame3Envelope(
       model,
       fcuMpa: fcuForFrame,
@@ -1582,6 +1617,9 @@ ColumnsDesign modelColumnDesign(
       fcuForBeams: config.fcu,
       fyForBeams: config.fy,
       lateralCases: lateralCases,
+      columnStiffnessFactor: config.columnStiffnessFactor,
+      beamStiffnessFactor: config.beamStiffnessFactor,
+      wallStiffnessFactor: config.wallStiffnessFactor,
     );
     for (final m in e.moments) {
       (envelope[m.columnId] ??= <int, ColumnEnvelopeMoment>{})[m.storey] = m;
@@ -1615,13 +1653,21 @@ ColumnsDesign modelColumnDesign(
     var yByStorey = momentsAt(yFrame, c.j);
     if (envelope.isNotEmpty) {
       final per = envelope[c.id] ?? const <int, ColumnEnvelopeMoment>{};
-      // Every storey, or the column is refused: a storey the envelope did not
-      // reach is a storey designed on a zero, which is the number this whole
-      // chain exists to keep out.
+      // Every storey the envelope was solved for, or the column is refused: a
+      // storey the envelope did not reach is a storey designed on a zero,
+      // which is the number this whole chain exists to keep out.
+      //
+      // The count is the model's, not the config's. The envelope is solved over
+      // the storeys the model has, so asking it for the config's five while the
+      // model has two refused every column of a two-storey building by name and
+      // returned an empty design - a correct refusal over a question nobody
+      // asked. The model is what was analysed; a config that disagrees with it
+      // is the one that is wrong.
       final xs = <double>[];
       final ys = <double>[];
       var complete = true;
-      for (var storey = 1; storey <= config.nFloors; storey++) {
+      final storeys = model.floors;
+      for (var storey = 1; storey <= storeys; storey++) {
         final m = per[storey];
         if (m == null) {
           complete = false;

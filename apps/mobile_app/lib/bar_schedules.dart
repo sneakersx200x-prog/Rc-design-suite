@@ -63,7 +63,8 @@ double? columnSpliceMm(
 ///
 /// The rule itself lives in development_length.dart, because the stair module
 /// needs it too and drew 4 phi on its own for a while. One function, one answer.
-double bendDiameterMm(double phiMm) => bendDiameterFor(phiMm: phiMm);
+double bendDiameterMm(double phiMm) =>
+    bendDiameterFor(phiMm: phiMm, fy: kStirrupFyMpa);
 
 /// The developed length of one quarter-turn bend along the bar's centreline, at
 /// the bend diameter of the table on printed 4-52: a quarter of a turn of radius
@@ -233,7 +234,6 @@ String clearSpacingLineText(ClearSpacingCheck c) =>
 ElementSchedule slabElementSchedule(
   TwoWayDesign d, {
   String code = '',
-  double fcu = 30,
   double coverMm = 20,
 
   /// The project's own nominal maximum aggregate, mm. Null - the default - is a
@@ -241,7 +241,8 @@ ElementSchedule slabElementSchedule(
   /// instead of a schedule whose spacing was never checked.
   double? nominalMaxAggMm,
 }) {
-  final rows = slabBarSchedule(d, fcu: fcu);
+  // The grade the panel was designed on, from the design itself.
+  final rows = slabBarSchedule(d);
   final id = code;
   if (nominalMaxAggMm == null) {
     return noAggregateSchedule(
@@ -1614,8 +1615,9 @@ ElementSchedule oneWayPanelSchedule(
   required double shortSpan,
   required double longSpan,
   String code = '',
-  double fcu = 30,
 }) {
+  // The grade the panel was designed on, from the design itself.
+  final fcu = r.fcu;
   final id = code;
   final prefix = id.isEmpty ? '' : '$id-';
   final shortMm = shortSpan * 1000;

@@ -70,16 +70,17 @@ const int knownCallSiteDefaultCount = 0;
 const Map<String, int> knownParamDefaults = {
   // Bar schedules and the slab schedule build their rows on a grade they were
   // not given. A schedule on 30/400 is a schedule for another building.
-  'lib/bar_schedules.dart  double fcu = 30,': 2,
-  'lib/slab_schedule.dart  List<SlabBarRow> slabBarSchedule(TwoWayDesign d, {double fcu = 30}) {':
-      1,
-  'lib/slab_schedule.dart  SlabAnchorage slabAnchorage(TwoWayDesign d, {double fcu = 30}) => SlabAnchorage(':
-      1,
   // Development length and the shop sheets: the same pair, the same defect.
-  'lib/development_length.dart  double bendDiameterFor({required double phiMm, double fy = 400}) =>':
-      1,
-  'lib/dxf/shop_sheets.dart  double fcu = 30,': 1,
-  'lib/dxf/shop_sheets.dart  double fy = 400,': 1,
+  // The stirrup grade. The beam engine designs shear on 240 and the schedule
+  // cuts the link on `bendDiameterFor`'s 400 default, so the two halves of one
+  // beam disagree about what the link is made of. Fixing it needs the grade to
+  // be project data first, which is a decision, not a tidy-up.
+  // The same stirrup grade, named once so the link's bend and the shear design
+  // agree today. Debt, not an allowed value: it comes off this list the day
+  // the stirrup grade is project data.
+  'lib/development_length.dart  const double kStirrupFyMpa = 240;': 1,
+  'lib/beam_engine.dart  double fys = 240,': 1,
+  'lib/beam_interaction.dart  double fys = 240,': 1,
 };
 
 void main() {
@@ -134,8 +135,12 @@ void main() {
     // The sites in it are real and are the next modules of this job, not
     // allowed values.
     final offenders = <String, int>{};
+    // Any name carrying a grade, not the five I thought of: `fys` is the
+    // stirrup grade and it walked past the first version of this test in two
+    // files, which is the third shape the same lesson keeps taking - the check
+    // reads what it was written for, not where the defect lives.
     final pattern = RegExp(
-      r'(?<![\w.])(?:fcu|fy|fcuMpa|fyMpa|qAllow\w*|bearingKpa\w*'
+      r'(?<![\w.])(?:fcu\w*|fy\w*|\w+Fy\w*|qAllow\w*|bearingKpa\w*'
       r'|allowableBearingKpa)\s*=\s*(-?[0-9][0-9.]*)',
     );
     for (final f in Directory('lib').listSync(recursive: true)) {

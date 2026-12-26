@@ -1128,6 +1128,18 @@ const Map<String, String> _ar = {
   'Below the {0} mm floor for bond and durability.':
       'أقل من الحد الأدنى {0} مم للتماسك والديمومة.',
   '{0} durability: not set. {1} to {2} print {3} {4}. Until the value is read off the table no durability verdict is claimed': 'ديمومة {0}: غير محددة. {1} إلى {2} تطبع {3} {4}. وإلى أن تقرأ القيمة من الجدول لا يطالب بحكم ديمومة',
+  // The footing's moment, and where it came from: the frame's first-storey
+  // moment for that column, printed beside the field he types in.
+  'REVIEW · the frame gives this column Mx {0} / My {1} kNm at the first storey. The moment in use is below it: {2} (in use / frame).': 'مراجعة · الإطار بيدي العمود ده عزم Mx {0} / My {1} كيلو نيوتن.متر عند الدور الأول. والعزم المستخدم أقل منه: {2} (المستخدم / الإطار).',
+  'the frame gives this column Mx {0} / My {1} kNm at the first storey, and that is the moment in use.': 'الإطار بيدي العمود ده عزم Mx {0} / My {1} كيلو نيوتن.متر عند الدور الأول، وهو العزم المستخدم.',
+  'No beam line can be designed yet, so there is no check to show. The list tab says what each line is missing.': 'مفيش خط كمرة يمكن تصميمه لسه، فمفيش فحص يتعرض. تبويب القائمة بيقول كل خط ناقصه إيه.',
+  'The governing line is the one that opens': 'الخط الحاكم هو اللي بيفتح',
+  'The screens that work a number out. The design of each member is on its own module.':
+      'الشاشات اللي بتطلع رقم. تصميم كل عنصر في وحدته.',
+  '{0} tools. Nothing else moved: every screen is still one tap from the home page.': '{0} أداة. ومفيش حاجة تانية اتغيرت: كل شاشة لسه بعيدة ضغطة واحدة من الصفحة الرئيسية.',
+  // The space frame's refusal for a model that carries no gravity load. Key is
+  // the engine's constant kFrameNoLoadRefusal, character for character.
+  'The frame has no gravity load: the project holds no design load for its lines, so there is nothing to analyse. A frame solved without it answers a question nobody asked.': 'الإطار مفيهوش حمل جاذبية: المشروع مفيهوش حمل تصميم لخطوطه، فمفيش حاجة تتحلل. إطار بيتحل من غير الحمل ده بيجاوب على سؤال محدش سأله.',
   // The column engine's refusal for a seismic project with no seismic case.
   // The key is the engine's constant kSeismicCaseRefusal, character for
   // character: a key that drifts is a sentence that prints in English on an

@@ -1098,10 +1098,44 @@ class _FootingScreenState extends State<FootingScreen> {
               }),
             ],
           ),
+          // What the frame gave this column, beside the boxes he types in. He
+          // can still type whatever he wants; he can no longer type without
+          // seeing the analysis value and how far his number is from it.
+          if (c.frameMxKNm != null || c.frameMyKNm != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              c.momentBelowFrame
+                  ? trf(
+                      'REVIEW · the frame gives this column Mx {0} / My {1} kNm '
+                      'at the first storey. The moment in use is below it: {2} '
+                      '(in use / frame).',
+                      [
+                        _fmtMoment(c.frameMxKNm),
+                        _fmtMoment(c.frameMyKNm),
+                        c.momentDifferenceText ?? '',
+                      ],
+                    )
+                  : trf(
+                      'the frame gives this column Mx {0} / My {1} kNm '
+                      'at the first storey, and that is the moment in use.',
+                      [_fmtMoment(c.frameMxKNm), _fmtMoment(c.frameMyKNm)],
+                    ),
+              style: TextStyle(
+                fontSize: 9.5,
+                height: 1.35,
+                fontWeight: FontWeight.w700,
+                color: c.momentBelowFrame
+                    ? context.palette.review
+                    : context.palette.muted,
+              ),
+            ),
+          ],
         ],
       ),
     );
   }
+
+  static String _fmtMoment(double? v) => v == null ? '—' : v.toStringAsFixed(1);
 
   /// A number the engineer types. Arabic-Indic digits are the normal input on
   /// his keyboard, so every field parses through parseNumber.
