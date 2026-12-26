@@ -17,14 +17,14 @@
 #   the other condition - either one makes the footing rigid. The engine
 #   carried 0.050 and required both, and this reading is what corrected it.
 # verified - read on printed p.2-23 (PDF 51, footer ٢٣-٢) on 26 Dec 2026:
-#   «٢-٣-٢-٣-١ معايير المرونة» gives E_c = 4400 sqrt(f_cu) as Eq [2-1], and
-#   ٢-٣-٢-٣-٢ gives Poisson's ratio 0.20 uncracked (Eq [2-2-a]) and 0.00 cracked
+#   «٢-٣-٣-١ معايير المرونة» gives E_c = 4400 sqrt(f_cu) as Eq [2-1], and
+#   ٢-٣-٣-٢ gives Poisson's ratio 0.20 uncracked (Eq [2-2-a]) and 0.00 cracked
 #   (Eq [2-2-b]). This is what lib/ec_modulus.dart computes, and it is why the
 #   footing no longer refuses its crack check for want of an Ec.
-2-3-2-3-1
+2-3-3-1
 # verified - read on printed p.2-23 (PDF 51, footer ٢٣-٢) on 26 Dec 2026:
-#   ٢-٣-٢-٣ is the heading «خواص التشكل والتغير البعدي للخرسانة» and its two
-#   items are ٢-٣-٢-٣-١ (the modulus, Eq [2-1]) and ٢-٣-٢-٣-٢ (Poisson's ratio,
+#   ٢-٣-٣ is the heading «خواص التشكل والتغير البعدي للخرسانة» and its two
+#   items are ٢-٣-٣-١ (the modulus, Eq [2-1]) and ٢-٣-٣-٢ (Poisson's ratio,
 #   0.20 uncracked and 0.00 cracked, Eq [2-2-a] and [2-2-b]).
 2-3-2-3
 2-3-2-3-2

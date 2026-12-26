@@ -139,6 +139,7 @@ class ColumnsConfig {
     this.hGroundM = 3.5,
     this.hTypicalM = 3.0,
     this.beamMaxDepthMm = 700,
+    this.sheetMoments = false,
     this.brace = BraceState.unknown,
     this.braceWallsConcrete = false,
     this.braceSymmetric = false,
@@ -231,6 +232,13 @@ class ColumnsConfig {
   /// is not "unbraced", it is unknown - and unknown takes the tighter limit,
   /// because the tighter limit is the safe direction and the other one is not.
   final BraceState brace;
+
+  /// Reproduce the sheet's own arithmetic, which halves the joint moment for
+  /// every group but the last. Off by default: the frame already distributed
+  /// the moment to the joint, and halving it again is a second distribution
+  /// no clause asks for. On only for the parity tests, whose job is to show
+  /// that the sheet is still reproducible - not that its halving is right.
+  final bool sheetMoments;
 
   /// The five things cl 6-4-2 asks for before a building counts as braced: the
   /// concrete walls that carry every horizontal force, continuous through the
@@ -594,6 +602,7 @@ class ColumnGroupResult {
     required this.myKNm,
     this.mxSheetKNm = 0,
     this.mySheetKNm = 0,
+    this.sheetHalved = false,
     this.mxByStoreyKNm = const [],
     this.myByStoreyKNm = const [],
     this.mxBaseKNm = 0,
@@ -671,6 +680,17 @@ class ColumnGroupResult {
   final double momentFactor;
   final double mxKNm;
   final double myKNm;
+
+  /// The moment the design actually used. Equal to [mxKNm] unless the sheet's
+  /// halving was switched on for a parity run, which is the fact a test can
+  /// hold on to: if someone puts the halving back into the design path, this
+  /// stops equalling the frame's moment and the test says so.
+  double get designMxKNm => mxKNm * (sheetHalved ? 0.5 : 1.0);
+  double get designMyKNm => myKNm * (sheetHalved ? 0.5 : 1.0);
+
+  /// Whether the sheet's halving was in force for this row. False for a design
+  /// run, true for a parity run.
+  final bool sheetHalved;
 
   /// The same moment halved the way the sheet halves it, for every group but
   /// the last. The design does not use it - the frame already distributed the
@@ -1052,7 +1072,7 @@ class ColumnsDesign {
       // column was designed on half its moment. The sheet's half is kept
       // beside it as [sheetShare] and printed on the comparison line, so a
       // reader can still see where the sheet's number came from.
-      const share = 1.0;
+      final share = c.sheetMoments ? (i + 1 == ng ? 1.0 : 0.5) : 1.0;
       final own = groupMoment(i);
       if (own == null) return const [];
       final mx = own.mx;
@@ -1153,7 +1173,7 @@ class ColumnsDesign {
       // column was designed on half its moment. The sheet's half is kept
       // beside it as [sheetShare] and printed on the comparison line, so a
       // reader can still see where the sheet's number came from.
-      const share = 1.0;
+      final share = c.sheetMoments ? (i + 1 == ng ? 1.0 : 0.5) : 1.0;
         final lam = c.effectiveLengthFactor * clear[i] * 1000;
         final own = groupMoment(i);
         if (own == null) continue;
@@ -1255,7 +1275,7 @@ class ColumnsDesign {
       // column was designed on half its moment. The sheet's half is kept
       // beside it as [sheetShare] and printed on the comparison line, so a
       // reader can still see where the sheet's number came from.
-      const share = 1.0;
+      final share = c.sheetMoments ? (i + 1 == ng ? 1.0 : 0.5) : 1.0;
       final sheetShare = i + 1 == ng ? 1.0 : 0.5;
       final own = groupMoment(i);
       if (own == null) return const [];
@@ -1506,6 +1526,7 @@ class ColumnsDesign {
           mxKNm: mx,
           mxSheetKNm: mx * sheetShare,
           mySheetKNm: my * sheetShare,
+          sheetHalved: c.sheetMoments && i + 1 != ng,
           mxByStoreyKNm: loc.mxByStoreyKNm,
           myByStoreyKNm: loc.myByStoreyKNm,
           mxBaseKNm: loc.mxBaseKNm,

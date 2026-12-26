@@ -87,7 +87,7 @@ its own page.
 
 | clause | printed | PDF | offset |
 | --- | --- | --- | --- |
-| 2-3-2-3-1 | 2-23 | 51 | +28 |
+| 2-3-3-1 | 2-23 | 51 | +28 |
 | 4-2-2-3 | 4-25 | 105 | +80 |
 | 4-3-1 | 4-60 | 140 | +80 |
 | 4-3-1-1-2 | 4-62 | 142 | +80 |
@@ -1511,12 +1511,11 @@ Not found yet: the serviceability section and its crack-width limit; chapter 4 r
 
 ## The modulus of elasticity — Eq [2-1], p.2-23 (PDF 51), «معايير المرونة» (read 26 Dec 2026)
 
-**The citation is the page and the equation, not the clause number.** Three
-readings of that line have given three different numbers - 2-3-2-1-3, 2-3-2-3-1,
-and 2-3-3-1 in a note from 11 December - because the numbers on that page are
-written as adjacent parts and their visual order is reversed in a right-to-left
-line. A citation that three readers spell three ways is not evidence. The page,
-the heading and the equation are, and they are the same for all three.
+**Clause 2-3-3-1.** Three earlier readings gave 2-3-2-1-3 and 2-3-2-3-1 because
+they read the parts against the page's direction; a zoomed read at 600 dpi gives
+2-3-3-1, which is what the December note recorded. The citation stays the page
+and the equation - they are the same for every reader - and the clause number is
+written beside them.
 
 **Page.** p.2-23, PDF 51, offset +28 across chapter two. The chapter title at
 the head of the page reads «الباب الثاني - مواد وخلطات الخرسانة», and the

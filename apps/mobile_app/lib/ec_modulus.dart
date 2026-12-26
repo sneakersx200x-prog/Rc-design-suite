@@ -1,9 +1,7 @@
 // The concrete modulus, in one place, with the clause behind it.
 //
 // ECP 203-2025, Eq [2-1], p.2-23 (PDF 51), «معايير المرونة» (the modulus of
-// elasticity; the clause number is written 2-3-2-3-1 as the page reads it, and
-// three readings of that line have given three different numbers - the page and
-// the equation are the citation, not the clause number),
+// elasticity, cl. 2-3-3-1 as the zoomed page reads it),
 // printed p.2-23, Eq [2-1]:  E_c = 4400 sqrt(f_cu) N/mm2, with f_cu the
 // characteristic cube strength in compression from cl. 2-3-2-1. The parent
 // clause is 2-3-2-3 «خواص التشكل والتغير البعدي للخرسانة». Read from the page
