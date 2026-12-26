@@ -78,24 +78,22 @@ void main() {
   testWidgets('the room settles while its design is on another isolate', (
     tester,
   ) async {
-    // The app's own path: the design runs on an isolate, so this frame is the
-    // waiting line. `pumpAndSettle` here is the thing that used to hang - the
-    // screen designed every column group inside build, and the settle waited
-    // for a frame that never stopped coming.
+    // The app's own path: the design runs on an isolate. `pumpAndSettle` here is
+    // the thing that used to hang - the screen designed every column group
+    // inside build, and the settle waited for frames that never stopped coming.
     chartsDesignInline = false;
     resetChartsDesignCacheForTest();
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const MaterialApp(home: ChartsScreen()));
+    // The settle itself is the assertion: before the fix this line never
+    // returned. Whether the design has landed by now is a race - a fast machine
+    // can finish the isolate inside the settle - so nothing here depends on it.
     await tester.pumpAndSettle();
-    expect(
-      find.textContaining('Designing the column groups'),
-      findsOneWidget,
-      reason: 'the room says it is designing instead of freezing',
-    );
 
-    // Give the isolate a real turn, the way the app does when it opens.
+    // Give the isolate a real turn, the way the app does when it opens, and
+    // then the room draws the chart.
     await tester.runAsync(
       () => warmChartsDesign(
         AppState.instance.model,
@@ -112,6 +110,7 @@ void main() {
       findsNothing,
       reason: 'the design lands and the chart replaces the waiting line',
     );
+    expect(find.text('WHAT-IF'), findsWidgets);
     chartsDesignInline = true;
   });
 

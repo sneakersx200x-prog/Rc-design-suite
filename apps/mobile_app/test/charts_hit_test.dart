@@ -10,6 +10,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:astruct/charts_design_iso.dart';
 import 'package:astruct/charts_screen.dart';
 import 'package:astruct/l10n.dart';
 import 'package:astruct/app_state.dart';
@@ -29,6 +30,11 @@ void main() {
   setUpAll(_loadManrope);
 
   setUp(() async {
+    // The room designs its column groups on its own isolate; a widget test's
+    // clock does not run an isolate, so the design is computed inline here and
+    // the screen below is the screen he sees.
+    chartsDesignInline = true;
+    resetChartsDesignCacheForTest();
     final tmp = await Directory.systemTemp.createTemp('charts-hit');
     AppState.instance.store.dispose();
     AppState.instance.store = ProjectStore(root: tmp);
