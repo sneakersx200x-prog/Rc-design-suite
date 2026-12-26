@@ -174,14 +174,18 @@ void enterLoads({
   double live = 2,
   double roofLive = 2,
 }) {
-  AppState.instance.touch('loads', 'gConc', gConc);
-  AppState.instance.touch('loads', 'finishes', finishes);
-  AppState.instance.touch('loads', 'plaster', plaster);
-  AppState.instance.touch('loads', 'partitions', partitions);
-  AppState.instance.touch('loads', 'extra', extra);
-  AppState.instance.touch('loads', 'roofFinishes', roofFinishes);
-  AppState.instance.touch('loads', 'live', live);
-  AppState.instance.touch('loads', 'roofLive', roofLive);
+  // One write, one re-seed: eight separate touches designed the twelve footings
+  // eight times, and this fixture is in every test that has a footing in it.
+  AppState.instance.touchAll('loads', {
+    'gConc': gConc,
+    'finishes': finishes,
+    'plaster': plaster,
+    'partitions': partitions,
+    'extra': extra,
+    'roofFinishes': roofFinishes,
+    'live': live,
+    'roofLive': roofLive,
+  });
 }
 
 /// The footings screen's three inputs, at the sample's own numbers.

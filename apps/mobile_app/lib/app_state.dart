@@ -1092,6 +1092,32 @@ class AppState {
     valueRevision.value++;
   }
 
+  /// The same write, several keys at once, with the footings seeded once at
+  /// the end.
+  ///
+  /// `touch` re-seeds the footings on every load it writes, because a load that
+  /// changes after the seed changes every pad's axial load. That is right for a
+  /// field the reader is typing into and wrong for the eight fields of one
+  /// module entered together: the fixture that enters the loads took 6.1
+  /// seconds, and 5.9 of them were the same twelve footings designed again for
+  /// each of eight keys. One write, one re-seed.
+  void touchAll(String module, Map<String, Object?> values) {
+    final p = project;
+    if (p == null) return;
+    for (final e in values.entries) {
+      p.setValue(module, e.key, e.value);
+    }
+    store.saveSoon(p);
+    if (module == 'loads' && loadsResult != null) {
+      if (!FootingsProject.shared.seededFromModel) {
+        seedFootingsFromModel();
+      } else {
+        reseedFootingsFromChain();
+      }
+    }
+    valueRevision.value++;
+  }
+
   void touch(String module, String key, Object? value) {
     final p = project;
     if (p == null) return;
