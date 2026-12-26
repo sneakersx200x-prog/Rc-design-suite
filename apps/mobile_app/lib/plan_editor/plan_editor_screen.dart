@@ -422,12 +422,21 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   Offset _dragFrom = Offset.zero;
   String? _dragId;
 
+  /// The set being dragged, when the drag started on a picked member.
+  Set<String>? _dragSet;
+
   void _dragBegin(String id, Offset model) {
+    // A drag that starts on one of the picked members moves all of them: the
+    // set is the thing the user picked, and moving one of it would silently
+    // unpick the rest.
+    if (_pickMany && _picked.contains(id)) _dragSet = Set<String>.of(_picked);
     _dragBase = _doc;
     _dragId = id;
     _dragFrom = model;
     _history.liveBegin();
-    setState(() => _selectedId = id);
+    // A set being dragged has no single picked member, so it has no corner
+    // handles: the handles correct one member, and the set is not one member.
+    setState(() => _selectedId = _dragSet == null ? id : null);
   }
 
   void _dragTo(Offset model) {
@@ -442,11 +451,38 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       (raw.dx / step).roundToDouble() * step,
       (raw.dy / step).roundToDouble() * step,
     );
-    final next = base.move(id, delta);
+    final set = _dragSet;
+    final next = set != null ? base.moveMany(set, delta) : base.move(id, delta);
     if (identical(next, _doc)) return;
     _history.live(next);
     widget.onChanged?.call(next);
     setState(() {});
+  }
+
+  /// The members picked together, and whether picking several is armed.
+  ///
+  /// One member at a time is the drawing's everyday gesture, so picking many
+  /// is a mode the user turns on: a tap that adds to a set is a different
+  /// gesture from a tap that picks, and a drawing that guessed which one was
+  /// meant would pick the wrong member half the time.
+  final Set<String> _picked = <String>{};
+  bool _pickMany = false;
+
+  void _togglePickMany() {
+    setState(() {
+      _pickMany = !_pickMany;
+      _picked.clear();
+      if (_pickMany) {
+        _tool = PlanTool.select;
+        _selectedId = null;
+      }
+    });
+  }
+
+  void _togglePicked(String id) {
+    setState(() {
+      if (!_picked.remove(id)) _picked.add(id);
+    });
   }
 
   /// The end of a member picked up: the drawing is corrected at its corners.
@@ -498,9 +534,21 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
 
   void _dragEnd() {
     final id = _dragId;
+    final set = _dragSet;
     _history.liveEnd();
     _dragBase = null;
     _dragId = null;
+    _dragSet = null;
+    if (set != null) {
+      // Every member the drag moved is written to the project, so what the
+      // sheet shows and what the project holds are the same set in the same
+      // place.
+      for (final each in set) {
+        if (_doc.runById(each) != null) _syncRun(each);
+      }
+      setState(() {});
+      return;
+    }
     if (id == null) return;
     // What the drawing now says is what the project keeps: the same write a
     // tap makes, so a dragged wall is as saved as a drawn one.
@@ -762,8 +810,18 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         _syncColumn(_selectedId!);
       case PlanTool.select:
         final h = _sheetDoc.hitTest(p, tolM: 16 / _viewport.pxPerM);
+        if (_pickMany) {
+          if (h != null) _togglePicked(h.id);
+          return;
+        }
         setState(() => _selectedId = h?.id);
       case PlanTool.erase:
+        // With several picked, the eraser takes the picked ones: a tap that
+        // deleted one of five would leave four the user thought were gone.
+        if (_picked.isNotEmpty) {
+          _erasePicked();
+          return;
+        }
         final h = _sheetDoc.hitTest(p, tolM: 16 / _viewport.pxPerM);
         if (h == null) return;
         // A wall that carries a design is not deleted by a tap on a drawing:
@@ -792,6 +850,22 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         setState(() => _selectedId = null);
         _commit(_doc.remove(h.id));
     }
+  }
+
+  /// The picked members gone, as one edit: one tap of undo brings them back.
+  void _erasePicked() {
+    final ids = _picked.toList();
+    if (ids.isEmpty) return;
+    var next = _doc;
+    for (final id in ids) {
+      next = next.remove(id);
+    }
+    if (identical(next, _doc)) return;
+    setState(() {
+      _picked.clear();
+      _selectedId = null;
+    });
+    _commit(next);
   }
 
   void _chooseTool(PlanTool t) {
@@ -1623,6 +1697,39 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 color: p.fill.withValues(alpha: 0.14),
               ),
             ),
+          // Picking several members, and how many are picked: a mode with no
+          // count is a mode the user has to guess at.
+          Padding(
+            padding: const EdgeInsets.only(right: 6),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _togglePickMany,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(MRadius.sm),
+                  color: _pickMany
+                      ? MColors.review.withValues(alpha: 0.16)
+                      : p.fill.withValues(alpha: 0.06),
+                  border: Border.all(
+                    color: _pickMany
+                        ? MColors.review
+                        : p.fill.withValues(alpha: 0.16),
+                  ),
+                ),
+                child: Text(
+                  _picked.isEmpty
+                      ? tr('PICK')
+                      : trf('PICK {0}', ['${_picked.length}']),
+                  style: MTypeSheet.forPalette(p).eyebrow.copyWith(
+                    letterSpacing: planTracking(0.4),
+                    fontWeight: FontWeight.w800,
+                    color: _pickMany ? MColors.review : p.muted,
+                  ),
+                ),
+              ),
+            ),
+          ),
           for (final l in PlanLayer.values)
             Padding(
               padding: const EdgeInsets.only(right: 5),
@@ -1909,6 +2016,8 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 cursor: _cursorRaw,
                 snap: _snapHit,
                 selectedId: _selectedId,
+                picked: _picked,
+                pickMany: _pickMany,
                 wallThicknessM: _wallThicknessM,
                 columnSizeM: _columnSizeM,
                 onViewport: _onViewport,

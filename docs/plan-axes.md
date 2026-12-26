@@ -73,10 +73,32 @@ corner the user did not put there.
 Both drags land on the drawing grid (the snap step, 0.25 m by default), for the
 same reason: a corner at 4.037 m is a corner nothing lines up with.
 
+## Picking several members
+
+Picking several is a mode, turned on by the `PICK` chip at the head of the layer
+row, and the chip carries the count (`PICK 3`). It is a mode rather than a
+gesture because a tap that adds to a set and a tap that picks are different
+gestures, and a drawing that guessed between them would pick the wrong member
+half the time.
+
+In the mode:
+
+- a tap on a member adds it or takes it out, and the member is drawn as picked;
+- a drag that starts on a picked member moves **all** of them, snapped to the
+  grid, as one edit — one undo takes the set back;
+- the eraser takes the picked set, not the member under the finger: a tap that
+  deleted one of five would leave four the user thought were gone.
+
+A down on a member that is not picked yet does not start a drag, so the tap
+reaches the screen and adds it. `PlanDoc.moveMany` moves runs, columns and holes
+by the same delta in one copy of the document.
+
 ## Tests that hold this
 
 | File | What it holds |
 | --- | --- |
 | `test/zz_plan_axes_test.dart` | generation, labels past Z, off-grid and angled members, the `AXES` layer, the layout, a golden of the sheet |
 | `test/zz_plan_edit_test.dart` | one end moves and the other holds, same id/thickness/storey, zero length refused, a corner dragged through the screen and one undo |
+| `test/zz_plan_joints_test.dart` | a corner closes to the far faces, a T stops at the near face, parallel and short walls are not joined, the file's coordinates |
+| `test/zz_plan_multiselect_test.dart` | the delta reaches runs, columns and holes; a set dragged and taken back by one undo; the eraser takes the set |
 | `test/zz_plan_dxf_test.dart` | the file read back: units, layers, wall thickness, dimensions measured from the building |

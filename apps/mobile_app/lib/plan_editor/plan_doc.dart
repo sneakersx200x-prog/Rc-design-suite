@@ -594,6 +594,45 @@ class PlanDoc {
 
   /// One copy of an element, offset by [delta]. The copy is a new element with
   /// a new name and no name in the project: it is written as its own row.
+  /// Several members moved by the same distance, as one edit.
+  ///
+  /// Picking more than one member is only useful if what happens to them
+  /// happens to all of them at once: one drag, one undo, and no member left
+  /// behind because it was picked a frame later.
+  PlanDoc moveMany(Set<String> ids, Offset delta) {
+    if (ids.isEmpty || delta == Offset.zero) return this;
+    return _copy(
+      runs: [
+        for (final r in runs)
+          if (ids.contains(r.id))
+            r.copyWith(a: r.a + delta, b: r.b + delta)
+          else
+            r,
+      ],
+      columns: [
+        for (final c in columns)
+          if (ids.contains(c.id))
+            PlanColumn(
+              id: c.id,
+              at: c.at + delta,
+              sizeM: c.sizeM,
+              layer: c.layer,
+              storeId: c.storeId,
+              level: c.level,
+            )
+          else
+            c,
+      ],
+      openings: [
+        for (final o in openings)
+          if (ids.contains(o.id))
+            o.copyWith(a: o.a + delta, b: o.b + delta)
+          else
+            o,
+      ],
+    );
+  }
+
   PlanDoc duplicate(String id, Offset delta) {
     final run = runById(id);
     if (run != null) {
