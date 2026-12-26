@@ -68,6 +68,12 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
   final _dead = TextEditingController(text: '20');
   final _live = TextEditingController(text: '10');
 
+  /// How many frames resist a horizontal action in this direction. The seismic
+  /// case's storey force is the building's, and a frame that takes all of it
+  /// when four frames share it is designed for four times its force - wrong in
+  /// the unsafe direction as surely as taking too little.
+  final _frameCount = TextEditingController(text: '1');
+
   /// The two grades are the project's, not the frame's. The field shows what
   /// the project holds and starts empty when it holds nothing, so the screen
   /// refuses instead of designing a frame for another building.
@@ -120,6 +126,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     _columnC,
     _dead,
     _live,
+    _frameCount,
     _fcu,
     _fy,
     _cover,
@@ -199,12 +206,19 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
   /// this screen does not know. So the force is applied whole and the screen
   /// says so in words: a frame designed on a share nobody computed is a frame
   /// whose seismic column was never checked.
-  double get _seismicKN {
+  int get _frames => _n(_frameCount.text, 1).round().clamp(1, 20);
+
+  double get _seismicTotalKN {
     final cases = AppState.instance.lateralCasesForFrame;
     if (cases.isEmpty) return 0;
     final forces = cases.first.storeyForcesKN;
     return forces.isEmpty ? 0 : forces.first;
   }
+
+  /// This frame's share: the building's storey force over the frames that
+  /// resist it. Equal frames, so an equal share; frames of different stiffness
+  /// would take it in proportion to their stiffness, and that is not computed.
+  double get _seismicKN => _seismicTotalKN / _frames;
 
   bool get _seismicApplied => _seismicKN != 0;
 
@@ -350,6 +364,14 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         max: 60,
         step: 1,
         unit: 'kN/m',
+        onChanged: (_) => setState(() {}),
+      ),
+      ValueRow.field(
+        label: tr('Frames resisting sideways'),
+        controller: _frameCount,
+        min: 1,
+        max: 20,
+        step: 1,
         onChanged: (_) => setState(() {}),
       ),
       SectionLabel('MATERIALS', trailing: 'OWN ENGINE'),
@@ -990,14 +1012,20 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
       if (_seismicApplied)
         _note(
           trf(
-            'Seismic case: {0} kN horizontal at the beam, base shear {1} kN, '
-            'column utilisation {2}. The force is the storey force of the '
-            'building seismic case, applied to this frame whole: the share a '
-            'frame of a multi-frame building would take is not computed here.',
+            _frames == 1
+                ? 'Seismic case: {0} kN horizontal at the beam, base shear {1} '
+                      'kN, column utilisation {2}. The whole storey force is on '
+                      'this frame - change the frame count if more than one '
+                      'frame resists this direction.'
+                : 'Seismic case: {3} kN on the building, of which {0} kN on '
+                      'this frame (frames resisting sideways: {4}); base shear '
+                      '{1} kN, column utilisation {2}.',
             [
               _seismicKN.toStringAsFixed(1),
               d.analysis.baseShearKN.toStringAsFixed(2),
               d.columnUtilisation.toStringAsFixed(3),
+              _seismicTotalKN.toStringAsFixed(1),
+              '$_frames',
             ],
           ),
           p.muted,
