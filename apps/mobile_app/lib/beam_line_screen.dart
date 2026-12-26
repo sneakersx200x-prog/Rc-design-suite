@@ -55,8 +55,12 @@ class BeamVerdictStrip extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: c.withValues(alpha: 0.45)),
       ),
+      // The badge prints the status, not the verdict. The two disagreed: a beam
+      // whose deflection was never computed got a PARTIAL colour around a chip
+      // that said PASS, so a reader who reads the word and not the colour was
+      // told the element was closed.
       child: Text(
-        isArabic ? verdict.verdict.ar : verdict.verdict.en,
+        status.label(),
         style: TextStyle(
           fontFamily: 'Manrope',
           fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
