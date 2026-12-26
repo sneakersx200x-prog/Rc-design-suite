@@ -25,21 +25,48 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(const MaterialApp(home: StairsScreen()));
     await t.pumpAndSettle();
-    await t.tap(find.text('DESIGN'));
-    await t.pumpAndSettle();
+    // One page, no tabs: the design section sits on the stair's own page, in
+    // the order the template puts it - inputs, design, checks, bars, drawing.
+    // This test used to tap a DESIGN tab, which the one-page template removed.
+
+    // The page is one long list and a lazy list only builds what it can see,
+    // so each row is scrolled to before it is read. Reading only the first
+    // screen is how this test came to miss the row it was written for.
+    Future<void> scrollTo(String label) async {
+      await t.scrollUntilVisible(
+        find.text(label),
+        400,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await t.pumpAndSettle();
+      expect(find.text(label), findsWidgets, reason: label);
+    }
+
+    // The row prints the number it judged and the number it was judged
+    // against, both from the engine: a verdict with no numbers beside it is a
+    // pass a man has to take on trust.
+    await scrollTo('Minimum thickness');
+    await scrollTo('Waist adopted');
+    await scrollTo('Thickness check');
 
     final texts = t
         .widgetList<Text>(find.byType(Text))
         .map((x) => x.data ?? '')
         .toList();
     expect(texts, contains('Thickness check'));
-    expect(texts, contains('Waist adopted'));
     // The verdict is the engine's own line: PASS, the waist, the required
     // value, and which of the two minima set it.
     final verdict = texts.firstWhere(
-      (s) => s.startsWith('PASS  t =') || s.startsWith('FAIL  t ='),
+      (s) =>
+          s.startsWith('PASS  t =') ||
+          s.startsWith('FAIL  t =') ||
+          s.startsWith('PARTIAL  t ='),
     );
     expect(verdict, contains('mm'));
+    // The verdict word on the row is the engine's, and it agrees with the
+    // engine's own sentence.
+    final word = verdict.split(' ').first;
+    expect(texts, contains(word));
     expect(t.takeException(), isNull);
   });
 }

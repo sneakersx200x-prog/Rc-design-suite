@@ -422,8 +422,23 @@ class StairResult {
   ///
   /// A stair whose minimum was not computed does not pass either: an unanswered
   /// check is not a satisfied one.
+  /// Whether the check could be made at all. A minimum that was not computed
+  /// is not a minimum of zero: read as one, it fails every stair with
+  /// 't = 150 < 0 mm required', which is a verdict about a number nobody
+  /// worked out. An unanswered check is not a satisfied one, and it is not a
+  /// failed one either - it is PARTIAL, and it says what is missing.
+  bool get thicknessComputed => minThicknessMm > 0;
+
   bool get thicknessPasses =>
-      minThicknessMm > 0 && designThicknessMm >= minThicknessMm;
+      thicknessComputed && designThicknessMm >= minThicknessMm;
+
+  /// The verdict as a word: PASS, FAIL, or PARTIAL when the minimum was never
+  /// computed. The screen's chip and the sheet's row both read this, so the two
+  /// cannot say different things about one waist.
+  String get thicknessState {
+    if (!thicknessComputed) return 'PARTIAL';
+    return thicknessPasses ? 'PASS' : 'FAIL';
+  }
 
   /// The verdict line, in the shape the slab engine prints: PASS or FAIL, the
   /// waist against the one it needs, then which of the two minima governs. The
@@ -432,6 +447,9 @@ class StairResult {
   /// engine cannot check.
   String get thicknessVerdict {
     final t = designThicknessMm.toStringAsFixed(0);
+    if (!thicknessComputed) {
+      return 'PARTIAL  t = $t mm, the minimum not computed';
+    }
     final req = minThicknessMm.toStringAsFixed(0);
     final head = thicknessPasses
         ? 'PASS  t = $t ≥ $req mm'

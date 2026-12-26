@@ -608,13 +608,21 @@ class _StairsScreenState extends State<StairsScreen> {
       // The check, from the engine's own verdict. The screen used to compare the
       // entered number against the minimum itself, so the engine's check had no
       // reader and the two could disagree about the same waist.
+      // The verdict, from the engine, in three states: PASS, FAIL, and PARTIAL
+      // when the minimum was never computed. PARTIAL is not a softer FAIL - it
+      // says the check could not be made, which is a different sentence from
+      // the waist being too thin.
       SheetValue(
         label: 'Thickness check',
-        value: r.thicknessPasses ? 'PASS' : 'FAIL',
+        value: r.thicknessState,
         unit: '',
         source: r.thicknessVerdict,
-        state: r.thicknessPasses ? 'OK' : 'FAIL',
-        stateColor: r.thicknessPasses ? MColors.pass : MColors.fail,
+        state: !r.thicknessComputed
+            ? 'REVIEW'
+            : (r.thicknessPasses ? 'OK' : 'FAIL'),
+        stateColor: !r.thicknessComputed
+            ? MColors.review
+            : (r.thicknessPasses ? MColors.pass : MColors.fail),
       ),
       SheetValue(
         label: 'Self weight',
@@ -652,7 +660,10 @@ class _StairsScreenState extends State<StairsScreen> {
       SheetValue(
         label: 'Steel per step',
         value: r.asPerStepMm2.toStringAsFixed(0),
-        unit: 'mm2/step',
+        // The unit column is 44 px wide on every sheet in the app: 'mm2/step'
+        // ellipsised to 'mm2/...' and the row read as a truncated number. The
+        // label already says per step, so the unit is the area alone.
+        unit: 'mm2',
         source:
             'S = going (${(r.goingM * 1000).round()} mm), 1.0 m = width; '
             'reference p.18-19',
@@ -660,7 +671,7 @@ class _StairsScreenState extends State<StairsScreen> {
       SheetValue(
         label: 'Bars per step',
         value: '${r.barsPerStep}',
-        unit: 'bars / step',
+        unit: 'no.',
         source: 'per step, not the S1 count across the width',
       ),
       SheetValue(
