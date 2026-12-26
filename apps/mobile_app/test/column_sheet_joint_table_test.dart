@@ -11,6 +11,19 @@ import 'package:astruct/frame3_for_model.dart';
 // says in its own note above the table that this is «طريقة لنا، لا نص كود»: our
 // method, not code text.
 //
+// What the sheet's cells actually compute, read on 26 Dec 2026:
+//
+//   N418 = G418 * M418, and G418 = ABS(Beams!AF9 - Beams!AG8)
+//   O418 = J418 * M418, and J418 = ABS(Beams!AF56 - 0)
+//
+// The 0.0 that six of the twelve columns carry about X is not a placeholder and
+// not a wrong range: AF9 and AG8 are both 101.488 on that joint, so the two
+// spans' hogging moments cancel and the unbalanced moment is zero. The same
+// arithmetic gives the interior Y-line its zero, where both sides are 217.777.
+// It is the balanced-joint assumption under a single load case, and the engine's
+// 6.5 to 7.5 there is the live-load pattern the sheet does not run. The 0.5
+// ratio is one cell and it multiplies both axes.
+//
 // The values below were read off the workbook on 26 Dec 2026. They are stored
 // here with their cells named, and the test fails if the engine ever comes out
 // below the sheet at a column: the engine's moment is a stiffness analysis and
@@ -71,6 +84,12 @@ void main() {
           'sheet ${s.$1.toStringAsFixed(1).padLeft(6)}/${s.$2.toStringAsFixed(1).padLeft(6)}  '
           'd ${(mx - s.$1).toStringAsFixed(1).padLeft(6)}/${(my - s.$2).toStringAsFixed(1).padLeft(6)}');
     }
+    // This line exists to make a human speak, not to forbid a better number. If
+    // a future change takes the engine below the sheet at a column, the answer
+    // is an explanation written here - what changed, why the lower number is the
+    // right one, and what the sheet's assumption was doing that the engine now
+    // does differently. Loosening this threshold is not the answer; saying why
+    // is.
     expect(
       below,
       isEmpty,
