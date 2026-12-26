@@ -601,7 +601,11 @@ class _SlabPanelListState extends State<SlabPanelList> {
   /// the factored moment scaled by w_service / w_ultimate, which is exact while
   /// the coefficient is the same one. Everything else is the design's own
   /// numbers, so the check is on the section the panel will be built as.
-  SlabPanelDeflection? _deflection(PanelNode p, double thickness, TwoWayDesign tw) {
+  SlabPanelDeflection? _deflection(
+    PanelNode p,
+    double thickness,
+    TwoWayDesign tw,
+  ) {
     final loads = _loads;
     if (loads == null || _wu == null || _wu! <= 0) return null;
     final wService = loads.deadFloor + loads.liveFloor;
@@ -609,10 +613,11 @@ class _SlabPanelListState extends State<SlabPanelList> {
     final bar = chooseBar(tw.asPosShort);
     return slabPanelDeflection(
       SlabPanelDeflectionInput(
-        shortSpanMm: _effectiveSpanM(
-          (p.x1 - p.x0) < (p.y1 - p.y0) ? (p.x1 - p.x0) : (p.y1 - p.y0),
-          thickness,
-        ).m *
+        shortSpanMm:
+            _effectiveSpanM(
+              (p.x1 - p.x0) < (p.y1 - p.y0) ? (p.x1 - p.x0) : (p.y1 - p.y0),
+              thickness,
+            ).m *
             1000,
         thicknessMm: tw.thickness,
         effectiveDepthMm: tw.dShortMm,
@@ -652,7 +657,8 @@ class _SlabPanelListState extends State<SlabPanelList> {
       final tw = _twoWayDesign(p, thickness);
       if (tw == null) return ElementStatus.partial;
       final defl = _deflection(p, thickness, tw);
-      final ok = tw.thicknessOk &&
+      final ok =
+          tw.thicknessOk &&
           tw.flexureOk &&
           tw.shearOk &&
           (defl == null || defl.ok);
@@ -1065,8 +1071,10 @@ class _SlabPanelListState extends State<SlabPanelList> {
                           if (defl == null) {
                             return _kv(
                               'Deflection',
-                              tr('not computed: a value the calculation needs is '
-                                  'not entered'),
+                              tr(
+                                'not computed: a value the calculation needs is '
+                                'not entered',
+                              ),
                             );
                           }
                           return Column(
@@ -1083,16 +1091,18 @@ class _SlabPanelListState extends State<SlabPanelList> {
                                 'Deflection, after the finishes',
                                 defl.longTermComputed
                                     ? '${defl.deltaIncrementalMm!.toStringAsFixed(2)} mm (Eq 4-80)'
-                                    : tr('not computed: the sustained share of '
+                                    : tr(
+                                        'not computed: the sustained share of '
                                         'the live load is the designer\'s, and '
-                                        'it is not entered'),
+                                        'it is not entered',
+                                      ),
                               ),
                               _kv(
                                 'Deflection, live instantaneous',
                                 '${defl.deltaLiveInstantMm.toStringAsFixed(2)} '
-                                'mm against '
-                                '${defl.limitLiveInstantMm.toStringAsFixed(2)} '
-                                'mm (L/360, Eq 4-76)',
+                                    'mm against '
+                                    '${defl.limitLiveInstantMm.toStringAsFixed(2)} '
+                                    'mm (L/360, Eq 4-76)',
                               ),
                             ],
                           );

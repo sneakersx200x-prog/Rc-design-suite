@@ -57,14 +57,18 @@ void main() {
       ),
     );
     expect(r, isNotNull);
-    print('t=${d.thickness} d=${d.dShortMm.toStringAsFixed(0)} '
-        'As=${bar.providedMm2.toStringAsFixed(0)} mm2/m '
-        'Ma=${momentService.toStringAsFixed(1)} kN.m '
-        'Mcr=${r!.crackingMomentKnm.toStringAsFixed(1)} kN.m '
-        'Ie=${r.inertiaMm4.toStringAsExponential(2)} mm4');
+    print(
+      't=${d.thickness} d=${d.dShortMm.toStringAsFixed(0)} '
+      'As=${bar.providedMm2.toStringAsFixed(0)} mm2/m '
+      'Ma=${momentService.toStringAsFixed(1)} kN.m '
+      'Mcr=${r!.crackingMomentKnm.toStringAsFixed(1)} kN.m '
+      'Ie=${r.inertiaMm4.toStringAsExponential(2)} mm4',
+    );
     print('total: ${r.line}  -> ${r.totalOk ? 'OK' : 'FAIL'}');
-    print('live instant: ${r.deltaLiveInstantMm.toStringAsFixed(2)} mm against '
-        '${r.limitLiveInstantMm.toStringAsFixed(2)} mm (L/360, Eq 4-76) -> '
-        '${r.liveOk ? 'OK' : 'FAIL'}');
+    print(
+      'live instant: ${r.deltaLiveInstantMm.toStringAsFixed(2)} mm against '
+      '${r.limitLiveInstantMm.toStringAsFixed(2)} mm (L/360, Eq 4-76) -> '
+      '${r.liveOk ? 'OK' : 'FAIL'}',
+    );
   });
 }

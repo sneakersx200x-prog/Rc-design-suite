@@ -1307,12 +1307,10 @@ const Map<String, String> _ar = {
   'Pile cap': 'قاعدة خازوقية',
   'Deflection, total': 'الترخيم، الكلي',
   'Deflection, after the finishes': 'الترخيم، بعد التشطيبات',
-  'Deflection, instantaneous (dead + live)':
-      'الترخيم، اللحظي (ميت + حي)',
+  'Deflection, instantaneous (dead + live)': 'الترخيم، اللحظي (ميت + حي)',
   'not computed: the sustained share of the live load is the designer\'s, and it is not entered':
       'مش محسوب: الجزء الدائم من الحمل الحي بيحدده المصمم، ومش مدخل',
-  'PARTIAL · deflection not computed':
-      'جزئي · الترخيم مش محسوب',
+  'PARTIAL · deflection not computed': 'جزئي · الترخيم مش محسوب',
   'Deflection, live instantaneous': 'الترخيم، الحي اللحظي',
   'not computed: a value the calculation needs is not entered':
       'مش محسوب: قيمة محتاجها الحساب مش مدخلة',
