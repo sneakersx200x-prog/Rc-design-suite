@@ -176,19 +176,29 @@ void main() {
       reason: 'the project has the grades, the cover and the loads',
     );
     final group = design!.groups.firstWhere((g) => g.code == 'C1-G1');
-    final row = FootingsProject.shared.columns.firstWhere((c) => c.code == 'C1');
+    final row = FootingsProject.shared.columns.firstWhere(
+      (c) => c.code == 'C1',
+    );
 
     // The section is the one the columns screen adopted, not the model's 500.
     expect(row.columnBMm, closeTo(group.bMm, 1e-9));
     expect(row.columnHMm, closeTo(group.hMm, 1e-9));
-    expect(row.columnBMm, lessThan(500), reason: 'this column is designed smaller');
+    expect(
+      row.columnBMm,
+      lessThan(500),
+      reason: 'this column is designed smaller',
+    );
     // The moments are the frame's at the foundation, and they are not his.
     expect(row.mxKNm, closeTo(group.mxBaseKNm, 1e-9));
     expect(row.myKNm, closeTo(group.myBaseKNm, 1e-9));
     expect(row.mxKNm, greaterThan(0));
     expect(row.momentsEntered, isFalse);
     expect(row.momentsFromFrame, isTrue);
-    expect(row.hasMoments, isTrue, reason: 'the row is not axial-only any more');
+    expect(
+      row.hasMoments,
+      isTrue,
+      reason: 'the row is not axial-only any more',
+    );
   });
 
   test('ten footings get wider and none gets narrower', () {

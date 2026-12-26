@@ -78,7 +78,8 @@ void main() {
       expect(
         (p.sum - p.total).abs(),
         lessThanOrEqualTo(0.05),
-        reason: '${m.mark}: "${m.lengthBreakdown}" adds to '
+        reason:
+            '${m.mark}: "${m.lengthBreakdown}" adds to '
             '${p.sum.toStringAsFixed(2)}, not ${p.total.toStringAsFixed(2)}',
       );
       // And the number the schedule cuts the bar at is the number the line
@@ -86,7 +87,8 @@ void main() {
       expect(
         (m.cutLengthMm - p.total).abs(),
         lessThanOrEqualTo(0.05),
-        reason: '${m.mark} cuts at ${m.cutLengthMm}, '
+        reason:
+            '${m.mark} cuts at ${m.cutLengthMm}, '
             'its line prints ${p.total}',
       );
     }

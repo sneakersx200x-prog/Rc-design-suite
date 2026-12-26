@@ -36,32 +36,34 @@ void main() {
     expect(StairPdfReport.emptyProjectRefusal('  Villa 12  '), isNull);
   });
 
-  test('the sheet itself refuses: build() throws, it does not print a blank',
-      () async {
-    const input = StairSpaceInput(floorHeightMm: 3000, openingLengthMm: 4800);
-    final space = StairSpaceSolver.solve(input);
-    final detail = StairDetailer.detail(
-      spaceInput: input,
-      base: const StairInput(fy: 420, fcu: 30, coverMm: 25),
-      space: space,
-    );
-    // If the space itself were refused the test would pass for the wrong
-    // reason: the design's refusal would be thrown before the name is read.
-    expect(detail.refused, isFalse, reason: detail.refusal ?? '');
-    expect(detail.marks, isNotEmpty);
+  test(
+    'the sheet itself refuses: build() throws, it does not print a blank',
+    () async {
+      const input = StairSpaceInput(floorHeightMm: 3000, openingLengthMm: 4800);
+      final space = StairSpaceSolver.solve(input);
+      final detail = StairDetailer.detail(
+        spaceInput: input,
+        base: const StairInput(fy: 420, fcu: 30, coverMm: 25),
+        space: space,
+      );
+      // If the space itself were refused the test would pass for the wrong
+      // reason: the design's refusal would be thrown before the name is read.
+      expect(detail.refused, isFalse, reason: detail.refusal ?? '');
+      expect(detail.marks, isNotEmpty);
 
-    Object? thrown;
-    try {
-      await StairPdfReport(
-        lang: DocLang.english,
-        detail: detail,
-        projectName: '   ',
-        date: DateTime(2026, 12, 26),
-      ).build();
-    } catch (e) {
-      thrown = e;
-    }
-    expect(thrown, isA<StairSheetRefused>());
-    expect('$thrown', contains('no project name'));
-  });
+      Object? thrown;
+      try {
+        await StairPdfReport(
+          lang: DocLang.english,
+          detail: detail,
+          projectName: '   ',
+          date: DateTime(2026, 12, 26),
+        ).build();
+      } catch (e) {
+        thrown = e;
+      }
+      expect(thrown, isA<StairSheetRefused>());
+      expect('$thrown', contains('no project name'));
+    },
+  );
 }

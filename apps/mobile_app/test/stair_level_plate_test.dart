@@ -33,14 +33,17 @@ String _sheet({double? base, double? top}) => stairSheetDxf(
 void main() {
   test('a stair that arrives is not called short', () {
     final d = _detail();
-    final rise = d.space.totalRisers * (d.space.riseFromRisers / d.space.totalRisers);
+    final rise =
+        d.space.totalRisers * (d.space.riseFromRisers / d.space.totalRisers);
     final text = _sheet(base: 16334, top: 16334 + rise);
-    expect(text.contains('DOES NOT REACH'), isFalse,
-        reason: 'rise against rise: ${rise.round()} mm over ${rise.round()} mm');
+    expect(
+      text.contains('DOES NOT REACH'),
+      isFalse,
+      reason: 'rise against rise: ${rise.round()} mm over ${rise.round()} mm',
+    );
   });
 
-  test('and one that does not arrive says by how much, in levels and in rise',
-      () {
+  test('and one that does not arrive says by how much, in levels and in rise', () {
     final d = _detail();
     final rise =
         d.space.totalRisers * (d.space.riseFromRisers / d.space.totalRisers);
@@ -53,10 +56,12 @@ void main() {
     expect(text.contains('3.120 m'), isTrue);
   });
 
-  test('with no levels given it prints the note it was handed, not a guess',
-      () {
-    final text = _sheet();
-    expect(text.contains('typical floor'), isTrue);
-    expect(text.contains('DOES NOT REACH'), isFalse);
-  });
+  test(
+    'with no levels given it prints the note it was handed, not a guess',
+    () {
+      final text = _sheet();
+      expect(text.contains('typical floor'), isTrue);
+      expect(text.contains('DOES NOT REACH'), isFalse);
+    },
+  );
 }
