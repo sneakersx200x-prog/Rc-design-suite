@@ -33,6 +33,7 @@ class FootingColumn {
     this.frameMyKNm,
     this.momentsFromFrame = false,
     this.loadFromChain = false,
+    this.serviceKN = 0,
   });
 
   final String code;
@@ -41,6 +42,13 @@ class FootingColumn {
   double columnBMm, columnHMm;
   double mxKNm, myKNm;
   int dowelCount;
+
+  /// The column's axial load before the factors, from the service chain.
+  ///
+  /// The crack width is checked at service load. It is the same path as [puKN]
+  /// with the floor's own weight instead of the design one, and zero means it
+  /// has not been computed - which a check must say rather than design on.
+  double serviceKN;
 
   /// Whether the load in this row is the chain's, or his.
   ///

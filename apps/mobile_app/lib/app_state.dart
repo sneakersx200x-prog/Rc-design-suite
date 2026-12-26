@@ -761,14 +761,28 @@ class AppState {
     return _buildChain();
   }
 
+  /// The same chain with no factors in it.
+  ///
+  /// A crack width is checked at service load, and a service load derived by
+  /// dividing a factored one is a number nobody computed. Every link is the
+  /// same link: only the floor's areal weight changes, because it is the only
+  /// part of the chain that carries factors.
+  LoadChain get serviceChain => _buildChain(service: true);
+
   /// Writes the chain's own base load into every row that came from the model.
   ///
   /// A row he typed a load into is his: `loadFromChain` is false and the screen
   /// prints his number beside the chain's. Returns whether anything moved.
   bool syncFootingsLoads(LoadChain chain) {
     var moved = false;
+    final service = serviceChain;
     for (final row in FootingsProject.shared.columns) {
       if (!row.loadFromChain) continue;
+      // The service load goes on every row, whether or not the factored one
+      // moved: it is the number the crack width is checked against, and it is
+      // the same path with the floor's weight before the factors.
+      final ps = service.baseLoadOf(row.code);
+      if (ps > 0) row.serviceKN = ps;
       final base = chain.baseLoadOf(row.code);
       if (base <= 0) continue;
       if ((base - row.puKN).abs() <= 0.005) continue;
@@ -778,7 +792,7 @@ class AppState {
     return moved;
   }
 
-  LoadChain _buildChain() {
+  LoadChain _buildChain({bool service = false}) {
     // No design load: no footing is designed. A footing sized on a load the
     // project does not have is a footing for another building, and the chain
     // says the load is missing instead of starting from one.
@@ -819,6 +833,10 @@ class AppState {
         ? 0.0
         : storeyTop - (lv.groundFloorM ?? storeyTop) - m.slabThicknessM;
     return LoadChain.build(
+      // The service chain runs on the floor's own weight before the factors.
+      // The beams and the walls are at 1.0 in this chain already, so this is
+      // the one number that has to change to make the whole chain unfactored.
+      arealKnm2Override: service ? loadsResult?.service : null,
       m,
       footings: footings,
       columnLengthsM: lengths,

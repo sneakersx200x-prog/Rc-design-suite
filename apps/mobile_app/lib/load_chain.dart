@@ -691,10 +691,20 @@ class LoadChain {
     /// The loads the areal figure is made of, so the screen can print the three
     /// lines separately instead of one total nobody can take apart.
     LoadModel? loads,
+
+    /// The areal load to run the chain on, when it is not the design one.
+    ///
+    /// One use: the service chain. The floor's weight on a panel is the only
+    /// part of this chain that carries factors - the beams' own weight and the
+    /// wall are at 1.0 already - so handing in the unfactored areal load gives
+    /// the unfactored load at every column, on the same links, by the same
+    /// path. A crack width is a service-load question, and a number derived by
+    /// dividing a factored one is a number nobody computed.
+    double? arealKnm2Override,
   }) {
     final xs = model.xLines, ys = model.yLines;
     final nx = model.xSpans.length, ny = model.ySpans.length;
-    final w = model.designLoadKnm2;
+    final w = arealKnm2Override ?? model.designLoadKnm2;
 
     // No design load: there is no chain to follow, so none is built. Every
     // stage says so, and a chain of zeros would carry the zero to the soil
