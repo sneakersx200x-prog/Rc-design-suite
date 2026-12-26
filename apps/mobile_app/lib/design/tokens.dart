@@ -307,8 +307,27 @@ class SheetPalette {
   /// A widget drawn outside the app's own tree (a bare golden, a painter built
   /// by a unit test) has no scope above it and gets the dark palette, which is
   /// the app's default theme.
-  static SheetPalette of(BuildContext context) =>
-      SheetScope.maybeOf(context) ?? dark;
+  static SheetPalette of(BuildContext context) {
+    final scope = SheetScope.maybeOf(context);
+    // No scope is a bug in the caller, and it used to be a silent one.
+    //
+    // The fallback is [dark] whatever the page is drawn in, so a sheet built
+    // outside a [SheetScope] on a light page draws near-white ink on a white
+    // card: the text is there, the card is there, and nothing is readable. A
+    // golden of exactly that passed, because a golden does not know what it is
+    // supposed to look like. The app installs the scope once, above every
+    // screen (main.dart); a harness that pumps a sheet has to do the same, and
+    // this assert is how it finds out.
+    assert(
+      scope != null,
+      'SheetPalette.of found no SheetScope above this widget. The palette is '
+      'read from a SheetScope, not from the Material theme: without one this '
+      'falls back to the dark palette, and a sheet on a light page comes out '
+      'white on white. Wrap the tree in SheetScope(palette: ...) - test/'
+      'app_frame.dart has the helper the other tests use.',
+    );
+    return scope ?? dark;
+  }
 
   /// This sheet palette as the screen palette, for a block that sits inside a
   /// sheet. A widget that read the Material theme's brightness instead drew the
@@ -474,6 +493,39 @@ class MRadius {
   static const md = 14.0;
   static const lg = 18.0;
   static const xl = 24.0;
+
+  /// The corner of a chip that sits inside another one.
+  ///
+  /// Two nested corners read as concentric only when the inner one is the
+  /// outer one minus the padding between them; the same radius on both makes
+  /// the pair look like two rectangles stacked, and a hand-picked smaller
+  /// number is right for exactly one padding. So the gap decides it:
+  /// `inside(MRadius.md, 5)` is 9, and a chip that changes its padding changes
+  /// its corner with it instead of keeping a number that no longer fits.
+  static double inside(double parent, double padding) =>
+      (parent - padding).clamp(0.0, parent);
+}
+
+/// The sizes of text drawn ON a drawing, named instead of typed.
+///
+/// A drawing is read at arm's length and its labels are set against the paper,
+/// not against the interface: these are smaller than the sheet's own scale
+/// ([MTypeSheet], whose floor is 8.5) and they must stay that size. They are
+/// here so the reason is written down - a bare 7.2 in a screen is an invitation
+/// to round it up "so it shows", which is how a dimension ends up wider than
+/// the wall it measures.
+abstract final class MTypeDrawing {
+  /// A word on the drawing itself: what a chip is, a tag on a shape.
+  static const label = 7.0;
+
+  /// A dimension, a length, a count printed beside a shape.
+  static const dim = 7.5;
+
+  /// A line of prose on the drawing: the note under a picture, a caption.
+  static const note = 8.0;
+
+  /// The smallest step above [label]: a row of a list drawn over the sheet.
+  static const micro = 7.2;
 }
 
 class MSpace {

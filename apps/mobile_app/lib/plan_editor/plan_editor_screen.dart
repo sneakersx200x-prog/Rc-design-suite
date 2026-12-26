@@ -846,7 +846,6 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
 
   void _onSize(Size s) {
     if (s == _canvasSize) return;
-    final was = _canvasSize;
     _canvasSize = s;
     // A view he set is his: a resize is not a reason to throw it away.
     if (s.width <= 0 || _viewIsHis) return;
@@ -1219,7 +1218,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       tr("THE BUILDING'S WALLS · project and sheet"),
       maxLines: 2,
       style: _manrope(TextStyle(
-        fontSize: 7,
+        fontSize: MTypeDrawing.label,
         height: 1.25,
         letterSpacing: planTracking(0.3),
         color: p.muted,
@@ -1403,7 +1402,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                           style: _manrope(TextStyle(
                            
                            
-                            fontSize: 7.2,
+                            fontSize: MTypeDrawing.micro,
                             letterSpacing: planTracking(0.9),
                             fontWeight: FontWeight.w800,
                             color: _hidden.contains(l)
@@ -1491,7 +1490,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                     style: _manrope(TextStyle(
                      
                      
-                      fontSize: 8,
+                      fontSize: MTypeDrawing.note,
                       letterSpacing: planTracking(0.8),
                       fontWeight: FontWeight.w700,
                       color: on ? MColors.selection : p.muted,
@@ -1547,7 +1546,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
           child: Text(
             tr(label),
             style: _manrope(TextStyle(
-              fontSize: 8,
+              fontSize: MTypeDrawing.note,
               letterSpacing: planTracking(0.9),
               fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
               color: on ? MColors.selection : SheetPalette.cad.mutedDeep,
@@ -1796,7 +1795,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 child: Text(
                   snap == null ? tr('FREE') : tr(snap.label),
                   style: _manrope(TextStyle(
-                    fontSize: 7.5,
+                    fontSize: MTypeDrawing.dim,
                     letterSpacing: planTracking(1),
                     fontWeight: FontWeight.w800,
                     color: (snap?.isSnap ?? false)
@@ -1906,7 +1905,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                       style: _manrope(TextStyle(
                        
                        
-                        fontSize: 8,
+                        fontSize: MTypeDrawing.note,
                         letterSpacing: planTracking(0.8),
                         fontWeight: FontWeight.w700,
                         color: p.inkSoft,
@@ -1970,7 +1969,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               style: MTypeSheet.of(context).meta.copyWith(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 7.5,
+                fontSize: MTypeDrawing.dim,
                 letterSpacing: planTracking(0.2),
                 height: 1.2,
                 color: p.review.withValues(alpha: 0.95),
@@ -1996,7 +1995,7 @@ class _Readout extends StatelessWidget {
         Text(
           label,
           style: _manrope(TextStyle(
-            fontSize: 8,
+            fontSize: MTypeDrawing.note,
             letterSpacing: planTracking(1),
             fontWeight: FontWeight.w700,
             color: SheetPalette.cad.mutedDeep,

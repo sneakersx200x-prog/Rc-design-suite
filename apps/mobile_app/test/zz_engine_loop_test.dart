@@ -25,6 +25,19 @@ import 'package:astruct/plan_editor/plan_editor_screen.dart';
 import 'package:astruct/project_store.dart';
 import 'package:astruct/wall_engine.dart' show WallInput;
 import 'package:astruct/walls_store.dart';
+import 'package:astruct/design/tokens.dart';
+
+/// The scope above the navigator, as the app root installs it. A MaterialApp
+/// `home:` wrap sits below the navigator, so a screen pushed as a route would
+/// have no palette and the sheet would assert.
+Widget _scope(Widget home) => MaterialApp(
+  builder: (context, child) => SheetScope(
+    palette: SheetPalette.dark,
+    child: child ?? const SizedBox.shrink(),
+  ),
+  home: home,
+);
+
 
 Future<void> _loadFonts() async {
   const fonts = {
@@ -100,7 +113,7 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      const MaterialApp(home: PlanEditorScreen(initial: PlanDoc.empty)),
+      _scope(const PlanEditorScreen(initial: PlanDoc.empty)),
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 40));
