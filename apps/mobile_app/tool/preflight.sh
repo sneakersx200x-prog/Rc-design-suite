@@ -55,6 +55,31 @@ message_matches_tree() {
   echo "Read the commit message against that list before pushing."
   return 0
 }
+# A file a tool generates, compared with what the tool writes now. The copy is
+# saved and put back, so a stale file is reported and left as the reader had it:
+# a gate that edits the tree it is judging is a gate whose next answer is about
+# a tree nobody committed.
+generated_matches() {
+  local path="$1"
+  shift
+  local tmp
+  tmp=$(mktemp)
+  cp "$path" "$tmp"
+  if ! "$@"; then
+    cp "$tmp" "$path"
+    rm -f "$tmp"
+    return 1
+  fi
+  if cmp -s "$tmp" "$path"; then
+    rm -f "$tmp"
+    return 0
+  fi
+  cp "$tmp" "$path"
+  rm -f "$tmp"
+  echo "$path is stale: run $* and commit the result"
+  return 1
+}
+
 step commit-matches-tree message_matches_tree
 # A committed conflict marker is a data file that is two files stapled together.
 # The clause indexes parse anyway (markers carry no tab), so nothing downstream
@@ -64,11 +89,21 @@ step format "$DART" format --output=none --set-exit-if-changed .
 step generated-pending-clauses python3 tool/gen_pending_clauses.py --check
 step generated-read-clauses python3 tool/gen_read_clauses.py --check
 step generated-app-version python3 tool/gen_app_version.py --check
+# The code each file cites, generated from tool/citation-codes.txt. A screen
+# that prints a code it guessed is how an ECP 201 project came to be labelled
+# 203 on the home card. CI compares this; preflight did not, so the capability
+# was on the register with no proof on the tree that ships.
+step generated-citation-codes generated_matches lib/citation_codes.dart python3 tool/gen_citation_codes.py
 # The assistant prints each clause with whether it was read on the page or only
 # taken from an index, and that answer is a copy of tool/citations.txt. A copy
 # that drifts is an app telling the engineer a clause was read when nobody read
 # it, which is the one thing the assistant must not do.
 step generated-citation-status python3 tool/gen_citation_status.py --check
+# A reason's sentence is a template the screens pass to trf(), which the l10n
+# key test cannot see: a missing key printed English under an Arabic heading,
+# which is what he reported on the site layout. The script fails when a sentence
+# has no Arabic, so running it is the proof.
+step layout-reason-keys python3 tool/layout_reason_keys.py lib/layout_engine.dart LayoutReason LayoutWarning
 step analyze "$FLUTTER" analyze --no-fatal-infos
 # 'live' is the socket test: it measures this machine's network, not the tree
 # being committed. Excluded here and in both workflows, run on demand with

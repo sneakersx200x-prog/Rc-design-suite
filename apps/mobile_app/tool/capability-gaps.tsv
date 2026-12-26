@@ -10,9 +10,7 @@ tool.add-literals	the ledger rows a table in the script supplies	tool/add_litera
 tool.check-sheet-cells	the cells a drawn PDF sheet carries	tool/check_sheet_cells.py	Have a test draw one sheet and call it, so the check runs in the suite.
 tool.gate-state	the gate verdict on the head that ships	tool/gate_state.sh	Have the workflow call it once and publish its line, or accept it as a by-hand tool and drop the row.
 tool.app-commit	the commit the binary was built from	tool/gen_app_commit.py	Compare the generated file with the committed one in a workflow step, the way the citation codes are compared.
-tool.citation-codes	the code each file's citations belong to	tool/gen_citation_codes.py	Add the same compare step to preflight, then this row is proven.
 tool.guide-labels	the guide JSON clause slots that name a sheet rule	tool/guide_labels.py	Turn the count into a limit and run it in preflight, or delete it if the guides are settled.
 tool.known-reds	every red test has a name and an owner	tool/known_reds.py	Read the list in the test-report step so a red that is not on it fails the run.
-tool.layout-reason-keys	every reason sentence is a key in the Arabic dictionary	tool/layout_reason_keys.py	Run it in preflight beside the l10n guards.
 tool.preflight	the local run mirrors the CI steps	tool/preflight.sh	Have the workflow run it instead of its own step list, or compare the two lists in a check.
 tool.scan-tryfrom	every tryFrom( call site	tool/scan_tryfrom.py	Delete it if the list is done, or turn it into a check with a floor.
