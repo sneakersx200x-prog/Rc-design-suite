@@ -172,7 +172,6 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   }
 
   @override
-  @override
   void dispose() {
     _levelScroll.dispose();
     super.dispose();
@@ -181,6 +180,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   @override
   void initState() {
     super.initState();
+    // The strip starts at the storey the sheet opens on, whichever that is: a
+    // sheet that opens on storey 9 of a twelve-storey building has to show the
+    // chip that is lit, or the reader is on a storey the bar does not name.
+    _showTheLevel();
     if (widget.initial.isEmpty) {
       // A new drawing opens on a 12 x 8 m sheet, so the first wall has somewhere
       // to go and the grid is visible before anything is drawn.

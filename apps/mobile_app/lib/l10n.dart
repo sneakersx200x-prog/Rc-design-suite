@@ -3191,8 +3191,8 @@ const Map<String, String> _ar = {
       'السطر الوحيد اللي بيخلّي المرحلة الأخيرة ناقصة',
   'the sum of the edges, not a copy of the line above':
       'مجموع الوصلات، مش نسخة من السطر اللي فوقه',
-  'BEAM above slab · you drew it: the Beams screen designs it':
-      'كمرة فوق البلاطة · إنت رسمتها: شاشة الكمرات هي اللي بتصممها',
+  'you drew it: the Beams screen designs it':
+      'إنت رسمتها: شاشة الكمرات هي اللي بتصممها',
   'The drawing, as it stands: the floor is the shape your walls close, and every column, beam and hole on this sheet is in it': 'الرسمة زي ما هي: الأرضية هي الشكل اللي حيطانك بتقفله، وكل عمود وكمرة وفتحة على الشيت دي جواها',
   'The drawing, as it stands: every wall, column, beam and hole on this sheet':
       'الرسمة زي ما هي: كل حيطة وعمود وكمرة وفتحة على الشيت دي',

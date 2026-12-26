@@ -93,7 +93,7 @@ void main() {
   tearDown(() => AppState.instance.project = null);
 
   Future<void> open(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1080, 2600);
+    tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -135,7 +135,7 @@ void main() {
 
   testWidgets('the editor as it opens on a drawing', (tester) async {
     await open(tester);
-    await shoot(tester, 'editor-open-tall.png');
+    await shoot(tester, 'editor-open.png');
   });
 
   testWidgets('a wall picked: the strip of actions it offers', (tester) async {
@@ -148,7 +148,7 @@ void main() {
     await tester.tapAt(screenOf(tester, const Offset(3, 0)));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));
-    await shoot(tester, 'editor-picked-tall.png');
+    await shoot(tester, 'editor-picked.png');
   });
 
   testWidgets('the pointer on a point the snap has caught', (tester) async {
@@ -161,7 +161,7 @@ void main() {
     await tester.pump();
     await g.moveTo(end);
     await tester.pump();
-    await shoot(tester, 'editor-snapped-tall.png');
+    await shoot(tester, 'editor-snapped.png');
     await g.up();
     await tester.pump();
   });
