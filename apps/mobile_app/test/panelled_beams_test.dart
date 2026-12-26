@@ -295,8 +295,13 @@ void _secondExample() {
       // the minimum was never compared with it.
       //
       // 250 x 600 with a 120 slab on a 4 x 4 m panel: A_c = 246000 mm2 and the
-      // mild 0.25 per cent of it is 615.0. At 3 kN/m2 the moment asks for 60.9,
+      // mild 0.25 per cent of it is 615.0 - a clause number, 4-2-1-2-4-ج, and
+      // it does not move with the depth. At 3 kN/m2 the moment asks for 61.8,
       // which is one bar; at 35 kN/m2 it asks for more than the floor.
+      //
+      // 61.8 and not 60.9: the flexural steel follows the effective depth, and
+      // the depth now goes through the link - d = 600 - 25 - 8 - 16/2 = 559
+      // where it was 567 without it. The clause floor above is untouched.
       PanelledBeamDesign run(double w) => panelledBeamFor(
         wAverageKnm2: w,
         share: 0.5,
@@ -313,7 +318,7 @@ void _secondExample() {
       )!;
 
       final light = run(3.0);
-      expect(light.asFlexMm2, closeTo(60.9, 0.5));
+      expect(light.asFlexMm2, closeTo(61.8, 0.1));
       expect(light.asMinMm2, closeTo(615.0, 1.0));
       expect(light.governedByMinimum, isTrue);
       expect(light.asMm2, closeTo(615.0, 1.0));
