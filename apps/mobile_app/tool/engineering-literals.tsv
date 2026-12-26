@@ -170,27 +170,6 @@ development_length.dart	25	1	code:printed 4-52 under table (4-7): 6 phi from 6 t
 development_length.dart	500	1	code:the page above table (4-9) on printed 4-53: above f_y 500, L_d is Eq [4-66] and not the table
 diagnostics/crash_log.dart	300	1	unresolved:a log truncation length, not an engineering number
 drawing_units.dart	0.05	1	unit:a half of a tenth of a millimetre: the rounding tolerance that decides whether a length is printed whole (12000) or with one decimal (12345.6). It is a printing tolerance, not a design value.
-dxf/column_dxf.dart	0.0	2	bare
-dxf/column_dxf.dart	0.001	2	bare
-dxf/column_dxf.dart	0.3	2	bare
-dxf/column_dxf.dart	0.7	2	bare
-dxf/column_dxf.dart	25	3	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
-dxf/column_dxf.dart	30	3	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
-dxf/column_dxf.dart	35	2	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
-dxf/column_dxf.dart	350	1	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
-dxf/column_dxf.dart	36	1	bare
-dxf/column_dxf.dart	38	1	bare
-dxf/column_dxf.dart	40	2	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
-dxf/column_dxf.dart	42	1	bare
-dxf/column_dxf.dart	45	3	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
-dxf/column_dxf.dart	450	1	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
-dxf/column_dxf.dart	50	1	bare
-dxf/column_dxf.dart	53	1	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
-dxf/column_dxf.dart	55	1	bare
-dxf/column_dxf.dart	57	1	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
-dxf/column_dxf.dart	60	1	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
-dxf/column_dxf.dart	65	1	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
-dxf/column_dxf.dart	67	1	code:The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
 dxf/dxf_document.dart	180	2	bare
 dxf/dxf_document.dart	400	1	unit:the break between A4's 297 mm and A3's 420 mm - a paper, not a length
 dxf/dxf_document.dart	500	1	unit:the break between A3's 420 mm and A2's 594 mm - a paper, not a length
@@ -630,3 +609,26 @@ assistant/online/online_client.dart	300	1	unresolved:the end of the HTTP success
 feedback/feedback_capture.dart	220	1	unresolved:how many lines of the screen a report carries
 feedback/feedback_capture.dart	1.0	1	unresolved:the pixel ratio a report's picture is taken at
 slab_deflection.dart	200000	1	code:4-3-1-3-1-2 - the modulus of steel, Es = 200 000 N/mm2, the value the cracked-section analysis and Eq [4-85] divide by; the print names Es and this is its conventional value in the Egyptian code
+development_length.dart	450	1	code:table (4-9) printed p.4-53 - the f_y column break: the row group for f_y at or above 450 N/mm2 (grades 450 and 500), whose L_d factors are 67, 65, 57, 53 and 50 phi
+development_length.dart	350	1	code:table (4-9) printed p.4-53 - the second f_y column break: the row group for f_y at or above 350 (grade 400), whose L_d factors are 60, 55, 50, 45, 42 and 40 phi
+development_length.dart	25	1	code:table (4-9) printed p.4-53 - the first f_cu column break; a cell below it is a dash for the f_y 500 row, because that grade is not permitted at f_cu 20
+development_length.dart	30	1	code:table (4-9) printed p.4-53 - the f_cu column break at 30 N/mm2: the cell to its left is the value for f_cu 25
+development_length.dart	35	1	code:table (4-9) printed p.4-53 - the f_cu column break at 35 N/mm2: the cell to its left is the value for f_cu 30
+development_length.dart	40	1	code:table (4-9) printed p.4-53 - the f_cu column break at 40 N/mm2, and on the floor of item ج the multiplier of the bar diameter (40 phi) before the 300 mm minimum
+development_length.dart	45	1	code:table (4-9) printed p.4-53 - the f_cu column break at 45 N/mm2: the cell to its left is the value for f_cu 40
+development_length.dart	67	1	code:table (4-9) printed p.4-53 - L_d in bar diameters, f_y at or above 450 with f_cu below 30
+development_length.dart	65	1	code:table (4-9) printed p.4-53 - L_d in bar diameters, f_y at or above 450 with f_cu 30 to 35
+development_length.dart	57	1	code:table (4-9) printed p.4-53 - L_d in bar diameters, f_y at or above 450 with f_cu 35 to 40
+development_length.dart	53	1	code:table (4-9) printed p.4-53 - L_d in bar diameters, f_y at or above 450 with f_cu 40 to 45
+development_length.dart	50	1	code:table (4-9) printed p.4-53 - L_d in bar diameters, f_y at or above 450 with f_cu 45 and above; and the f_y 400 value at f_cu 35 to 40
+development_length.dart	60	1	code:table (4-9) printed p.4-53 - L_d in bar diameters, f_y 350 to 450 with f_cu below 25
+development_length.dart	55	1	code:table (4-9) printed p.4-53 - L_d in bar diameters, f_y 350 to 450 with f_cu 25 to 30
+development_length.dart	42	1	code:table (4-9) printed p.4-53 - L_d in bar diameters, f_y 350 to 450 with f_cu 40 to 45
+development_length.dart	38	1	code:table (4-9) printed p.4-53 - L_d in bar diameters, f_y 240 or 280 with f_cu below 25
+development_length.dart	36	1	code:table (4-9) printed p.4-53 - L_d in bar diameters, f_y 240 or 280 with f_cu 25 to 30
+development_length.dart	300	1	code:item ج on printed p.4-51 - the floor of the development length for a deformed bar: 40 phi or 300 mm, whichever is greater
+development_length.dart	300.0	1	code:item ج on printed p.4-51 - the floor of the development length for a deformed bar: 40 phi or 300 mm, whichever is greater
+dxf/column_dxf.dart	0.001	1	not a constant: a float tolerance, so a bar whose y equals the centre inset to within a thousandth of a millimetre is counted on the centre line rather than beside it
+dxf/column_dxf.dart	0.0	1	not a constant: the value a bar takes when there is no end zone to measure from, and the ratio printed when the section has no longer side - a guard against dividing by zero, not a length
+dxf/column_dxf.dart	0.3	1	presentation: the hook is drawn as a share of the bend radius, 0.3 of it before the hook and 0.7 through the hook, so the steel sits where the bar actually bends
+dxf/column_dxf.dart	0.7	1	presentation: the hook is drawn as a share of the bend radius, 0.3 of it before the hook and 0.7 through the hook, so the steel sits where the bar actually bends
