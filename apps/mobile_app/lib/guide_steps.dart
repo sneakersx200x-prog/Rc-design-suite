@@ -575,7 +575,9 @@ class GuideStepsScreen extends StatelessWidget {
       stateColor: MColors.blue500,
       tabs: const [],
       tabIndex: 0,
-      footer: 'غير متحقق منه — لا يستخدم في تصميم نهائي',
+      // One sentence, one key: this footer was a second copy of the sheet's
+      // banner, and the two drifted apart on the dash.
+      footer: tr('NOT VERIFIED - DO NOT USE FOR FINAL DESIGN'),
       onTab: (_) {},
       children: [
         if (intro.isNotEmpty) ...[
