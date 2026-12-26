@@ -104,7 +104,7 @@ class StairInput {
   /// check then fails and names it.
   ///
   /// This was `const supportWidth = 350.0` inside the detailer: a number no
-  /// table asked for, no model gave and nobody typed. L_d is developed from the
+  /// table asked for, no model gave and nobody typed. Ld is developed from the
   /// support face, so bearing plus this width is exactly the length the check
   /// judges - and the invented 350 made a 450 mm anchorage look like 550, which
   /// turned the real failure into a pass. A missing width is not 350; it is a

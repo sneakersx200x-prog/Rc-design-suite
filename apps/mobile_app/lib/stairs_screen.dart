@@ -1284,7 +1284,7 @@ class _StairsScreenState extends State<StairsScreen> {
       _note(
         context,
         tr(
-          'L_d is developed from the support face, so the bearing plus this '
+          'Ld is developed from the support face, so the bearing plus this '
           'width is the length the landing bars develop into. 0 means the '
           'project has not stated one and the anchorage check fails and names '
           'it. It comes from the beams in the model, not from a number in the '

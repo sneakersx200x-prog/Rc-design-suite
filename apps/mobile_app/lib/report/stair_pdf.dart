@@ -118,6 +118,25 @@ class StairPdfReport {
         '${d.thicknessVerdict} — ${d.minThicknessBasis}';
   }
 
+  /// The sentence a sheet with no project on it refuses with, or null when the
+  /// title block has a project to print.
+  ///
+  /// The name is the user's: 'Test' is a project someone may have called Test,
+  /// and a sheet that second-guessed it would be refusing a real job. An empty
+  /// one is different - a title block with nothing in it is a drawing that
+  /// cannot be filed, issued or traced back to the stair it details.
+  static String? emptyProjectRefusal(String projectName) {
+    if (projectName.trim().isNotEmpty) return null;
+    return 'This sheet has no project name, so it cannot be filed or traced '
+        'back to a job. Give the project a name and the sheet will print it in '
+        'the title block.';
+  }
+
+  void _refuseIfNoProject() {
+    final refusal = emptyProjectRefusal(projectName);
+    if (refusal != null) throw StairSheetRefused(refusal);
+  }
+
   /// Refuses, in the design's own words, when there is no flight to draw.
   void _refuseIfRefused() {
     if (!detail.refused) return;
@@ -130,6 +149,7 @@ class StairPdfReport {
   Future<List<int>> build() async {
     stairPdfCirclesDrawn = 0;
     _refuseIfRefused();
+    _refuseIfNoProject();
     final f = await ReportFonts.load();
     final doc = pw.Document(
       title: '${docTr(lang, 'Stair')} — $projectName',
@@ -149,6 +169,7 @@ class StairPdfReport {
     bool includeTitleBlock = true,
   }) {
     _refuseIfRefused();
+    _refuseIfNoProject();
     return pw.Page(
       pageFormat: PdfPageFormat.a3.landscape,
       margin: const pw.EdgeInsets.all(kSheetMargin),
@@ -357,7 +378,7 @@ class StairPdfReport {
         minPt,
         'Geometry limits: ${StairRules.buildingCode} (the building code, not '
         'ECP 203). Top steel over a support: the moment there is negative. '
-        'L_d = ${detail.ldMm.round()} mm.',
+        'Ld = ${detail.ldMm.round()} mm.',
         0,
         44,
       );
@@ -993,7 +1014,7 @@ class StairPdfReport {
         '${s.treadMm.round()} mm, 2R + T = ${s.comfortMm.round()} mm, slope '
         '${s.slopeDeg.toStringAsFixed(1)} deg  ·  waist '
         '${detail.flights.map((f) => f.thicknessMm.round()).join('/')} mm, '
-        'cover ${detail.coverMm.round()} mm, L_d = ${detail.ldMm.round()} mm  ·  '
+        'cover ${detail.coverMm.round()} mm, Ld = ${detail.ldMm.round()} mm  ·  '
         'Steel ${detail.totalMassKg.toStringAsFixed(1)} kg';
   }
 
@@ -1003,7 +1024,7 @@ class StairPdfReport {
       'solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3. Geometry limits: '
       '${StairRules.buildingCode} (the building code, not ECP 203). The steel '
       'over a support is at the top face: the moment there is negative. '
-      'Landing bars: L_d = ${detail.ldMm.round()} mm straight, '
+      'Landing bars: Ld = ${detail.ldMm.round()} mm straight, '
       '${detail.ldHookedMm.round()} mm with a '
       '${detail.hookAngleDeg.round()} deg hook, '
       '${detail.availableMm.round()} mm available (bearing '

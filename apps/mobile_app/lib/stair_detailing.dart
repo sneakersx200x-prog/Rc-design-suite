@@ -10,7 +10,7 @@
 // Two rules govern the cranks and neither is a stair clause, because the 2025
 // print has none:
 //
-//   Anchorage — a tension bar develops its force over L_d, Eq [4-66] on printed
+//   Anchorage — a tension bar develops its force over Ld, Eq [4-66] on printed
 //   4-50 with the minimum of item ج on 4-51, which development_length.dart
 //   already computes for the beams, the slabs and the footings. The stair uses
 //   the same function, not a copy of it.
@@ -486,7 +486,7 @@ class StairDetailer {
       position: BarPosition.other,
     );
     // The top bar ends in a 90 degree bend into the beam: a hooked bar develops
-    // in 0.75 L_d, table 4-7, the same factor the landing bars use.
+    // in 0.75 Ld, table 4-7, the same factor the landing bars use.
     final ldHooked = developmentLengthMm(
       phiMm: base.barMm,
       fy: base.fy!,
@@ -523,8 +523,8 @@ class StairDetailer {
         areaPerMetre: asMain,
         source:
             'As from the cantilever moment w L^2/2 on the slab clauses, '
-            '6-2-1-1-1 to 6-2-1-3; anchorage into the beam L_d with a 90 deg '
-            'bend, 0.75 L_d, Eq 4-66 (4-50) and table 4-7; the down-turn at the '
+            '6-2-1-1-1 to 6-2-1-3; anchorage into the beam Ld with a 90 deg '
+            'bend, 0.75 Ld, Eq 4-66 (4-50) and table 4-7; the down-turn at the '
             'free end is engineering practice — no clause',
         lengthBreakdown:
             '${inclined.round()} + ${ldHooked.round()} + '
@@ -713,7 +713,7 @@ class StairDetailer {
     final saw = base.isSawTooth;
     final designT = base.designThicknessMm;
 
-    // L_d for the main bar in tension, from the app's one development-length
+    // Ld for the main bar in tension, from the app's one development-length
     // module: deformed bar, straight end, no 300 mm of concrete under it. The
     // safety factors behind it are read now: gamma_c 1.50 and gamma_s 1.15,
     // ECP p.3-5, Eq 3-15-a/b. Eq 3-16 raises gamma_s under near-axial
@@ -815,7 +815,7 @@ class StairDetailer {
     final legBottom = math.min(ld, landing);
     // The top leg is HORIZONTAL, in the landing. A bar that carried on up the
     // slope past the soffit kink would leave the concrete: at 29.3 degrees and
-    // L_d = 639 mm it rises 313 mm, and the landing is 150 thick, so it is out
+    // Ld = 639 mm it rises 313 mm, and the landing is 150 thick, so it is out
     // through the top face after 253 mm. The kink it must not bend at is the
     // one at the top FACE, which is concave; the soffit kink is convex from
     // inside the concrete and the bar turns there, pushing its thrust into the
@@ -826,7 +826,7 @@ class StairDetailer {
     // pushes into the concrete. The top kink is concave - the flight meets the
     // upper landing - and a bend there throws the thrust outward, away from the
     // corner, which straightens the bar and spalls the cover off. The bars run
-    // straight through a concave kink, each side passing the corner by L_d.
+    // straight through a concave kink, each side passing the corner by Ld.
     final s1Length = legBottom + inclined + legTop + 2 * bendProjection;
     marks.add(
       StairBarMark(
@@ -843,7 +843,7 @@ class StairDetailer {
         areaPerMetre: asMain,
         source:
             'As from the one-way slab design, 6-2-1-1-1 to 6-2-1-3; '
-            'anchorage L_d measured HORIZONTALLY from the support face in the '
+            'anchorage Ld measured HORIZONTALLY from the support face in the '
             'landing, Eq 4-66 (4-50); the bar turns at the soffit kink and is '
             'never bent at the concave top-face kink, detailing practice',
         lengthBreakdown:
@@ -857,7 +857,7 @@ class StairDetailer {
     // The other half of the same rule. At a concave kink the two bars cross
     // rather than bend: the flight's bars run into the landing (S1) and the
     // landing's bars run into the flight (S1A), and each passes the corner by
-    // L_d, so the two lengths overlap and the corner is tied without a bend.
+    // Ld, so the two lengths overlap and the corner is tied without a bend.
     marks.add(
       StairBarMark(
         mark: 'S1A',
@@ -870,7 +870,7 @@ class StairDetailer {
         position: 'bottom',
         areaPerMetre: asMain,
         source:
-            'the landing side of the concave kink; L_d past the corner, '
+            'the landing side of the concave kink; Ld past the corner, '
             'Eq 4-66 (4-50); detailing practice',
       ),
     );
@@ -1201,7 +1201,7 @@ class StairDetailer {
             'moment there is negative',
       ),
     );
-    // The landing's bars reach the beam or the wall that carries it: L_d is
+    // The landing's bars reach the beam or the wall that carries it: Ld is
     // developed from the support face, so the bearing plus the support's own
     // width is the length the check judges, and a bar that cannot develop there
     // needs a hook or a wider support.
@@ -1241,7 +1241,7 @@ class StairDetailer {
             availableIntoSupport + 1e-6 >= ldHooked,
         detail: availableIntoSupport == null
             ? 'the width of the support the landing sits on is not stated. '
-                  'L_d runs from the support face: '
+                  'Ld runs from the support face: '
                   '${ld.toStringAsFixed(0)} mm straight, '
                   '${ldHooked.toStringAsFixed(0)} mm with a '
                   '${hookAngleDeg.toStringAsFixed(0)} deg hook, measured from '
@@ -1262,7 +1262,7 @@ class StairDetailer {
                   '${(ldHooked - availableIntoSupport).toStringAsFixed(0)} mm. '
                   'The least that passes: $fix',
         source:
-            'Eq 4-66 (4-50): L_d is developed from the support face. '
+            'Eq 4-66 (4-50): Ld is developed from the support face. '
             'gamma_s 1.15 · gamma_c 1.50 - ECP p.3-5, Eq 3-15',
         tag: StairTag.codeVerified,
       ),
@@ -1334,7 +1334,7 @@ class StairDetailer {
         passes: landing + 1e-6 >= ld,
         detail:
             '${landing.toStringAsFixed(0)} mm of landing available, '
-            '${ld.toStringAsFixed(0)} mm of L_d needed',
+            '${ld.toStringAsFixed(0)} mm of Ld needed',
         source:
             'Eq 4-66 (4-50), minimum item ج (4-51). gamma_s 1.15 · gamma_c 1.50 '
             '- ECP p.3-5, Eq 3-15',
@@ -1376,7 +1376,7 @@ class StairDetailer {
         ),
       );
     } else {
-      // The bar turns down 90 degrees, so it develops in 0.75 L_d (table 4-7 on
+      // The bar turns down 90 degrees, so it develops in 0.75 Ld (table 4-7 on
       // printed 4-52), and the floor of item ج (40 phi or 300, printed 4-51)
       // still applies.
       final verticalMm = drop - base.coverMm;
@@ -1452,9 +1452,9 @@ class StairDetailer {
             'drawing says so where a reader will look for a clause.',
         'The main bar is cranked at the bottom kink: '
             '${space.slopeDeg.toStringAsFixed(1)} degrees, a 4 phi bend, with '
-            'L_d = ${ld.toStringAsFixed(0)} mm into the bottom landing. At the '
+            'Ld = ${ld.toStringAsFixed(0)} mm into the bottom landing. At the '
             'top the bar turns at the SOFFIT kink and runs horizontal in the '
-            'landing, with L_d = ${ld.toStringAsFixed(0)} mm measured '
+            'landing, with Ld = ${ld.toStringAsFixed(0)} mm measured '
             'HORIZONTALLY from the support face: carried on up the slope it '
             'would rise ${(ld * math.sin(theta)).round()} mm against a '
             '${base.thicknessMm.round()} mm landing and leave the concrete. '
@@ -1467,7 +1467,7 @@ class StairDetailer {
             '${ldHooked.toStringAsFixed(0)} mm of anchorage needed against '
             '${availableIntoSupport == null ? 'a support width the project has not stated' : '${availableIntoSupport.toStringAsFixed(0)} mm available (bearing ${base.bearingMm.toStringAsFixed(0)} plus a ${supportWidth!.toStringAsFixed(0)} mm support)'}. '
             'Without the hook the same bar needs ${ld.toStringAsFixed(0)} mm. '
-            'L_d is developed from the support face, Eq 4-66 (4-50); the hook '
+            'Ld is developed from the support face, Eq 4-66 (4-50); the hook '
             'factor 0.75 is table 4-7.',
         'WARNING: The reference notes allow riser 180 mm and going 260 mm '
             '(p. 3), and a flight width of 1200 mm (p. 4). Both are outside '
@@ -1479,7 +1479,7 @@ class StairDetailer {
             'there is negative: S2. The workbook row that reads a third of the '
             'midspan steel over the support is the bottom bars continuing past '
             'the support, and S1 already carries them over both supports and '
-            'anchors them L_d into each landing, so that row is satisfied by S1 '
+            'anchors them Ld into each landing, so that row is satisfied by S1 '
             'and is not a second mark.',
       ],
     );
@@ -1579,7 +1579,7 @@ class StairDetailer {
         areaPerMetre: asMain,
         source:
             'two bars per step, reference p.184; the area is the per-step '
-            'moment of 6-2-1-1-1 to 6-2-1-3; L_d Eq 4-66 (4-50)',
+            'moment of 6-2-1-1-1 to 6-2-1-3; Ld Eq 4-66 (4-50)',
         lengthBreakdown:
             '${leg.round()} + ${inclined.round()} + ${leg.round()} + '
             '2 x ${bendProjectionMm.toStringAsFixed(1)} = '
@@ -1889,9 +1889,9 @@ class StairDetailer {
   /// The check and this answer have to judge the same rule, or the message
   /// tells an engineer to build something the check still fails. The old
   /// version added 8 phi to the available length and judged it against the
-  /// straight L_d, while the check compared the plain bearing-plus-support
-  /// against 0.75 L_d: two rules, one message. A 90 degree hook develops a
-  /// tension bar in 0.75 L_d (table 4-7), so 0.75 L_d is the length to cover
+  /// straight Ld, while the check compared the plain bearing-plus-support
+  /// against 0.75 Ld: two rules, one message. A 90 degree hook develops a
+  /// tension bar in 0.75 Ld (table 4-7), so 0.75 Ld is the length to cover
   /// and nothing is added to the concrete.
   static String _smallestFix({
     required double bearing,

@@ -126,7 +126,7 @@ DxfDocument stairSheetDxf({
           '2R + T = ${_comfortText(space)} mm, slope '
           '${space.slopeDeg.toStringAsFixed(1)} deg.',
       'Waist ${detail.waistMm.round()} mm, cover ${detail.coverMm.round()} mm, '
-          'L_d = ${detail.ldMm.round()} mm, steel '
+          'Ld = ${detail.ldMm.round()} mm, steel '
           '${detail.totalMassKg.round()} kg.',
       'Clear height between a flight and the flight over it: '
           '${detail.clearanceMm.round()} mm.',
