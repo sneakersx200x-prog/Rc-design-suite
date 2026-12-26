@@ -550,6 +550,20 @@ List<ElementSchedule> beamElementSchedules(
     );
 
     final spacing = d.stirrupSpacingMm;
+    // No spacing means no row used to be added at all, so a footing whose
+    // links the design did not detail lost its link row and looked like a
+    // footing with no links rather than one nobody counted.
+    if (!(spacing > 0 && d.stirrupBarMm > 0)) {
+      rows.add(
+        BarScheduleRow.uncounted(
+          mark: 'LINKS',
+          role: 'links',
+          cannotCount:
+              'the design gave no link spacing for this footing, so there is '
+              'no link layout to schedule',
+        ),
+      );
+    }
     if (spacing > 0 && d.stirrupBarMm > 0) {
       final positions = (spanMm / spacing).ceil() + 1;
       // A four-branch web is detailed as two closed links at each position, so

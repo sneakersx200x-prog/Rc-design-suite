@@ -41,9 +41,17 @@ double? lapLengthM({
   bool moreThanHalfSpliced = false,
 }) {
   if (memberInAxialTension) return null;
-  final underTwice =
-      asRequired > 0 && asProvided > 0 && asProvided < 2 * asRequired;
-  final stagger = underTwice || moreThanHalfSpliced;
+  // `asRequired` and `asProvided` are 0 when nobody gave them, and 0 is not a
+  // small area - it is no area. The old line read the two zeros as "not under
+  // twice the requirement" and took the shorter lap, so a caller that did not
+  // hold the areas got a lap 30 % shorter than the one the splice condition
+  // asks for, with nothing on the row to say a number was missing.
+  //
+  // An unknown area cannot be shown to be under twice the requirement, and the
+  // safe side of that question is the longer lap: the stagger factor applies.
+  final areasKnown = asRequired > 0 && asProvided > 0;
+  final underTwice = areasKnown && asProvided < 2 * asRequired;
+  final stagger = !areasKnown || underTwice || moreThanHalfSpliced;
   if (tension) return ldTensionM * (stagger ? 1.3 : 1.0);
   var lap = ldCompressionM;
   if (fy > 420) {

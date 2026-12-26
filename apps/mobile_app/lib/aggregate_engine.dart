@@ -796,7 +796,13 @@ SpacingRequirement spacingRequirement({
 
   final String governing;
   if (bundle && byBundle >= required - 1e-9) {
-    governing = bundleEquivalentMm > 0 && bundleEquivalentMm >= required - 1e-9
+    governing = bundleEquivalentMm <= 0
+        // Zero is "nobody worked the equivalent diameter out", not a small one,
+        // and the old line read it as the bundle limit and printed that as the
+        // reason - a reason that was never computed.
+        ? 'حد الحزمة (المقاس + ١٥ مم) — والقطر المكافئ للحزمة مش محسوب، '
+              'فالسبب ده ناقص'
+        : bundleEquivalentMm >= required - 1e-9
         ? 'القطر المكافئ للحزمة'
         : 'حد الحزمة (المقاس + ١٥ مم)';
   } else if (byAgg >= required - 1e-9) {

@@ -342,7 +342,15 @@ class BeamDesign {
 
   /// What the shear row says, without a bare FAIL next to a finished section.
   String get shearLine {
-    if (qUmaxMPa > 0 && qMPa > qUmaxMPa) {
+    if (qUmaxMPa <= 0) {
+      // The ceiling of Eq 4-27 is 0.70 sqrt(fcu/gamma_c). With no fcu the
+      // ceiling is not computed, and the old line fell through to "concrete
+      // alone carries it" - a pass on a number nobody worked out.
+      return 'q ${qMPa.toStringAsFixed(2)} MPa, and the ceiling of Eq 4-27 is '
+          'not computed (no fcu), so the shear verdict is partial: the section '
+          'is not cleared and it is not failed';
+    }
+    if (qMPa > qUmaxMPa) {
       return 'q ${qMPa.toStringAsFixed(2)} MPa over q_umax ${qUmaxMPa.toStringAsFixed(2)} MPa '
           '(ratio ${(qMPa / qUmaxMPa).toStringAsFixed(2)}, Eq 4-27): the section is too small in '
           'shear, and no stirrup spacing is given for it';
@@ -466,6 +474,10 @@ BeamDesign designBeamLine(
   const barOptions = <double>[8.0, 10.0, 12.0];
 
   BeamResult? best;
+  // True when a candidate was dropped because its torsion could not be
+  // computed. Without this the failure below says no section fits, and the
+  // reason it does not fit is a torsion calculation that never ran.
+  var torsionUncomputed = false;
   var bestDepth = 0.0, bestWidth = 0.0;
   var bestLegs = 2.0;
   var bestBar = 8.0;
@@ -593,11 +605,14 @@ BeamDesign designBeamLine(
         // not a margin, so a section that needs stirrups is detailed with at
         // least T10. It is a detailing rule of this app, not a code clause.
         if (r.q > r.qcu && bar < 10) continue;
-        // A section that cannot carry the torsion is not a candidate.
+        // A section that cannot carry the torsion is not a candidate. When
+        // the torsion itself could not be computed, that is recorded: it is a
+        // different answer from "this section is too small for it".
         if (inp.torsionKNm > 0 &&
             (r.torsion == null ||
                 r.torsion!.refused ||
                 r.torsion!.steel == null)) {
+          torsionUncomputed = true;
           continue;
         }
         // Two moments, two faces. The sagging moment is carried on the bottom
@@ -718,9 +733,13 @@ BeamDesign designBeamLine(
       bearingLine:
           'not checked: no section was sized, so there is no loaded area to '
           'check for bearing (cl 4-2-4-1, p.4-49)',
-      assumptions: const [
+      assumptions: [
         'No section up to 1400 mm deep and 400 mm wide carries this moment and this shear with a '
             'buildable stirrup spacing. The section is not sized, and nothing is shown as if it were.',
+        if (torsionUncomputed)
+          'The torque of this beam could not be computed for any of the candidates, so the '
+              'search was stopped by a torsion calculation that never ran rather than by a '
+              'section that is too small: the row is partial, not failed.',
       ],
     );
   }
@@ -735,7 +754,16 @@ BeamDesign designBeamLine(
       'no section fits the {0} m headroom: the shallowest section that works still leaves {1} m, and the card says so',
       [inp.headroomM.toStringAsFixed(1), headroom.toStringAsFixed(2)],
     );
-  } else if (flexureOnly > 0 && flexureOnly < bestDepth) {
+  } else if (flexureOnly <= 0) {
+    // No depth carried the moment on flexure alone inside the limits, so the
+    // section was driven by something else. The old line fell through to the
+    // shear reasons and named one of them as if it had been the cause.
+    governing = gov(
+      'not settled by flexure alone: no depth up to the limit carried the moment on flexure alone, '
+      'so the section was driven by shear and the buildable stirrup spacing ({0} mm)',
+      [bestDepth.toStringAsFixed(0)],
+    );
+  } else if (flexureOnly < bestDepth) {
     governing = gov(
       'shear and the buildable stirrup spacing: flexure alone would have allowed {0} mm',
       [flexureOnly.toStringAsFixed(0)],
