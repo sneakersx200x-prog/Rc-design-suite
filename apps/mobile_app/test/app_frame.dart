@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/app_state.dart';
 import 'package:astruct/footings_project.dart';
+import 'package:astruct/pile_cap_engine.dart';
+import 'package:astruct/pile_cap_project.dart';
 import 'package:astruct/footing_engine.dart';
 import 'package:astruct/loads_engine.dart';
 import 'package:astruct/app_theme.dart';
@@ -209,14 +211,14 @@ void enterFootingsFromModel({
   double fcu = 30,
   double fy = 400,
 }) {
-  // Twice, and not once: the load a column carries includes its own weight,
-  // which is its length, which is the footing's thickness, which is the design
-  // the soil gives. Seeding before the soil is set designs on no thickness and
-  // the rows come back light. The second pass is the design on the thickness
-  // the first one found.
-  for (var pass = 0; pass < 2; pass++) {
+  // Until it stops moving, and not once: the load a column carries includes
+  // its own weight, which is its length, which is the footing's thickness,
+  // which is the design the soil gives. Seeding before the soil is set designs
+  // on no thickness and the rows come back light; and the screen then says so,
+  // row by row, that the chain gives a load the row was not designed on.
+  for (var pass = 0; pass < 6; pass++) {
     enterFootingInputs(qAllow: qAllow, fcu: fcu, fy: fy);
-    AppState.instance.reseedFootingsFromChain();
+    if (AppState.instance.reseedFootingsFromChain().isEmpty) break;
   }
   enterFootingInputs(qAllow: qAllow, fcu: fcu, fy: fy);
 }
@@ -242,4 +244,15 @@ void enterDesignInputs({String project = 'design'}) {
   AppState.instance.touch('slab', 'fcu', 30.0);
   AppState.instance.touch('slab', 'fy', 400.0);
   AppState.instance.touch('slab', 'barDia', 10.0);
+  // The haunch: the footings screen refuses on it and the master of a footings
+  // picture that did not enter it is a picture of the refusal. 400 is the
+  // engine's own suggestion for the single footing and 300 for the combined
+  // one, which is what the app opens on.
+  AppState.instance.touch('footings', 'haunchSingle', 400.0);
+  AppState.instance.touch('footings', 'haunchCombined', 300.0);
+  // And the pile cap keeps its own object and reads nothing from AppState, so
+  // the project's two grades leave it refusing until it is given them.
+  PileCapProject.shared = PileCapProject(
+    input: const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+  );
 }
