@@ -22,6 +22,7 @@ import 'dart:math' as math;
 
 import 'k_limits.dart';
 import 'crack_width.dart';
+import 'slab_deflection_verdict.dart';
 
 import 'slab_engine.dart' show flexureAs;
 import 'slab_thickness_path.dart';
@@ -234,10 +235,30 @@ class TwoWayDesign {
     clause: thicknessPath.basis.isEmpty ? '6-2-1-3-2' : thicknessPath.basis,
   ).meets;
 
-  /// Deflection is controlled by the span/depth rule that set the thickness, so
-  /// it stands or falls with the thickness. Stated, not recalculated by a second
-  /// method his sheet does not use.
-  bool get deflectionOk => thicknessOk;
+  /// Is the deflection controlled? Not the thickness verdict under another
+  /// name: the exemption of cl. 4-3-1-3-2 holds only while its conditions do,
+  /// and where it does not the deflection has to be calculated. The rule is in
+  /// slab_deflection_verdict.dart, one place, and this panel has not calculated
+  /// its deflection - so a panel outside the exemption is PARTIAL and says
+  /// which condition sent it there.
+  SlabDeflectionVerdict get deflectionVerdict => slabDeflectionVerdict(
+    thicknessMm: thickness,
+    requiredMm: thicknessRequired,
+    requiredBasis: '${thicknessPath.basis}, cl. ${thicknessPath.clauseRef}, '
+        'p. ${thicknessPath.clausePage}',
+    exemptionApplies: thicknessPath.skipDeflectionAvailable,
+    exemptionReason:
+        thicknessPath.failedCondition ??
+        (thicknessPath.stiffnessChecked
+            ? 'the thickness does not meet the exemption'
+            : 'the stiffness conditions of 6-2-1-2-1 and 6-2-1-2-2 are not '
+                  'read on our copy, so they are unchecked, not satisfied'),
+  );
+
+  bool get deflectionOk => deflectionVerdict.ok;
+
+  /// The line a screen or a sheet prints for the deflection, PARTIAL included.
+  String get deflectionLine => deflectionVerdict.line;
   bool get flexureOk => [
     mPosShort,
     mNegShort,

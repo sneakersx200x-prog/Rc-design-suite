@@ -5,6 +5,7 @@ import 'slab_thickness_path.dart'
         kMinThicknessStaticMm,
         kOneWaySpanDepthDivisor,
         kSpanDepthDivisor;
+import 'slab_deflection_verdict.dart';
 import 'slab_thickness_verdict.dart';
 // The deflection waiver of Table 4-10, so the two paths read one function.
 import 'layout_engine.dart' show deflectionWaiver;
@@ -152,6 +153,7 @@ class PanelResult {
     required this.thickness,
     this.waiverApplies = false,
     this.waiverRequiredMm = 0,
+    this.waiverReason = '',
   });
 
   /// The grade this panel was designed on, so the schedule that turns it into
@@ -197,6 +199,28 @@ class PanelResult {
   ).meets;
 
   /// The thickness verdict, naming the required thickness when it fails.
+  /// Why the Table 4-10 waiver does not apply, in the words the waiver itself
+  /// gave, so the deflection line names the condition instead of saying "no".
+  final String waiverReason;
+
+  /// Is this panel's deflection controlled? The waiver holding is not the same
+  /// question: a panel outside it needs the calculation, and until that runs
+  /// the panel is PARTIAL with the failing condition named. The rule is in
+  /// slab_deflection_verdict.dart, one place for every element.
+  SlabDeflectionVerdict get deflectionVerdict => slabDeflectionVerdict(
+    thicknessMm: thickness,
+    requiredMm: minThickness.requiredMm,
+    requiredBasis: 'cl. ${minThickness.clause}, p ${minThickness.page}',
+    exemptionApplies: waiverApplies,
+    exemptionReason: waiverReason.isEmpty
+        ? 'the Table 4-10 exemption does not cover this panel'
+        : waiverReason,
+  );
+
+  bool get deflectionOk => deflectionVerdict.ok;
+
+  String get deflectionLine => deflectionVerdict.line;
+
   /// Table 4-10's waiver, computed by the same function the layout engine
   /// uses: true when the slab is thick enough to skip the deflection
   /// calculation, and the thickness that would earn it.
@@ -312,6 +336,7 @@ PanelResult designOneWayPanel({
       minThickness: minThickness,
       waiverApplies: waiver.applies,
       waiverRequiredMm: waiver.requiredMm,
+      waiverReason: waiver.reason,
       thickness: thickness,
     );
   }
@@ -348,6 +373,7 @@ PanelResult designOneWayPanel({
     // this slab is thick enough for it: the comparison is here, once.
     waiverApplies: waiver.applies && thickness + 1e-9 >= waiver.requiredMm,
     waiverRequiredMm: waiver.requiredMm,
+    waiverReason: waiver.reason,
     thickness: thickness,
   );
 }
