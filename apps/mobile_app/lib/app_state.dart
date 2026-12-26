@@ -77,6 +77,13 @@ class AppState {
   /// beside the button that failed.
   String? lastActionError;
 
+  /// How long a store read is allowed to take before the screen gives up on
+  /// it. A read with no deadline is a spinner with no end: the projects list
+  /// turned for ever when the store stopped answering, and nothing on the
+  /// screen said so. Twenty seconds is longer than any read on this phone and
+  /// shorter than a person's patience.
+  static const Duration storeTimeout = Duration(seconds: 20);
+
   Future<void> ensureLoaded() async {
     // The app's own settings are read before anything else: the language and
     // the theme are decided from them, and the first frame already has to know
@@ -97,11 +104,11 @@ class AppState {
   }
 
   Future<void> _load() async {
-    var projects = await store.list();
+    var projects = await store.list().timeout(storeTimeout);
     if (projects.isEmpty) {
       // No source stamp: a fresh project has no workbook behind it, and the
       // build and sha of his own file are his, not something to hand out.
-      project = await store.create('مشروع جديد');
+      project = await store.create('مشروع جديد').timeout(storeTimeout);
     } else {
       project = projects.first;
       store.setActive(projects.first);
@@ -133,13 +140,15 @@ class AppState {
     required double storeyHeightM,
   }) async {
     try {
-      final p = await store.createWithGeometry(
-        name: name,
-        xSpans: xSpans,
-        ySpans: ySpans,
-        floors: floors,
-        storeyHeightM: storeyHeightM,
-      );
+      final p = await store
+          .createWithGeometry(
+            name: name,
+            xSpans: xSpans,
+            ySpans: ySpans,
+            floors: floors,
+            storeyHeightM: storeyHeightM,
+          )
+          .timeout(storeTimeout);
       project = p;
       adoptStoredTheme();
       adoptStoredLanguage();
@@ -1216,7 +1225,7 @@ class AppState {
     if (name.isEmpty) {
       throw StorageFailure('rename', '', 'the name is empty');
     }
-    final renamed = await store.rename(p, name);
+    final renamed = await store.rename(p, name).timeout(storeTimeout);
     if (identical(p, project)) {
       _bump();
     }
@@ -1231,7 +1240,7 @@ class AppState {
   /// existed, so the next screen to read it read a project with nothing behind
   /// it. The open project is cleared in the same call that removes the file.
   Future<void> deleteProject(Project p) async {
-    await store.delete(p);
+    await store.delete(p).timeout(storeTimeout);
     if (identical(p, project)) {
       project = null;
       startedOnOpen = false;
@@ -1315,7 +1324,7 @@ class AppState {
   Future<void> flush() async {
     final p = project;
     if (p == null) return;
-    await store.flush(p);
+    await store.flush(p).timeout(storeTimeout);
   }
 
   /// The interface language. Arabic is right to left and English is left to

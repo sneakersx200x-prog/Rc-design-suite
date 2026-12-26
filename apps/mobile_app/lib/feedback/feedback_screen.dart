@@ -43,7 +43,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
 
   Future<void> _load() async {
     try {
-      final list = await _store.all();
+      final list = await _store.all().timeout(AppState.storeTimeout);
       if (!mounted) return;
       setState(() => _reports = list);
     } catch (e) {

@@ -77,7 +77,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     List<Project> list;
     var failed = false;
     try {
-      list = await _store.list();
+      list = await _store.list().timeout(AppState.storeTimeout);
     } catch (e) {
       // A load that fails must end in words, not in a spinner. A spinner that
       // never stops is a screen with no answer on it, and the reader has no
@@ -143,7 +143,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       initial: '${p.name} copy',
     );
     if (name == null || name.trim().isEmpty) return;
-    await _store.duplicate(p, name.trim());
+    await _store.duplicate(p, name.trim()).timeout(AppState.storeTimeout);
     await _refresh();
   }
 

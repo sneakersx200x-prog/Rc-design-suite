@@ -90,13 +90,15 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
               floors: floors.round(),
               storeyHeightM: storey,
             )
-          : await store.createWithGeometry(
-              name: name,
-              xSpans: xs,
-              ySpans: ys,
-              floors: floors.round(),
-              storeyHeightM: storey,
-            );
+          : await store
+                .createWithGeometry(
+                  name: name,
+                  xSpans: xs,
+                  ySpans: ys,
+                  floors: floors.round(),
+                  storeyHeightM: storey,
+                )
+                .timeout(AppState.storeTimeout);
     } catch (e) {
       // A write that fails must say so and give the button back. Without this
       // the screen sat on 'Saving...' with no message and no way forward, which

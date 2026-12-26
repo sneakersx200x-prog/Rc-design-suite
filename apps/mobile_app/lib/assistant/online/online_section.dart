@@ -51,7 +51,7 @@ class _OnlineAssistantSectionState extends State<OnlineAssistantSection> {
 
   Future<void> _load() async {
     try {
-      final c = await _store.load();
+      final c = await _store.load().timeout(AppState.storeTimeout);
       if (!mounted) return;
       setState(() {
         _base.text = c.baseUrl;
@@ -72,7 +72,7 @@ class _OnlineAssistantSectionState extends State<OnlineAssistantSection> {
       key: _key.text.trim(),
     );
     try {
-      await _store.save(config);
+      await _store.save(config).timeout(AppState.storeTimeout);
       if (!mounted) return;
       setState(() => _saved = true);
     } catch (e) {
