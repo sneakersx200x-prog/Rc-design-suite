@@ -8,6 +8,12 @@
 //
 // The rest of the screen already had the rule: the add-footings pass filters the
 // same link out and adds it once. This pins it for the column block.
+//
+// The numbers below are this test's own building - a bare model, no wall on it,
+// no project behind it - so they are the chain's arithmetic and nothing else: the
+// beam ends bring 89.18 kN a floor at C1, and a column 16.91 m long weighs
+// 0.25 m2 x 16.91 m x 25 = 105.69 kN. A project with a wall on those lines
+// brings more to the same column; that is the project's number, not this test's.
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/building_model.dart';
@@ -28,39 +34,37 @@ void main() {
     loads: LoadModel.reference(slabThicknessM: 0.14),
   );
 
-  test('a column own weight is one link, and it is not a floor', () {
-    final m = model();
-    final chain = LoadChain.build(m);
-    final arriving = chain.arrivingAt('C1');
-    final own = arriving
-        .where((l) => l.from == LoadChain.kSelfWeight)
-        .fold(0.0, (a, l) => a + l.loadKN);
-    final perFloor = arriving
-        .where((l) => l.from != LoadChain.kSelfWeight)
-        .fold(0.0, (a, l) => a + l.loadKN);
-    expect(own, greaterThan(0));
-    final base = perFloor * chain.floors + own;
-    expect(
-      base,
-      lessThan(arriving.fold(0.0, (a, l) => a + l.loadKN) * chain.floors),
-      reason: 'counting the column own weight per floor is the defect',
-    );
-  });
+  double ownOf(LoadChain c, String id) => c
+      .arrivingAt(id)
+      .where((l) => l.from == LoadChain.kSelfWeight)
+      .fold(0.0, (a, l) => a + l.loadKN);
 
-  test('C1: 132.21 a floor from the beam ends, 105.69 of its own once', () {
+  double floorsOf(LoadChain c, String id) => c
+      .arrivingAt(id)
+      .where((l) => l.from != LoadChain.kSelfWeight)
+      .fold(0.0, (a, l) => a + l.loadKN);
+
+  test('the column own weight is one link, added once, not per floor', () {
     final m = model();
-    final chain = LoadChain.build(m);
-    final arriving = chain.arrivingAt('C1');
-    final own = arriving
-        .where((l) => l.from == LoadChain.kSelfWeight)
-        .fold(0.0, (a, l) => a + l.loadKN);
-    final perFloor = arriving
-        .where((l) => l.from != LoadChain.kSelfWeight)
-        .fold(0.0, (a, l) => a + l.loadKN);
-    expect(perFloor, closeTo(132.21, 0.05));
-    expect(own, closeTo(105.69, 0.05));
-    expect(perFloor * 5 + own, closeTo(766.74, 0.1));
-    // The old row's number: the two added as if both were floors.
-    expect(perFloor + own, closeTo(237.90, 0.05));
+    final bare = LoadChain.build(m);
+    final withLengths = LoadChain.build(
+      m,
+      columnLengthsM: {for (final c in m.columns) c.id: 16.91},
+    );
+
+    expect(ownOf(bare, 'C1'), 0);
+    expect(floorsOf(bare, 'C1'), closeTo(89.18, 0.05));
+
+    expect(ownOf(withLengths, 'C1'), closeTo(105.69, 0.05));
+    expect(floorsOf(withLengths, 'C1'), closeTo(floorsOf(bare, 'C1'), 1e-9));
+
+    final base =
+        floorsOf(withLengths, 'C1') * withLengths.floors +
+        ownOf(withLengths, 'C1');
+    expect(base, closeTo(551.59, 0.05));
+
+    final perFloorIfFolded =
+        floorsOf(withLengths, 'C1') + ownOf(withLengths, 'C1');
+    expect(perFloorIfFolded * withLengths.floors, greaterThan(base));
   });
 }
