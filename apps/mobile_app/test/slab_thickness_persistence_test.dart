@@ -37,21 +37,25 @@ void main() {
     'a thickness typed on the panel list is written to the project',
     () async {
       expect(
-        AppState.instance.text('slab', 'thickness', 140),
-        '140',
+        AppState.instance.number('model', 'slabThicknessM', 0.14),
+        closeTo(0.14, 1e-12),
         reason: 'the field starts at the model default',
       );
-      AppState.instance.touch('slab', 'thickness', 200);
+      // Metres, because the model's one thickness is the key everything reads.
+      AppState.instance.touch('model', 'slabThicknessM', 0.2);
       await AppState.instance.flush();
 
-      expect(AppState.instance.project!.modules['slab']!['thickness'], 200);
+      expect(
+        AppState.instance.project!.modules['model']!['slabThicknessM'],
+        0.2,
+      );
     },
   );
 
   test(
     'a field rebuilt after a leave and return reads the new number',
     () async {
-      AppState.instance.touch('slab', 'thickness', 200);
+      AppState.instance.touch('model', 'slabThicknessM', 0.2);
       await AppState.instance.flush();
 
       // A fresh store over the same folder is what a rebuilt screen sees: the
@@ -61,17 +65,20 @@ void main() {
       reopened.dispose();
       AppState.instance.project = saved;
 
-      expect(AppState.instance.text('slab', 'thickness', 140), '200');
+      expect(
+        AppState.instance.number('model', 'slabThicknessM', 0.14),
+        closeTo(0.2, 1e-12),
+      );
     },
   );
 
   test('the number survives a cold start from the file on disk', () async {
-    AppState.instance.touch('slab', 'thickness', 250);
+    AppState.instance.touch('model', 'slabThicknessM', 0.25);
     await AppState.instance.flush();
 
     final reopened = ProjectStore(docsRoot: docs);
     final saved = (await reopened.list()).single;
     reopened.dispose();
-    expect(saved.modules['slab']!['thickness'], 250);
+    expect(saved.modules['model']!['slabThicknessM'], 0.25);
   });
 }

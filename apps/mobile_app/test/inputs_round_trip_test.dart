@@ -26,18 +26,23 @@ void main() {
 
   test('a slab thickness he types is in the file after close and reopen', () {
     AppState.instance.startProjectIfNone('round trip');
-    AppState.instance.touch('slab', 'thickness', 160);
+    AppState.instance.touch('model', 'slabThicknessM', 0.16);
     AppState.instance.project = reopen();
-    expect(AppState.instance.project!.modules['slab']?['thickness'], 160);
+    expect(
+      AppState.instance.project!.modules['model']?['slabThicknessM'],
+      0.16,
+    );
   });
 
   test('a slab thickness he empties is absent after close and reopen', () {
     AppState.instance.startProjectIfNone('round trip');
-    AppState.instance.touch('slab', 'thickness', 160);
-    AppState.instance.clearInput('slab', 'thickness');
+    AppState.instance.touch('model', 'slabThicknessM', 0.16);
+    AppState.instance.clearInput('model', 'slabThicknessM');
     AppState.instance.project = reopen();
     expect(
-      AppState.instance.project!.modules['slab']?.containsKey('thickness'),
+      AppState.instance.project!.modules['model']?.containsKey(
+        'slabThicknessM',
+      ),
       isFalse,
       reason: 'an emptied input is absent, not the app opening value',
     );
