@@ -614,9 +614,53 @@ const Set<String> sheetEvenSplit = {'C8-G2', 'C10-G2', 'C15-G2', 'C17-G2'};
 void main() {
   // fireHours is the sheet's own period: the parity run is the workbook at
   // two hours, and a config with no period has no fire row to compare.
+  // The sheet's own arithmetic, switched on for the parity rows only. The
+  // design path uses the frame's whole joint moment; the sheet halves it for
+  // every group but the last, and this flag is how that half is reproduced
+  // without putting it back into the design.
   final design = workbookDesign(
+    const ColumnsConfig(fcu: 30, fy: 400, fireHours: 2, sheetMoments: true),
+  );
+
+  // The same project designed the way the app actually designs it.
+  final designed = workbookDesign(
     const ColumnsConfig(fcu: 30, fy: 400, fireHours: 2),
   );
+
+  test('the design uses the frame moment whole, and the sheet half is half', () {
+    // Two separate facts, and neither is a number read off a run.
+    //
+    // 1. The design moment is the frame's joint moment, untouched. The frame
+    //    already distributed it to the joint; halving it again was a second
+    //    distribution no clause asks for, and on twelve of twenty-four rows it
+    //    designed the column on half its moment. If someone puts the halving
+    //    back, this stops being true.
+    // 2. The sheet's number is that moment halved for every group but the
+    //    last, which is the sheet's definition of it. If the approximation
+    //    changes, this stops being true.
+    for (var i = 0; i < designed.groups.length; i++) {
+      final g = designed.groups[i];
+      expect(
+        g.designMxKNm,
+        g.mxKNm,
+        reason: '${g.code}: the design used a moment that is not the frame\'s',
+      );
+      expect(g.designMyKNm, g.myKNm, reason: '${g.code}: same, My');
+      // The sheet halves every group but the last, and the last is the group
+      // that carries the whole moment in the sheet too. So the half is
+      // asserted only where the sheet halves.
+      if (g.sheetHalved || g.mxSheetKNm != g.mxKNm) {
+        expect(
+          g.mxSheetKNm,
+          g.mxKNm / 2,
+          reason: '${g.code}: the sheet\'s half is not half the frame moment',
+        );
+        expect(g.mySheetKNm, g.myKNm / 2, reason: '${g.code}: same, My');
+      } else {
+        expect(g.mxSheetKNm, g.mxKNm, reason: '${g.code}: the last group is not halved');
+      }
+    }
+  });
 
   test('the workbook has 12 active columns and 24 rows', () {
     expect(design.activeColumns, 12);
