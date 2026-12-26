@@ -1306,6 +1306,8 @@ const Map<String, String> _ar = {
   'the app has no slab panel design yet for this panel, so there is nothing to count; his workbook designs slab systems on {0}, so this is a gap in the app': 'التطبيق ليس عنده تصميم بلاطة لهذه اللوحة بعد، فلا يوجد ما يعد؛ وشيته يصمم أنظمة البلاطات على {0}، فهذه ثغرة في التطبيق',
   'Pile cap': 'قاعدة خازوقية',
   'Deflection, total': 'الترخيم، الكلي',
+  'PARTIAL · deflection not computed':
+      'جزئي · الترخيم مش محسوب',
   'Deflection, live instantaneous': 'الترخيم، الحي اللحظي',
   'not computed: a value the calculation needs is not entered':
       'مش محسوب: قيمة محتاجها الحساب مش مدخلة',

@@ -83,7 +83,14 @@ class _StairsScreenState extends State<StairsScreen> {
           ? 'DOES NOT FIT'
           : (detail.refused
                 ? 'NOT DESIGNED'
-                : (detail.passes ? 'CHECKS PASS' : 'REVIEW')),
+                // No stair check is a deflection check: the list holds the
+                // steel, the spacing, the anchorage, the bend fit, the
+                // cantilever projection, the waist and the comfort relation.
+                // A stair whose every check ran and passed has still not been
+                // checked for deflection, so it is PARTIAL and says which part.
+                : (detail.passes
+                      ? tr('PARTIAL · deflection not computed')
+                      : 'REVIEW')),
       stateColor: !l.fits
           ? MColors.fail
           : (detail.refused
