@@ -734,6 +734,33 @@ def main(argv):
     failures, rows, _, _, _, gaps = check()
     if failures:
         print('capability gate: FAILED (%d)' % len(failures))
+        # Say what is lost, not only that something is. A gate that prints "red"
+        # and a hundred lines is a gate people learn to skip; the first line has
+        # to name the shape of the loss, so a reader knows in one second whether
+        # a capability went missing or a number has no source.
+        shapes = [
+            ('capabilities in lib/ with no register row',
+             ('and no row in the register covers it', 'is in no row',
+              'and no row covers it')),
+            ('proofs that do not hold',
+             ('the proof file', 'has no test named', 'is skipped', 'does not import',
+              'tagged', 'holds no test that runs', 'has no walk')),
+            ('engineering numbers with no source',
+             ('is in no row of tool/engineering-literals.tsv',)),
+            ('ledger rows outliving their number',
+             ('no longer has it',)),
+            ('orphan functions',
+             ('computes something and nothing calls it', 'orphan')),
+            ('the floor',
+             ('the floor', 'below the floor', 'floor allows')),
+        ]
+        counted = []
+        for label, needles in shapes:
+            hit = sum(1 for f in failures if any(x in f for x in needles))
+            if hit:
+                counted.append('%s: %d' % (label, hit))
+        if counted:
+            print('  lost: ' + '; '.join(counted))
         for f in failures:
             print('  !! ' + f)
         return 1
