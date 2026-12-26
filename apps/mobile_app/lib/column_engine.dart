@@ -477,6 +477,7 @@ class ColumnLocation {
   final int id;
   final ColumnType type;
   final double reactionKN;
+
   /// The joint moment at each storey, bottom first, from the plane frame. The
   /// card prints these so a column group that covers several floors shows what
   /// each floor gives instead of one number repeated.
@@ -1126,14 +1127,8 @@ class ColumnsDesign {
       final slender = lambda > lambdaLimit;
       final secondX = slender ? lamMm * lamMm / (2000 * b) : 0.0;
       final secondY = slender ? lamMm * lamMm / (2000 * h) : 0.0;
-      final ex = math.max(
-        0,
-        share * mx * 1000 / pu[i] + secondX - 0.05 * b,
-      );
-      final ey = math.max(
-        0,
-        share * my * 1000 / pu[i] + secondY - 0.05 * h,
-      );
+      final ex = math.max(0, share * mx * 1000 / pu[i] + secondX - 0.05 * b);
+      final ey = math.max(0, share * my * 1000 / pu[i] + secondY - 0.05 * h);
       final pd = math.max(
         pu[i] * factor,
         pu[i] * (1 + 6 * ex / b + 6 * ey / h),
@@ -1481,106 +1476,105 @@ ColumnsDesign workbookDesign([ColumnsConfig config = const ColumnsConfig()]) {
   // storeys. The value is repeated for every storey the config has, so a group
   // covering three of them reads the sheet's number and not a hole: the sheet
   // transcribed one moment per column, and that is what it said for each floor.
-  List<double> perStorey(double v) =>
-      List<double>.filled(config.nFloors, v);
+  List<double> perStorey(double v) => List<double>.filled(config.nFloors, v);
   return ColumnsDesign(config, [
-      ColumnLocation(
-        id: 1,
-        type: ColumnType.of(3),
-        reactionKN: 190.040735711,
-        mxByStoreyKNm: perStorey(62.508229167),
-        myByStoreyKNm: perStorey(100.328672917),
-        sourceCells: 'Calc!B51+Calc!B401',
-      ),
-      ColumnLocation(
-        id: 2,
-        type: ColumnType.of(2),
-        reactionKN: 363.047676201,
-        mxByStoreyKNm: perStorey(72.548177083),
-        myByStoreyKNm: perStorey(0.000000000),
-        sourceCells: 'Calc!B101+Calc!C401',
-      ),
-      ColumnLocation(
-        id: 3,
-        type: ColumnType.of(3),
-        reactionKN: 190.040735711,
-        mxByStoreyKNm: perStorey(62.508229167),
-        myByStoreyKNm: perStorey(100.328672917),
-        sourceCells: 'Calc!B151+Calc!D401',
-      ),
-      ColumnLocation(
-        id: 8,
-        type: ColumnType.of(2),
-        reactionKN: 313.924827064,
-        mxByStoreyKNm: perStorey(0.000000000),
-        myByStoreyKNm: perStorey(122.149895833),
-        sourceCells: 'Calc!C51+Calc!B451',
-      ),
-      ColumnLocation(
-        id: 9,
-        type: ColumnType.of(1),
-        reactionKN: 516.679165632,
-        mxByStoreyKNm: perStorey(0.000000000),
-        myByStoreyKNm: perStorey(0.000000000),
-        sourceCells: 'Calc!C101+Calc!C451',
-      ),
-      ColumnLocation(
-        id: 10,
-        type: ColumnType.of(2),
-        reactionKN: 313.924827064,
-        mxByStoreyKNm: perStorey(0.000000000),
-        myByStoreyKNm: perStorey(122.149895833),
-        sourceCells: 'Calc!C151+Calc!D451',
-      ),
-      ColumnLocation(
-        id: 15,
-        type: ColumnType.of(2),
-        reactionKN: 313.924827064,
-        mxByStoreyKNm: perStorey(0.000000000),
-        myByStoreyKNm: perStorey(122.149895833),
-        sourceCells: 'Calc!D51+Calc!B501',
-      ),
-      ColumnLocation(
-        id: 16,
-        type: ColumnType.of(1),
-        reactionKN: 516.679165632,
-        mxByStoreyKNm: perStorey(0.000000000),
-        myByStoreyKNm: perStorey(0.000000000),
-        sourceCells: 'Calc!D101+Calc!C501',
-      ),
-      ColumnLocation(
-        id: 17,
-        type: ColumnType.of(2),
-        reactionKN: 313.924827064,
-        mxByStoreyKNm: perStorey(0.000000000),
-        myByStoreyKNm: perStorey(122.149895833),
-        sourceCells: 'Calc!D151+Calc!D501',
-      ),
-      ColumnLocation(
-        id: 22,
-        type: ColumnType.of(3),
-        reactionKN: 190.040735711,
-        mxByStoreyKNm: perStorey(62.508229167),
-        myByStoreyKNm: perStorey(100.328672917),
-        sourceCells: 'Calc!E51+Calc!B551',
-      ),
-      ColumnLocation(
-        id: 23,
-        type: ColumnType.of(2),
-        reactionKN: 363.047676201,
-        mxByStoreyKNm: perStorey(72.548177083),
-        myByStoreyKNm: perStorey(0.000000000),
-        sourceCells: 'Calc!E101+Calc!C551',
-      ),
-      ColumnLocation(
-        id: 24,
-        type: ColumnType.of(3),
-        reactionKN: 190.040735711,
-        mxByStoreyKNm: perStorey(62.508229167),
-        myByStoreyKNm: perStorey(100.328672917),
-        sourceCells: 'Calc!E151+Calc!D551',
-      ),
-    ]);
+    ColumnLocation(
+      id: 1,
+      type: ColumnType.of(3),
+      reactionKN: 190.040735711,
+      mxByStoreyKNm: perStorey(62.508229167),
+      myByStoreyKNm: perStorey(100.328672917),
+      sourceCells: 'Calc!B51+Calc!B401',
+    ),
+    ColumnLocation(
+      id: 2,
+      type: ColumnType.of(2),
+      reactionKN: 363.047676201,
+      mxByStoreyKNm: perStorey(72.548177083),
+      myByStoreyKNm: perStorey(0.000000000),
+      sourceCells: 'Calc!B101+Calc!C401',
+    ),
+    ColumnLocation(
+      id: 3,
+      type: ColumnType.of(3),
+      reactionKN: 190.040735711,
+      mxByStoreyKNm: perStorey(62.508229167),
+      myByStoreyKNm: perStorey(100.328672917),
+      sourceCells: 'Calc!B151+Calc!D401',
+    ),
+    ColumnLocation(
+      id: 8,
+      type: ColumnType.of(2),
+      reactionKN: 313.924827064,
+      mxByStoreyKNm: perStorey(0.000000000),
+      myByStoreyKNm: perStorey(122.149895833),
+      sourceCells: 'Calc!C51+Calc!B451',
+    ),
+    ColumnLocation(
+      id: 9,
+      type: ColumnType.of(1),
+      reactionKN: 516.679165632,
+      mxByStoreyKNm: perStorey(0.000000000),
+      myByStoreyKNm: perStorey(0.000000000),
+      sourceCells: 'Calc!C101+Calc!C451',
+    ),
+    ColumnLocation(
+      id: 10,
+      type: ColumnType.of(2),
+      reactionKN: 313.924827064,
+      mxByStoreyKNm: perStorey(0.000000000),
+      myByStoreyKNm: perStorey(122.149895833),
+      sourceCells: 'Calc!C151+Calc!D451',
+    ),
+    ColumnLocation(
+      id: 15,
+      type: ColumnType.of(2),
+      reactionKN: 313.924827064,
+      mxByStoreyKNm: perStorey(0.000000000),
+      myByStoreyKNm: perStorey(122.149895833),
+      sourceCells: 'Calc!D51+Calc!B501',
+    ),
+    ColumnLocation(
+      id: 16,
+      type: ColumnType.of(1),
+      reactionKN: 516.679165632,
+      mxByStoreyKNm: perStorey(0.000000000),
+      myByStoreyKNm: perStorey(0.000000000),
+      sourceCells: 'Calc!D101+Calc!C501',
+    ),
+    ColumnLocation(
+      id: 17,
+      type: ColumnType.of(2),
+      reactionKN: 313.924827064,
+      mxByStoreyKNm: perStorey(0.000000000),
+      myByStoreyKNm: perStorey(122.149895833),
+      sourceCells: 'Calc!D151+Calc!D501',
+    ),
+    ColumnLocation(
+      id: 22,
+      type: ColumnType.of(3),
+      reactionKN: 190.040735711,
+      mxByStoreyKNm: perStorey(62.508229167),
+      myByStoreyKNm: perStorey(100.328672917),
+      sourceCells: 'Calc!E51+Calc!B551',
+    ),
+    ColumnLocation(
+      id: 23,
+      type: ColumnType.of(2),
+      reactionKN: 363.047676201,
+      mxByStoreyKNm: perStorey(72.548177083),
+      myByStoreyKNm: perStorey(0.000000000),
+      sourceCells: 'Calc!E101+Calc!C551',
+    ),
+    ColumnLocation(
+      id: 24,
+      type: ColumnType.of(3),
+      reactionKN: 190.040735711,
+      mxByStoreyKNm: perStorey(62.508229167),
+      myByStoreyKNm: perStorey(100.328672917),
+      sourceCells: 'Calc!E151+Calc!D551',
+    ),
+  ]);
 }
 
 /// The columns the app designs on its own, from its own model.
