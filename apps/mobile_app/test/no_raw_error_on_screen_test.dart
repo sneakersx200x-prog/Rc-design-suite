@@ -11,6 +11,8 @@
 // path_provider has no implementation, so the read path that produced the text
 // runs here for real.
 
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,6 +29,7 @@ import 'package:astruct/footing_screen.dart';
 import 'package:astruct/l10n.dart';
 import 'package:astruct/pile_cap_screen.dart';
 import 'package:astruct/plan_screen.dart';
+import 'package:astruct/project_store.dart';
 import 'package:astruct/projects_screen.dart';
 import 'package:astruct/slab_screen.dart';
 import 'package:astruct/walls_screen.dart';
@@ -56,6 +59,17 @@ final _screens = <String, Widget Function()>{
   'combined': () => const CombinedFootingScreen(),
 };
 
+/// A store whose list throws, so the failure branch is exercised instead of
+/// hoped for. The guard's whole point is what the screen says when a read
+/// fails, and a read that succeeds in the test environment never says it.
+class _FailingStore extends ProjectStore {
+  @override
+  Future<List<Project>> list() async => throw const FileSystemException(
+    'the projects folder cannot be read',
+    '/projects',
+  );
+}
+
 void main() {
   setUpAll(loadAppFonts);
 
@@ -75,6 +89,13 @@ void main() {
         );
         await t.pumpAndSettle();
       }
+      // The store reads carry a deadline, and a deadline is a pending timer
+      // until it either fires or is cancelled. A read that never answers in
+      // this environment leaves the timer standing, and the test framework
+      // calls that a failure - so the clock is moved past it here. That is the
+      // same thing the reader sees: the wait ends.
+      await t.pump(AppState.storeTimeout + const Duration(seconds: 1));
+      await t.pumpAndSettle();
 
       final shown = t
           .widgetList<Text>(find.byType(Text))
@@ -99,7 +120,9 @@ void main() {
     t.view.physicalSize = const Size(360, 780);
     t.view.devicePixelRatio = 1.0;
     addTearDown(t.view.reset);
-    await t.pumpWidget(appFrame(const ProjectsScreen(initial: [])));
+    await t.pumpWidget(
+      appFrame(ProjectsScreen(initial: const [], store: _FailingStore())),
+    );
     for (var i = 0; i < 3; i++) {
       await t.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 30)),
