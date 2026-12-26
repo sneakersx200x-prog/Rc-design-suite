@@ -183,9 +183,23 @@ def main(argv):
 
         lost = old.count(b'\n') - mine.count(b'\n')
         if lost >= LINE_LOSS:
+            # Name what was measured, not only the verdict: a guard that says
+            # "behind train" without the two values it compared sends the next
+            # reader hunting a merge that may not exist. The hashes say whether
+            # the two sides are the same object at all.
+            def blob(rev):
+                out = git('rev-parse', '--verify', '--quiet',
+                          '%s:%s' % (rev, path))
+                return out.stdout.strip() if out.returncode == 0 else '?'
             failures.append('%s: %d lines fewer than %s (%d against %d). A '
-                            'merge put an older copy back.'
-                            % (path, lost, ref, mine.count(b'\n'), old.count(b'\n')))
+                            'merge put an older copy back. '
+                            '[this branch %s: %d bytes, %d lines, blob %s; '
+                            '%s %s: %d bytes, %d lines, blob %s]'
+                            % (path, lost, ref, mine.count(b'\n'),
+                               old.count(b'\n'),
+                               'HEAD', len(mine), mine.count(b'\n'), blob('HEAD'),
+                               ref, blob(ref), len(old), old.count(b'\n'),
+                               blob(ref)))
             continue
 
         # Whose version is this? Compare WHEN each side last changed the file,
