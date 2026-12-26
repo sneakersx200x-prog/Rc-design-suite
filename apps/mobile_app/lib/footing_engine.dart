@@ -1841,6 +1841,7 @@ FootingsDesign footingsForModel(
         code: 'C${loc.id}-G1',
         type: FootingType.of(loc.type.code),
         puKN: ground.puKN,
+        psKN: ground.servicePuKN,
         columnBMm: ground.bMm,
         columnHMm: ground.hMm,
         mxKNm: ground.mxKNm,

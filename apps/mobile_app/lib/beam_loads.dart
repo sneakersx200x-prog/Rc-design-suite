@@ -98,6 +98,9 @@ class BeamLineDesign {
     this.redistributionNote,
     this.redistributionFraction = 0,
     this.redistributionCappedBySection = false,
+    this.serviceSpanLoadsKNm = const [],
+    this.serviceSlabMomentKNm = 0,
+    this.serviceSlabShearKNm = 0,
   });
 
   /// The moment the section is designed for, after redistribution.
@@ -153,10 +156,52 @@ class BeamLineDesign {
   /// shear-equivalent slab load over the dead part plus the moment-equivalent
   /// one. He applies it to the envelope support reaction after the pattern
   /// maximum, and it is a ratio of loads, never a constant.
-  double get reactionFactor {
-    final dead = designLoadKNm - slabLoadKNm;
-    return (dead + shearLoadKNm) / math.max(0.0001, dead + slabLoadKNm);
-  }
+  double get reactionFactor => reactionCorrectionFactor(
+    loadKNm: designLoadKNm,
+    slabMomentKNm: slabLoadKNm,
+    slabShearKNm: shearLoadKNm,
+  );
+
+  /// The same composition with the loads before the factors, kN/m: the slab
+  /// chain at the service intensity, the wall at 1.0 and the beam's own weight
+  /// at 1.0, one value per span. It is the load the service solve above runs
+  /// on, carried so the column can take a service reaction off the same beam
+  /// instead of dividing the factored one by a ratio.
+  final List<double> serviceSpanLoadsKNm;
+
+  /// The panel's moment-equivalent and shear-equivalent service loads, the two
+  /// numbers his Beams!AE ratio is made of, at the service intensity.
+  final double serviceSlabMomentKNm;
+  final double serviceSlabShearKNm;
+
+  /// The line's service load, kN/m: the mean of the spans above, which is the
+  /// number the correction ratio divides. Zero when the project has no loads
+  /// and the service solve did not run.
+  double get serviceLoadKNm => serviceSpanLoadsKNm.isEmpty
+      ? 0
+      : serviceSpanLoadsKNm.reduce((a, b) => a + b) / serviceSpanLoadsKNm.length;
+
+  /// His Beams!AE at the service loads. Not the factored ratio and not the
+  /// factored one scaled: the ratio is a ratio of loads, and the dead part is a
+  /// different share of the total before the factors than after them.
+  double get serviceReactionFactor => reactionCorrectionFactor(
+    loadKNm: serviceLoadKNm,
+    slabMomentKNm: serviceSlabMomentKNm,
+    slabShearKNm: serviceSlabShearKNm,
+  );
+}
+
+/// His Beams!AE, the reaction correction factor: the dead part plus the
+/// shear-equivalent slab load over the dead part plus the moment-equivalent
+/// one. One formula, two load cases - the factored design load and the service
+/// load - so the column's two reactions come off the same rule.
+double reactionCorrectionFactor({
+  required double loadKNm,
+  required double slabMomentKNm,
+  required double slabShearKNm,
+}) {
+  final dead = loadKNm - slabMomentKNm;
+  return (dead + slabShearKNm) / math.max(0.0001, dead + slabMomentKNm);
 }
 
 /// Why this line has no design, in the order the gates run: the two grades the
@@ -249,6 +294,9 @@ BeamLineDesign? designBeamLineWithLoads(
   late BeamDesign d;
   late ContinuousBeamResult r;
   ContinuousBeamResult? serviceResult;
+  var serviceSpanLoads = <double>[];
+  var serviceSlabMoment = 0.0;
+  var serviceSlabShear = 0.0;
   var envelope = const BeamPatternEnvelope(
     maxAbsMomentKNm: 0,
     maxHoggingKNm: 0,
@@ -287,13 +335,18 @@ BeamLineDesign? designBeamLineWithLoads(
     // The service moments the checks run on, beside the factored ones the
     // section is designed on: same spans, same panel chain, no factors.
     if (serviceSlab != null) {
+      serviceSpanLoads = [
+        for (var i = 0; i < line.beams.length; i++)
+          serviceSlab.momentKNm[i] + wall + serviceSelf,
+      ];
       serviceResult = ContinuousBeam([
         for (var i = 0; i < line.beams.length; i++)
-          BeamSpan(
-            lengthM: line.beams[i].spanM,
-            wKnm: serviceSlab.momentKNm[i] + wall + serviceSelf,
-          ),
+          BeamSpan(lengthM: line.beams[i].spanM, wKnm: serviceSpanLoads[i]),
       ]).solve();
+      serviceSlabMoment =
+          serviceSlab.momentKNm.reduce((a, b) => a + b) / serviceSlab.momentKNm.length;
+      serviceSlabShear =
+          serviceSlab.shearKNm.reduce((a, b) => a + b) / serviceSlab.shearKNm.length;
     }
     // The live load is patterned: every span loaded, alternate spans, and each
     // span on its own, with the dead load on all of them. The section is
@@ -435,6 +488,9 @@ BeamLineDesign? designBeamLineWithLoads(
     wallKNm: wall,
     selfWeightKNm: self,
     shearLoadKNm: slab.shearKNm.first,
+    serviceSpanLoadsKNm: serviceSpanLoads,
+    serviceSlabMomentKNm: serviceSlabMoment,
+    serviceSlabShearKNm: serviceSlabShear,
   );
 }
 
