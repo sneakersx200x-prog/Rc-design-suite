@@ -57,22 +57,24 @@ Future<void> captureWhole(
   WidgetTester tester,
   Finder finder,
   String golden, {
-  double devicePixelRatio = 1.0,
+  double? devicePixelRatio,
 }) async {
-  final size = tester.getSize(finder);
-  tester.view.physicalSize = Size(
-    size.width * devicePixelRatio,
-    size.height * devicePixelRatio,
-  );
-  tester.view.devicePixelRatio = devicePixelRatio;
-  addTearDown(tester.view.reset);
+  // A widget inside a scrollable is only painted where the viewport shows it,
+  // so it is scrolled into view first: the block is 913 pixels tall and the
+  // viewport had it half off the screen, which is what the 760-pixel picture
+  // was - the surface was never the clip.
+  await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
-  final measured = tester.getSize(finder);
-  if (measured.height > size.height + 0.5) {
-    tester.view.physicalSize = Size(
-      measured.width * devicePixelRatio,
-      measured.height * devicePixelRatio,
-    );
+  final size = tester.getSize(finder);
+  // The surface keeps the width it had - changing it re-flows the tree and the
+  // picture is then of a layout the screen never draws - and grows in height
+  // until the whole widget fits.
+  final dpr = devicePixelRatio ?? tester.view.devicePixelRatio;
+  final width = tester.view.physicalSize.width;
+  final needed = size.height * dpr;
+  if (needed > tester.view.physicalSize.height) {
+    tester.view.physicalSize = Size(width, needed);
+    addTearDown(tester.view.reset);
     await tester.pumpAndSettle();
   }
   await expectLater(finder, matchesGoldenFile(golden));
