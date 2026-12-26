@@ -32,7 +32,13 @@ const _debt = <String, int>{
   'lib/beam_engine.dart': 13,
   'lib/column_engine.dart': 16,
   'lib/combination_engine.dart': 35,
-  'lib/footing_engine.dart': 4,
+  // 4 -> 11 on 26 Dec: the dowel's route sentence now comes out in both
+  // languages (anchorageRoute / anchorageRouteAr), which is the direction the
+  // owner asked for - an engine hands the screen a rule it can print in the
+  // page's language instead of an English sentence it cannot translate. The
+  // three Arabic branches are three sentences; the ceiling carries them until
+  // the file is converted, and it goes down with the rest.
+  'lib/footing_engine.dart': 11,
   'lib/geotech_engine.dart': 175,
   'lib/loads_engine.dart': 3,
   'lib/pile_cap_engine.dart': 3,

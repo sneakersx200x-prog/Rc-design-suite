@@ -461,6 +461,7 @@ class FootingResult {
     required this.dowelTensionMm,
     required this.dowelInTension,
     required this.anchorageRoute,
+    required this.anchorageRouteAr,
     required this.thicknessGoverns,
     required this.depthPunchMm,
     required this.depthShearMm,
@@ -700,6 +701,11 @@ class FootingResult {
   /// empty: a footing that assumed a state says so here rather than leaving a
   /// number that looks measured.
   final String anchorageRoute;
+
+  /// The same route in Arabic. An engine that hands a screen one sentence and
+  /// leaves it to the screen to translate is an engine that hands an Arabic
+  /// page an English sentence: the screen has the number, not the rule.
+  final String anchorageRouteAr;
 
   /// Which of the four requirements set the thickness.
   final String thicknessGoverns;
@@ -1057,6 +1063,15 @@ class FootingsDesign {
         : 'compression: the load falls inside the kern, so the dowel is in '
               'compression and the 40 phi floor of cl 4-2-5-1-ج, p.4-51, '
               'governs';
+    final anchorageRouteAr = !eccentricityKnown
+        ? 'شد، افتراضاً: مفيش حمل محوري تتقاس منه اللامركزية، فمفيش وش ضغط '
+              'معروف للقاعدة (البند ٤-٢-٥-١، معادلة ٤-٦٦، ص.٤-٥٠؛ β = ٠٫٧٥ في '
+              'الشد، جدول ٤-٨، ص.٤-٥٣)'
+        : dowelInTension
+        ? 'شد: الحمل واقع برّه نواة المقطع، فوتد العمود في شد (البند ٤-٢-٥-١، '
+              'معادلة ٤-٦٦، ص.٤-٥٠؛ β = ٠٫٧٥، جدول ٤-٨، ص.٤-٥٣)'
+        : 'ضغط: الحمل واقع جوّه نواة المقطع، فوتد العمود في ضغط، وأرضية 40φ من '
+              'البند ٤-٢-٥-١-ج، ص.٤-٥١، هي الحاكمة';
     final anchorage = math.max(
       c.dowelCompressionMm,
       developmentLengthMm(
@@ -1369,6 +1384,7 @@ class FootingsDesign {
       dowelTensionMm: c.dowelTensionMm,
       dowelInTension: dowelInTension,
       anchorageRoute: anchorageRoute,
+      anchorageRouteAr: anchorageRouteAr,
       depthPunchMm: dPunch,
       depthShearMm: dShear,
       depthFlexureMm: dFlexure,

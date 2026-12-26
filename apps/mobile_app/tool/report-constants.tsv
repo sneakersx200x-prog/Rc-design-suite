@@ -18,6 +18,11 @@
 # strips and row height above and left as typography. Every number that decides
 # a capacity, a scale, a floor or the paper is a row.
 #
+# Six rows for project_report_button.dart were removed on 26 Dec: that file is
+# not on the integration branch, so a row for it would fail this file's own
+# check there - a row naming a file that is gone is the dead-row defect in its
+# other direction.
+#
 # A row whose file is drawing_scales.dart names a constant that the drawing
 # and the floor beside it both read: those two are one statement, so they
 # live in one file.

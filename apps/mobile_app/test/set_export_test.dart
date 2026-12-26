@@ -168,6 +168,9 @@ void main() {
     expect(verdict.total, statuses.length);
   });
 
+  // The whole set is built here - 52 pages, twice - and pdftotext reads it back.
+  // Measured at 5 s on a fast box and over the 30 s default on a slow one, so
+  // the cost is declared instead of the test failing as if it hung.
   test('the file reads as the set does, page for page, when pdftotext is here', () async {
     final model = BuildingModel();
     final tmp = Directory.systemTemp.createTempSync('astruct-text');
@@ -215,7 +218,7 @@ void main() {
       );
     }
     tmp.deleteSync(recursive: true);
-  });
+  }, timeout: const Timeout(Duration(minutes: 2)));
 }
 
 /// The three foundation screens, each exporting the page it is looking at.

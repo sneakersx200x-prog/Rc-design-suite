@@ -378,7 +378,7 @@ class StairPdfReport {
         minPt,
         'Geometry limits: ${StairRules.buildingCode} (the building code, not '
         'ECP 203). Top steel over a support: the moment there is negative. '
-        'Ld = ${detail.ldMm.round()} mm.',
+        'L_d = ${detail.ldMm.round()} mm.',
         0,
         44,
       );
@@ -1024,7 +1024,7 @@ class StairPdfReport {
       'solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3. Geometry limits: '
       '${StairRules.buildingCode} (the building code, not ECP 203). The steel '
       'over a support is at the top face: the moment there is negative. '
-      'Landing bars: Ld = ${detail.ldMm.round()} mm straight, '
+      'Landing bars: L_d = ${detail.ldMm.round()} mm straight, '
       '${detail.ldHookedMm.round()} mm with a '
       '${detail.hookAngleDeg.round()} deg hook, '
       '${detail.availableMm.round()} mm available (bearing '

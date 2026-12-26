@@ -48,7 +48,7 @@ String _n(double v) => v.abs() >= 100
 /// missing, and what this row will check once that piece is read. Then a
 /// reader knows exactly how far the number in front of him goes.
 ///
-/// Keyed by '<element>/<row id>', the same ids the rows carry, so a renamed row
+/// Keyed by `<element>/<row id>`, the same ids the rows carry, so a renamed row
 /// loses its sentence loudly (the test asserts every key is on a row) instead
 /// of keeping a neighbour's.
 const Map<
@@ -834,7 +834,7 @@ ElementVerification footingVerification(FootingResult f) {
         '4-2-5-1, Eq 4-66, Table 4-9',
         page: '4-50 / 4-53',
       ),
-      noteAr: f.anchorageRoute,
+      noteAr: f.anchorageRouteAr,
       noteEn: f.anchorageRoute,
     ),
   ];

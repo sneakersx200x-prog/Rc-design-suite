@@ -184,7 +184,7 @@ const List<SiteTest> kSiteTests = [
     stageEn: _beforeEn,
     nameAr: 'وصلات التسليح: اللحام — تجميع الأسياخ المتقاطعة باللحام',
     nameEn: 'Welded crossing bars',
-    conditionAr: 'القبول: غير مسموح إلا بموافقة المهندس المشرف · والوصل نفسه: تراكب أو لحام إذا كان مسموحاً به طبقاً لنوعية الصلب أو وصل ميكانيكي، مع عدم الوصل في مناطق الإجهادات القصوى. **مفيش فحص منصوص عليه للحام أو للوصل الميكانيكي** في البابين ٤ و٩ ولا في جدول (٨-٢-أ) — الفحص الوحيد المطلوب على الصلب هو عينات الشد/الثني قبل الصب',
+    conditionAr: 'القبول: غير مسموح إلا بموافقة المهندس المشرف · والوصل نفسه: تراكب أو لحام إذا كان مسموحاً به طبقاً لنوعية الصلب أو وصل ميكانيكي، مع عدم الوصل في مناطق الإجهادات القصوى. مفيش فحص منصوص عليه للحام أو للوصل الميكانيكي في البابين ٤ و٩ ولا في جدول (٨-٢-أ) — الفحص الوحيد المطلوب على الصلب هو عينات الشد/الثني قبل الصب',
     conditionEn: 'Not permitted without the supervising engineer\'s approval. The splice itself: a lap, welding where the steel type allows it, or a mechanical splice, with no splice in the highest-stress zones. No test is stated for welding or for a mechanical splice in chapters 4 and 9 or in table 8-2-a: the only test the steel carries is the tension and bending samples before the pour.',
     source: SourceRef.code('9-7-ط · 4-2-5-4', page: '9-17 · 4-57'),
   ),
@@ -460,9 +460,9 @@ const List<UnreadClause> kChapter8Pending = [
 const String kChapter8PendingNoteAr =
     'الأرقام دي من فهرس الباب الثامن نفسه (صفحة المحتويات)، والبند نفسه لسه ما '
     'اتقريش — والعنوان مش قراءة. وحاجة تانية لازم تتقرا قبل أي رقم من الباب ده: '
-    'في عنوان **جدول** الحرف **لاحقة** — (٨-٢-أ) و(٨-٢-ب) — وفي **رقم بند** الحرف '
-    '**بادئة** — ح-٢-١-٢-٤. اللي يحوّل واحد للتاني وهو مش عارف هو بيبص على إيه '
-    'بيحوّل حرف لمستوى، وده بالظبط اللي خلى (٨-٢-أ) يبقى بند «تعريفات».';
+    'في عنوان الجدول الحرف لاحقة — (٨-٢-أ) و(٨-٢-ب) — وفي رقم البند الحرف بادئة — '
+    'ح-٢-١-٢-٤. اللي يحوّل واحد للتاني وهو مش عارف هو بيبص على إيه بيحوّل حرف '
+    'لمستوى، وده بالظبط اللي خلى (٨-٢-أ) يبقى بند «تعريفات».';
 const String kChapter8PendingNoteEn =
     'These numbers come from chapter 8\'s own contents index, and the clause '
     'bodies have not been read: a title is not a reading. One more rule before '
