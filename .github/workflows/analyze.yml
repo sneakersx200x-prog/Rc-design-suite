@@ -268,14 +268,22 @@ jobs:
           cache: true
       - run: flutter pub get
       - name: the files that do not pump a widget
-        # --reporter expanded, so the log names every test as it runs: a job
-        # that is cut off then still says how far it got.
+        # --reporter json is what tool/known_reds.py reads, and the names of the
+        # failing tests are lifted out of it for the issue below: one run, two
+        # readers. `|| true` only keeps the step alive long enough to judge, it
+        # does not make a red pass - the judge is the next job.
         run: |
           set -o pipefail
           files=$(grep -L 'testWidgets(' test/*_test.dart | sort)
           echo "$(echo "$files" | wc -l) test files without a widget pump"
           flutter test --timeout 90s --exclude-tags "golden,live" \
-            --reporter expanded $files 2>&1 | tee /tmp/test-output.txt
+            --reporter json $files > /tmp/suite.json || true
+          python3 tool/suite_log.py --from /tmp/suite.json > /tmp/test-output.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: suite-unit
+          path: /tmp/suite.json
       - name: report the failing tests
         # The job log needs admin rights to read, and a red job with no name in
         # it costs a whole night: the failing test lines go into an issue the
@@ -291,6 +299,39 @@ jobs:
             echo '```'
           } > /tmp/body.md
           gh issue create --title "ci-failures run ${{ github.run_id }} unit-tests" --body-file /tmp/body.md || true
+
+  suite-reds:
+    # The two jobs above split the suite by file; this is the one that judges it.
+    # tool/known_reds.py reads both halves, so a red in either is a red, and a
+    # listed test that passes again fails here too - the list only shrinks.
+    #
+    # Without this job the checker exists and nobody runs it: 53 reds lived on
+    # train while the gate reported green, because the gate ran no suite.
+    needs: [unit-tests, widget-tests]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: apps/mobile_app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/dev-tools
+      - uses: actions/download-artifact@v4
+        with:
+          name: suite-unit
+          path: /tmp/suite-unit
+      - uses: actions/download-artifact@v4
+        with:
+          name: suite-widget
+          path: /tmp/suite-widget
+      - name: every red has a name and an owner
+        run: |
+          cat /tmp/suite-unit/suite.json /tmp/suite-widget/suite.json > /tmp/suite.json
+          echo "$(wc -l < /tmp/suite.json) events from both halves"
+          python3 tool/known_reds.py --from /tmp/suite.json
 
   widget-tests:
     runs-on: ubuntu-latest
@@ -316,7 +357,13 @@ jobs:
           files=$(grep -l 'testWidgets(' test/*_test.dart | sort)
           echo "$(echo "$files" | wc -l) test files that pump a widget"
           flutter test --timeout 90s --exclude-tags "golden,live" \
-            --reporter expanded $files 2>&1 | tee /tmp/test-output.txt
+            --reporter json $files > /tmp/suite.json || true
+          python3 tool/suite_log.py --from /tmp/suite.json > /tmp/test-output.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: suite-widget
+          path: /tmp/suite.json
       - name: report the failing tests
         if: failure()
         env:

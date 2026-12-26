@@ -81,11 +81,15 @@ def load_golden_list(path=GOLDEN):
             if not line.strip() or line.lstrip().startswith('#'):
                 continue
             parts = line.split('\t')
-            if len(parts) != 4:
+            # file, test, class, measurement, date: five, because a golden's
+            # class says what kind of difference it is and the measurement is
+            # what was counted on the recording machine.
+            if len(parts) != 5:
                 raise SystemExit(
-                    'known_golden_reds.tsv:%d: four tab-separated columns, got %d'
+                    'known_golden_reds.tsv:%d: five tab-separated columns '
+                    '(file, test, class, measurement, date), got %d'
                     % (n, len(parts)))
-            file, test, pixels, measured = (p.strip() for p in parts)
+            file, test, _kind, pixels, measured = (p.strip() for p in parts)
             if not pixels or not measured:
                 raise SystemExit(
                     'known_golden_reds.tsv:%d: a red golden with no measurement '
