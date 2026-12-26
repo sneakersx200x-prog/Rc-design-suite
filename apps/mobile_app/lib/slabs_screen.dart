@@ -623,6 +623,12 @@ class _SlabPanelListState extends State<SlabPanelList> {
         wDeadKnm2: loads.deadFloor,
         wLiveKnm2: loads.liveFloor,
         zeta: LoadDuration.fiveYearsOrMore.zeta,
+        // 2-1-1-3-4 p.4-62 names "the permanent part of the live loads" and
+        // prints no value for it: it is the designer's, so it comes from the
+        // project or it is null and the long-term part is not computed.
+        sustainedLiveFraction: null,
+        zeta1: LoadDuration.fiveYearsOrMore.zeta,
+        zeta2: LoadDuration.twelveMonths.zeta,
         // Eq 4-73's compression-steel ratio is taken from the design's own
         // support steel, not from a field somebody types: a hand-entered value
         // would let the creep factor change without the design knowing.
@@ -655,7 +661,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
         clauseApplies: tw.thicknessPath.clauseApplies,
         // The calculation is the check now: where it runs it decides, and
         // where a value it needs is missing the panel stays PARTIAL.
-        hasDeflectionPath: defl != null,
+        hasDeflectionPath: defl != null && defl.longTermComputed,
       );
     }
     // One continuity for the panel, read once and used by the design and by
@@ -1066,7 +1072,21 @@ class _SlabPanelListState extends State<SlabPanelList> {
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _kv('Deflection, total', defl.line),
+                              // The limit is the code's total one; until the long-term part
+                              // is computed this is the instantaneous total, and
+                              // the row says so rather than passing for the total.
+                              _kv(
+                                'Deflection, instantaneous (dead + live)',
+                                defl.line,
+                              ),
+                              _kv(
+                                'Deflection, after the finishes',
+                                defl.longTermComputed
+                                    ? '${defl.deltaIncrementalMm!.toStringAsFixed(2)} mm (Eq 4-80)'
+                                    : tr('not computed: the sustained share of '
+                                        'the live load is the designer\'s, and '
+                                        'it is not entered'),
+                              ),
                               _kv(
                                 'Deflection, live instantaneous',
                                 '${defl.deltaLiveInstantMm.toStringAsFixed(2)} '

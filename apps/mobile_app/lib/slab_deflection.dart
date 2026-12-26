@@ -271,6 +271,9 @@ class SlabPanelDeflectionInput {
     required this.muDash,
     required this.elasticFactor,
     required this.elasticFactorBasis,
+    this.sustainedLiveFraction,
+    this.zeta1,
+    this.zeta2,
   });
 
   /// The short span the limit is measured on, and the depth the section is
@@ -292,6 +295,16 @@ class SlabPanelDeflectionInput {
   /// compression-steel ratio at the section the page names.
   final double zeta, muDash;
 
+  /// The part of the live load that stays on the member, and the two duration
+  /// factors of Eq 4-80: the long-term one and the one at the age the finishes
+  /// went on. The print gives no value for the fraction - 2-1-1-3-4, p.4-62,
+  /// names "the permanent part of the live loads" and leaves it to the
+  /// designer - so it is an argument with no default, and while it is null the
+  /// long-term part of the deflection is not computed and the element is not
+  /// closed by this file.
+  final double? sustainedLiveFraction;
+  final double? zeta1, zeta2;
+
   /// The share of w L^4 / (E I) the support condition gives, and where it came
   /// from. Required: it has no default, because it is not a code value.
   final double elasticFactor;
@@ -308,6 +321,7 @@ class SlabPanelDeflection {
     required this.crackedInertiaMm4,
     required this.crackingMomentKnm,
     required this.notes,
+    required this.deltaIncrementalMm,
   });
 
   final double deltaTotalMm, limitTotalMm;
@@ -315,9 +329,16 @@ class SlabPanelDeflection {
   final double inertiaMm4, crackedInertiaMm4, crackingMomentKnm;
   final List<String> notes;
 
+  /// The part added after the finishes, Eq 4-80, mm. Null while the sustained
+  /// share of the live load is not entered: the print leaves that number to the
+  /// designer, so there is no value to compute it from.
+  final double? deltaIncrementalMm;
+
+  bool get longTermComputed => deltaIncrementalMm != null;
+
   bool get totalOk => deltaTotalMm <= limitTotalMm;
   bool get liveOk => deltaLiveInstantMm <= limitLiveInstantMm;
-  bool get ok => totalOk && liveOk;
+  bool get ok => totalOk && liveOk && longTermComputed;
 
   String get line =>
       'delta ${deltaTotalMm.toStringAsFixed(1)} mm against '
@@ -388,6 +409,34 @@ SlabPanelDeflection? slabPanelDeflection(SlabPanelDeflectionInput i) {
     'the instantaneous part is the dead-plus-live deflection less the dead '
     'alone, Eq 4-77; the creep factor of Eq 4-73 is not applied to it',
   );
+  double? incremental;
+  final f = i.sustainedLiveFraction;
+  final z1 = i.zeta1, z2 = i.zeta2;
+  if (f == null || z1 == null || z2 == null) {
+    notes.add(
+      'the long-term part is not computed: the sustained share of the live load '
+      'is a project input the code leaves to the designer (2-1-1-3-4, p.4-62) '
+      'and it is not entered',
+    );
+  } else {
+    final deadSustained = elasticDeflectionMm(
+      wKnm2: i.wDeadKnm2 + f * i.wLiveKnm2,
+      spanMm: i.shortSpanMm,
+      eNmm2: ec,
+      inertiaMm4: ie,
+      factor: i.elasticFactor,
+    );
+    final liveSustained = deadSustained - dead;
+    final alpha1 = creepFactor(zeta: z1, muDash: i.muDash);
+    final alpha2 = creepFactor(zeta: z2, muDash: i.muDash);
+    incremental = deltaIncrementalMm(
+      deltaDeadMm: dead,
+      deltaLiveSustainedMm: liveSustained,
+      deltaLiveMm: deadPlusLive - dead,
+      alpha1: alpha1,
+      alpha2: alpha2,
+    );
+  }
   return SlabPanelDeflection(
     deltaTotalMm: deadPlusLive,
     limitTotalMm: kLimitTotal.of(i.shortSpanMm),
@@ -400,5 +449,6 @@ SlabPanelDeflection? slabPanelDeflection(SlabPanelDeflectionInput i) {
     crackedInertiaMm4: icr,
     crackingMomentKnm: mcrN / 1e6,
     notes: notes,
+    deltaIncrementalMm: incremental,
   );
 }

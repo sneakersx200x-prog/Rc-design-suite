@@ -1306,6 +1306,11 @@ const Map<String, String> _ar = {
   'the app has no slab panel design yet for this panel, so there is nothing to count; his workbook designs slab systems on {0}, so this is a gap in the app': 'التطبيق ليس عنده تصميم بلاطة لهذه اللوحة بعد، فلا يوجد ما يعد؛ وشيته يصمم أنظمة البلاطات على {0}، فهذه ثغرة في التطبيق',
   'Pile cap': 'قاعدة خازوقية',
   'Deflection, total': 'الترخيم، الكلي',
+  'Deflection, after the finishes': 'الترخيم، بعد التشطيبات',
+  'Deflection, instantaneous (dead + live)':
+      'الترخيم، اللحظي (ميت + حي)',
+  'not computed: the sustained share of the live load is the designer\'s, and it is not entered':
+      'مش محسوب: الجزء الدائم من الحمل الحي بيحدده المصمم، ومش مدخل',
   'PARTIAL · deflection not computed':
       'جزئي · الترخيم مش محسوب',
   'Deflection, live instantaneous': 'الترخيم، الحي اللحظي',
