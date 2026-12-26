@@ -273,26 +273,49 @@ void enterDesignInputs({String project = 'design'}) {
 /// The slice count is part of the record: a page that grows from 8400 to 9600
 /// physical pixels shows up as another slice, not as a pixel difference in the
 /// last one, and a page that shrinks fails on the count with its name.
+/// The viewport a slice is photographed in: set it before the app is pumped.
+///
+/// A page sized after the app has already laid out is a page that answers a
+/// question about the old size: the home measured 1402.9 pixels this way and
+/// 2107.8 when the app was built at the slice size from the first frame, so the
+/// two slices stopped in the middle of the checks. The size has to be the one
+/// the app was born in.
+void sliceViewport(
+  WidgetTester tester, {
+  double sliceHeight = 800,
+  double devicePixelRatio = 3.0,
+}) {
+  tester.view.devicePixelRatio = devicePixelRatio;
+  tester.view.physicalSize = Size(1080, sliceHeight * devicePixelRatio);
+  addTearDown(tester.view.reset);
+}
+
 Future<void> expectGoldenSlices(
   WidgetTester tester,
   Finder finder, {
   required String goldenBase,
   required int expectedSlices,
   double sliceHeight = 800,
-  double devicePixelRatio = 3.0,
 }) async {
   final scrollable = find.byType(Scrollable).first;
   final state = tester.state<ScrollableState>(scrollable);
 
-  tester.view.devicePixelRatio = devicePixelRatio;
-  tester.view.physicalSize = Size(1080, sliceHeight * devicePixelRatio);
-  addTearDown(tester.view.reset);
-  await tester.pumpAndSettle();
-
   // The page's own height, measured from the scroll it was given, not assumed
   // from the old master's pixel count.
-  final pageHeight =
+  //
+  // Measured until it stops growing: a lazy list builds what fits its viewport,
+  // so the extent it reports on the frame after a resize is short - the home
+  // read 1402.9 that way and was really 2107.8, and the two slices taken on
+  // that number stopped in the middle of the checks.
+  var pageHeight =
       state.position.maxScrollExtent + state.position.viewportDimension;
+  for (var pass = 0; pass < 3; pass++) {
+    await tester.pumpAndSettle();
+    final next =
+        state.position.maxScrollExtent + state.position.viewportDimension;
+    if ((next - pageHeight).abs() < 0.5) break;
+    pageHeight = next;
+  }
   final slices = (pageHeight / sliceHeight).ceil();
   if (slices != expectedSlices) {
     throw TestFailure(

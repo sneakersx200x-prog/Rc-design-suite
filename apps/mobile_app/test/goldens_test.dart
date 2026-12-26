@@ -136,6 +136,7 @@ void main() {
   // The home is 1403 logical pixels tall at this width: two slices of 800, the
   // second one short. The count is the record - see expectGoldenSlices.
   testWidgets('home screen, full page', (tester) async {
+    sliceViewport(tester);
     await pumpHome(tester);
     await expectGoldenSlices(
       tester,
@@ -157,17 +158,17 @@ void main() {
   });
 
   testWidgets('slab screen reached from home', (tester) async {
-    tester.view.physicalSize = const Size(1080, 4600);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.reset);
+    sliceViewport(tester);
     await pumpHome(tester);
     await openModules(tester);
     enterDesignInputs();
     await tester.tap(find.text('Slabs'));
     await tester.pumpAndSettle();
-    await expectLater(
+    await expectGoldenSlices(
+      tester,
       find.byType(RcDesignSuiteApp),
-      matchesGoldenFile('goldens/slab_screen_full.png'),
+      goldenBase: 'goldens/slab_screen_full',
+      expectedSlices: 4,
     );
   });
 
