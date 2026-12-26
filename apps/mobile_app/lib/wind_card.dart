@@ -222,7 +222,9 @@ List<WindRow> _caseRows(WindCaseResult c) {
   for (final g in c.gates) {
     rows.add(
       WindRow(
-        g.passed ? 'Gate passed' : 'Gate failed',
+        g.notComputed
+            ? 'Gate not computed: h/d is not entered'
+            : (g.passed ? 'Gate passed' : 'Gate failed'),
         g.code,
         source: [
           g.clause,
@@ -231,7 +233,7 @@ List<WindRow> _caseRows(WindCaseResult c) {
         note: g.stops
             ? '${g.why}  Stops: ${g.effect}'
             : '${g.why}${g.effect.isEmpty ? '' : '  ${g.effect}'}',
-        isCaveat: !g.passed,
+        isCaveat: !g.passed || g.notComputed,
       ),
     );
   }
