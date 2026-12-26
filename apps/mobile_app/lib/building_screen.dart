@@ -27,6 +27,7 @@ import 'wall_engine.dart';
 import 'punching_screen.dart';
 import 'walls_store.dart';
 import 'beam_loads.dart';
+import 'export_timeout.dart';
 
 /// The building, in the app, in his hands.
 ///
@@ -139,7 +140,7 @@ class _SetReportButtonState extends State<_SetReportButton> {
           schedule: scheduleForModel(model),
           punching: projectPunching(),
         ).build(),
-      );
+      ).timeout(exportTimeout);
       messenger?.showSnackBar(
         SnackBar(content: Text(trf('Saved: {0}', [saved.path]))),
       );

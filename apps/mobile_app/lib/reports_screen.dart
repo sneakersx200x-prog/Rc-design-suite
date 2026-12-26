@@ -156,6 +156,31 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 if (snap.connectionState != ConnectionState.done) {
                   return const Center(child: CircularProgressIndicator());
                 }
+                // A failed read is not an empty folder. Without this the
+                // screen said "no reports yet" over a directory it could not
+                // open, which is a wrong answer, not a missing one.
+                if (snap.hasError) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(28),
+                      child: Text(
+                        t(
+                          'The reports folder could not be read. Try again; if '
+                              'it keeps failing, the app cannot reach its own '
+                              'storage.',
+                          'مجلد التقارير مقدرش يتقرا. جرّب تاني؛ ولو فضل يفشل، '
+                              'يبقى التطبيق مش واصل لتخزينه.',
+                        ),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          height: lineHeight(1.5),
+                          color: p.textSecondary,
+                        ),
+                      ),
+                    ),
+                  );
+                }
                 final files = snap.data ?? const <ReportFile>[];
                 if (files.isEmpty) {
                   return Center(

@@ -298,6 +298,25 @@ class _NotificationNoticeState extends State<_NotificationNotice> {
     return FutureBuilder<bool>(
       future: _enabled,
       builder: (context, snapshot) {
+        // A read that failed is not "notifications are on". This banner is
+        // the only place the app says the switch is off, so it may not print
+        // silence over a read it could not make.
+        if (snapshot.hasError) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(
+              t(
+                'The notification setting could not be read.',
+                'إعداد الإشعارات مقدرش يتقرا.',
+              ),
+              style: TextStyle(
+                fontSize: 11.5,
+                height: lineHeight(1.5),
+                color: p.textSecondary,
+              ),
+            ),
+          );
+        }
         if (snapshot.data != false) return const SizedBox.shrink();
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
@@ -333,6 +352,24 @@ class _LastCheckLine extends StatelessWidget {
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
           return const SizedBox.shrink();
+        }
+        // "never checked" and "the check could not be read" are different
+        // sentences, and only one of them is true after a failed read.
+        if (snapshot.hasError) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(
+              t(
+                'The last update check could not be read.',
+                'آخر فحص للتحديث مقدرش يتقرا.',
+              ),
+              style: TextStyle(
+                fontSize: 11.5,
+                height: lineHeight(1.5),
+                color: p.textSecondary,
+              ),
+            ),
+          );
         }
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),

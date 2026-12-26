@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n.dart';
 import 'dxf_action.dart';
 import '../report/no_project_dialog.dart';
+import '../export_timeout.dart';
 
 /// The export button for a shop drawing. [build] returns the DXF bytes; the
 /// screen decides which element it is.
@@ -48,10 +49,14 @@ class _ExportDxfButtonState extends State<ExportDxfButton> {
     final messenger = ScaffoldMessenger.maybeOf(context);
     try {
       final name = widget.project ?? 'Default model (demo)';
+      // A save with no deadline is a spinner with no end: the button would
+      // turn for ever if the file system stopped answering, and nothing on the
+      // screen would say so. The catch below turns the timeout into the same
+      // failure sentence as any other write error.
       final saved = await DxfAction.save(
         fileName: DxfAction.fileName(widget.member, name),
         build: () => widget.build(name, widget.project == null),
-      );
+      ).timeout(exportTimeout);
       if (!saved.shared && mounted) {
         await showDialog<void>(
           context: context,

@@ -116,6 +116,30 @@ class _CadScreenState extends State<CadScreen> {
           if (snap.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
           }
+          // The sheet set is read off the project. A read that failed must not
+          // print "the set has no sheets yet", which sends the reader to enter
+          // numbers he has already entered.
+          if (snap.hasError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(28),
+                child: Text(
+                  t(
+                    'The sheet set could not be read. Try again; if it keeps '
+                        'failing, the project file is the thing to look at.',
+                    'طقم اللوحات مقدرش يتقرا. جرّب تاني؛ ولو فضل يفشل، '
+                        'فملف المشروع هو اللي محتاج نظرة.',
+                  ),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    height: lineHeight(1.5),
+                    color: p.textSecondary,
+                  ),
+                ),
+              ),
+            );
+          }
           final sheets = snap.data ?? const <ShopSheetEntry>[];
           if (sheets.isEmpty) {
             return Center(

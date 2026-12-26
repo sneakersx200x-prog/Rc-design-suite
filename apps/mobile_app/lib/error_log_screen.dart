@@ -67,6 +67,20 @@ class _ErrorLogScreenState extends State<ErrorLogScreen> {
             if (snapshot.connectionState != ConnectionState.done) {
               return Text(t('Reading...', 'بيقرا...'), style: Type.caption(p));
             }
+            // A read that failed is not an empty log. The two read the same on
+            // screen unless the failure says so, and "no faults recorded" is
+            // the one answer a broken reader must not give.
+            if (snapshot.hasError) {
+              return Text(
+                t(
+                  'The fault log could not be read. Try again; if it keeps '
+                      'failing, the log file itself is the thing to look at.',
+                  'سجل الأعطال مقدرش يتقرا. جرّب تاني؛ ولو فضل يفشل، '
+                      'فملف السجل نفسه هو اللي محتاج نظرة.',
+                ),
+                style: Type.caption(p),
+              );
+            }
             final lines = snapshot.data ?? const <String>[];
             if (lines.isEmpty) {
               return Text(

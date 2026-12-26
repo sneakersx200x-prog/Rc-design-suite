@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n.dart';
 import 'report_action.dart';
 import 'no_project_dialog.dart';
+import '../export_timeout.dart';
 
 /// The export button every screen that has a page of its own carries: one tap
 /// builds the page the man is looking at and hands it to the phone's share
@@ -40,10 +41,12 @@ class _ExportPdfButtonState extends State<ExportPdfButton> {
     final messenger = ScaffoldMessenger.maybeOf(context);
     try {
       final name = widget.project ?? 'Default model (demo)';
+      // The same deadline the DXF button carries: a write that never returns
+      // must end in the failure sentence, not in a spinner.
       final saved = await ReportAction.save(
         fileName: ReportAction.fileName(widget.member, name),
         build: () => widget.build(name, widget.project == null),
-      );
+      ).timeout(exportTimeout);
       if (!saved.shared && mounted) {
         await showDialog<void>(
           context: context,
