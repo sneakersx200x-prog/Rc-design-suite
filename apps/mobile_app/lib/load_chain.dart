@@ -898,7 +898,23 @@ class LoadChain {
           ),
         );
       }
-      if (wallKnm2 > 0 && wallHeightM > 0 && exterior) {
+      if (exterior && (wallKnm2 <= 0 || wallHeightM <= 0)) {
+        // An exterior line with no wall in it is a fact the chain states, not a
+        // row it drops: a missing row reads as "there is no wall here" when what
+        // is true is "the wall's weight or its height is not entered". The row
+        // stays and carries the reason, with a load of zero and no claim.
+        links.add(
+          ChainLink(
+            from: kWalls,
+            to: beamId,
+            areaM2: 0,
+            loadKN: 0,
+            basis: wallKnm2 <= 0
+                ? 'not counted: the wall weighs ${_f(wallKnm2)} kN/m2'
+                : 'not counted: the wall is ${_f(wallHeightM)} m high',
+          ),
+        );
+      } else if (exterior) {
         final load = wallKnm2 * wallHeightM * spanM;
         wallTotal += load;
         links.add(
