@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/footings_project.dart';
+import 'package:astruct/building_chain.dart';
 import 'package:astruct/load_chain.dart';
 import 'package:astruct/loads_engine.dart';
 
@@ -29,7 +30,7 @@ void main() {
       ySpans: const [6, 6],
       floors: 5,
     );
-    final chain = LoadChain.build(model);
+    final chain = BuildingChain.build(model);
     final project = FootingsProject.fromModel(model, chain);
 
     expect(project.seededFromModel, isTrue);
@@ -70,8 +71,7 @@ void main() {
     // An interior column takes more than a corner does: C5 is an interior
     // support of two lines, and the chain's own edges give its load.
     final c5 = project.columns.firstWhere((c) => c.code == 'C5');
-    final chainBase =
-        chain.arrivingAt('C5').fold(0.0, (a, l) => a + l.loadKN) * model.floors;
+    final chainBase = chain.baseLoadOf('C5');
     expect(c5.puKN, closeTo(chainBase, 1e-9));
     expect(c5.puKN, greaterThan(c1.puKN));
     // No row claims a moment it was not given.
@@ -84,7 +84,7 @@ void main() {
       ySpans: const [6, 6],
       floors: 5,
     );
-    final project = FootingsProject.fromModel(model, LoadChain.build(model));
+    final project = FootingsProject.fromModel(model, BuildingChain.build(model));
     // The allowable bearing pressure from his soil report: without it the
     // design has no results, so there is no footing to close the chain with.
     project
@@ -210,7 +210,7 @@ void main() {
     addTearDown(clearFullFixtureProject);
     final model = AppState.instance.model;
 
-    final before = FootingsProject.fromModel(model, LoadChain.build(model));
+    final before = FootingsProject.fromModel(model, BuildingChain.build(model));
     configure(before);
 
     FootingsProject.shared = FootingsProject(columns: []);

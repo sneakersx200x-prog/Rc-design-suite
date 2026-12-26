@@ -173,7 +173,7 @@ void main() {
     // The chain the screens read, built by the app itself over this project's
     // model and the holes the drawing put on its floor.
     expect(model.designLoadKnm2, isNotNull);
-    final chain = AppState.instance.loadChain;
+    final chain = AppState.instance.buildingChain.storeys[0].chain;
     final gross = LoadChain.build(model, openings: const []).panelAreaM2;
 
     // The building the engine sees carries the members he drew, with the

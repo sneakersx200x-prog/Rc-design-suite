@@ -41,7 +41,7 @@ void main() {
       ),
     );
 
-    final before = AppState.instance.loadChain;
+    final before = AppState.instance.buildingChain.storeys[0].chain;
     expect(before.noPathKN, greaterThan(0));
     // The slabs' share of C1 over the floors, and the column's own weight,
     // which the base carries once.
@@ -107,7 +107,7 @@ void main() {
     await tester.tap(button.first);
     await tester.pumpAndSettle();
 
-    final after = AppState.instance.loadChain;
+    final after = AppState.instance.buildingChain.storeys[0].chain;
     // One footing per column, and nothing reaching no soil any more.
     expect(after.footings.length, 12);
     expect(after.noPathKN, closeTo(0, 1e-9));

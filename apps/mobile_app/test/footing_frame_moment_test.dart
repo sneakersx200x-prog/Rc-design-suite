@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/footings_project.dart';
+import 'package:astruct/building_chain.dart';
 import 'package:astruct/load_chain.dart';
 
 import 'full_project_fixture.dart';
@@ -39,7 +40,7 @@ void main() {
     expect(design, isNotNull, reason: 'the fixture settles a design');
     final rows = FootingsProject.fromModel(
       m,
-      LoadChain.build(m),
+      BuildingChain.build(m),
       columnDesign: design,
     );
 
@@ -64,7 +65,7 @@ void main() {
     final m = model();
     final rows = FootingsProject.fromModel(
       m,
-      LoadChain.build(m),
+      BuildingChain.build(m),
       columnDesign: AppState.instance.settledColumns,
     );
     final row = rows.columns.firstWhere((c) => c.code == m.columns.first.id);
@@ -82,7 +83,7 @@ void main() {
 
   test('a design that has not settled leaves the moment missing, not zero', () {
     final m = model();
-    final rows = FootingsProject.fromModel(m, LoadChain.build(m));
+    final rows = FootingsProject.fromModel(m, BuildingChain.build(m));
     final row = rows.columns.firstWhere((c) => c.code == m.columns.first.id);
     expect(row.momentsFromFrame, isFalse);
     expect(row.momentsEntered, isFalse);

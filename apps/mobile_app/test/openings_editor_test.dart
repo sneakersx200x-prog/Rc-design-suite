@@ -29,7 +29,7 @@ void main() {
     FootingsProject.shared.setServiceRatio(serviceRatioFromAppState());
     AppState.instance.saveFootings();
     AppState.instance.setOpenings(const []);
-    final before = AppState.instance.loadChain;
+    final before = AppState.instance.buildingChain.storeys[0].chain;
     expect(before.openingAreaM2, closeTo(0, 1e-9));
 
     tester.view.physicalSize = const Size(1080, 2400);
@@ -53,7 +53,7 @@ void main() {
     // A 2 x 2 m hole at the middle of the first bay: 4 m2, and the same 4 m2
     // less on every floor.
     expect(AppState.instance.openings.length, 1);
-    final after = AppState.instance.loadChain;
+    final after = AppState.instance.buildingChain.storeys[0].chain;
     expect(after.openingAreaM2, closeTo(4.0, 1e-9));
     expect(after.panelAreaM2, closeTo(176.0, 1e-9));
     final perFloorDrop = before.panelTotalKN! - after.panelTotalKN!;
