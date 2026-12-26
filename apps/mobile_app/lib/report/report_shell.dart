@@ -193,7 +193,7 @@ class ReportShell {
     bool showDrawing = true,
     int sheetNumber = 1,
     int sheetCount = 1,
-    double minDrawingHeight = 90,
+    double? minDrawingHeight,
   }) => _fixedPage(
     f: f,
     lang: lang,
@@ -238,11 +238,16 @@ class ReportShell {
     int sheetNumber = 1,
     int sheetCount = 1,
 
-    /// The least the drawing may be given. The shell's default is a round 90
-    /// pt; a writer that knows its drawing's geometry hands in the height at
-    /// which it still prints at the smallest scale it claims, so the floor is
-    /// a measurement of that drawing and not a number chosen for every sheet.
-    double minDrawingHeight = 90,
+    /// The least the drawing may be given: the height at which this drawing
+    /// still prints at the smallest scale its sheet claims.
+    ///
+    /// There is no default. It was a round 90 for every sheet, and 90 is below
+    /// what a 450 mm column section needs at 1:25 - so the guard passed a
+    /// drawing into a space it could not print in. A floor that is lower than
+    /// the drawing's need is not a guard, it is a false statement, so a sheet
+    /// that draws must hand its own number in and the shell refuses to build
+    /// one that does not.
+    double? minDrawingHeight,
   }) {
     // One sheet is one page, in both languages, always.
     //
@@ -281,6 +286,11 @@ class ReportShell {
         }
 
         final noteText = _s(lang, _cap(note));
+        final _floor = _drawingFloor(
+          showDrawing,
+          minDrawingHeight,
+          documentTitle,
+        );
         final fixed =
             heightOf(
               titleBlock(
@@ -305,7 +315,13 @@ class ReportShell {
             ) +
             footerReserve +
             (showDrawing
-                ? heightOf(heading(f, lang, 'DRAWING')) + 2 + minDrawingHeight
+                ? heightOf(heading(f, lang, 'DRAWING')) +
+                      2 +
+                      _drawingFloor(
+                        showDrawing,
+                        minDrawingHeight,
+                        documentTitle,
+                      )
                 : 0);
         final flowLimit = pageHeight - topMargin - bottomMargin - fixed;
 
@@ -373,12 +389,12 @@ class ReportShell {
                           // If the tables ever grow until nothing is left for the
                           // drawing, the sheet fails loudly instead of pushing words
                           // off the page the way the footer once was pushed.
-                          if (left < minDrawingHeight) {
+                          if (left < _floor) {
                             throw StateError(
                               'page content does not fit: '
                               '${left.toStringAsFixed(0)} pt left for the '
                               'drawing on the $documentTitle sheet, and the '
-                              'drawing needs ${minDrawingHeight.toStringAsFixed(1)} '
+                              'drawing needs ${_floor.toStringAsFixed(1)} '
                               'pt at the smallest scale it may print at',
                             );
                           }
@@ -415,6 +431,27 @@ class ReportShell {
         );
       },
     );
+  }
+
+  /// The height a drawing needs, and a refusal to guess it.
+  ///
+  /// A sheet that draws and does not say how much room its drawing needs is a
+  /// sheet whose guard would be somebody else's number - which is exactly how
+  /// the column sheet came to be refused at 87 pt by a floor of 90 that was
+  /// below its own need.
+  static double _drawingFloor(
+    bool showDrawing,
+    double? minDrawingHeight,
+    String documentTitle,
+  ) {
+    if (!showDrawing) return 0;
+    if (minDrawingHeight == null) {
+      throw StateError(
+        'the $documentTitle sheet draws and does not say how much room its '
+        'drawing needs: pass minDrawingHeight',
+      );
+    }
+    return minDrawingHeight;
   }
 
   static pw.Widget titleBlock(

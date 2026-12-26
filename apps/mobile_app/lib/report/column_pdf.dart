@@ -423,9 +423,15 @@ class ColumnPdfReport {
         [],
       );
     }
+    // Six points, not eight. The block is the tallest thing on the sheet that
+    // is not a number, and the 500 mm column needs 88.7 pt for its section at
+    // 1:25 where the page had 87: four points from here put it back inside its
+    // floor without touching the drawing's scale. A 550 mm section would still
+    // be 5.4 pt short, and that one wants the table split, not a smaller
+    // drawing.
     return pw.Container(
       width: double.infinity,
-      padding: const pw.EdgeInsets.all(8),
+      padding: const pw.EdgeInsets.all(6),
       decoration: pw.BoxDecoration(
         border: pw.Border.all(color: ReportShell.ink, width: 0.8),
       ),

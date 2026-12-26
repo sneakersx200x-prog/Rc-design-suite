@@ -237,6 +237,7 @@ class WallPdfReport {
         pw.SizedBox(height: 6),
         _verdict(f),
       ],
+      minDrawingHeight: minDrawingHeight,
       drawing: (height) => pw.CustomPaint(
         size: PdfPoint(
           ReportShell.pageWidth - 2 * ReportShell.sideMargin,
@@ -302,6 +303,24 @@ class WallPdfReport {
         ],
       ),
     );
+  }
+
+  /// The smallest scale the elevation prints at: 1:160.
+  ///
+  /// Measured on the set, not assumed: the wall sheet leaves 129 pt for W1's
+  /// drawing and 115 pt for W2's, which print a 3 m wall at 1:123 and 1:155.
+  /// 1:50 (230 pt), 1:100 (145 pt) and 1:125 (128 pt) are all finer than this
+  /// sheet ever gets, so a floor at any of them would refuse pages that print
+  /// today. 1:160 is the coarsest it may print at, and the floor is 113.1 pt.
+  static const double smallestScale = 1 / 160;
+
+  /// The height the elevation needs at [smallestScale]: the wall's height at
+  /// that scale plus the 30 pt pad above and below.
+  double get minDrawingHeight {
+    const ptPerMm = 2.834645669;
+    const pad = 30.0;
+    final hMm = (wall.input.height ?? 3000);
+    return hMm * smallestScale * ptPerMm + 2 * pad;
   }
 
   /// The wall in elevation, drawn to its own proportions: the two faces, the
