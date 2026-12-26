@@ -1201,8 +1201,12 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         const SizedBox(height: 3),
         item(p.mutedDeep, ties),
         const SizedBox(height: 3),
+        // The dimension lines on the drawing are `p.mutedDeep`, so the chip
+        // that stands for them is that grey and not the lighter one: a legend
+        // whose swatch is a shade off the line it names is a legend the reader
+        // stops trusting.
         item(
-          p.muted,
+          p.mutedDeep,
           '${tr('Dimensions and cover')}: c = ${steel.coverMm.round()} mm',
         ),
         const SizedBox(height: 3),
