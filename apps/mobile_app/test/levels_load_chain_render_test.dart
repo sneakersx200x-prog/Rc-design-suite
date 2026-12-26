@@ -102,6 +102,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(levelText(levels.instrumentHeightM)), findsWidgets);
 
+    // Back to the top before the picture. The golden is the tab as a reader
+    // opens it, and a capture taken mid-scroll cuts the first card in half -
+    // which is what the old master's replacement showed.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 2000));
+    await tester.pumpAndSettle();
+
     final dir = _shots();
     await expectLater(
       find.byType(LevelsScreen),

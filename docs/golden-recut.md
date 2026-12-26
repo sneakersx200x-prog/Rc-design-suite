@@ -123,3 +123,22 @@ the grades, the loads and the footing inputs entered.
   thrust, -743.28 base moment, 1000.82 crown), the screen warns that a fixed
   base against no soil data goes against the lecture's pick, and the whole
   connection page follows underneath.
+
+### The three levels masters, cut in batch one
+
+- **`levels_list.png`** - `Top of footing` moves `+11.229` to `+11.015` and its
+  note moves `bottom of footing + 0.714` to `+ 0.500`. The cause is known and
+  is the harness, not the screen: the test now enters `enterFootingInputs`
+  (q 250 kN/m2, founding depth 1.500 m, fcu 30, fy 400), so the footing is
+  500 mm thick where the old master was cut on a 714 mm one. Every other level
+  is identical.
+- **`levels_section.png`** - the same change, drawn: the section's `Top of
+  footing +11.229` becomes `+11.015` with the same footing thickness. Roof
+  +27.515, Floor 4 +24.415, Floor 3 +21.315, Floor 2 +18.215, Floor 1 +15.115,
+  GL +11.605 and `Bottom of footing +10.515` are unchanged.
+- **`levels_survey.png`** - the numbers were identical before the cut; what
+  changed is that the test now returns to the top of the tab before the
+  capture. The old replacement was taken mid-scroll and cut the first card in
+  half, so the master is now the tab as a reader opens it: BM1, the mark's
+  level 12.500, backsight 1.420, the two readings 2.315 and 1.905, founding
+  depth 1.500, and the flat site.
