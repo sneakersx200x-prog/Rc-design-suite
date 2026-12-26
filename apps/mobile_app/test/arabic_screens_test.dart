@@ -97,6 +97,10 @@ const _symbols = <String>{
   'min',
   'max',
   'lim',
+  // The language switch prints the name of the language you would move to,
+  // and a language names itself in its own letters: EN beside AR, never
+  // 'English' inside an Arabic screen. It is an identifier, like a unit.
+  'EN', 'AR',
   'deg',
   'ECP',
   // Element marks: a row in a schedule is named HB1 or PC-01, and a mark is an

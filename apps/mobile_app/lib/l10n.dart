@@ -26,6 +26,7 @@ const Map<String, String> _ar = {
   // they printed in English on an Arabic screen.
   'the project could not be created: the drawing is still only here':
       'المشروع ما اتعملش: الرسمة لسه هنا بس',
+  'More': 'المزيد',
   'Designing the column groups...': 'بنجهّز مجموعات الأعمدة...',
   'Qup from the chain': '\u2068Qup\u2069 من السلسلة',
   'Qup is below the chain': '\u2068Qup\u2069 أقل من السلسلة',
