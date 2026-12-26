@@ -190,7 +190,7 @@ void main() {
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(const SizedBox());
-      await tester.pumpWidget(appFrame(e.value));
+      await tester.pumpWidget(appFrame(e.value, language: 'ar'));
       await tester.pumpAndSettle();
 
       final known = knownEnglish[e.key] ?? const <String>[];
