@@ -1601,18 +1601,29 @@ class StairDetailer {
     final asMain = 2 * barArea / goingM;
     final spacingMain = space.treadMm / 2;
     final mainCount = (flightWidth / spacingMain).ceil() + 1;
-    // The same rule as S1: the printed line is the evidence, so the total is
-    // the sum of the printed terms. The recipe here still adds the bend
-    // allowance instead of deducting it, which is the S1 defect on the same bar
-    // shape - open, and named in the note rather than hidden by a total that
-    // does not add up.
+    // The same rule as S1, on the same bar shape: the legs run to the turns
+    // the bar actually makes, not to the support face, and both bend
+    // allowances come off the sum. A leg measured from the face puts the
+    // inclined run above the landing soffit, which is a bar nobody can build.
+    //
+    // The bend radius is recovered from the projection the caller computed
+    // from it, so the two cannot drift apart, and the printed line is the
+    // evidence: every term is printed and the cut is the sum of the printed
+    // terms, not a second computation that happens to be nearby.
+    final bendRadius = bendProjectionMm / math.tan(theta / 2);
+    final turnInset = (designT - (base.coverMm + base.barMm / 2)) *
+        (1 / math.cos(theta) - 1) /
+        math.tan(theta);
+    final legToTurn = leg + turnInset;
+    final inclinedBetweenTurns = inclined - 2 * turnInset / math.cos(theta);
+    final bendAllowance = 2 * (2 * bendProjectionMm - bendRadius * theta);
     final t1PrintedLegs = <double>[
-      for (final v in [leg, inclined, leg]) double.parse(v.toStringAsFixed(1)),
+      for (final v in [legToTurn, inclinedBetweenTurns, legToTurn])
+        double.parse(v.toStringAsFixed(1)),
     ];
-    final t1PrintedBend =
-        double.parse((2 * bendProjectionMm).toStringAsFixed(2));
+    final t1PrintedBend = double.parse(bendAllowance.toStringAsFixed(2));
     final t1Length =
-        t1PrintedLegs[0] + t1PrintedLegs[1] + t1PrintedLegs[2] + t1PrintedBend;
+        t1PrintedLegs[0] + t1PrintedLegs[1] + t1PrintedLegs[2] - t1PrintedBend;
     marks.add(
       StairBarMark(
         mark: 'T1',
@@ -1631,7 +1642,7 @@ class StairDetailer {
             '${t1PrintedLegs[0].toStringAsFixed(1)} + '
             '${t1PrintedLegs[1].toStringAsFixed(1)} + '
             '${t1PrintedLegs[2].toStringAsFixed(1)} '
-            '+ bend ${t1PrintedBend.toStringAsFixed(2)} = '
+            '- bend ${t1PrintedBend.toStringAsFixed(2)} = '
             '${t1Length.toStringAsFixed(1)}',
       ),
     );

@@ -42,7 +42,11 @@ import 'package:astruct/stair_space.dart';
   return (sum: sum, total: total);
 }
 
-StairDetail detailFor({double flightWidthM = 1.2, double fy = 420}) {
+StairDetail detailFor({
+  double flightWidthM = 1.2,
+  double fy = 420,
+  StairType type = StairType.waistSlab,
+}) {
   const input = StairSpaceInput(floorHeightMm: 3000, openingLengthMm: 4800);
   final space = StairSpaceSolver.solve(input);
   return StairDetailer.detail(
@@ -52,6 +56,9 @@ StairDetail detailFor({double flightWidthM = 1.2, double fy = 420}) {
       fcu: 30,
       coverMm: 25,
       flightWidthM: flightWidthM,
+      type: type,
+      toothNoseMm: type == StairType.sawTooth ? 150 : null,
+      toothRiserMm: type == StairType.sawTooth ? 120 : null,
     ),
     space: space,
   );
@@ -97,6 +104,20 @@ void main() {
     expect(p.total, lessThan(692.5 + 2647.9 + 692.5));
     // ignore: avoid_print
     print('S1 ${s1.cutLengthMm.toStringAsFixed(1)} mm: $line');
+  });
+
+  test('the saw-tooth main bars get the same recipe as S1', () {
+    final d = detailFor(type: StairType.sawTooth);
+    expect(d.refused, isFalse, reason: d.refusal ?? '');
+    final t1 = d.marks.firstWhere((m) => m.mark == 'T1');
+    final line = t1.lengthBreakdown!;
+    expect(line, contains('- bend'));
+    expect(line, isNot(contains('+ bend')));
+    final p = parseBreakdown(line);
+    expect((p.sum - p.total).abs(), lessThanOrEqualTo(0.05), reason: line);
+    expect((t1.cutLengthMm - p.total).abs(), lessThanOrEqualTo(0.05));
+    // ignore: avoid_print
+    print('T1 ${t1.cutLengthMm.toStringAsFixed(1)} mm: $line');
   });
 
   test('the same rule holds on a wider flight and on fy 400', () {
