@@ -942,10 +942,16 @@ class AppState {
     // real path: the project opens with no loads, the open-time seed returns,
     // and the pads stayed on the starter example until somebody pressed the
     // re-seed on the footings screen.
-    if (module == 'loads' &&
-        !FootingsProject.shared.seededFromModel &&
-        loadsResult != null) {
-      seedFootingsFromModel();
+    if (module == 'loads' && loadsResult != null) {
+      if (!FootingsProject.shared.seededFromModel) {
+        seedFootingsFromModel();
+      } else {
+        // A load that changes after the seed changes every pad's axial load.
+        // The re-seed recomputes Pu and the sizes from the chain and carries
+        // over the moments somebody typed, so the design follows the loads
+        // without wiping his edits.
+        reseedFootingsFromChain();
+      }
     }
     valueRevision.value++;
   }
