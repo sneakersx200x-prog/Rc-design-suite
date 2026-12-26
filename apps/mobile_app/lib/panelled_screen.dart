@@ -19,8 +19,8 @@ import 'panelled_beams.dart';
 // The engine's own numbers are the code's: the flange of 6-3-1-8 Eq [6-27a/b]
 // pp.6-38/39, the shear of Eq [4-24] p.4-17 with its ceiling Eq [4-27] p.4-18,
 // q_cu Eq [4-29] p.4-19 and the cracked q_cu Eq [4-30] p.4-20 the stirrups are
-// designed against, and d measured to the steel's level by Fig (4-3) p.4-3 with
-// 4-2-1-1 item 1 p.4-1.
+// designed against, and d's arithmetic is the sheet's own (panelledDepthBasis),
+// because the code defines the symbol and prints no formula for it.
 class PanelledScreen extends StatefulWidget {
   const PanelledScreen({super.key});
 
@@ -316,9 +316,8 @@ class _PanelledScreenState extends State<PanelledScreen> {
             label: tr('Effective depth d'),
             value: entry.$2!.effectiveDepthMm.toStringAsFixed(1),
             unit: 'mm',
-            source: 'Fig (4-3) p.4-3 with 4-2-1-1 item 1 p.4-1',
-            note:
-                '${tr('to the level of As, so the centre of the layers')} · '
+            source: panelledDepthBasis,
+            note: '${tr('to the level of As, so the centre of the layers')} · '
                 'phi ${entry.$2!.barMm.toStringAsFixed(0)}',
           ),
           SheetValue(

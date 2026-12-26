@@ -57,9 +57,14 @@ void main() {
     // the centroid, not to the bar's surface, and the lecture's 650 assumes the
     // surface. The engine starts at 639 for one layer and settles at 616 for
     // the two layers the bars actually need.
-    expect(d.effectiveDepthMm, closeTo(616, 2));
+    // 700 - 50 cover - 8 link - 11 = 631 in one layer; the six phi 22 need
+    // two, so the centroid sits at 700 - 50 - 8 - 22 - 12.5 = 607.5. The link
+    // is subtracted as beam_engine subtracts it: the cover is measured to the
+    // outside of the link and the main steel sits inside it. Before the link
+    // was in the arithmetic this read 615.5, As 2228 and stirrups 179.
+    expect(d.effectiveDepthMm, closeTo(607.5, 0.01));
     expect(d.layers, 2);
-    expect(d.asMm2, closeTo(2228, 40));
+    expect(d.asMm2, closeTo(2259, 1));
     expect(d.bars, '6 phi 22 in 2 layers');
     expect(d.refused, isFalse);
   });
@@ -71,9 +76,9 @@ void main() {
     expect(d.qCuCracked, closeTo(0.49, 0.01));
     expect(d.qCu, closeTo(0.65, 0.01));
     expect(d.qSu, closeTo(0.70, 0.02));
-    // 191 mm if d were the lecture's 650; the printed q_cu and the two layers
-    // bring it to 179.
-    expect(d.stirrupSpacingMm, closeTo(179, 4));
+    // 191 mm if d were the lecture's 650; the printed q_cu, the two layers and
+    // the link bring it to 175.
+    expect(d.stirrupSpacingMm, closeTo(175.1, 0.5));
     expect(d.qUmax, closeTo(2.86, 0.02));
   });
 
@@ -152,6 +157,9 @@ void main() {
   });
   _perimeterAndHangers();
   _secondExample();
+  _thirdExample();
+  _depthBasis();
+  _averageLoad();
   _shakerTable();
 }
 
@@ -275,7 +283,7 @@ void _secondExample() {
       // Two layers of phi 22: 700 - 50 - 22 - 12.5 = 615.5 mm. A phi 25 would
       // move it, which is why the diameter is part of the depth.
       expect(b1.barMm, 22);
-      expect(b1.effectiveDepthMm, closeTo(615.5, 0.01));
+      expect(b1.effectiveDepthMm, closeTo(607.5, 0.01));
     });
 
     test('the panelled beam gets the clause minimum, and says which governs', () {
@@ -350,6 +358,152 @@ void _shakerTable() {
       final high = panelledSharesTable(longSpanM: 15.0, shortSpanM: 10.0);
       expect(high.shares, isNull);
       expect(high.refusal, contains('1.37'));
+    });
+  });
+}
+
+void _thirdExample() {
+  group('the lecture third example 9.0 x 9.0, from its own units', () {
+    // Slides 50 to 55: a 9.0 x 9.0 grid on 3.0 x 3.0 panels, ts = 12 cm, beam
+    // 25 x 60 cm, fcu 250 kg/cm2 = 24.5 N/mm2, fy 3600 kg/cm2 = 353 N/mm2,
+    // Wdl = 0.65 t/m2 and Wu = 1.43 t/m2 = 14.03 kN/m2. r = 1.0, so both
+    // methods give 0.50 and 0.50 (slide 51) - the one example where the code
+    // table, Dr Shaker's table and Grashoff agree, and therefore the one that
+    // can be asserted without choosing between them.
+    final shares = panelledShares(longSpanM: 9.0, shortSpanM: 9.0)!;
+    final b1 = panelledBeamFor(
+      wAverageKnm2: 14.03,
+      share: shares.alpha,
+      spacingM: 3.0,
+      spanM: 9.0,
+      otherSpacingM: 3.0,
+      slabThicknessMm: 120,
+      beamWidthMm: 250,
+      beamDepthMm: 600,
+      coverMm: 50,
+      barMm: 22,
+      fcu: 24.5,
+      fy: 353,
+    )!;
+
+    test('r = 1.0 splits the panel evenly, as slide 51 prints', () {
+      expect(shares.spanRatio, closeTo(1.0, 1e-9));
+      expect(shares.alpha, closeTo(0.5, 1e-9));
+      expect(shares.beta, closeTo(0.5, 1e-9));
+    });
+
+    test('the line load is the share over 3.0 m, and theta is 60', () {
+      expect(b1.lineLoadKNm, closeTo(21.04, 0.02));
+      expect(b1.angleDeg, closeTo(60, 0.01));
+      expect(b1.reduction, closeTo(0.866, 1e-3));
+    });
+
+    test('the reduced moment is the lecture 18.93 t.m', () {
+      // 1.87 t/m' x 9.0^2 / 8 = 18.93 t.m = 185.7 kN.m. The engine gives
+      // 184.5 because the reduction is applied to the moment rather than to
+      // the load, and 1.43 t/m2 is 14.028 kN/m2 against the entered 14.03.
+      expect(b1.momentKNm, closeTo(213.1, 0.3));
+      expect(b1.designMomentKNm, closeTo(184.5, 0.3));
+    });
+
+    test('the shear is the unreduced line load over two', () {
+      // 21.04 x 9.0 / 2 = 94.7 kN. The lecture prints V = 8.41 t = 82.5 kN
+      // because it reduces the load before dividing; the engine keeps the
+      // full load on the shear, which is the safe side.
+      expect(b1.shearKN, closeTo(94.7, 0.1));
+    });
+
+    test('the flange is the lecture B = min(217, 300, 205) = 205 cm', () {
+      expect(b1.flangeWidthMm, closeTo(2050, 1e-6));
+    });
+
+    test('6 phi 16 in two layers, the bars the lecture draws', () {
+      expect(b1.bars, '6 phi 16 in 2 layers');
+      expect(b1.layers, 2);
+      expect(b1.effectiveDepthMm, closeTo(513.5, 0.01));
+    });
+
+    test('the shear is under the ceiling and the stirrups are finite', () {
+      expect(b1.qU, closeTo(0.74, 0.01));
+      expect(b1.qU, lessThan(b1.qUmax));
+      expect(b1.stirrupSpacingMm.isFinite, isTrue);
+      expect(b1.stirrupSpacingMm, closeTo(488.4, 1.0));
+    });
+  });
+}
+
+void _depthBasis() {
+  group('the effective depth', () {
+    // The question the branch left open: is there a clause that prints d?
+    // There is not. Appendix 3, م-٣-٥, PDF 410 defines the symbol, and the
+    // arithmetic is the sheet's own, so the row carries PRACTICE and no
+    // figure number that was never read.
+    test('the symbol is the code and the arithmetic is practice', () {
+      expect(panelledDepthBasis, contains('PRACTICE'));
+      expect(panelledDepthBasis, contains('PDF 410'));
+      expect(panelledDepthBasis, contains('العمق الفعال'));
+      expect(panelledDepthBasis, isNot(contains('Fig')));
+    });
+  });
+}
+
+void _averageLoad() {
+  group('the panel load built from its geometry', () {
+    test('the first example: ws 12.0 and W_av 13.87', () {
+      final l = panelledAverageLoad(
+        shortSpanM: 10.5,
+        longSpanM: 12.0,
+        slabThicknessMm: 100,
+        coveringKnm2: 1.5,
+        liveKnm2: 4.0,
+        beamWidthMm: 250,
+        beamDepthMm: 700,
+        totalBeamLengthM: 45,
+      )!;
+      // Slide 27: ws = 1.4(0.10 x 25 + 1.50) + 1.6 x 4.0 = 12.0 kN/m2, and
+      // W_av = 12.0 + 1.4 x 0.25 x 0.60 x 45 x 25 / 126 = 13.87 kN/m2. The
+      // live is equal to the dead here, so Eq (3-2) does not apply.
+      expect(l.slabKnm2, closeTo(12.0, 1e-9));
+      expect(l.beamKN, closeTo(236.25, 0.01));
+      expect(l.areaM2, closeTo(126, 1e-9));
+      expect(l.averageKnm2, closeTo(13.875, 1e-3));
+      expect(l.basis, contains('Eq (3-1)'));
+      expect(l.basis, contains('PRACTICE'));
+    });
+
+    test('the third example: the live at 75 % of the dead brings Eq (3-2)', () {
+      final l = panelledAverageLoad(
+        shortSpanM: 9.0,
+        longSpanM: 9.0,
+        slabThicknessMm: 120,
+        coveringKnm2: 1.5,
+        liveKnm2: 3.0,
+        beamWidthMm: 250,
+        beamDepthMm: 600,
+        totalBeamLengthM: 54,
+      )!;
+      // Slide 51 prints Wdl = 0.65 t/m2 and Wu = 1.43 t/m2 = 14.03 kN/m2.
+      // This is the same build-up with 25 kN/m3 where the lecture's 2.5 t/m3
+      // is 24.53: 11.25 + 243/81 = 14.25.
+      expect(l.slabKnm2, closeTo(11.25, 1e-9));
+      expect(l.averageKnm2, closeTo(14.25, 1e-3));
+      expect(l.basis, contains('Eq (3-2)'));
+    });
+
+    test('a beam no deeper than the slab is refused, not designed', () {
+      expect(
+        panelledAverageLoad(
+          shortSpanM: 9.0,
+          longSpanM: 9.0,
+          slabThicknessMm: 600,
+          coveringKnm2: 1.5,
+          liveKnm2: 3.0,
+          beamWidthMm: 250,
+          beamDepthMm: 600,
+          totalBeamLengthM: 54,
+        ),
+        isNull,
+      );
     });
   });
 }

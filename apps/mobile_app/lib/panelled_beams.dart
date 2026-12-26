@@ -35,6 +35,106 @@ import 'dart:math' as math;
 import 'beam_engine.dart' show BeamMinSteel, beamAsMinMm2;
 import 'slab_engine.dart' show flexureAs, maxOf2;
 
+/// Where the effective depth comes from, in words for the sheet.
+///
+/// The code defines the symbol and prints no arithmetic for it. Appendix 3,
+/// م-٣-٥, PDF 410 reads `d` = «العمق الفعال للقطاع» (effective depth of the
+/// cross-section), and its clause column points at chapter 4 without naming a
+/// clause that prints a formula. So the distance is geometry, not a clause:
+/// from the compression face to the centroid of the tension steel - the cover
+/// and half a bar in one layer, and the cover, a full bar and half the clear
+/// distance between the layers in two.
+///
+/// The lecture measures it as t - cover (slide 17), which stops at the bar's
+/// surface and knows nothing about layers. Where the two differ, the sheet
+/// prints this basis beside the number with the word PRACTICE.
+const String panelledDepthBasis =
+    'PRACTICE | the symbol is the code: Appendix 3, م-٣-٥, PDF 410 reads '
+    'd = العمق الفعال للقطاع, and no clause prints the arithmetic. '
+    't - cover - link - phi/2 in one layer, and t - cover - link - phi - '
+    'clear/2 in two. The cover is measured to the outside of the link, so the '
+    'link is between the cover and the main steel. '
+    'The lecture measures t - cover (slide 17).';
+
+/// The panel's average factored load, built from the geometry.
+///
+/// The lecture builds W_av as the slab's own load over the panel plus the
+/// grid's own weight over the same area (slides 9 and 10). The code prints no
+/// such build-up for a grid - 6-2-4 p.6-16 stops at the shape of the grid - so
+/// the build-up is the lecture's and is marked PRACTICE. The factors are the
+/// code's: 3-2-1-1 p.3-2, Eq (3-1) 1.40 dead + 1.60 live, and Eq (3-2)
+/// 1.50 (dead + live) while the live is 75 % of the dead or less. Which one
+/// applied is printed on the line.
+///
+/// [totalBeamLengthM] is an input and not derived here, because the lecture
+/// counts it two ways and both appear in its own examples: example 1 counts
+/// the perimeter, 2L + 2Ls = 45 m on 10.5 x 12.0 and gets 13.87 kN/m2;
+/// example 3 counts six 9.0 m beams, 54 m on 9.0 x 9.0, and gets 1.43 t/m2.
+/// A length derived from the spacings would be a third convention, so the
+/// engineer enters the one the drawing shows.
+({double slabKnm2, double beamKN, double areaM2, double averageKnm2, String basis})?
+panelledAverageLoad({
+  required double shortSpanM,
+  required double longSpanM,
+  required double slabThicknessMm,
+  required double coveringKnm2,
+  required double liveKnm2,
+  required double beamWidthMm,
+  required double beamDepthMm,
+  required double totalBeamLengthM,
+  double concreteUnitWeightKnm3 = 25,
+}) {
+  if (!shortSpanM.isFinite ||
+      !longSpanM.isFinite ||
+      !slabThicknessMm.isFinite ||
+      !coveringKnm2.isFinite ||
+      !liveKnm2.isFinite ||
+      !beamWidthMm.isFinite ||
+      !beamDepthMm.isFinite ||
+      !totalBeamLengthM.isFinite ||
+      !concreteUnitWeightKnm3.isFinite) {
+    return null;
+  }
+  if (shortSpanM <= 0 ||
+      longSpanM <= 0 ||
+      slabThicknessMm <= 0 ||
+      coveringKnm2 < 0 ||
+      liveKnm2 < 0 ||
+      beamWidthMm <= 0 ||
+      beamDepthMm <= slabThicknessMm ||
+      totalBeamLengthM <= 0 ||
+      concreteUnitWeightKnm3 <= 0) {
+    return null;
+  }
+  final dead = slabThicknessMm / 1000 * concreteUnitWeightKnm3 + coveringKnm2;
+  // Eq (3-2) applies while the live load is 75 % of the dead or less.
+  final combined = liveKnm2 <= 0.75 * dead;
+  final deadFactor = combined ? 1.50 : 1.40;
+  final liveFactor = combined ? 1.50 : 1.60;
+  final slab = deadFactor * dead + liveFactor * liveKnm2;
+  final beam = deadFactor *
+      beamWidthMm /
+      1000 *
+      (beamDepthMm - slabThicknessMm) /
+      1000 *
+      totalBeamLengthM *
+      concreteUnitWeightKnm3;
+  final area = longSpanM * shortSpanM;
+  final factors = combined
+      ? 'Eq (3-2) 1.50 (dead + live), the live at 75 % of the dead or less'
+      : 'Eq (3-1) 1.40 dead + 1.60 live';
+  return (
+    slabKnm2: slab,
+    beamKN: beam,
+    areaM2: area,
+    averageKnm2: slab + beam / area,
+    basis: 'PRACTICE | lecture 2 slides 9-10: W_av = the slab load plus the '
+        'grid own weight over the panel area, with the beam length entered. '
+        'The factors are 3-2-1-1 p.3-2: $factors. 6-2-4 p.6-16 prints no '
+        'build-up.',
+  );
+}
+
 /// The Grashoff shares of the panel load between the two directions.
 class PanelledShares {
   const PanelledShares({
@@ -202,6 +302,10 @@ PanelledBeamDesign? panelledBeamFor({
   /// is the caller not having said, and the mild figure stands in - the larger
   /// of the two, so a beam designed as mild is heavier, never lighter.
   bool? mildSteel,
+
+  /// The link's diameter, taken off the depth before the bar's half: the cover
+  /// is measured to the link's surface, not to the bar's.
+  double linkMm = 8,
 }) {
   // A value that is not a finite number is not a dimension: NaN passes every
   // "<= 0" test below, so it is rejected here rather than carried into the
@@ -257,7 +361,7 @@ PanelledBeamDesign? panelledBeamFor({
   // fed back: a beam designed on phi 22 and built with phi 25 is designed on a
   // depth 1.5 mm too deep. The loop settles in two passes; three is the guard.
   var bar = barMm;
-  var d = beamDepthMm - coverMm - bar / 2;
+  var d = beamDepthMm - coverMm - linkMm - bar / 2;
   final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
   // The clause's floor for a given flexural requirement, 4-2-1-2-4-ج p.4-10. It
@@ -297,6 +401,7 @@ PanelledBeamDesign? panelledBeamFor({
     final nextD =
         beamDepthMm -
         coverMm -
+        linkMm -
         (layers > 1 ? chosen + clearBetweenLayersMm / 2 : chosen / 2);
     final nextFlex = flexureAs(designMoment, nextD, fcd, fyd, b: flange);
     final nextMin = minAt(nextD, nextFlex);
@@ -511,6 +616,7 @@ PerimeterBeamDesign? perimeterBeamFor({
   double concreteUnitWeightKnm3 = 25,
   double extraKNm = 0,
   bool? mildSteel,
+  double linkMm = 8,
 }) {
   if (wAverageKnm2 <= 0 ||
       areaFactorM <= 0 ||
@@ -530,7 +636,7 @@ PerimeterBeamDesign? perimeterBeamFor({
   final mEdge = w * spanM * spanM / 11;
   final mInterior = w * spanM * spanM / 9;
   final mDesign = mInterior > mEdge ? mInterior : mEdge;
-  final d = beamDepthMm - coverMm - barMm / 2;
+  final d = beamDepthMm - coverMm - linkMm - barMm / 2;
   if (d <= 0) return null;
   final asMoment = flexureAs(
     mDesign,
