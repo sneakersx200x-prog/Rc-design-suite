@@ -105,7 +105,8 @@ SlabDeflectionVerdict slabDeflectionVerdict({
           'deflection not calculated, and not needed: the exemption of '
           'cl. 4-3-1-3-2 (p.4-66) holds, and ${thicknessMm.toStringAsFixed(0)} '
           'mm is not less than the ${requiredMm.toStringAsFixed(0)} mm it asks '
-          '($requiredBasis)',
+          '($requiredBasis); the span/depth minimum of cl. 6-2-1-3-2 (p.6-7) '
+          'holds under it بأية حال',
     );
   }
 

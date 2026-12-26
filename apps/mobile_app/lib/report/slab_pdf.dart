@@ -510,8 +510,8 @@ class SlabPdfReport {
           pw.Text(
             ReportShell.sayf(
               lang,
-              'Thickness {0} the required {1} mm; flexure {2}, shear {3}, '
-              'deflection {4} on the span/depth rule that set the thickness.{5}{6}',
+              'Thickness {0} the required {1} mm; flexure {2}, shear {3}; '
+              'deflection {4}.{5}{6}',
               [
                 ReportShell.say(
                   lang,
@@ -520,7 +520,9 @@ class SlabPdfReport {
                 design.thicknessRequired.toStringAsFixed(1),
                 ReportShell.say(lang, design.flexureOk ? 'passes' : 'fails'),
                 ReportShell.say(lang, design.shearOk ? 'passes' : 'fails'),
-                ReportShell.say(lang, design.deflectionOk ? 'passes' : 'fails'),
+                // PARTIAL is not "fails": a deflection that was never
+                // calculated is a missing check, and the sheet says which.
+                design.deflectionLine,
                 design.reviews.isEmpty
                     ? ''
                     : ' ${design.reviews.map((r) => ReportShell.sayf(lang, r.key, r.values)).join('; ')}',
