@@ -14,7 +14,10 @@
 import 'aggregate_engine.dart';
 import 'clear_spacing.dart';
 import 'design/results_board.dart';
+import 'frame_joint_checks.dart';
 import 'levels.dart';
+import 'ribbed_slab.dart';
+import 'seismic_engine.dart';
 import 'slab_deflection.dart';
 import 'stair_detailing.dart';
 import 'load_chain.dart';
@@ -229,4 +232,142 @@ BoardCheck boardRowFromStair(StairCheck check) {
 
 List<BoardCheck> boardRowsFromStairs(Iterable<StairCheck> checks) => [
   for (final c in checks) boardRowFromStair(c),
+];
+
+/// One frame-joint comparison, as a board row.
+///
+/// The clause distinguishes five outcomes and the board keeps them apart:
+/// passed, failed, advisory (the clause prefers it - a recommendation not met
+/// is not a failed design), notAsked (the clause does not ask this of this
+/// member, which is not a pass), and notComputed with the note naming the
+/// missing input.
+BoardCheck boardRowFromFrameJoint(FrameJointCheck check, {bool arabic = false}) {
+  final state = switch (check.state) {
+    FrameJointCheckState.passed => BoardState.ok,
+    FrameJointCheckState.failed => BoardState.fail,
+    FrameJointCheckState.advisory => BoardState.review,
+    FrameJointCheckState.notAsked => BoardState.notApplicable,
+    FrameJointCheckState.notComputed => BoardState.notComputed,
+  };
+  final value = check.value;
+  final limit = check.limit;
+  final unit = check.unit.isEmpty ? '' : ' ${check.unit}';
+  String? fmt(double? v) => v == null
+      ? null
+      : '${v.toStringAsFixed(check.decimals)}$unit';
+  return BoardCheck(
+    label: check.textIn(arabic: arabic),
+    value: fmt(value),
+    minLimit: check.atMost ? null : fmt(limit),
+    maxLimit: check.atMost ? fmt(limit) : null,
+    utilisation: value == null || limit == null || limit <= 0
+        ? null
+        : (check.atMost ? value / limit : limit / value),
+    rule: check.atMost ? BoardRule.ceiling : BoardRule.floor,
+    providedValue: value,
+    requiredValue: limit,
+    state: state,
+    reason: state == BoardState.ok ? null : check.noteIn(arabic: arabic),
+    note: 'cl ${check.clause} · ${check.page}',
+  );
+}
+
+List<BoardCheck> boardRowsFromFrameJoints(
+  Iterable<FrameJointCheck> checks, {
+  bool arabic = false,
+}) => [
+  for (final c in checks) boardRowFromFrameJoint(c, arabic: arabic),
+];
+
+/// The ribbed panel's span, as a board row.
+///
+/// The check has no pass flag of its own: it says whether the entered spans can
+/// exist at all (`impossible`) or contradict the grid (`inconsistent`). Either
+/// one is a failure of the input, not of the design, and the engine's caveat is
+/// the reason the row carries.
+BoardCheck boardRowFromRibbedSpan(RibbedSpanCheck check) {
+  final bad = check.impossible || check.inconsistent;
+  return BoardCheck(
+    label: 'ribbed panel span',
+    value: '${check.effectiveSpanM.toStringAsFixed(2)} m',
+    state: bad ? BoardState.fail : BoardState.ok,
+    reason: bad ? check.caveat : null,
+    note: bad ? null : check.governedBy,
+  );
+}
+
+List<BoardCheck> boardRowsFromRibbedSpans(Iterable<RibbedSpanCheck> checks) => [
+  for (final c in checks) boardRowFromRibbedSpan(c),
+];
+
+/// One seismic check, as a board row.
+///
+/// `atLeast` is the engine saying which side the limit sits on: a factor that
+/// must not fall below it (overturning, sliding) is a floor, a drift that must
+/// not exceed it is a ceiling.
+BoardCheck boardRowFromSeismic(SeismicCheck check) => BoardCheck(
+  label: check.text,
+  value: '${check.value.toStringAsFixed(3)}',
+  minLimit: check.atLeast ? '${check.limit.toStringAsFixed(3)}' : null,
+  maxLimit: check.atLeast ? null : '${check.limit.toStringAsFixed(3)}',
+  utilisation: check.limit <= 0
+      ? null
+      : (check.atLeast ? check.limit / check.value : check.value / check.limit),
+  rule: check.atLeast ? BoardRule.floor : BoardRule.ceiling,
+  providedValue: check.value,
+  requiredValue: check.limit,
+  state: check.pass ? BoardState.ok : BoardState.fail,
+  note: 'cl ${check.clause} · ${check.page}',
+);
+
+List<BoardCheck> boardRowsFromSeismic(Iterable<SeismicCheck> checks) => [
+  for (final c in checks) boardRowFromSeismic(c),
+];
+
+/// The two global stability checks, as two board rows.
+///
+/// The factors are floors: they must not fall below the required value. A
+/// required factor that is not stated leaves the row notComputed, never a pass
+/// on a limit nobody set.
+List<BoardCheck> boardRowsFromStability(StabilityCheck check) => [
+  BoardCheck(
+    label: 'overturning factor',
+    value: check.overturningFactor.toStringAsFixed(3),
+    minLimit: check.requiredOverturning?.toStringAsFixed(3),
+    utilisation: check.requiredOverturning == null ||
+            check.requiredOverturning! <= 0
+        ? null
+        : check.requiredOverturning! / check.overturningFactor,
+    rule: BoardRule.floor,
+    providedValue: check.overturningFactor,
+    requiredValue: check.requiredOverturning,
+    state: switch (check.overturningPass) {
+      true => BoardState.ok,
+      false => BoardState.fail,
+      null => BoardState.notComputed,
+    },
+    reason: check.overturningPass == null
+        ? 'the required overturning factor is not stated'
+        : null,
+  ),
+  BoardCheck(
+    label: 'sliding factor',
+    value: check.slidingFactor.toStringAsFixed(3),
+    minLimit: check.requiredSliding?.toStringAsFixed(3),
+    utilisation:
+        check.requiredSliding == null || check.requiredSliding! <= 0
+        ? null
+        : check.requiredSliding! / check.slidingFactor,
+    rule: BoardRule.floor,
+    providedValue: check.slidingFactor,
+    requiredValue: check.requiredSliding,
+    state: switch (check.slidingPass) {
+      true => BoardState.ok,
+      false => BoardState.fail,
+      null => BoardState.notComputed,
+    },
+    reason: check.slidingPass == null
+        ? 'the required sliding factor is not stated'
+        : null,
+  ),
 ];
