@@ -2695,6 +2695,7 @@ const Map<String, String> _ar = {
   'column b mm': 'العمود b مم',
   'column h mm': 'العمود h مم',
   'Re-designed on the chain\'s load': 'اتصممت من جديد على حمل السلسلة',
+  'Mx and My are the frame\'s joint moments at the column base, from the column design. Type over one and it becomes yours.': 'Mx وMy هما عزوم الوصلة بتاعة الإطار عند قاعدة العمود، جاية من تصميم الأعمدة. لو كتبت فوق أي واحد فيهم يبقى رقمك إنت.',
   'Pile cap guide': 'دليل القاعدة على الخوازيق',
   'THE FOUNDATION': 'الأساس',
   'The footings in this project stand on these piles':

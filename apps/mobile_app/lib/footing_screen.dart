@@ -1038,7 +1038,7 @@ class _FootingScreenState extends State<FootingScreen> {
           // Its own line, not a chip in the header row: on a 360 dp phone the
           // header with the size on it has no room left, and the sentence that
           // says the moment is missing must not be the thing that gets cut.
-          if (!c.momentsEntered) ...[
+          if (!c.hasMoments) ...[
             const SizedBox(height: 6),
             // A warning, not a footnote: a footing sized on the axial load
             // alone is smaller than the real one, and the reader has to be
@@ -1068,6 +1068,25 @@ class _FootingScreenState extends State<FootingScreen> {
                 ),
               ),
             ),
+          ] else if (c.momentsFromFrame) ...[
+            const SizedBox(height: 4),
+            // A number that came from somewhere has to say where. These two are
+            // the frame's joint moments at the column's base, taken from the
+            // column design; he can overwrite either of them, and then they are
+            // his.
+            Text(
+              tr(
+                'Mx and My are the frame\'s joint moments at the column base, '
+                'from the column design. Type over one and it becomes yours.',
+              ),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 9,
+                height: 1.3,
+                color: context.palette.muted,
+              ),
+            ),
           ],
           const SizedBox(height: 6),
           Wrap(
@@ -1083,11 +1102,11 @@ class _FootingScreenState extends State<FootingScreen> {
               _numField(tr('Mx kNm'), c.mxKNm, (v) {
                 _project.update(i, mxKNm: v);
                 _redesign();
-              }, blank: !c.momentsEntered),
+              }, blank: !c.hasMoments),
               _numField(tr('My kNm'), c.myKNm, (v) {
                 _project.update(i, myKNm: v);
                 _redesign();
-              }, blank: !c.momentsEntered),
+              }, blank: !c.hasMoments),
               _numField(tr('column b mm'), c.columnBMm, (v) {
                 _project.update(i, columnBMm: v);
                 _redesign();

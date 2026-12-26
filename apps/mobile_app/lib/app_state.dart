@@ -12,6 +12,7 @@ import 'building_model.dart';
 import 'frame3_for_model.dart';
 import 'lateral_cases_for_project.dart';
 import 'column_engine.dart';
+import 'column_convergence.dart';
 import 'footing_engine.dart';
 import 'footings_project.dart';
 import 'seismic_project.dart';
@@ -548,7 +549,7 @@ class AppState {
     final fresh = FootingsProject.fromModel(
       m,
       loadChain,
-      frameMoments: frameBaseMomentsFromDesign(modelColumnDesign(m)),
+      columnDesign: settledColumns,
     );
     for (final row in fresh.columns) {
       for (final was in old.columns) {
@@ -586,7 +587,7 @@ class AppState {
     FootingsProject.shared = FootingsProject.fromModel(
       m,
       LoadChain.build(m),
-      frameMoments: frameBaseMomentsFromDesign(modelColumnDesign(m)),
+      columnDesign: settledColumns,
     );
   }
 
@@ -755,6 +756,25 @@ class AppState {
       if (v is num && v > 0) out[e.key] = v.toDouble();
     }
     return out;
+  }
+
+  /// The columns' design, as the columns screen and the report print it, or
+  /// null when it did not settle.
+  ///
+  /// The footings take their section and their moments from this. A design that
+  /// has not settled is not handed over: its moments come from sections it no
+  /// longer adopts, which is the defect this round is about, so the footing
+  /// rows keep saying the moments are missing instead of carrying a number from
+  /// a column that does not exist.
+  ColumnsDesign? get settledColumns {
+    final m = model;
+    if (m.columns.isEmpty) return null;
+    final c = convergeColumns(
+      m,
+      overrides: columnOverrides,
+      config: columnsConfigFromAppState(),
+    );
+    return c.converged ? c.design : null;
   }
 
   /// Renames a project, in the store and in the state that screens read.
