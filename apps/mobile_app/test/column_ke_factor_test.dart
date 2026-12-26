@@ -19,8 +19,10 @@ ColumnLocation _one(double reactionKn) => ColumnLocation(
   id: 1,
   type: ColumnType.of(1),
   reactionKN: reactionKn,
-  mxKNm: 0,
-  myKNm: 0,
+  // A column with a moment at one storey: the design reads the group's own
+  // storeys, so the list is what carries it.
+  mxByStoreyKNm: const [0],
+  myByStoreyKNm: const [0],
 );
 
 void main() {
