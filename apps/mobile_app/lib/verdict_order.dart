@@ -23,5 +23,16 @@ String worstVerdict(
   for (final c in checks) {
     if (c.trim().isEmpty) return emptyLine;
   }
+  // The last gate, and the one that makes the rule code rather than a comment:
+  // a pass needs every line to say it passed. A word that is neither a pass nor
+  // a verdict — 'AS HIS FILE', 'LOCAL', a status the engine added later — used
+  // to fall through to the pass line, which is the same defect one word further
+  // out.
+  for (final c in checks) {
+    if (!(c.startsWith('OK') || c.startsWith('PASS'))) {
+      return 'REVIEW: a check on this element reads "$c", which is neither a '
+          'pass nor a verdict, so the element is not closed';
+    }
+  }
   return passLine;
 }

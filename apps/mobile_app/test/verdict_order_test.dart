@@ -33,6 +33,15 @@ void main() {
         startsWith('REVIEW'));
   });
 
+  test('a word that is neither a pass nor a verdict is a review', () {
+    // 'AS HIS FILE' and 'LOCAL' are status words the app prints. They are not
+    // failures and they are not passes, and the pass line used to take them.
+    expect(worstVerdict(['OK a', 'AS HIS FILE'], passLine: pass),
+        startsWith('REVIEW'));
+    expect(worstVerdict(['PASS | M+ 80 against 96', 'OK b'], passLine: pass),
+        pass);
+  });
+
   test('a pass needs every line to be a pass', () {
     expect(worstVerdict(['OK a', 'OK b'], passLine: pass), pass);
   });
