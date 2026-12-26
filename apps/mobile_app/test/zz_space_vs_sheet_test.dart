@@ -44,20 +44,26 @@ void main() {
     }
 
     // ignore: avoid_print
-    print('  space cases ${space.casesSolved.length} '
-        'missing ${space.casesMissing.keys.join(",")}');
+    print(
+      '  space cases ${space.casesSolved.length} '
+      'missing ${space.casesMissing.keys.join(",")}',
+    );
     for (var i = 0; i < model.columns.length && i < sheet.groups.length; i++) {
       final col = model.columns[i];
-      final p = plane.groups.where((g) => g.code.startsWith('C${col.id}-')).toList();
+      final p = plane.groups
+          .where((g) => g.code.startsWith('C${col.id}-'))
+          .toList();
       final s = sheet.groups[i * 2];
       // ignore: avoid_print
-      print('  ${col.id.toString().padLeft(2)} (${col.i},${col.j})  '
-          'plane Mx ${p.isEmpty ? "-" : p.first.mxKNm.toStringAsFixed(1)} '
-          'My ${p.isEmpty ? "-" : p.first.myKNm.toStringAsFixed(1)}   '
-          'space Mx ${(maxX[col.id] ?? 0).toStringAsFixed(1)} '
-          'My ${(maxY[col.id] ?? 0).toStringAsFixed(1)}   '
-          'sheet ${s.code} Mx ${s.mxKNm.toStringAsFixed(1)} '
-          'My ${s.myKNm.toStringAsFixed(1)}');
+      print(
+        '  ${col.id.toString().padLeft(2)} (${col.i},${col.j})  '
+        'plane Mx ${p.isEmpty ? "-" : p.first.mxKNm.toStringAsFixed(1)} '
+        'My ${p.isEmpty ? "-" : p.first.myKNm.toStringAsFixed(1)}   '
+        'space Mx ${(maxX[col.id] ?? 0).toStringAsFixed(1)} '
+        'My ${(maxY[col.id] ?? 0).toStringAsFixed(1)}   '
+        'sheet ${s.code} Mx ${s.mxKNm.toStringAsFixed(1)} '
+        'My ${s.myKNm.toStringAsFixed(1)}',
+      );
     }
   });
 }

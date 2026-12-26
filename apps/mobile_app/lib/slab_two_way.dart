@@ -120,6 +120,7 @@ class TwoWayDesign {
   final double mPosShortTable, mPosLongTable;
   final double mPosShort, mNegShort, mPosLong, mNegLong, mMinTop;
   final double asPosShort, asNegShort, asPosLong, asNegLong, asMinPerMetreMm2;
+
   /// The grade this panel was designed on. The schedule cuts its bars to the
   /// anchorage of this grade, so the grade travels with the design instead of
   /// being asked for again at the schedule - where it used to be a parameter

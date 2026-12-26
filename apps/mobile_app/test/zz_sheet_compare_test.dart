@@ -35,8 +35,10 @@ void main() {
     final sheet = workbookDesign(config);
 
     // ignore: avoid_print
-    print('  app groups ${app.groups.length} sheet groups ${sheet.groups.length} '
-        'app unanalysed ${app.unanalysed.length}');
+    print(
+      '  app groups ${app.groups.length} sheet groups ${sheet.groups.length} '
+      'app unanalysed ${app.unanalysed.length}',
+    );
     // The sheet numbers its columns C1,C2,C3,C8,C9,C10,C15,... - its own grid
     // ids, three active columns a row - while the app numbers them C1..C12. A
     // comparison by code therefore compares different columns; the two lists
@@ -52,20 +54,24 @@ void main() {
       if (b == null) continue;
       groups++;
       if (a.bMm == b.bMm && a.hMm == b.hMm) sameSection++;
-      if ((a.mxKNm - b.mxKNm).abs() > maxDmx) maxDmx = (a.mxKNm - b.mxKNm).abs();
-      if ((a.myKNm - b.myKNm).abs() > maxDmy) maxDmy = (a.myKNm - b.myKNm).abs();
+      if ((a.mxKNm - b.mxKNm).abs() > maxDmx)
+        maxDmx = (a.mxKNm - b.mxKNm).abs();
+      if ((a.myKNm - b.myKNm).abs() > maxDmy)
+        maxDmy = (a.myKNm - b.myKNm).abs();
       final dmx = a.mxKNm - b.mxKNm;
       final dmy = a.myKNm - b.myKNm;
       // ignore: avoid_print
-      print('  ${a.code.padRight(7)} vs ${b.code.padRight(6)} '
-          'Pu ${a.puKN.toStringAsFixed(0).padLeft(5)}/${b.puKN.toStringAsFixed(0).padLeft(5)}  '
-          'Mx ${a.mxKNm.toStringAsFixed(1).padLeft(6)}/${b.mxKNm.toStringAsFixed(1).padLeft(6)} '
-          '(${dmx >= 0 ? "+" : ""}${dmx.toStringAsFixed(1)})  '
-          'My ${a.myKNm.toStringAsFixed(1).padLeft(6)}/${b.myKNm.toStringAsFixed(1).padLeft(6)} '
-          '(${dmy >= 0 ? "+" : ""}${dmy.toStringAsFixed(1)})  '
-          '${a.bMm.toStringAsFixed(0)}x${a.hMm.toStringAsFixed(0)}'
-          '/${b.bMm.toStringAsFixed(0)}x${b.hMm.toStringAsFixed(0)}  '
-          'As ${a.asProvidedMm2.toStringAsFixed(0)}/${b.asProvidedMm2.toStringAsFixed(0)}');
+      print(
+        '  ${a.code.padRight(7)} vs ${b.code.padRight(6)} '
+        'Pu ${a.puKN.toStringAsFixed(0).padLeft(5)}/${b.puKN.toStringAsFixed(0).padLeft(5)}  '
+        'Mx ${a.mxKNm.toStringAsFixed(1).padLeft(6)}/${b.mxKNm.toStringAsFixed(1).padLeft(6)} '
+        '(${dmx >= 0 ? "+" : ""}${dmx.toStringAsFixed(1)})  '
+        'My ${a.myKNm.toStringAsFixed(1).padLeft(6)}/${b.myKNm.toStringAsFixed(1).padLeft(6)} '
+        '(${dmy >= 0 ? "+" : ""}${dmy.toStringAsFixed(1)})  '
+        '${a.bMm.toStringAsFixed(0)}x${a.hMm.toStringAsFixed(0)}'
+        '/${b.bMm.toStringAsFixed(0)}x${b.hMm.toStringAsFixed(0)}  '
+        'As ${a.asProvidedMm2.toStringAsFixed(0)}/${b.asProvidedMm2.toStringAsFixed(0)}',
+      );
     }
   });
 }

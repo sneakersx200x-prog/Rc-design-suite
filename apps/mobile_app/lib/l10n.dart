@@ -1132,7 +1132,8 @@ const Map<String, String> _ar = {
   'the frame gives this column Mx {0} / My {1} kNm at the first storey, and that is the moment in use.': 'الإطار بيدي العمود ده عزم Mx {0} / My {1} كيلو نيوتن.متر عند الدور الأول، وهو العزم المستخدم.',
   'No beam line can be designed yet, so there is no check to show. The list tab says what each line is missing.': 'مفيش خط كمرة يمكن تصميمه لسه، فمفيش فحص يتعرض. تبويب القائمة بيقول كل خط ناقصه إيه.',
   'The governing line is the one that opens': 'الخط الحاكم هو اللي بيفتح',
-  'The screens that work a number out. The design of each member is on its own module.': 'الشاشات اللي بتطلع رقم. تصميم كل عنصر في وحدته.',
+  'The screens that work a number out. The design of each member is on its own module.':
+      'الشاشات اللي بتطلع رقم. تصميم كل عنصر في وحدته.',
   '{0} tools. Nothing else moved: every screen is still one tap from the home page.': '{0} أداة. ومفيش حاجة تانية اتغيرت: كل شاشة لسه بعيدة ضغطة واحدة من الصفحة الرئيسية.',
   // The space frame's refusal for a model that carries no gravity load. Key is
   // the engine's constant kFrameNoLoadRefusal, character for character.

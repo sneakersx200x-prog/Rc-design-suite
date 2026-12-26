@@ -74,15 +74,19 @@ void main() {
       }
       final s = sheet['${c.i},${c.j}'] ?? (0.0, 0.0);
       if (mx < s.$1 - 0.05 || my < s.$2 - 0.05) {
-        below.add('C${c.id} (${c.i},${c.j}): '
-            '${mx.toStringAsFixed(1)}/${my.toStringAsFixed(1)} against '
-            '${s.$1.toStringAsFixed(1)}/${s.$2.toStringAsFixed(1)}');
+        below.add(
+          'C${c.id} (${c.i},${c.j}): '
+          '${mx.toStringAsFixed(1)}/${my.toStringAsFixed(1)} against '
+          '${s.$1.toStringAsFixed(1)}/${s.$2.toStringAsFixed(1)}',
+        );
       }
       // ignore: avoid_print
-      print('  C${c.id.toString().padLeft(2)} (${c.i},${c.j})  '
-          'ours ${mx.toStringAsFixed(1).padLeft(6)}/${my.toStringAsFixed(1).padLeft(6)}  '
-          'sheet ${s.$1.toStringAsFixed(1).padLeft(6)}/${s.$2.toStringAsFixed(1).padLeft(6)}  '
-          'd ${(mx - s.$1).toStringAsFixed(1).padLeft(6)}/${(my - s.$2).toStringAsFixed(1).padLeft(6)}');
+      print(
+        '  C${c.id.toString().padLeft(2)} (${c.i},${c.j})  '
+        'ours ${mx.toStringAsFixed(1).padLeft(6)}/${my.toStringAsFixed(1).padLeft(6)}  '
+        'sheet ${s.$1.toStringAsFixed(1).padLeft(6)}/${s.$2.toStringAsFixed(1).padLeft(6)}  '
+        'd ${(mx - s.$1).toStringAsFixed(1).padLeft(6)}/${(my - s.$2).toStringAsFixed(1).padLeft(6)}',
+      );
     }
     // This line exists to make a human speak, not to forbid a better number. If
     // a future change takes the engine below the sheet at a column, the answer

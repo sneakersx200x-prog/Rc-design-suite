@@ -196,7 +196,6 @@ class FootingPdfReport {
         'Mx ${_f(mx ?? 0, 1)} / My ${_f(my ?? 0, 1)} kNm · ';
   }
 
-
   /// Page two: his twelve rows, the parity case.
   /// Page three: the governing footing's depth check and dowels, and this
   /// model's own summary. Both were on page one until the page ran out of room,

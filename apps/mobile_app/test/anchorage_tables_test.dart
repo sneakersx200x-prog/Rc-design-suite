@@ -127,12 +127,7 @@ void main() {
     expect(kStirrupFyMpa, 240);
     expect(bendDiameterFor(phiMm: 10, fy: kStirrupFyMpa), 40);
     expect(
-      closedLinkCutMm(
-        widthMm: 250,
-        depthMm: 600,
-        coverMm: 25,
-        linkDiaMm: 10,
-      ),
+      closedLinkCutMm(widthMm: 250, depthMm: 600, coverMm: 25, linkDiaMm: 10),
       closeTo(1778.54, 0.01),
     );
   });

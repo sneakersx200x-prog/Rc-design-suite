@@ -80,8 +80,10 @@ void main() {
     }
 
     // ignore: avoid_print
-    print('== frame3 measured case: 2 storeys, 5+5 x 6+6, fcu 30, seismic X '
-        '200/160 kN + 10% torsion');
+    print(
+      '== frame3 measured case: 2 storeys, 5+5 x 6+6, fcu 30, seismic X '
+      '200/160 kN + 10% torsion',
+    );
     // ignore: avoid_print
     print('cases solved: ${withSeismic.casesSolved.join(" | ")}');
     // ignore: avoid_print
@@ -115,8 +117,10 @@ void main() {
     }
 
     // ignore: avoid_print
-    print('  groups before ${before.groups.length} after ${after.groups.length}'
-        ' unanalysed ${after.unanalysed}');
+    print(
+      '  groups before ${before.groups.length} after ${after.groups.length}'
+      ' unanalysed ${after.unanalysed}',
+    );
     expect(after.groups, isNotEmpty);
     expect(after.unanalysed, isEmpty);
     expect(withSeismic.casesSolved, contains('seismic, along X'));

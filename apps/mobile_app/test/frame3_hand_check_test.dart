@@ -61,7 +61,10 @@ void main() {
       nodes: frame.nodes,
       members: frame.members,
       diaphragms: frame.diaphragms,
-      loads: [...frame.loads, Frame3Load(node, fx: pushKN)],
+      loads: [
+        ...frame.loads,
+        Frame3Load(node, fx: pushKN),
+      ],
     ).solve();
 
     var shearKN = 0.0;

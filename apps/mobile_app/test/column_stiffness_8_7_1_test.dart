@@ -77,11 +77,14 @@ void main() {
       final gy = _max(mf, gross, model, col.id, false);
       final ey = _max(mf, reduced, model, col.id, false);
       // ignore: avoid_print
-      print('  ${col.id} (${col.i},${col.j})  '
-          'X ${gx.toStringAsFixed(2).padLeft(6)} -> ${ex.toStringAsFixed(2).padLeft(6)}   '
-          'Y ${gy.toStringAsFixed(2).padLeft(6)} -> ${ey.toStringAsFixed(2).padLeft(6)}');
+      print(
+        '  ${col.id} (${col.i},${col.j})  '
+        'X ${gx.toStringAsFixed(2).padLeft(6)} -> ${ex.toStringAsFixed(2).padLeft(6)}   '
+        'Y ${gy.toStringAsFixed(2).padLeft(6)} -> ${ey.toStringAsFixed(2).padLeft(6)}',
+      );
       for (final pair in [(gx, ex), (gy, ey)]) {
-        if (pair.$1 < 10) continue; // the small numbers are not what sizes a section
+        if (pair.$1 < 10)
+          continue; // the small numbers are not what sizes a section
         final pct = (pair.$2 - pair.$1).abs() / pair.$1 * 100;
         if (pct > worst) worst = pct;
       }

@@ -29,17 +29,17 @@ void main() {
     final rows = FootingsProject.fromModel(
       model,
       chain,
-      frameMoments: {
-        first: (mx: 49.9, my: 81.0),
-        second: (mx: null, my: null),
-      },
+      frameMoments: {first: (mx: 49.9, my: 81.0), second: (mx: null, my: null)},
     );
 
     final c1 = rows.columns.firstWhere((c) => c.code == first);
     expect(c1.mxKNm, 49.9);
     expect(c1.myKNm, 81.0);
-    expect(c1.momentsEntered, isTrue,
-        reason: 'the analysis ran, so the row carries its moment');
+    expect(
+      c1.momentsEntered,
+      isTrue,
+      reason: 'the analysis ran, so the row carries its moment',
+    );
     expect(c1.frameMxKNm, 49.9);
 
     // No analysis behind it: the moment is absent, not zero, and the row says
@@ -53,9 +53,7 @@ void main() {
     final rows = FootingsProject.fromModel(
       model,
       chain,
-      frameMoments: {
-        first: (mx: 49.9, my: 81.0),
-      },
+      frameMoments: {first: (mx: 49.9, my: 81.0)},
     );
     final c1 = rows.columns.firstWhere((c) => c.code == first);
     expect(c1.momentBelowFrame, isFalse, reason: 'in use equals the frame');

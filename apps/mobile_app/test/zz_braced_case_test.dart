@@ -47,27 +47,47 @@ void main() {
     );
 
     final unbraced = modelColumnDesign(
-      model, cfg(braced: false), const {}, null, null, const {}, null,
+      model,
+      cfg(braced: false),
+      const {},
+      null,
+      null,
+      const {},
+      null,
       const [seismic],
     );
     final braced = modelColumnDesign(
-      model, cfg(braced: true), const {}, null, null, const {}, null,
+      model,
+      cfg(braced: true),
+      const {},
+      null,
+      null,
+      const {},
+      null,
       const [seismic],
     );
 
     // ignore: avoid_print
-    print('  unbraced groups ${unbraced.groups.length} '
-        'braced groups ${braced.groups.length}');
-    for (var i = 0; i < unbraced.groups.length && i < braced.groups.length; i++) {
+    print(
+      '  unbraced groups ${unbraced.groups.length} '
+      'braced groups ${braced.groups.length}',
+    );
+    for (
+      var i = 0;
+      i < unbraced.groups.length && i < braced.groups.length;
+      i++
+    ) {
       final u = unbraced.groups[i];
       final b = braced.groups[i];
       // ignore: avoid_print
-      print('  ${u.code}  lambda ${u.lambda.toStringAsFixed(1)} -> '
-          '${b.lambda.toStringAsFixed(1)}   '
-          '${u.bMm.toStringAsFixed(0)}x${u.hMm.toStringAsFixed(0)} -> '
-          '${b.bMm.toStringAsFixed(0)}x${b.hMm.toStringAsFixed(0)}   '
-          'As ${u.asProvidedMm2.toStringAsFixed(0)} -> '
-          '${b.asProvidedMm2.toStringAsFixed(0)}');
+      print(
+        '  ${u.code}  lambda ${u.lambda.toStringAsFixed(1)} -> '
+        '${b.lambda.toStringAsFixed(1)}   '
+        '${u.bMm.toStringAsFixed(0)}x${u.hMm.toStringAsFixed(0)} -> '
+        '${b.bMm.toStringAsFixed(0)}x${b.hMm.toStringAsFixed(0)}   '
+        'As ${u.asProvidedMm2.toStringAsFixed(0)} -> '
+        '${b.asProvidedMm2.toStringAsFixed(0)}',
+      );
     }
 
     // What this test holds today: the brace classification does not reach the

@@ -153,6 +153,7 @@ class PanelResult {
     this.waiverApplies = false,
     this.waiverRequiredMm = 0,
   });
+
   /// The grade this panel was designed on, so the schedule that turns it into
   /// bars cuts them on the grade the design used. It used to be a parameter of
   /// the schedule with a 30 default, and a panel on 25 was scheduled on 30.

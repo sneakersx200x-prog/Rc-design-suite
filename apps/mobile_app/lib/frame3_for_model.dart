@@ -188,8 +188,7 @@ ModelFrame3 frame3ForModel(
       }
       // The clause's stiffness, not the gross section: a frame solved on the
       // section the drawing shows is the frame of a building that never cracks.
-      final inertia =
-          side * side * side * side / 12 * columnStiffnessFactor;
+      final inertia = side * side * side * side / 12 * columnStiffnessFactor;
       row.add(members.length);
       members.add(
         Frame3Member(
