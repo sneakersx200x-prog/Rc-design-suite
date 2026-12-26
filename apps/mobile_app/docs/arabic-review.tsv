@@ -1,0 +1,2 @@
+# file	line	what	why it needs review
+lib/beam_line_screen.dart	1430	crack row refusal: "The bottom bar diameter is zero, so there is no bar to count"	English, matching the other refusals on the same card; the card is a screen row, not a report row. Revisit with the screen localisation pass

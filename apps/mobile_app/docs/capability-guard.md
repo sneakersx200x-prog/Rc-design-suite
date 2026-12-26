@@ -159,3 +159,20 @@ next bare number fails the build. Check it in one line each:
 
     grep -c 'bare$' tool/engineering-literals.tsv
     grep -o 'literals=[0-9]*' tool/capability-floor.txt
+
+## A number leaves the register for one of three reasons, and they are not the same
+
+Every number the reader finds is either registered with a source or it is not.
+When a registered number stops being registered, the row says which of three
+things happened, because they mean different things to whoever reads it later:
+
+- **fixed**: the code stopped holding a bare number. `3.141592653589793` in a
+  screen became `math.pi`, and the number is gone because the code now names the
+  constant. Nothing is owed and nothing is hidden.
+- **exempted**: the number is still there and still a number, and a line with a
+  reason says no decision turns on it. The reason is part of the exemption.
+- **removed**: the number is not in the file any more because the line that held
+  it is not there any more. This is the only one that can hide work, so a commit
+  that removes a number says what it removed and why.
+
+A row that does not say which of the three happened is a row nobody can act on.
