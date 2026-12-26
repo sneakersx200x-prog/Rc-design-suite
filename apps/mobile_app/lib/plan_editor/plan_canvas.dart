@@ -91,6 +91,7 @@ class PlanCanvas extends StatefulWidget {
     this.anchor,
     this.cursor,
     this.snap,
+    this.slab,
     this.selectedId,
     this.showGrid = true,
     this.hidden = const <PlanLayer>{},
@@ -102,10 +103,17 @@ class PlanCanvas extends StatefulWidget {
   final SnapSettings settings;
   final double wallThicknessM;
   final double columnSizeM;
+
   final Offset? anchor;
   final Offset? cursor;
   final SnapHit? snap;
+
+  /// The project's slab outline in model metres, when the project has one: the
+  /// area the chain solves, drawn so a hole has an edge to be put in.
+  final List<Offset>? slab;
+
   final String? selectedId;
+
   final bool showGrid;
 
   /// The layers switched off. An element on a hidden layer is not drawn, and
@@ -278,6 +286,7 @@ class _PlanCanvasState extends State<PlanCanvas> {
                 cursor: widget.cursor,
                 snap: widget.snap,
                 selectedId: widget.selectedId,
+                slab: widget.slab,
                 wallThicknessM: widget.wallThicknessM,
                 columnSizeM: widget.columnSizeM,
                 tool: widget.tool,
@@ -317,6 +326,7 @@ class PlanPainter extends CustomPainter {
     required this.palette,
     required this.wallThicknessM,
     required this.columnSizeM,
+    this.slab,
     this.anchor,
     this.cursor,
     this.snap,
@@ -332,6 +342,10 @@ class PlanPainter extends CustomPainter {
   final SheetPalette palette;
   final double wallThicknessM;
   final double columnSizeM;
+
+  /// The project's slab outline in model metres: the area the chain solves.
+  final List<Offset>? slab;
+
   final Offset? anchor;
   final Offset? cursor;
   final SnapHit? snap;
@@ -351,6 +365,7 @@ class PlanPainter extends CustomPainter {
     canvas.drawRect(Offset.zero & size, Paint()..color = palette.ground);
     if (showGrid) _grid(canvas, size);
     _axes(canvas, size);
+    _slabEdge(canvas, size);
     _beams(canvas);
     _walls(canvas);
     _columns(canvas);
@@ -938,12 +953,27 @@ class PlanPainter extends CustomPainter {
     tp.paint(canvas, Offset(x0, y - tp.height - 3));
   }
 
+  /// The slab the engine solves, as the sheet's faint edge.
+  void _slabEdge(Canvas canvas, Size size) {
+    final pts = slab;
+    if (pts == null || pts.length < 3) return;
+    final paint = Paint()
+      ..color = palette.mutedDeep.withValues(alpha: 0.55)
+      ..strokeWidth = 1.2
+      ..style = PaintingStyle.stroke;
+    for (var i = 0; i < pts.length; i++) {
+      final a = viewport.toScreen(pts[i]);
+      final b = viewport.toScreen(pts[(i + 1) % pts.length]);
+      _dashed(canvas, a, b, paint, dash: 7, gap: 4);
+    }
+  }
+
   // ---- the key ------------------------------------------------------------
   /// The drawing's key, above the scale bar. Only what is on the sheet: an
   /// entry for an element the drawing does not hold is an entry that invents
   /// one.
   void _legend(Canvas canvas, Size size) {
-    final entries = planLegend(doc);
+    final entries = planLegend(doc, hasSlab: slab != null);
     if (entries.isEmpty) return;
     const rowH = 13.0;
     final x0 = 12.0;
@@ -972,7 +1002,7 @@ class PlanPainter extends CustomPainter {
     final panel = Rect.fromLTWH(
       x0 - 6,
       y - 5,
-      18 + 8 + widest + 12,
+      math.min(18 + 8 + widest + 14, size.width - x0 - 2),
       rowH * entries.length + 8,
     );
     canvas.drawRRect(
@@ -1021,6 +1051,23 @@ class PlanPainter extends CustomPainter {
             canvas,
             Offset(left, mid),
             Offset(right, mid),
+            paint,
+            dash: 4,
+            gap: 2.5,
+          );
+        case PlanLegendSymbol.slab:
+          _dashed(
+            canvas,
+            Offset(left, mid - 3),
+            Offset(right, mid - 3),
+            paint,
+            dash: 4,
+            gap: 2.5,
+          );
+          _dashed(
+            canvas,
+            Offset(left, mid + 3),
+            Offset(right, mid + 3),
             paint,
             dash: 4,
             gap: 2.5,
@@ -1127,6 +1174,7 @@ class PlanPainter extends CustomPainter {
       old.snap?.kind != snap?.kind ||
       old.snap?.point != snap?.point ||
       old.selectedId != selectedId ||
+      old.slab != slab ||
       old.settings.grid != settings.grid ||
       old.settings.gridStepM != settings.gridStepM ||
       old.tool != tool ||

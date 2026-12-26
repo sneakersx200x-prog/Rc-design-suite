@@ -43,10 +43,16 @@ class SlabOpening {
     required this.x1,
     required this.y1,
     this.label = 'opening',
+    this.level = 0,
   });
 
   final double x0, y0, x1, y1;
   final String label;
+
+  /// The storey whose floor this hole is in. The chain applies the holes to
+  /// the slab it solves; the storey is carried so a hole on the fourth floor
+  /// is not silently a hole in the ground floor's slab.
+  final int level;
 
   double get areaM2 => (x1 - x0).abs() * (y1 - y0).abs();
 

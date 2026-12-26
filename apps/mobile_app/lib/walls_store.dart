@@ -32,6 +32,7 @@ List<WallInput>? projectWalls() {
       for (final e in list)
         if (e is Map)
           WallInput(
+            level: (e['lvl'] as num?)?.toInt(),
             id: '${e['id'] ?? ''}',
             x0: (e['x0'] as num?)?.toDouble(),
             y0: (e['y0'] as num?)?.toDouble(),
@@ -155,6 +156,7 @@ void _writeWalls(List<WallInput> walls) {
           // so the file says what the engineer has not decided yet.
           if (w.placed) ...{'x0': w.x0, 'y0': w.y0, 'x1': w.x1, 'y1': w.y1},
           't': w.t,
+          if (w.level != null) 'lvl': w.level,
           'L': w.length,
           'H': w.height,
           'Lf': w.lf,

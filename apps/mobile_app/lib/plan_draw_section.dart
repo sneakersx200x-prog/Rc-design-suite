@@ -624,8 +624,10 @@ WallInput wallFromLine(
   String? layer,
   double? thicknessMm,
   double? heightMm,
+  int? level,
 }) => WallInput(
   id: id,
+  level: level,
   layer: layer,
   x0: line.a.dx,
   y0: line.a.dy,

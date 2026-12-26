@@ -1,0 +1,144 @@
+@Tags(['golden'])
+library;
+
+// The sheet is one storey of a building, and it says which.
+//
+// A drawing of a building is a stack of plans: the same wall on the ground
+// floor and on the second are two walls, and a sheet that cannot say which
+// storey it is drawing is a plan of no floor in particular. The test draws on
+// two storeys through the screen, then reads the strip, the sheet, the project
+// rows and the 3D.
+
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:astruct/app_state.dart';
+import 'package:astruct/design/building_3d.dart';
+import 'package:astruct/plan_editor/plan_canvas.dart';
+import 'package:astruct/plan_editor/plan_doc.dart';
+import 'package:astruct/plan_editor/plan_editor_screen.dart';
+import 'package:astruct/project_store.dart';
+import 'package:astruct/wall_engine.dart' show WallInput;
+import 'package:astruct/walls_store.dart';
+
+Future<void> _loadFonts() async {
+  const fonts = {
+    'Manrope': 'Manrope.ttf',
+    'NotoSansArabic': 'NotoSansArabic-Regular.ttf',
+  };
+  for (final e in fonts.entries) {
+    final file = File('assets/fonts/${e.value}');
+    if (!file.existsSync()) continue;
+    final loader = FontLoader(e.key)
+      ..addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
+    await loader.load();
+  }
+}
+
+Offset _screenOf(WidgetTester tester, Offset model) {
+  final rect = tester.getRect(find.byType(PlanCanvas));
+  final vp = tester.widget<PlanCanvas>(find.byType(PlanCanvas)).viewport;
+  return rect.topLeft + vp.toScreen(model);
+}
+
+Future<void> _wall(WidgetTester tester, Offset a, Offset b) async {
+  await tester.tap(find.text('WALL'));
+  await tester.pump();
+  await tester.tapAt(_screenOf(tester, a));
+  await tester.pump();
+  await tester.tapAt(_screenOf(tester, b));
+  await tester.pump();
+}
+
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 4; i++) {
+    await tester.pump(const Duration(milliseconds: 40));
+  }
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(_loadFonts);
+
+  late Directory docs;
+  late ProjectStore store;
+
+  setUp(() async {
+    docs = await Directory.systemTemp.createTemp('astruct-levels');
+    store = ProjectStore(docsRoot: docs);
+    AppState.instance.store = store;
+    await AppState.instance.createProject(
+      name: 'levels',
+      xSpans: const [6, 6],
+      ySpans: const [4, 4],
+      floors: 3,
+      storeyHeightM: 3.0,
+    );
+  });
+
+  tearDown(() async {
+    store.dispose();
+    if (await docs.exists()) await docs.delete(recursive: true);
+    AppState.instance.project = null;
+  });
+
+  testWidgets('a sheet draws one storey, and says which', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      const MaterialApp(home: PlanEditorScreen(initial: PlanDoc.empty)),
+    );
+    await _settle(tester);
+
+    // The strip is the project's floors, and it opens on the lowest.
+    expect(find.text('L1'), findsOneWidget);
+    expect(find.text('L2'), findsOneWidget);
+    expect(find.text('L3'), findsOneWidget);
+
+    // A wall on the ground floor.
+    await _wall(tester, const Offset(0, 0), const Offset(6, 0));
+
+    // The second storey, and a wall on it.
+    await tester.tap(find.text('L2'));
+    await _settle(tester);
+    await _wall(tester, const Offset(0, 4), const Offset(6, 4));
+
+    // The sheet shows one storey at a time.
+    final sheet = tester.widget<PlanCanvas>(find.byType(PlanCanvas));
+    expect(sheet.doc.walls, hasLength(1), reason: 'the sheet is one storey');
+    expect(sheet.doc.walls.single.level, 1);
+
+    // The drawing holds both, and the project was told which is which.
+    final rows = projectWalls() ?? const <WallInput>[];
+    expect(rows, hasLength(2));
+    expect(
+      rows.map((w) => w.level).toSet(),
+      {0, 1},
+      reason: 'each wall carries the storey it was drawn on',
+    );
+
+    // The 3D shows the storey the sheet is on.
+    await tester.tap(find.byIcon(Icons.view_in_ar_outlined));
+    await _settle(tester);
+    final building = tester
+        .widgetList<Building3D>(find.byType(Building3D))
+        .first;
+    expect(building.onlyFloor, 1, reason: 'the second storey is the one shown');
+
+    // The list groups the building by storey.
+    await tester.tap(find.byIcon(Icons.view_list_outlined));
+    await _settle(tester);
+    expect(find.text('L1'), findsNWidgets(2), reason: 'the strip and the list');
+    expect(find.text('L2'), findsNWidgets(2));
+
+    await expectLater(
+      find.byType(PlanEditorScreen),
+      matchesGoldenFile('goldens/proof_levels.png'),
+    );
+    await tester.pump(const Duration(seconds: 2));
+  });
+}

@@ -19,7 +19,6 @@ import '../design/site_geometry.dart';
 import '../beams_store.dart';
 import '../columns_store.dart';
 import '../drawing_units.dart';
-import '../design/sheet_scaffold.dart';
 import '../design/tokens.dart';
 import '../l10n.dart';
 import '../load_chain.dart' show SlabOpening;
@@ -34,7 +33,6 @@ import 'plan_outline.dart';
 import 'plan_layers.dart';
 import 'plan_members_panel.dart';
 import 'plan_to_model.dart';
-import 'plan_legend.dart';
 
 class PlanEditorScreen extends StatefulWidget {
   const PlanEditorScreen({super.key, required this.initial, this.onChanged});
@@ -104,6 +102,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// tapped there is lit on the sheet.
   bool _showMembers = false;
 
+  /// The storey the sheet is showing. The drawing holds every storey; a sheet
+  /// is one of them, the way a drawing of a building is a stack of plans.
+  int _level = 0;
+
   /// The camera of the 3D: his hand turns the building, and the drawing under
   /// it does not move because the building was turned.
   double _camYaw = -20 * math.pi / 180;
@@ -118,6 +120,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   bool _showMissing = false;
 
   PlanDoc get _doc => _history.doc;
+
+  /// The drawing as the sheet shows it: one storey, and only what can be
+  /// picked on it. What is written to the project is the whole drawing.
+  PlanDoc get _sheetDoc => _doc.onLevel(_level);
 
   static const List<double> _wallSteps = [0.12, 0.20, 0.25, 0.30];
   static const List<double> _columnSteps = [0.30, 0.40, 0.50, 0.60];
@@ -135,15 +141,20 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         Offset(w.x0!, w.y0!),
         Offset(w.x1!, w.y1!),
         thicknessM: (w.t ?? 200) / 1000,
+        level: w.level ?? 0,
       );
       doc = doc.withStoreId(doc.walls.last.id, w.id);
     }
     for (final c in projectColumns() ?? const <ColumnInput>[]) {
-      doc = doc.addColumn(Offset(c.x, c.y), sizeM: 0.50);
+      doc = doc.addColumn(Offset(c.x, c.y), sizeM: 0.50, level: c.level ?? 0);
       doc = doc.withColumnStoreId(doc.columns.last.id, c.id);
     }
     for (final o in AppState.instance.openings) {
-      doc = doc.addOpening(Offset(o.x0, o.y0), Offset(o.x1, o.y1));
+      doc = doc.addOpening(
+        Offset(o.x0, o.y0),
+        Offset(o.x1, o.y1),
+        level: o.level,
+      );
     }
     return doc;
   }
@@ -190,6 +201,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         x1: run.b.dx,
         y1: run.b.dy,
         widthMm: run.thicknessM * 1000,
+        level: run.level,
       ),
     );
     final after = projectBeams() ?? const <BeamInput>[];
@@ -255,7 +267,14 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     if (column == null) return;
     final held = asNew ? null : column.storeId;
     final name = held ?? nextColumnId();
-    saveColumnRow(ColumnInput(id: name, x: column.at.dx, y: column.at.dy));
+    saveColumnRow(
+      ColumnInput(
+        id: name,
+        x: column.at.dx,
+        y: column.at.dy,
+        level: column.level,
+      ),
+    );
     final after = projectColumns() ?? const <ColumnInput>[];
     if (!after.any((c) => c.id == name)) {
       _refuse(
@@ -299,6 +318,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         y0: math.min(a.dy, b.dy),
         x1: math.max(a.dx, b.dx),
         y1: math.max(a.dy, b.dy),
+        level: _level,
       ),
     );
     AppState.instance.setOpenings(held);
@@ -344,6 +364,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
           name,
           thicknessMm: wall.thicknessM * 1000,
           heightMm: AppState.instance.model.storeyHeightM * 1000,
+          level: wall.level,
         ),
       );
       return;
@@ -353,6 +374,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       nextWallId(),
       thicknessMm: wall.thicknessM * 1000,
       heightMm: AppState.instance.model.storeyHeightM * 1000,
+      level: wall.level,
     );
     saveWallRow(row);
     final after = projectWalls() ?? const <WallInput>[];
@@ -469,6 +491,16 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     }
   }
 
+  /// The slab the engine solves, as the sheet's own edge: the project's grid
+  /// outline. Without it the sheet showed a hole with nothing around it.
+  List<Offset>? _slabOutline() {
+    final m = AppState.instance.model;
+    final x = m.xSpans.fold<double>(0, (a, b) => a + b);
+    final y = m.ySpans.fold<double>(0, (a, b) => a + b);
+    if (x <= 0 || y <= 0) return null;
+    return [Offset.zero, Offset(x, 0), Offset(x, y), Offset(0, y)];
+  }
+
   /// The area the walls close, when they close one: the floor of the 3D, and
   /// the one row of the members' list that is the drawing's answer and not an
   /// element of its own.
@@ -536,7 +568,12 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
           setState(() => _anchor = null);
           return;
         }
-        final next = _doc.addBeam(_anchor!, p, widthM: _beamWidthM);
+        final next = _doc.addBeam(
+          _anchor!,
+          p,
+          widthM: _beamWidthM,
+          level: _level,
+        );
         _anchor = p;
         _selectedId = next.runs.isEmpty ? null : next.runs.last.id;
         _snapHit = hit;
@@ -552,7 +589,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         }
         final a0 = _anchor!;
         _anchor = null;
-        final next = _doc.addOpening(a0, p);
+        final next = _doc.addOpening(a0, p, level: _level);
         if (identical(next, _doc)) {
           setState(
             () => _note = tr('a hole that size is a slip of the finger'),
@@ -577,7 +614,12 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
           setState(() => _anchor = null); // a zero-length wall is a cancel
           return;
         }
-        final next = _doc.addWall(_anchor!, p, thicknessM: _wallThicknessM);
+        final next = _doc.addWall(
+          _anchor!,
+          p,
+          thicknessM: _wallThicknessM,
+          level: _level,
+        );
         _anchor = p; // the chain carries on from the point just placed
         _selectedId = next.walls.isEmpty ? null : next.walls.last.id;
         _snapHit = hit;
@@ -587,16 +629,16 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         // loses everything on the one route that does not press it.
         _storeWall(_selectedId!);
       case PlanTool.column:
-        final next = _doc.addColumn(p, sizeM: _columnSizeM);
+        final next = _doc.addColumn(p, sizeM: _columnSizeM, level: _level);
         if (identical(next, _doc)) return; // a column already stands here
         _selectedId = next.columns.last.id;
         _commit(next);
         _syncColumn(_selectedId!);
       case PlanTool.select:
-        final h = _doc.hitTest(p, tolM: 16 / _viewport.pxPerM);
+        final h = _sheetDoc.hitTest(p, tolM: 16 / _viewport.pxPerM);
         setState(() => _selectedId = h?.id);
       case PlanTool.erase:
-        final h = _doc.hitTest(p, tolM: 16 / _viewport.pxPerM);
+        final h = _sheetDoc.hitTest(p, tolM: 16 / _viewport.pxPerM);
         if (h == null) return;
         // A wall that carries a design is not deleted by a tap on a drawing:
         // its steel is in the schedule, and the refusal says so where the tap
@@ -902,6 +944,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                               onLength: _setLength,
                               onSize: _setColumnSize,
                               outlineAreaM2: _floorArea(),
+                              level: _level,
                             ),
                           ),
                         ],
@@ -1047,6 +1090,9 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                         child: Building3D(
                           key: _preview3dKey,
                           model: _previewModel(),
+                          onlyFloor: AppState.instance.model.floors > 1
+                              ? _level
+                              : null,
                           yaw: _camYaw,
                           pitch: _camPitch,
                           zoom: _camZoom,
@@ -1194,15 +1240,57 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             onTap: () => setState(() => _show3d = !_show3d),
           ),
           const SizedBox(width: 4),
-          StateChip(
-            word: [
-              for (final c in planCounts(_doc))
-                if (c.shown) '${c.count}${tr(c.letter)}',
-            ].join(' · '),
-            color: _doc.isEmpty ? p.muted : MColors.selection,
-          ),
+          _levelStrip(p),
         ],
       ),
+    );
+  }
+
+  /// The storeys: one chip per floor of the project, and the sheet shows the
+  /// one that is lit. A drawing of a building is a drawing of one storey at a
+  /// time; without this strip the sheet was a plan of no floor in particular.
+  Widget _levelStrip(SheetPalette p) {
+    final floors = AppState.instance.model.floors.clamp(1, 60);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < floors; i++)
+          Padding(
+            padding: const EdgeInsets.only(left: 3),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => setState(() {
+                _level = i;
+                _selectedId = null;
+                _anchor = null;
+              }),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(5),
+                  color: i == _level
+                      ? MColors.review
+                      : p.fill.withValues(alpha: 0.05),
+                  border: Border.all(
+                    color: i == _level
+                        ? MColors.review
+                        : p.fill.withValues(alpha: 0.14),
+                  ),
+                ),
+                child: Text(
+                  'L${i + 1}',
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontSize: 8.5,
+                    letterSpacing: 0.4,
+                    fontWeight: FontWeight.w800,
+                    color: i == _level ? MColors.surfaceDeep : p.muted,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 
@@ -1493,7 +1581,8 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               ),
               clipBehavior: Clip.antiAlias,
               child: PlanCanvas(
-                doc: _doc,
+                doc: _sheetDoc,
+                slab: _slabOutline(),
                 tool: _tool,
                 hidden: _hidden,
                 viewport: _viewport,

@@ -650,10 +650,18 @@ class AppState {
     if (raw is! List) return const [];
     final out = <SlabOpening>[];
     for (final e in raw) {
-      if (e is! List || e.length != 4) continue;
+      if (e is! List || (e.length != 4 && e.length != 5)) continue;
       final n = e.whereType<num>().map((v) => v.toDouble()).toList();
-      if (n.length != 4) continue;
-      out.add(SlabOpening(x0: n[0], y0: n[1], x1: n[2], y1: n[3]));
+      if (n.length < 4) continue;
+      out.add(
+        SlabOpening(
+          x0: n[0],
+          y0: n[1],
+          x1: n[2],
+          y1: n[3],
+          level: n.length > 4 ? n[4].toInt() : 0,
+        ),
+      );
     }
     return out;
   }
@@ -662,7 +670,7 @@ class AppState {
     final p = project;
     if (p == null) return;
     p.setValue('model', 'openings', [
-      for (final o in list) [o.x0, o.y0, o.x1, o.y1],
+      for (final o in list) [o.x0, o.y0, o.x1, o.y1, o.level],
     ]);
     store.saveSoon(p);
     valueRevision.value++;

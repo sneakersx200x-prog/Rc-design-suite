@@ -237,6 +237,21 @@ void main() {
         '  net the chain solves',
         '${chain.panelAreaM2.toStringAsFixed(2)} m²',
       ),
+      ('LEVELS', '${model.floors} in the project'),
+      for (var l = 0; l < model.floors; l++)
+        (
+          '  L${l + 1}',
+          [
+            for (final w in walls)
+              if ((w.level ?? 0) == l) 'wall ${w.id}',
+            for (final b in beams)
+              if ((b.level ?? 0) == l) 'beam ${b.id}',
+            for (final c in columns)
+              if ((c.level ?? 0) == l) 'column ${c.id}',
+            for (final o in holes)
+              if (o.level == l) 'hole ${_mm(o.x1 - o.x0)}×${_mm(o.y1 - o.y0)}',
+          ].join(' · '),
+        ),
     ];
 
     await tester.pumpWidget(

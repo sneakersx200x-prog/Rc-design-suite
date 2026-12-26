@@ -23,6 +23,7 @@ class PlanMembersPanel extends StatefulWidget {
     required this.onLength,
     required this.onSize,
     this.outlineAreaM2,
+    this.level = 0,
   });
 
   final PlanDoc doc;
@@ -39,6 +40,9 @@ class PlanMembersPanel extends StatefulWidget {
   /// A slab has no element of its own yet, so its row is the drawing's own
   /// answer and not a thing to pick.
   final double? outlineAreaM2;
+
+  /// The storey the sheet is showing: the floor row is that storey's floor.
+  final int level;
 
   @override
   State<PlanMembersPanel> createState() => _PlanMembersPanelState();
@@ -79,6 +83,9 @@ class _PlanMembersPanelState extends State<PlanMembersPanel> {
 
   /// Every row the list shows, in the order it shows them: the walls, the
   /// beams, the columns.
+  List<int> get levels =>
+      widget.doc.levels.isEmpty ? const [0] : widget.doc.levels;
+
   List<String> get _order => [
     for (final r in widget.doc.walls) r.id,
     for (final r in widget.doc.beams) r.id,
@@ -172,39 +179,38 @@ class _PlanMembersPanelState extends State<PlanMembersPanel> {
                     controller: _scroll,
                     padding: const EdgeInsets.fromLTRB(4, 0, 4, 2),
                     children: [
-                      if (walls.isNotEmpty) _group(p, 'WALLS', walls.length),
-                      for (final r in walls)
-                        _row(p, r.id, tr('WALL'), dimTextOfMetres(r.lengthM)),
-                      if (beams.isNotEmpty) _group(p, 'BEAMS', beams.length),
-                      for (final r in beams)
-                        _row(p, r.id, tr('BEAM'), dimTextOfMetres(r.lengthM)),
-                      if (columns.isNotEmpty)
-                        _group(p, 'COLUMNS', columns.length),
-                      for (final c in columns)
-                        _row(
-                          p,
-                          c.id,
-                          trf('{0} mm square', [dimTextOfMetres(c.sizeM)]),
-                          dimTextOfMetres(c.sizeM),
-                        ),
-                      if (openings.isNotEmpty)
-                        _group(p, 'OPENINGS', openings.length),
-                      for (final o in openings)
-                        _row(
-                          p,
-                          o.id,
-                          tr('OPENING'),
-                          '${o.areaM2.toStringAsFixed(2)} m²',
-                        ),
-                      if (widget.outlineAreaM2 != null) ...[
-                        _group(p, 'SLABS', 1),
-                        _row(
-                          p,
-                          tr('FLOOR'),
-                          tr('closed outline'),
-                          '${widget.outlineAreaM2!.toStringAsFixed(1)} m²',
-                          selectable: false,
-                        ),
+                      // The list is the building, storey by storey: the sheet
+                      // shows one floor and the list says which floor each
+                      // member is on, so the same wall on L1 and on L4 are two
+                      // rows and not one.
+                      for (final l in levels) ...[
+                        _levelHeader(p, l),
+                        for (final r in walls.where((w) => w.level == l))
+                          _row(p, r.id, tr('WALL'), dimTextOfMetres(r.lengthM)),
+                        for (final r in beams.where((b) => b.level == l))
+                          _row(p, r.id, tr('BEAM'), dimTextOfMetres(r.lengthM)),
+                        for (final c in columns.where((c) => c.level == l))
+                          _row(
+                            p,
+                            c.id,
+                            trf('{0} mm square', [dimTextOfMetres(c.sizeM)]),
+                            dimTextOfMetres(c.sizeM),
+                          ),
+                        for (final o in openings.where((o) => o.level == l))
+                          _row(
+                            p,
+                            o.id,
+                            tr('OPENING'),
+                            '${o.areaM2.toStringAsFixed(2)} m²',
+                          ),
+                        if (widget.outlineAreaM2 != null && l == widget.level)
+                          _row(
+                            p,
+                            tr('FLOOR'),
+                            tr('closed outline'),
+                            '${widget.outlineAreaM2!.toStringAsFixed(1)} m²',
+                            selectable: false,
+                          ),
                       ],
                     ],
                   ),
@@ -229,19 +235,38 @@ class _PlanMembersPanelState extends State<PlanMembersPanel> {
     ),
   );
 
-  Widget _group(SheetPalette p, String label, int n) => Padding(
-    padding: const EdgeInsets.fromLTRB(6, 4, 6, 2),
-    child: Row(
-      children: [
-        Text(label, style: _meta(p, p.muted).copyWith(letterSpacing: 1.1)),
-        const SizedBox(width: 5),
-        Text(
-          '$n',
-          style: _meta(p, p.mutedDeep).copyWith(fontWeight: FontWeight.w700),
-        ),
-      ],
-    ),
-  );
+  /// One storey's band in the list.
+  Widget _levelHeader(SheetPalette p, int l) {
+    final on = l == widget.level;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(2, 6, 2, 3),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(3),
+              color: on ? MColors.review : Colors.transparent,
+              border: Border.all(
+                color: on ? MColors.review : p.fill.withValues(alpha: 0.18),
+              ),
+            ),
+            child: Text(
+              'L${l + 1}',
+              style: _meta(
+                p,
+                on ? MColors.surfaceDeep : p.mutedDeep,
+              ).copyWith(fontWeight: FontWeight.w800),
+            ),
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Container(height: 1, color: p.fill.withValues(alpha: 0.08)),
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _row(
     SheetPalette p,

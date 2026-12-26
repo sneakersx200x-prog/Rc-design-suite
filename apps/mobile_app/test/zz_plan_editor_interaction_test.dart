@@ -224,9 +224,8 @@ void main() {
     // what it is: the drawing's answer, not an element to pick.
     await tester.tap(find.byIcon(Icons.view_list_outlined));
     await _settle(tester);
-    expect(find.text('SLABS'), findsOneWidget);
-    // The list is a list: the floor's row is under the walls, and a row that is
-    // not on the strip yet is scrolled to before it is read.
+    // The list is a list: the floor's row is under the storey's members, and a
+    // row that is not on the strip yet is scrolled to before it is read.
     await tester.dragUntilVisible(
       find.text('closed outline'),
       find.byType(ListView).last,
@@ -299,9 +298,9 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('OPENINGS'), findsOneWidget);
-    expect(find.text('SLABS'), findsOneWidget);
+    expect(find.text('L1'), findsOneWidget);
     expect(find.text('FLOOR'), findsOneWidget);
+    expect(find.text(doc.openings.first.id), findsOneWidget);
     await tester.tap(find.text(doc.openings.first.id));
     await tester.pump();
     expect(picked, doc.openings.first.id, reason: 'a hole is picked like a member');
