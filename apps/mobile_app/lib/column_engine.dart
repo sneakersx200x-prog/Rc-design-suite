@@ -1370,7 +1370,25 @@ const Map<String, (double, double)> _strainCheck = {
   '24|2': (162.666440806, 61.882933506),
 };
 
-/// The workbook's current state: 12 active locations, two groups each.
+/// A transcription of the workbook, not the workbook.
+///
+/// Every number below was copied out of a build of his sheet and is stored here
+/// as a constant. That makes each one a claim about a file that changes without
+/// telling anyone, and the claim has already gone stale: on 26 Dec 2026 the
+/// values 122.149895833, 62.508229167, 72.548177083, 100.328672917,
+/// 190.040735711, 363.047676201 and 516.679165632 appeared nowhere in the
+/// workbook - not in the Columns sheet and not in Calc - and they were still
+/// being read as the reference the engine was judged against.
+///
+/// So: do not use this function to decide whether the engine is right. The
+/// live reference is the sheet's own joint table, Columns rows 416-434, which
+/// carries the unbalanced moment at each joint and the design moment it
+/// derives. test/column_sheet_joint_table_test.dart holds today's reading of
+/// those cells, with the cells named, and compares the engine against them.
+///
+/// The rule that follows for anything copied from the workbook: either read the
+/// cell, or store the value with the cell it came from and a test that fails
+/// when the two disagree. A bare constant is a claim nobody is checking.
 ColumnsDesign workbookDesign([ColumnsConfig config = const ColumnsConfig()]) =>
     ColumnsDesign(config, [
       ColumnLocation(
