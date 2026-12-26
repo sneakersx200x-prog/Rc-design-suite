@@ -100,8 +100,8 @@ Measured 26 December 2026: 217 masters red out of the tree's 417.
 | `pile_cap_phone.png` | 100.00% | `unclassified` |  |
 | `pilecap_grade_360.png` | 100.00% | `unclassified` |  |
 | `pilecap_no_grade_360.png` | 100.00% | `unclassified` |  |
-| `plan_dark.png` | 100.00% | `unclassified` |  |
-| `plan_light.png` | 100.00% | `unclassified` |  |
+| `plan_dark.png` | 100.00% | `stale-master` | the plan sheet with DRAW THE PLAN (fb1327b7) and the shell: numbers identical (5/5/5, 6/6, 15.00x12.00, 12 columns). |
+| `plan_light.png` | 100.00% | `stale-master` | as plan_dark: the plan sheet (fb1327b7) and the shell. |
 | `portal_no_grade.png` | 100.00% | `unclassified` |  |
 | `projects_empty.png` | 100.00% | `unclassified` |  |
 | `refusal_footings_360.png` | 100.00% | `unclassified` |  |
@@ -109,7 +109,7 @@ Measured 26 December 2026: 217 masters red out of the tree's 417.
 | `v1110-loads.png` | 100.00% | `unclassified` |  |
 | `v1110-model.png` | 100.00% | `unclassified` |  |
 | `walls_detail.png` | 100.00% | `unclassified` |  |
-| `x_combined_design.png` | 100.00% | `unclassified` |  |
+| `x_combined_design.png` | 100.00% | `setup-gap` | both sides are the refusal 'No combined footing is designed: 3 missing' (bearing pressure, f_cu, f_y): the test is named for a design and has always photographed a refusal. |
 | `zz_add_project_reopened.png` | 100.00% | `unclassified` |  |
 | `zz_columns_ar_light.png` | 100.00% | `unclassified` |  |
 | `zz_columns_en_dark.png` | 100.00% | `unclassified` |  |
