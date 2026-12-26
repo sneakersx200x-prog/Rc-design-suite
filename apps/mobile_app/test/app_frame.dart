@@ -1,3 +1,7 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -273,6 +277,30 @@ void enterDesignInputs({String project = 'design'}) {
 /// The slice count is part of the record: a page that grows from 8400 to 9600
 /// physical pixels shows up as another slice, not as a pixel difference in the
 /// last one, and a page that shrinks fails on the count with its name.
+/// The app's faces, and the icon font, loaded once for a whole file.
+///
+/// A golden recorded without them is a picture of a different app: the Latin
+/// face falls back to a test font, the Arabic line becomes a row of boxes, and
+/// every icon - the back arrow, the menu, the flag, the five in the bottom bar
+/// - draws as an empty square. hall_frame_golden_test loaded the two text faces
+/// and not the icons, so its three masters carry real icons and its three
+/// renders carry boxes, and the difference read as "an old golden" when it was
+/// the harness that was missing a font.
+Future<void> loadAppFonts() async {
+  const files = <String, String>{
+    'Manrope': 'assets/fonts/Manrope.ttf',
+    'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
+    'MaterialIcons': 'test/fixtures/fonts/MaterialIcons-Regular.otf',
+  };
+  for (final entry in files.entries) {
+    final file = File(entry.value);
+    if (!file.existsSync()) continue;
+    final loader = FontLoader(entry.key);
+    loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
+    await loader.load();
+  }
+}
+
 /// The viewport a slice is photographed in: set it before the app is pumped.
 ///
 /// A page sized after the app has already laid out is a page that answers a

@@ -13,20 +13,6 @@ import 'package:astruct/app_state.dart';
 import 'app_frame.dart';
 import 'package:astruct/l10n.dart';
 
-Future<void> _loadFonts() async {
-  const files = {
-    'Manrope': 'assets/fonts/Manrope.ttf',
-    'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
-  };
-  for (final entry in files.entries) {
-    final file = File(entry.value);
-    if (!file.existsSync()) continue;
-    final loader = FontLoader(entry.key);
-    loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
-    await loader.load();
-  }
-}
-
 Widget _wrap(Widget child) {
   final p = Palette.dark;
   return MaterialApp(
@@ -64,7 +50,7 @@ Future<void> _tapEither(WidgetTester tester, String english, String arabic) asyn
 }
 
 void main() {
-  setUpAll(_loadFonts);
+  setUpAll(loadAppFonts);
 
   // The hall frame tab draws its pickers only when the project carries the two
   // strengths it needs; without them it says "The detail needs fcu and fy from
