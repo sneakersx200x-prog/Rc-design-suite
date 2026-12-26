@@ -30,6 +30,7 @@ import 'wall_engine.dart';
 import 'plan_columns.dart';
 import 'columns_store.dart';
 import 'project_store.dart';
+import 'timeouts.dart';
 
 // ---------------------------------------------------------------------------
 // The one project the app is working on. Screens read their starting values
@@ -78,11 +79,9 @@ class AppState {
   String? lastActionError;
 
   /// How long a store read is allowed to take before the screen gives up on
-  /// it. A read with no deadline is a spinner with no end: the projects list
-  /// turned for ever when the store stopped answering, and nothing on the
-  /// screen said so. Twenty seconds is longer than any read on this phone and
-  /// shorter than a person's patience.
-  static const Duration storeTimeout = Duration(seconds: 20);
+  /// it. The number lives in `lib/timeouts.dart` with every other deadline;
+  /// this name is kept so the call sites read as the state's own rule.
+  static const Duration storeTimeout = kStoreTimeout;
 
   Future<void> ensureLoaded() async {
     // The app's own settings are read before anything else: the language and
