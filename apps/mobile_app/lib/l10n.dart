@@ -2202,8 +2202,7 @@ const Map<String, String> _ar = {
       'البند بيطلب الخمسة دول. الكود مش قادر يتحقق من ولا واحد فيهم من الموديل، '
       'فكل واحد تأكيدك انت، والنص هو نص البند نفسه. ولحد ما الخمسة يتأكدوا، '
       'العمود بيتصمم على حدود غير المقيد (الأطول).',
-  'no condition confirmed - unbraced limits':
-      'مفيش شرط متأكد، حدود غير المقيد',
+  'no condition confirmed - unbraced limits': 'مفيش شرط متأكد، حدود غير المقيد',
   'still open: {0}': 'لسه مفتوح: {0}',
   'all five confirmed - braced limits': 'الخمسة متأكدين، حدود المقيد',
   'Seismic frame? cl 6-8-2-2-2': 'إطار زلزالي؟ بند ⁦6-8-2-2-2⁩',
@@ -3486,7 +3485,9 @@ const Map<String, String> _ar = {
   '{0}, a floor': '{0}، الدور',
   // The source column is a third of the sheet wide: the sentence it held
   // wrapped the number onto its own line, so it says the two things it has.
-  '{0} carries {1} a floor': '{0}',
+  // The number is the meaning: a row that prints the group and drops the load
+  // it carries says nothing. Shortened with a separator, never emptied.
+  '{0} carries {1} a floor': '{0} · {1}',
   'Column stirrup spacing': 'تباعد كانات العمود',
   'not asked': 'مش متسأل',
   'Design checks': 'التحقق من التصميم',
