@@ -1162,9 +1162,12 @@ class AppState {
   ///
   /// Seismic only, today: the seismic page saves its input and the module
   /// produces storey forces from it, so the case can be built without a
-  /// widget. Wind is not here because the wind screen keeps its inputs in
-  /// widget state and saves none of them - nothing below that screen can read
-  /// them, so a wind case built here would be a wind nobody entered.
+  /// widget. Wind is not in this list because the wind page saves its own page
+  /// under `kWindModule` / `kWindInputKey`, and a reader takes it from there
+  /// with `decodeWindPage` rather than through a lateral case. The sentence
+  /// that used to stand here said the wind page saved none of its inputs; that
+  /// stopped being true when it started writing the whole page on every change,
+  /// and the stale comment sent an agent looking for a feature that was there.
   List<LateralCase> get lateralCasesForFrame => seismicLateralCases(
     decodeSeismicInput(
       project?.modules[kSeismicModule]?[kSeismicInputKey] as String?,
