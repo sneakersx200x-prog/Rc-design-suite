@@ -847,12 +847,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     // taking two fifths of the height cuts a room off at the bottom even when
     // the scale it needs is the same one it had.
     final b = _fitBox();
-    final next = PlanViewport.fit(b, s);
-    final before = was.isEmpty ? null : PlanViewport.fit(b, was);
-    final rescale =
-        before == null ||
-        ((next.pxPerM - before.pxPerM).abs() / before.pxPerM) > 0.05;
-    if (!rescale && _wholeOn(_viewport, b, s)) return;
+    // The view is taken back only when the drawing no longer fits on the sheet
+    // it is on: a drawing that grew inside the view keeps the view he is
+    // drawing with, and the sheet does not jump under his finger every time a
+    // wall is added.
+    if (_wholeOn(_viewport, b, s)) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _fit();
     });
@@ -868,17 +867,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// drawing with room around it. A drawing bigger than that is its own size,
   /// exactly as before.
   PlanBox _fitBox() {
-    final b = _doc.bounds;
-    if (b == null) return const PlanBox(minX: 0, minY: 0, maxX: 12, maxY: 8);
-    final w = math.max(b.width, 6.0);
-    final h = math.max(b.height, 6.0);
-    final c = b.center;
-    return PlanBox(
-      minX: c.dx - w / 2,
-      minY: c.dy - h / 2,
-      maxX: c.dx + w / 2,
-      maxY: c.dy + h / 2,
-    );
+    // Fit is the view of the drawing: its own middle goes in the middle of the
+    // sheet. A sheet with nothing drawn yet fits the default plan, so the first
+    // wall goes down on a sheet with room around it.
+    return _doc.bounds ?? const PlanBox(minX: 0, minY: 0, maxX: 12, maxY: 8);
   }
 
   /// Whether [v] shows the whole of [b] on a sheet [s] across.
