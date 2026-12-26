@@ -19,6 +19,7 @@ import 'dart:math' as math;
 import 'dart:ui' show Offset;
 
 import '../plan_editor/plan_doc.dart';
+import '../plan_editor/plan_axes.dart';
 import 'column_dxf.dart' show DxfLayers, addElementLayers;
 import 'dxf_document.dart';
 import '../app_identity.dart';
@@ -31,6 +32,7 @@ class PlanDxf {
     this.revision = 'A',
     this.date,
     this.isDemo = true,
+    this.gridStepM = 0.25,
   });
 
   final PlanDoc doc;
@@ -43,6 +45,10 @@ class PlanDxf {
   final String revision;
   final DateTime? date;
   final bool isDemo;
+
+  /// The drawing's grid, in metres. The axes are the grid lines a member lies
+  /// along, so the file needs the same step the sheet was drawn on.
+  final double gridStepM;
 
   static const double _mm = 1000;
 
@@ -87,6 +93,27 @@ class PlanDxf {
       maxY = 0;
     }
 
+    // The axes are the grid lines the drawing stands on, read off the members
+    // themselves. They reach past the last wall, so the sheet is laid out to
+    // hold them: a line that ends at the wall it belongs to is a line the
+    // reader has to find the end of.
+    // The building's own extent, before the axes reach past it: the two
+    // numbers that set the building out are the building's, not the sheet's.
+    final memberMinX = minX, memberMaxX = maxX;
+    final memberMinY = minY, memberMaxY = maxY;
+    final axes = PlanAxes.of(doc, gridStepM: gridStepM);
+    final box = PlanAxes.extent(
+      axes,
+      minX: minX,
+      minY: minY,
+      maxX: maxX,
+      maxY: maxY,
+    );
+    minX = box.minX;
+    minY = box.minY;
+    maxX = box.maxX;
+    maxY = box.maxY;
+
     double x(double modelX) => (modelX - minX) * _mm;
     // The flip: the screen's y grows down, the drawing's grows up.
     double y(double modelY) => (maxY - modelY) * _mm;
@@ -101,14 +128,24 @@ class PlanDxf {
       _hole(sheet, o, x, y);
     }
 
-    final w = (maxX - minX) * _mm;
-    final h = (maxY - minY) * _mm;
+    _axes(
+      sheet,
+      axes,
+      x,
+      y,
+      sheetWidthMm: (maxX - minX) * _mm,
+      sheetHeightMm: (maxY - minY) * _mm,
+    );
+
+    final w = (memberMaxX - memberMinX) * _mm;
+    final h = (memberMaxY - memberMinY) * _mm;
+    final w0 = x(memberMinX), h0 = y(memberMaxY), h1 = y(memberMinY);
     // The two numbers that set the building out, outside the drawing: a
     // dimension that crosses the plan is a line through the picture.
     if (w > 0) {
       sheet.dimension(
-        a: DxfPoint(0, 0),
-        b: DxfPoint(w, 0),
+        a: DxfPoint(w0, 0),
+        b: DxfPoint(w0 + w, 0),
         axis: DxfDimAxis.x,
         lineAtMm: -900,
         layer: DxfLayers.dims,
@@ -118,8 +155,8 @@ class PlanDxf {
     }
     if (h > 0) {
       sheet.dimension(
-        a: DxfPoint(0, 0),
-        b: DxfPoint(0, h),
+        a: DxfPoint(0, h0),
+        b: DxfPoint(0, h1),
         axis: DxfDimAxis.y,
         lineAtMm: -900,
         layer: DxfLayers.dims,
@@ -128,7 +165,7 @@ class PlanDxf {
       );
     }
 
-    _title(sheet, width: math.max(w, 4000), footY: -2600);
+    _title(sheet, width: math.max(w0 + w, 4000), footY: -2600);
     return sheet;
   }
 
@@ -213,6 +250,51 @@ class PlanDxf {
     );
     sheet.line(l, bo, r, t, layer: 'OPENING');
     sheet.line(l, t, r, bo, layer: 'OPENING');
+  }
+
+  /// The set-out grid: one line across the sheet per axis, and its name in a
+  /// bubble at the edge. The bubble sits inside the overshoot, so nothing on
+  /// the sheet is at a negative coordinate and the file opens where it should.
+  void _axes(
+    DxfDocument sheet,
+    PlanAxes axes,
+    double Function(double) x,
+    double Function(double) y, {
+    required double sheetWidthMm,
+    required double sheetHeightMm,
+  }) {
+    if (axes.isEmpty) return;
+    sheet.layer('AXES', 4, lineWeightMm: 0.13);
+    const bubbleMm = 250.0;
+    const insetMm = 320.0;
+    for (final a in axes.vertical) {
+      final sx = x(a.at);
+      sheet.line(sx, 0, sx, sheetHeightMm, layer: 'AXES');
+      final cy = insetMm;
+      sheet.circle(sx, cy, bubbleMm, layer: 'AXES');
+      sheet.text(
+        a.label,
+        x: sx,
+        y: cy - 45,
+        heightMm: 90,
+        layer: 'AXES',
+        align: DxfAlign.centre,
+      );
+    }
+    for (final a in axes.horizontal) {
+      final sy = y(a.at);
+      sheet.line(0, sy, sheetWidthMm, sy, layer: 'AXES');
+      final cx = insetMm;
+      sheet.circle(cx, sy, bubbleMm, layer: 'AXES');
+      sheet.text(
+        a.label,
+        x: cx,
+        y: sy - 45,
+        heightMm: 90,
+        layer: 'AXES',
+        align: DxfAlign.centre,
+      );
+    }
   }
 
   void _title(

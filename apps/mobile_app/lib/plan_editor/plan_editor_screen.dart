@@ -1471,6 +1471,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   revision: 'A',
                   date: DateTime.now(),
                   isDemo: isDemo,
+                  gridStepM: _snap.gridStepM,
                 ).build(),
               ),
             ),

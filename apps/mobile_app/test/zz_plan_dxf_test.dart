@@ -62,10 +62,11 @@ void main() {
         .where((e) => e.type == 'LWPOLYLINE' && e.layer == 'CONCRETE')
         .length;
     expect(walls, 4, reason: 'four walls were drawn, $walls are on the sheet');
-    // 250 mm thick, on the wall drawn along y = 0: the sheet's own y for that
-    // wall is 4000, so its two faces are at 3875 and 4125.
-    expect(text, contains('3875.0'));
-    expect(text, contains('4125.0'));
+    // 250 mm thick, on the wall drawn along y = 0: the sheet holds the axes'
+    // 900 mm of overshoot, so that wall's own y is 4900 and its two faces are
+    // at 4775 and 5025.
+    expect(text, contains('4775.0'));
+    expect(text, contains('5025.0'));
   });
 
   test('the column and the hole are drawn as themselves', () {
@@ -91,8 +92,27 @@ void main() {
   test('the two numbers that set the building out are dimensions', () {
     final dims = dxfEntities(text).where((e) => e.type == 'DIMENSION').length;
     expect(dims, 2, reason: 'expected width and depth, got $dims');
-    expect(text, contains('6000.0'));
-    expect(text, contains('4000.0'));
+    // The two numbers are the building's own, not the sheet's: the axes reach
+    // 900 mm past it, and a dimension that measured the overshoot would set the
+    // building out 1.8 m too wide. The measured span is in the dimension's own
+    // definition points, so that is what is read.
+    final pairs = dxfPairs(text);
+    final spans = <double>[];
+    for (var i = 0; i < pairs.length; i++) {
+      if (pairs[i].$1 != 0 || pairs[i].$2.trim() != 'DIMENSION') continue;
+      double? x13, x14, y13, y14;
+      for (var j = i + 1; j < pairs.length && pairs[j].$1 != 0; j++) {
+        final c = pairs[j].$1, v = double.tryParse(pairs[j].$2.trim());
+        if (c == 13) x13 = v;
+        if (c == 14) x14 = v;
+        if (c == 23) y13 = v;
+        if (c == 24) y14 = v;
+      }
+      final dx = (x14! - x13!).abs();
+      final dy = (y14! - y13!).abs();
+      spans.add(dx > dy ? dx : dy);
+    }
+    expect(spans..sort(), [4000.0, 6000.0]);
   });
 
   test('the title says which floor, which project and which date', () {

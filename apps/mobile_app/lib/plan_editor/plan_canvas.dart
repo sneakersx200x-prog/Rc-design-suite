@@ -21,6 +21,7 @@ import 'plan_layers.dart';
 import 'plan_legend.dart';
 import '../l10n.dart' show tr;
 import 'plan_geometry.dart';
+import 'plan_axes.dart';
 
 /// What a finger does on the canvas.
 enum PlanTool { select, wall, beam, column, opening, erase }
@@ -156,6 +157,7 @@ class _PlanCanvasState extends State<PlanCanvas> {
   bool _dragged = false;
   int _downAt = 0;
   PlanViewport? _panFrom;
+
   /// The member the finger picked up, while it is still held.
   String? _dragId;
 
@@ -479,16 +481,62 @@ class PlanPainter extends CustomPainter {
     }
   }
 
+  /// The set-out axes: the grid lines a wall or a column of this sheet lies
+  /// along, named the way a drawing names them - letters one way, numbers the
+  /// other. The line runs across the sheet and its name sits in a bubble at the
+  /// edge, so the name is where the reader looks for it whatever the zoom.
   void _axes(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = MColors.selection.withValues(alpha: 0.22)
-      ..strokeWidth = 1.2;
-    final o = viewport.toScreen(Offset.zero);
-    if (o.dy >= 0 && o.dy <= size.height) {
-      canvas.drawLine(Offset(0, o.dy), Offset(size.width, o.dy), paint);
+    final axes = PlanAxes.of(doc, gridStepM: settings.gridStepM);
+    if (axes.isEmpty) return;
+    final line = Paint()
+      ..color = palette.mutedDeep.withValues(alpha: 0.5)
+      ..strokeWidth = 1;
+    final fill = Paint()..color = palette.ground;
+    final ring = Paint()
+      ..color = palette.mutedDeep.withValues(alpha: 0.75)
+      ..strokeWidth = 1
+      ..style = PaintingStyle.stroke;
+    const r = 8.0;
+    void bubble(Offset c, String label) {
+      canvas.drawCircle(c, r, fill);
+      canvas.drawCircle(c, r, ring);
+      canvas.save();
+      canvas.translate(c.dx, c.dy);
+      _text(canvas, label, palette.mutedDeep, MTypeDrawing.dim);
+      canvas.restore();
     }
-    if (o.dx >= 0 && o.dx <= size.width) {
-      canvas.drawLine(Offset(o.dx, 0), Offset(o.dx, size.height), paint);
+
+    for (final a in axes.vertical) {
+      final sx = viewport.toScreen(Offset(a.at, 0)).dx;
+      if (sx < -r || sx > size.width + r) continue;
+      _dashed(
+        canvas,
+        Offset(sx, 0),
+        Offset(sx, size.height),
+        line,
+        dash: 9,
+        gap: 5,
+      );
+      bubble(
+        Offset(sx.clamp(r + 1, math.max(r + 1, size.width - r - 1)), r + 2),
+        a.label,
+      );
+    }
+    for (final a in axes.horizontal) {
+      final sy = viewport.toScreen(Offset(0, a.at)).dy;
+      if (sy < -r || sy > size.height + r) continue;
+      _dashed(
+        canvas,
+        Offset(0, sy),
+        Offset(size.width, sy),
+        line,
+        dash: 9,
+        gap: 5,
+      );
+      bubble(
+        Offset(r + 2, sy.clamp(r + 1, math.max(r + 1, size.height - r - 1))),
+        a.label,
+      );
     }
   }
 
@@ -1051,7 +1099,8 @@ class PlanPainter extends CustomPainter {
     // The key never runs off the sheet: the sentence wraps inside the panel it
     // is drawn in, and the panel is never wider than the sheet.
     final textMax = math.max(40.0, size.width - textLeft - 10);
-    final rows = <({PlanLegendEntry e, TextPainter lead, TextPainter? detail})>[];
+    final rows =
+        <({PlanLegendEntry e, TextPainter lead, TextPainter? detail})>[];
     var totalH = 6.0;
     var widest = 0.0;
     for (final e in entries) {
@@ -1070,7 +1119,10 @@ class PlanPainter extends CustomPainter {
       totalH += lead.height + (detail == null ? 0 : detail.height) + 4;
       rows.add((e: e, lead: lead, detail: detail));
     }
-    final panelW = math.min(symbolW + gutter + widest + 12, size.width - x0 - 2);
+    final panelW = math.min(
+      symbolW + gutter + widest + 12,
+      size.width - x0 - 2,
+    );
     final panel = Rect.fromLTWH(
       x0 - 6,
       size.height - 30 - totalH,
@@ -1101,8 +1153,16 @@ class PlanPainter extends CustomPainter {
       final right = x0 + symbolW;
       switch (e.symbol) {
         case PlanLegendSymbol.wall:
-          canvas.drawLine(Offset(left, mid - 2.5), Offset(right, mid - 2.5), paint);
-          canvas.drawLine(Offset(left, mid + 2.5), Offset(right, mid + 2.5), paint);
+          canvas.drawLine(
+            Offset(left, mid - 2.5),
+            Offset(right, mid - 2.5),
+            paint,
+          );
+          canvas.drawLine(
+            Offset(left, mid + 2.5),
+            Offset(right, mid + 2.5),
+            paint,
+          );
         case PlanLegendSymbol.column:
           canvas.drawRect(
             Rect.fromCenter(
@@ -1113,10 +1173,31 @@ class PlanPainter extends CustomPainter {
             paint,
           );
         case PlanLegendSymbol.beam:
-          _dashed(canvas, Offset(left, mid), Offset(right, mid), paint, dash: 4, gap: 2.5);
+          _dashed(
+            canvas,
+            Offset(left, mid),
+            Offset(right, mid),
+            paint,
+            dash: 4,
+            gap: 2.5,
+          );
         case PlanLegendSymbol.slab:
-          _dashed(canvas, Offset(left, mid - 3), Offset(right, mid - 3), paint, dash: 4, gap: 2.5);
-          _dashed(canvas, Offset(left, mid + 3), Offset(right, mid + 3), paint, dash: 4, gap: 2.5);
+          _dashed(
+            canvas,
+            Offset(left, mid - 3),
+            Offset(right, mid - 3),
+            paint,
+            dash: 4,
+            gap: 2.5,
+          );
+          _dashed(
+            canvas,
+            Offset(left, mid + 3),
+            Offset(right, mid + 3),
+            paint,
+            dash: 4,
+            gap: 2.5,
+          );
         case PlanLegendSymbol.opening:
           final r = Rect.fromCenter(
             center: Offset((left + right) / 2, mid),
