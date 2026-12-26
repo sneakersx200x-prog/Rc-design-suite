@@ -835,11 +835,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
 
   /// A tap on the building picks the member it landed on: the direction a hand
   /// tries first, and the one this screen used to answer with nothing.
-  void _pick3d(Offset global) {
-    final rb = _preview3dKey.currentContext?.findRenderObject();
-    if (rb is! RenderBox || !rb.hasSize) return;
+  /// The preview's painter, with the camera in force. One definition, so a tap
+  /// and a drag hit the same picture.
+  Building3DPainter _previewPainter() {
     final p = SheetPalette.cad;
-    final painter = Building3DPainter(
+    return Building3DPainter(
       boxes: buildBuildingBoxes(_previewModel(), yaw: _camYaw),
       yaw: _camYaw,
       pitch: _camPitch,
@@ -849,6 +849,63 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       soft: p.muted,
       ground: p.ground,
     );
+  }
+
+  RenderBox? get _previewBox {
+    final rb = _preview3dKey.currentContext?.findRenderObject();
+    return rb is RenderBox && rb.hasSize ? rb : null;
+  }
+
+  /// Whether the finger that is down picked up a member.
+  bool _moving3d = false;
+
+  /// Where the finger went down, in the preview's own coordinates.
+  ///
+  /// A scale gesture starts when it is recognised, not when the finger lands:
+  /// by then the finger has already moved, and taking that point as the start
+  /// of the drag made the member jump by the first few pixels of every drag.
+  Offset? _press3d;
+
+  /// The plan point under a screen point, on the ground.
+  Offset? _planUnder(Offset global) {
+    final rb = _previewBox;
+    if (rb == null) return null;
+    return _previewPainter().planAt(rb.globalToLocal(global), rb.size);
+  }
+
+  void _scaleStart3d(ScaleStartDetails d) {
+    _camZoomAtStart = _camZoom;
+    _moving3d = false;
+    if (_tool != PlanTool.select) return;
+    final rb = _previewBox;
+    if (rb == null) return;
+    final painter = _previewPainter();
+    // The press point, not the point the finger has already reached: a scale
+    // gesture starts when it is recognised, which is a few pixels in.
+    final local = _press3d ?? rb.globalToLocal(d.focalPoint);
+    final at = painter.planAt(local, rb.size);
+    if (at == null) return;
+    final hit = painter.pick(local, rb.size);
+    // The box under the finger is often the floor plate, which is not a member.
+    // When it is, the plan's own hit test answers: the point on the ground under
+    // the finger, with the tolerance a tap already uses.
+    final id = (hit == null ? null : _planIdOf(hit)) ??
+        _doc.hitTest(at, tolM: 0.5)?.id;
+    if (id == null) return;
+    _moving3d = true;
+    _dragBegin(id, at);
+  }
+
+  void _scaleEnd3d(ScaleEndDetails d) {
+    if (!_moving3d) return;
+    _moving3d = false;
+    _dragEnd();
+  }
+
+  void _pick3d(Offset global) {
+    final rb = _previewBox;
+    if (rb == null) return;
+    final painter = _previewPainter();
     final hit = painter.pick(rb.globalToLocal(global), rb.size);
     final id = hit == null ? null : _planIdOf(hit);
     setState(() => _selectedId = id);
@@ -1178,15 +1235,25 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               // frame made the building reach past it and run under the caption
               // below, so the words sat on the roof.
               child: ClipRect(
-                child: GestureDetector(
+                child: Listener(
+                  onPointerDown: (e) => _press3d = e.localPosition,
+                  child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   // No double tap here: a tap already picks a member, and a
                   // detector that waits to see whether a tap is the first half
                   // of a double makes every pick late by the double-tap
                   // timeout. The way home is a button, below.
                   onTapUp: (d) => _pick3d(d.globalPosition),
-                  onScaleStart: (d) => _camZoomAtStart = _camZoom,
+                  onScaleStart: _scaleStart3d,
+                  onScaleEnd: _scaleEnd3d,
                   onScaleUpdate: (d) => setState(() {
+                    if (_moving3d) {
+                      // The finger is on a member: it moves the member, by the
+                      // plan distance under it, snapped like every other move.
+                      final at = _planUnder(d.focalPoint);
+                      if (at != null) _dragTo(at);
+                      return;
+                    }
                     // One finger turns the building; two fingers zoom it and
                     // move it under them. The drawing is not touched: turning
                     // the camera is not editing the plan.
@@ -1258,6 +1325,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                       ),
                     ],
                   ),
+                ),
                 ),
               ),
             ),

@@ -154,4 +154,76 @@ void main() {
     expect(_painter(tester).zoom, 1.0);
 
   });
+
+  testWidgets('a member dragged in the 3D moves in the plan', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+
+    final doc = PlanDoc.empty
+        .addWall(const Offset(0, 0), const Offset(6, 0), thicknessM: 0.25)
+        .addWall(const Offset(6, 0), const Offset(6, 4), thicknessM: 0.25)
+        .addWall(const Offset(6, 4), const Offset(0, 4), thicknessM: 0.25)
+        .addWall(const Offset(0, 4), const Offset(0, 0), thicknessM: 0.25);
+
+    PlanDoc? kept;
+    await tester.pumpWidget(
+      _scope(PlanEditorScreen(initial: doc, onChanged: (d) => kept = d)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.view_in_ar_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('SELECT'));
+    await tester.pumpAndSettle();
+
+    // The projection's inverse: project a plan point, invert it back, and land
+    // on the point. If it did not invert, a drag would move a member by the
+    // finger's pixels instead of by the plan those pixels cover.
+    final preview = tester.getRect(
+      find.byKey(const ValueKey('plan-preview-3d')),
+    );
+    final painter = _painter(tester);
+    for (final q in [
+      const Offset(2, 1),
+      const Offset(5, 3),
+      const Offset(0.5, 3.5),
+    ]) {
+      final onScreen = painter.projectAt(q.dx, q.dy, 0, preview.size);
+      expect(onScreen, isNotNull);
+      final back = painter.planAt(onScreen!, preview.size);
+      expect(back, isNotNull, reason: 'the projection could not be inverted');
+      expect((back! - q).distance, lessThan(0.01),
+          reason: 'a plan point projected and inverted came back as $back, '
+              'not $q');
+    }
+
+    // Drag the building's middle: the finger lands on a wall, and the wall
+    // moves by a whole number of grid steps.
+    final before = kept?.runs.length ?? doc.runs.length;
+    // A finger on the south wall's middle, at ground level: the middle of the
+    // frame is the middle of the floor, which is not a member.
+    final onWall = painter.projectAt(3, 0, 0, preview.size)!;
+    // ignore: avoid_print
+    print('onWall=$onWall back=${painter.planAt(onWall, preview.size)} '
+        'preview=$preview ');
+    print('pick at wall=${painter.pick(onWall, preview.size)} '
+        'atCentre=${painter.pick(preview.center - preview.topLeft, preview.size)}');
+    final g = await tester.startGesture(preview.topLeft + onWall);
+    await tester.pump();
+    await g.moveBy(const Offset(30, 10));
+    await tester.pump();
+    await g.moveBy(const Offset(30, 10));
+    await tester.pump();
+    await g.up();
+    await tester.pumpAndSettle();
+
+    final after = kept;
+    expect(after, isNotNull, reason: 'the drag wrote nothing to the project');
+    expect(after!.runs.length, before,
+        reason: 'a drag in the 3D drew a member instead of moving one');
+    final moved = after.runs.any(
+      (r) => doc.runs.every((o) => (o.a - r.a).distance > 1e-9),
+    );
+    expect(moved, isTrue, reason: 'nothing moved in the plan');
+  });
 }
