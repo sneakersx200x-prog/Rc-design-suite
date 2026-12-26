@@ -142,3 +142,19 @@ the grades, the loads and the footing inputs entered.
   half, so the master is now the tab as a reader opens it: BM1, the mark's
   level 12.500, backsight 1.420, the two readings 2.315 and 1.905, founding
   depth 1.500, and the flat site.
+
+### Batch two: the slab tabs
+
+- **`slab_tab_materials.png`** - cut. The numbers are identical (fcu 30 MPa,
+  fy 400 MPa, fire period 2 h, slab type 1, aggregate 2); what changed is the
+  header, the filled REVIEW chip and the bar at the foot.
+- **`slab_tab_results.png`** - cut, for the same reason and no other: effective
+  depth 115.0, d1 105.0, As,min 210.0, required cover 25 mm, durability "not
+  read", cover verdict REVIEW - every figure unchanged.
+- **`slab_tab_geometry.png`** - **not cut.** The screen now designs on the
+  effective span and the numbers move with it: L_eff 4.725 m is new, the
+  thickness check goes 140 vs 135 to 140 vs 128 mm, the moments 16.6/12.1 to
+  15.2/10.7, the steel 437/346 to 397/306 mm2/m, and the verdict OK to
+  PARTIAL - deflection not computed. Five figures and a verdict; the
+  deflection check is now reported as not run, which is a question for the
+  slab's owner and not a re-cut.
