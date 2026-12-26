@@ -11,6 +11,7 @@
 // overrides he typed and the two grades the design is built on: the same inputs
 // give the same key back, a changed one designs again.
 
+import 'dart:async';
 import 'dart:isolate';
 
 import 'package:material_ui/material_ui.dart' show visibleForTesting;
@@ -30,6 +31,11 @@ import 'project_store.dart';
 /// on the thread it draws with.
 @visibleForTesting
 bool chartsDesignInline = false;
+
+/// Makes the design never come back, so a test can prove the room does not wait
+/// for ever. Never true in the app.
+@visibleForTesting
+bool chartsDesignStall = false;
 
 String? _cacheKey;
 ColumnConvergence? _cacheValue;
@@ -80,6 +86,7 @@ Future<void> warmChartsDesign(
   required Map<String, double> overrides,
   required ColumnsConfig config,
 }) async {
+  if (chartsDesignStall) return Completer<void>().future;
   final project = AppState.instance.project;
   final key = _keyFor(project, model, overrides, config);
   if (identical(_cacheProject, project) && _cacheKey == key) return;

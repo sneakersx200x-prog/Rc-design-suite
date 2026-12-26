@@ -260,7 +260,15 @@ class _ChartsScreenState extends State<ChartsScreen> {
     final overrides = _overrides;
     ColumnConvergence? design;
     try {
-      await warmChartsDesign(model, overrides: overrides, config: config);
+      // A design that never comes back is a screen that never stops saying
+      // "designing" - the freeze this change was meant to remove, wearing a
+      // progress line. Eight seconds is longer than any design here takes and
+      // short enough that he is not left looking at it.
+      await warmChartsDesign(
+        model,
+        overrides: overrides,
+        config: config,
+      ).timeout(const Duration(seconds: 8));
       design = chartsDesignFor(model, overrides: overrides, config: config);
     } catch (_) {
       // An isolate that cannot be started, or a design that throws, must not

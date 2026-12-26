@@ -114,6 +114,37 @@ void main() {
     chartsDesignInline = true;
   });
 
+  testWidgets('a design that never comes back does not leave the room waiting', (
+    tester,
+  ) async {
+    // The question the isolate raises: if the isolate throws or never returns,
+    // does the room sit on "Designing..." for ever - the same freeze with a
+    // progress line? It waits eight seconds and then designs on this thread,
+    // which is what the room did before the isolate existed.
+    chartsDesignInline = false;
+    chartsDesignStall = true;
+    resetChartsDesignCacheForTest();
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: ChartsScreen()));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Designing the column groups'), findsOneWidget);
+
+    // The eight seconds pass on the test's own clock.
+    await tester.pump(const Duration(seconds: 9));
+    await tester.pumpAndSettle();
+
+    chartsDesignStall = false;
+    chartsDesignInline = true;
+    expect(
+      find.textContaining('Designing the column groups'),
+      findsNothing,
+      reason: 'the room stops waiting and draws, late rather than never',
+    );
+    expect(find.text('WHAT-IF'), findsWidgets);
+  });
+
   testWidgets('opens on the governing column and draws its curve', (
     tester,
   ) async {

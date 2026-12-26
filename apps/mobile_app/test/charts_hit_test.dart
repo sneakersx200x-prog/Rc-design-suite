@@ -30,9 +30,11 @@ void main() {
   setUpAll(_loadManrope);
 
   setUp(() async {
-    // The room designs its column groups on its own isolate; a widget test's
-    // clock does not run an isolate, so the design is computed inline here and
-    // the screen below is the screen he sees.
+    // ده بيشتغل inline لأن ساعة الويدجت مش بتشغّل isolate، فالتيست بيغطي
+    // الترتيب والتلمّس، مش مسار الـisolate.
+    // It runs inline because a widget test's clock does not run an isolate, so
+    // this file covers the order of the controls and whether a finger can reach
+    // them - not the isolate path. charts_screen_test is the guard for that one.
     chartsDesignInline = true;
     resetChartsDesignCacheForTest();
     final tmp = await Directory.systemTemp.createTemp('charts-hit');
