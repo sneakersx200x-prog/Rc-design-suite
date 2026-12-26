@@ -9,6 +9,7 @@
 
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
@@ -31,6 +32,7 @@ import 'plan_doc.dart';
 import 'plan_geometry.dart';
 import 'plan_outline.dart';
 import 'plan_layers.dart';
+import 'plan_members_panel.dart';
 import 'plan_to_model.dart';
 import 'plan_legend.dart';
 
@@ -89,6 +91,18 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// building he is drawing: every edit rebuilds it, and a wall he has just put
   /// down is in it before the stroke is finished.
   bool _show3d = false;
+
+  /// Whether the members' list is open under the sheet. It is the same list
+  /// the drawing is: a member tapped on the sheet is lit there, and a row
+  /// tapped there is lit on the sheet.
+  bool _showMembers = false;
+
+  /// The camera of the 3D: his hand turns the building, and the drawing under
+  /// it does not move because the building was turned.
+  double _camYaw = -20 * math.pi / 180;
+  double _camPitch = Building3DPainter.defaultPitch;
+  double _camZoom = 1;
+  final Offset _camPan = Offset.zero;
 
   /// The list of what this screen does not do yet, opened by a tap: a screen
   /// that reads out its own gaps every time it opens greets him with what is
@@ -484,6 +498,67 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     });
   }
 
+  /// A dimension he typed is the drawing's: the member grows, the sheet is
+  /// redrawn, and the project's own row is written again from the new line.
+  void _setLength(String id, double metres) {
+    final run = _doc.runById(id);
+    if (run == null) return;
+    if ((run.lengthM - metres).abs() < 1e-9) return;
+    _commit(_doc.withLength(id, metres));
+    _syncRun(id);
+    setState(() => _selectedId = id);
+  }
+
+  void _setColumnSize(String id, double metres) {
+    final c = _doc.columnById(id);
+    if (c == null || (c.sizeM - metres).abs() < 1e-9) return;
+    _commit(_doc.withColumnSize(id, metres));
+    setState(() => _selectedId = id);
+  }
+
+  /// The picked member as a box in the building, so the 3D marks the thing the
+  /// sheet has picked instead of standing there unmarked beside it.
+  B3Box? _selectedBox() {
+    final id = _selectedId;
+    if (id == null) return null;
+    final app = AppState.instance.model;
+    final storey = app.storeyHeightM;
+    final floors = app.floors < 1 ? 1 : app.floors;
+    final run = _doc.runById(id);
+    if (run != null) {
+      final t = run.thicknessM / 2;
+      final x0 = math.min(run.a.dx, run.b.dx) - t;
+      final x1 = math.max(run.a.dx, run.b.dx) + t;
+      final y0 = math.min(run.a.dy, run.b.dy) - t;
+      final y1 = math.max(run.a.dy, run.b.dy) + t;
+      return run.isBeam
+          ? B3Box(
+              'beam',
+              x0,
+              x1,
+              y0,
+              y1,
+              (floors - 1) * storey,
+              floors * storey,
+            )
+          : B3Box('wall', x0, x1, y0, y1, 0, floors * storey);
+    }
+    final c = _doc.columnById(id);
+    if (c != null) {
+      final h = c.sizeM / 2;
+      return B3Box(
+        'column',
+        c.at.dx - h,
+        c.at.dx + h,
+        c.at.dy - h,
+        c.at.dy + h,
+        0,
+        floors * storey,
+      );
+    }
+    return null;
+  }
+
   void _undo() {
     if (!_history.undo()) return;
     setState(() {
@@ -633,7 +708,26 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               _layerRow(),
               _snapRow(),
               Expanded(
-                child: _show3d
+                child: _showMembers
+                    ? Column(
+                        children: [
+                          Expanded(child: _sheet()),
+                          if (_show3d)
+                            SizedBox(height: 168, child: _preview3d()),
+                          SizedBox(
+                            height: 172,
+                            child: PlanMembersPanel(
+                              doc: _doc,
+                              selectedId: _selectedId,
+                              onSelect: (id) =>
+                                  setState(() => _selectedId = id),
+                              onLength: _setLength,
+                              onSize: _setColumnSize,
+                            ),
+                          ),
+                        ],
+                      )
+                    : _show3d
                     ? Column(
                         children: [
                           Expanded(flex: 3, child: _sheet()),
@@ -673,17 +767,19 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     };
     return BuildingModel(
       xSpans: spans != null
-          ? [for (var i = 1; i < spans.xs.length; i++) spans.xs[i] - spans.xs[i - 1]]
+          ? [
+              for (var i = 1; i < spans.xs.length; i++)
+                spans.xs[i] - spans.xs[i - 1],
+            ]
           : grid?.xSpans ?? app.xSpans,
       ySpans: spans != null
-          ? [for (var i = 1; i < spans.ys.length; i++) spans.ys[i] - spans.ys[i - 1]]
+          ? [
+              for (var i = 1; i < spans.ys.length; i++)
+                spans.ys[i] - spans.ys[i - 1],
+            ]
           : grid?.ySpans ?? app.ySpans,
       site: outline != null
-          ? SiteModel(
-              outline: [
-                for (final p in outline) SitePoint(p.dx, p.dy),
-              ],
-            )
+          ? SiteModel(outline: [for (final p in outline) SitePoint(p.dx, p.dy)])
           : app.site,
       loads: AppState.instance.loads,
       floors: app.floors,
@@ -743,14 +839,43 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               // frame made the building reach past it and run under the caption
               // below, so the words sat on the roof.
               child: ClipRect(
-                child: Building3D(
-                model: _previewModel(),
-                ground: p.ground,
-                soft: p.muted,
-                ink: p.ink,
-                labelStyle: const TextStyle(
-                  fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onScaleUpdate: (d) => setState(() {
+                    // One finger turns the building; two fingers also zoom it.
+                    // The drawing is not touched: turning the camera is not
+                    // editing the plan.
+                    if (d.pointerCount >= 2) {
+                      _camZoom = (_camZoom * d.scale).clamp(0.4, 3.0);
+                    }
+                    final step = d.focalPointDelta;
+                    _camYaw += step.dx * 0.008;
+                    _camPitch = (_camPitch + step.dy * 0.10).clamp(4.0, 88.0);
+                  }),
+                  child: Listener(
+                    onPointerSignal: (e) {
+                      if (e is PointerScrollEvent) {
+                        setState(() {
+                          _camZoom = (_camZoom * (1 - e.scrollDelta.dy / 600))
+                              .clamp(0.4, 3.0);
+                        });
+                      }
+                    },
+                    child: Building3D(
+                      model: _previewModel(),
+                      yaw: _camYaw,
+                      pitch: _camPitch,
+                      zoom: _camZoom,
+                      pan: _camPan,
+                      selected: _selectedBox(),
+                      ground: p.ground,
+                      soft: p.muted,
+                      ink: p.ink,
+                      labelStyle: const TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: ['NotoSansArabic'],
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -834,6 +959,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             icon: Icons.redo,
             tooltip: tr('Redo'),
             onTap: _history.canRedo ? _redo : null,
+          ),
+          _IconAction(
+            icon: Icons.view_list_outlined,
+            tooltip: tr('Members'),
+            onTap: () => setState(() => _showMembers = !_showMembers),
           ),
           _IconAction(
             icon: Icons.view_in_ar_outlined,

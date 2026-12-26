@@ -567,6 +567,48 @@ class PlanDoc {
     );
   }
 
+  /// A run given a new length: the end that was drawn first stays where it is
+  /// and the other one moves along the run, so the dimension changes the
+  /// drawing instead of the drawing being a picture of a number.
+  PlanDoc withLength(String id, double lengthM) {
+    final run = runById(id);
+    if (run == null || lengthM <= 0 || !lengthM.isFinite) return this;
+    final d = run.b - run.a;
+    final len = d.distance;
+    final dir = len < 1e-6 ? const Offset(1, 0) : d / len;
+    final end = run.a + dir * lengthM;
+    if ((end - run.b).distance < 1e-9) return this;
+    return _copy(
+      runs: [
+        for (final r in runs)
+          if (r.id == id) r.copyWith(b: end) else r,
+      ],
+    );
+  }
+
+  /// A column given a new section, held by its centre: the size is drawn in
+  /// plan, so the drawing is where it is seen.
+  PlanDoc withColumnSize(String id, double sizeM) {
+    final c = columnById(id);
+    if (c == null || sizeM <= 0 || !sizeM.isFinite) return this;
+    if ((c.sizeM - sizeM).abs() < 1e-9) return this;
+    return _copy(
+      columns: [
+        for (final k in columns)
+          if (k.id == id)
+            PlanColumn(
+              id: k.id,
+              at: k.at,
+              sizeM: sizeM,
+              layer: k.layer,
+              storeId: k.storeId,
+            )
+          else
+            k,
+      ],
+    );
+  }
+
   PlanDoc remove(String id) {
     final runs2 = [
       for (final r in runs)
