@@ -425,7 +425,7 @@ class PortalJointSteelPainter extends CustomPainter {
     _dimV(canvas, coverX, yBeamTop, yCoverLine, dim);
     _label(
       canvas,
-      'c ${s.coverMm.round()}',
+      'c = ${s.coverMm.round()}',
       Offset(coverX + 3, yBeamTop + 1),
       colors.text,
       8,
@@ -442,7 +442,7 @@ class PortalJointSteelPainter extends CustomPainter {
     );
     _labelRight(
       canvas,
-      'c ${s.coverMm.round()}',
+      'c = ${s.coverMm.round()}',
       Offset(colRect.left - 4, colCoverY - 10),
       colors.text,
       8,
