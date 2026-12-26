@@ -2,6 +2,7 @@ import 'beam_loads.dart';
 import 'building_model.dart';
 import 'column_sections.dart';
 import 'frame3d.dart';
+import 'slab_load_distribution.dart';
 
 // The whole building as one 3D frame.
 //
@@ -115,6 +116,17 @@ ModelFrame3 frame3ForModel(
   /// designed at all, since a beam without grades has no section and no load.
   double? fcuForBeams,
   double? fyForBeams,
+
+  /// The floor's areal load before the factors, and its live part.
+  ///
+  /// Given, this is the **same** solve with the floor's own weight instead of
+  /// the design one: same grid, same sections, same stiffnesses, same spans,
+  /// and the only difference is the factor on the floor. That is what makes a
+  /// service load a load of this frame and not a ratio between two numbers -
+  /// the column's own weight and the wall are at 1.0 in both, so a ratio
+  /// between the two results is not a constant and must never be assumed to be.
+  double? serviceArealKnm2,
+  double? serviceLiveKnm2,
 }) {
   final columns = model.columns;
   final levels = model.floors + 1;
@@ -228,15 +240,32 @@ ModelFrame3 frame3ForModel(
     // which is what makes the two hogging moments at an interior joint unequal
     // and the column's moment real.
     final lm = model.loads;
-    final liveShare = lm.liveKnm2;
-    final fullLoad = design.frameLoadKNm;
+    final service = serviceArealKnm2 != null;
+    final liveShare = service ? serviceLiveKnm2 : lm.liveKnm2;
+    final fullLoad = service
+        // The same line, on the floor's own weight: his Q at the service areal,
+        // plus the wall and the beam's own weight, which carry no factor in
+        // either solve.
+        ? (computeBeamLineLoads(
+                    model,
+                    line,
+                    serviceArealKnm2!,
+                  )?.shearKNm.first ??
+                  0.0) +
+              design.wallKNm +
+              design.selfWeightKNm
+        : design.frameLoadKNm;
     final livePart = (liveShare == null || fullLoad <= 0)
         ? 0.0
-        : (design.shearLoadKNm *
-                  (lm.liveFactor *
-                      liveShare /
-                      (design.slabLoadKNm <= 0 ? 1 : design.slabLoadKNm)))
-              .clamp(0.0, design.shearLoadKNm);
+        : (service
+                  ? (fullLoad - design.wallKNm - design.selfWeightKNm) *
+                        (liveShare /
+                            (serviceArealKnm2! <= 0 ? 1 : serviceArealKnm2))
+                  : design.shearLoadKNm *
+                        (lm.liveFactor *
+                            liveShare /
+                            (design.slabLoadKNm <= 0 ? 1 : design.slabLoadKNm)))
+              .clamp(0.0, fullLoad);
     final deadPart = fullLoad - livePart;
     double wFor(int spanIndex) {
       final f = spanLiveFactor?.call(line.name, spanIndex) ?? 1.0;

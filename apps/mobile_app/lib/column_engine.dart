@@ -18,6 +18,7 @@
 import 'dart:math' as math;
 
 import 'beam_loads.dart';
+import 'slab_load_distribution.dart';
 import 'continuous_beam.dart';
 import 'building_model.dart';
 import 'frame3_for_model.dart';
@@ -478,6 +479,7 @@ class ColumnLocation {
     required this.id,
     required this.type,
     required this.reactionKN,
+    this.serviceReactionKN = 0,
     this.mxByStoreyKNm = const [],
     this.myByStoreyKNm = const [],
     this.mxBaseKNm = 0,
@@ -488,6 +490,15 @@ class ColumnLocation {
   final int id;
   final ColumnType type;
   final double reactionKN;
+
+  /// The same reaction before the factors.
+  ///
+  /// The floor's weight is the only part of a line's load that carries factors:
+  /// the wall and the beam's own weight are at 1.0 in both. So this is the same
+  /// envelope on the floor's own weight, and the ratio to [reactionKN] is not a
+  /// constant - a corner carries two beams and an interior column four, so the
+  /// unfactored part is a bigger share of the smaller number.
+  final double serviceReactionKN;
 
   /// The joint moment at each storey, bottom first, from the plane frame. The
   /// card prints these so a column group that covers several floors shows what
@@ -578,6 +589,7 @@ class ColumnGroupResult {
     required this.groupHeightM,
     required this.clearHeightM,
     required this.reactionKN,
+    required this.psKN,
     required this.storeyLoadKN,
     required this.momentFactor,
     required this.mxKNm,
@@ -644,6 +656,13 @@ class ColumnGroupResult {
   final double groupHeightM;
   final double clearHeightM;
   final double reactionKN;
+
+  /// The axial this group carries before the factors.
+  ///
+  /// Same storeys, same factors on the floors' share, and the column's own
+  /// weight at 1.0 - a dead load is not factored at service. Zero means it was
+  /// not computed, and a crack check must say so rather than design on it.
+  final double psKN;
   final double storeyLoadKN;
   final double momentFactor;
   final double mxKNm;
@@ -863,6 +882,13 @@ class ColumnsDesign {
     final above = List<double>.filled(8, 0);
     final selfEstimate = List<double>.filled(8, 0);
     final puBase = List<double>.filled(8, 0);
+    // The service side of the same four: the floors' share before the factors,
+    // and the column's own weight with none applied - a dead load is not
+    // factored at service, and a self weight at 1.4 in a service number is a
+    // number for a load the building does not carry.
+    final psStorey = List<double>.filled(8, 0);
+    final psSelf = List<double>.filled(8, 0);
+    final psBase = List<double>.filled(8, 0);
 
     for (var i = 0; i < ng; i++) {
       final g = i + 1;
@@ -884,6 +910,9 @@ class ColumnsDesign {
       storeyLoad[i] =
           loc.reactionKN *
           (c.firstStoreyFactor + (c.nFloors - j) * c.floorFactor);
+      psStorey[i] =
+          loc.serviceReactionKN *
+          (c.firstStoreyFactor + (c.nFloors - j) * c.floorFactor);
       var q = 0.0;
       for (var k = i + 1; k < ng; k++) {
         q += selfEstimate[k];
@@ -898,6 +927,19 @@ class ColumnsDesign {
           height[i] *
           1.1;
       puBase[i] = storeyLoad[i] + q + selfEstimate[i];
+      // The same expression with the factors off the column's own weight, and
+      // with the columns above it summed the same way.
+      psSelf[i] =
+          c.concreteDensity *
+          math.max(requiredArea, c.minDimMm * c.minDimMm) /
+          1000000.0 *
+          height[i] *
+          1.1;
+      var psAbove = 0.0;
+      for (var k2 = i + 1; k2 < ng; k2++) {
+        psAbove += psSelf[k2];
+      }
+      psBase[i] = psStorey[i] + psAbove + psSelf[i];
     }
 
     final lambdaLimit = c.lambdaLimit;
@@ -1385,6 +1427,7 @@ class ColumnsDesign {
           groupHeightM: height[i],
           clearHeightM: clear[i],
           reactionKN: loc.reactionKN,
+          psKN: psBase[i],
           storeyLoadKN: storeyLoad[i],
           momentFactor: factor,
           mxKNm: mx,
@@ -1830,6 +1873,23 @@ ColumnsDesign modelColumnDesign(
     final fy = yDesign.$2.reactionFactor;
     final ex = reactionEnvelope(xDesign.$1, xDesign.$2.designLoadKNm);
     final ey = reactionEnvelope(yDesign.$1, yDesign.$2.designLoadKNm);
+    // The same envelope on the floor's own weight: the panel share at the
+    // service areal, plus the wall and the beam's own weight, which carry no
+    // factor in either. No ratio between the two reactions is taken - the wall
+    // and the beam are the same in both, so a ratio would not be a constant.
+    final serviceAreal = serviceArealKnm2(model);
+    final exS = serviceAreal == null
+        ? ex
+        : reactionEnvelope(
+            xDesign.$1,
+            serviceLineKnm(model, xDesign.$1, serviceAreal),
+          );
+    final eyS = serviceAreal == null
+        ? ey
+        : reactionEnvelope(
+            yDesign.$1,
+            serviceLineKnm(model, yDesign.$1, serviceAreal),
+          );
     if (c.i >= ex.length || c.j >= ey.length) {
       // The column's support index is outside the line it stands under: the
       // model and the line disagree, and a reaction read from the wrong index
@@ -1852,6 +1912,7 @@ ColumnsDesign modelColumnDesign(
         // still come from the frame, which is what tells you how the joint
         // shares.
         reactionKN: ex[c.i] * fx + ey[c.j] * fy,
+        serviceReactionKN: exS[c.i] * fx + eyS[c.j] * fy,
         mxByStoreyKNm: xByStorey,
         myByStoreyKNm: yByStorey,
         mxBaseKNm: baseAt(xFrame, c.i),
@@ -1869,6 +1930,36 @@ ColumnsDesign modelColumnDesign(
     heldMm: heldMm,
     unanalysed: unanalysed,
   );
+}
+
+/// The floor's own weight, before the factors: the slab's self weight, the
+/// finishes and partitions, and the live load, as they were entered.
+///
+/// Null while any of them is missing. A service load computed from part of the
+/// floor is a load for part of a building, and a crack width checked against it
+/// would be checked against nothing in particular.
+double? serviceArealKnm2(BuildingModel model) {
+  final l = model.loads;
+  final self = l.slabSelfKnm2;
+  final sdl = l.sdlKnm2;
+  final live = l.liveKnm2;
+  if (self == null || sdl == null || live == null) return null;
+  return self + sdl + live;
+}
+
+/// One line's load at service, in kN per metre.
+///
+/// His Q on the floor's own weight, plus the wall and the beam's own weight -
+/// the two that carry no factor in either the design or the service case. No
+/// ratio to the design load is taken: those two are the same in both, so the
+/// ratio between the two line loads is not a constant.
+double serviceLineKnm(BuildingModel model, BeamLine line, double arealKnm2) {
+  final share = computeBeamLineLoads(model, line, arealKnm2);
+  final design = designBeamLineWithLoads(model, line);
+  final q = share == null || share.shearKNm.isEmpty
+      ? 0.0
+      : share.shearKNm.first;
+  return q + (design?.wallKNm ?? 0.0) + (design?.selfWeightKNm ?? 0.0);
 }
 
 /// The largest support reaction any load pattern can put on each support of one
