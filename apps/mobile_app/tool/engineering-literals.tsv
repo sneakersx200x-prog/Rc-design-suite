@@ -559,3 +559,22 @@ wind_tables.dart	0.6	2	code:Which column of table (7-8) a surface reads.
 wind_tables.dart	1.20	2	code:table: 'table (7-10)',
 wind_tables.dart	10	3	code:Figure (7-7), p. 96: C_f for a fence or a billboard.
 wind_tables.dart	180	1	bare
+beam_engine.dart	240	3	code:item 1, p.4-9: the mild steel the 0.20 waiver applies to.
+beam_engine.dart	350	3	code:item 1, p.4-9: the 0.15 step of the waiver table.
+beam_engine.dart	420	3	code:item 1, p.4-9: the 0.10 step; above it the item prints no waiver.
+beam_engine.dart	700	3	code:table 4-4 / p.4-8: the grade row the limit is read at.
+beam_engine.dart	0.33	3	code:table 4-4 / p.4-8: the c/d the 700 row carries.
+beam_engine.dart	0.155	3	code:table 4-4 / p.4-8: the Mu,lim coefficient the 700 row carries.
+beam_engine.dart	0.165	3	code:table 4-4 / p.4-8: a row of the singly reinforced limit.
+beam_engine.dart	0.176	3	code:table 4-4 / p.4-8: a row of the singly reinforced limit.
+beam_engine.dart	0.186	3	code:table 4-4 / p.4-8: a row of the singly reinforced limit.
+beam_engine.dart	0.189	3	code:table 4-4 / p.4-8: a row of the singly reinforced limit.
+beam_engine.dart	0.196	3	code:table 4-4 / p.4-8: a row of the singly reinforced limit.
+beam_engine.dart	0.214	3	code:table 4-4 / p.4-8: a row of the singly reinforced limit.
+beam_engine.dart	0.36	3	code:table 4-4 / p.4-8: a row of the singly reinforced limit.
+beam_engine.dart	0.39	3	code:table 4-4 / p.4-8: a row of the singly reinforced limit.
+beam_engine.dart	0.41	3	code:table 4-4 / p.4-8: a row of the singly reinforced limit.
+beam_engine.dart	0.42	3	code:table 4-4 / p.4-8: a row of the singly reinforced limit.
+beam_engine.dart	0.45	3	code:table 4-4 / p.4-8: a row of the singly reinforced limit.
+beam_engine.dart	0.50	3	code:table 4-4 / p.4-8: a row of the singly reinforced limit.
+beam_engine.dart	400	3	code:table 4-4 / p.4-8: a row of the singly reinforced limit.

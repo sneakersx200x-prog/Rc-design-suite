@@ -1047,11 +1047,11 @@ DoublyReinforcedResult designDoublyReinforced({
   // Item 1's waivers, as printed on p.4-9: d'/d under 0.20 for mild steel,
   // 0.15 at 350, 0.10 at 400 and 420. Above 420 the item prints no waiver, and
   // then the strain is always checked.
-  final double? waiver = fy <= 240
+  final double? waiver = fy <= kFyMildMpa
       ? 0.20
-      : fy <= 350
+      : fy <= kFyStep350Mpa
       ? 0.15
-      : fy <= 420
+      : fy <= kFyStep420Mpa
       ? 0.10
       : null;
   final double dPrimeOverD = d <= 0 ? 0 : dPrime / d;
@@ -1591,7 +1591,8 @@ BeamResult designBeam({
             'carries it by counting the web, and the clause prints [4-8] with '
             'the web neglected, so [4-8] governs: enlarge the section'
       : null;
-  final double steelLimitMm2 = 0.04 * width * depth;
+  // Item 5 of p.4-9: four per cent of the section, on the sum of both faces.
+  final double steelLimitMm2 = kSteelCeiling * width * depth;
   final double topFaceMm2 = maxOf2(
     maxOf2(doublyNegLeft?.as ?? 0, doublyNegRight?.as ?? 0),
     doublyPos?.asPrime ?? 0,
