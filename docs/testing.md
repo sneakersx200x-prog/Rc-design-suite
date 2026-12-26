@@ -59,3 +59,27 @@ the project's cover, the cached design would have survived the fix: correct code
 stale answer, and nothing red. The cover and the fire period are in the key now,
 and any cached design that starts reading a new input owes its key that input -
 the test suite cannot see a stale cache, because the code it calls is right.
+
+## A harness that builds its own `MaterialApp` forgets the state the screen reads
+
+Four tests failed in one night, and every one of them looked like something
+else: a text in the wrong language, a pixel in the wrong place, a frame that
+had moved. None of them was. Each harness had built its own `MaterialApp` and
+never prepared the state the screen reads from `AppState` / `SheetScope` /
+`context.palette`, so the screen drew a state nobody had set.
+
+| test | what it looked like | what it was | the fix |
+| --- | --- | --- | --- |
+| `eq_render_demo_test` | an English bottom bar under an Arabic card | the harness set no language | `setUp(() => AppState.instance.setLanguage('ar'))` |
+| `set_button_render_test` | a light golden against a dark render | the screen reads brightness from the app, not from the theme it is handed | `builder: appSheetScope` + `AppState.instance.setThemeMode('light')` |
+| `force_line_screen_test` | four finders finding nothing | the screen prints Arabic, the finders looked for English | finders in the app's language, the influence tab by `ValueKey('infl-moment')` |
+| `layout_screen_golden_test` | a tab that matched in no language at all | a bare `MaterialApp(home: LayoutScreen())` with no project, so the screen drew its empty state and the tabs were never built | give it the project, then find the tab |
+
+**Read this before translating a string in a red test.** If a finder matches in
+no language, the widget is not there, and the question is what state the screen
+needed to build it. `find.byType` and a `debugDumpApp` at the failure point
+answer it in a minute; rewriting the string answers nothing.
+
+The same rule covers goldens: a frame drawn without the language, the theme,
+the sheet scope or the project is a picture of a screen the app never shows,
+and re-cutting it makes that picture permanent.
