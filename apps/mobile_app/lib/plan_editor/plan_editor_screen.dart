@@ -40,6 +40,18 @@ import 'plan_to_model.dart';
 /// sheet answers the same way.
 double planTracking(double latin) => isArabic ? 0 : latin;
 
+/// The sheet's family and its Arabic fallback, in one place.
+///
+/// These two lines were copied twenty-one times in this file, and one copy had
+/// lost the fallback - so the one label that is a number today would have been
+/// empty boxes the day someone translated it. A style that needs a different
+/// family is a style that should say why in a comment; nothing on this sheet
+/// does.
+TextStyle _manrope(TextStyle s) => s.copyWith(
+  fontFamily: 'Manrope',
+  fontFamilyFallback: const ['NotoSansArabic'],
+);
+
 class PlanEditorScreen extends StatefulWidget {
   const PlanEditorScreen({super.key, required this.initial, this.onChanged});
 
@@ -1150,10 +1162,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                           ground: p.ground,
                           soft: p.muted,
                           ink: p.ink,
-                          labelStyle: const TextStyle(
-                            fontFamily: 'Manrope',
-                            fontFamilyFallback: ['NotoSansArabic'],
-                          ),
+                          labelStyle: _manrope(const TextStyle()),
                         ),
                       ),
                       Positioned(
@@ -1183,13 +1192,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                       'The bays are the project\'s: these columns are not a grid, so the drawing sets the walls and not the bays',
                     ),
               maxLines: 2,
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+              style: _manrope(TextStyle(
                 fontSize: 8.5,
                 height: 1.3,
                 color: isGrid ? p.muted : MColors.review,
-              ),
+              )),
             ),
           ),
         ],
@@ -1211,14 +1218,12 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     child: Text(
       tr("THE BUILDING'S WALLS · project and sheet"),
       maxLines: 2,
-      style: TextStyle(
-        fontFamily: 'Manrope',
-        fontFamilyFallback: const ['NotoSansArabic'],
+      style: _manrope(TextStyle(
         fontSize: 7,
         height: 1.25,
         letterSpacing: planTracking(0.3),
         color: p.muted,
-      ),
+      )),
     ),
   );
 
@@ -1244,10 +1249,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   tr('Plan'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: MTypeSheet.of(context).screen.copyWith(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                  ),
+                  style: _manrope(MTypeSheet.of(context).screen),
                 ),
                 const SizedBox(height: 2),
                 // A sheet about precision cannot open with a cut-off word: the
@@ -1259,10 +1261,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   child: Text(
                     tr('DRAWING SHEET'),
                     maxLines: 1,
-                    style: MTypeSheet.of(context).eyebrow.copyWith(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
-                    ),
+                    style: _manrope(MTypeSheet.of(context).eyebrow),
                   ),
                 ),
               ],
@@ -1319,7 +1318,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(5),
+                  borderRadius: BorderRadius.circular(MRadius.sm),
                   color: i == _level
                       ? MColors.review
                       : p.fill.withValues(alpha: 0.05),
@@ -1331,13 +1330,12 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 ),
                 child: Text(
                   'L${i + 1}',
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
+                  style: _manrope(TextStyle(
                     fontSize: 8.5,
                     letterSpacing: planTracking(0.4),
                     fontWeight: FontWeight.w800,
                     color: i == _level ? MColors.surfaceDeep : p.muted,
-                  ),
+                  )),
                 ),
               ),
             ),
@@ -1402,16 +1400,16 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                         ],
                         Text(
                           tr(l.label),
-                          style: TextStyle(
-                            fontFamily: 'Manrope',
-                            fontFamilyFallback: const ['NotoSansArabic'],
+                          style: _manrope(TextStyle(
+                           
+                           
                             fontSize: 7.2,
                             letterSpacing: planTracking(0.9),
                             fontWeight: FontWeight.w800,
                             color: _hidden.contains(l)
                                 ? p.mutedDeep
                                 : p.inkSoft,
-                          ),
+                          )),
                         ),
                       ],
                     ),
@@ -1490,14 +1488,14 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   Text(
                     tr(label),
                     maxLines: 1,
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
+                    style: _manrope(TextStyle(
+                     
+                     
                       fontSize: 8,
                       letterSpacing: planTracking(0.8),
                       fontWeight: FontWeight.w700,
                       color: on ? MColors.selection : p.muted,
-                    ),
+                    )),
                   ),
                 ],
               ),
@@ -1548,14 +1546,12 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
           ),
           child: Text(
             tr(label),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+            style: _manrope(TextStyle(
               fontSize: 8,
               letterSpacing: planTracking(0.9),
               fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
               color: on ? MColors.selection : SheetPalette.cad.mutedDeep,
-            ),
+            )),
           ),
         ),
       ),
@@ -1799,16 +1795,14 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 ),
                 child: Text(
                   snap == null ? tr('FREE') : tr(snap.label),
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                  style: _manrope(TextStyle(
                     fontSize: 7.5,
                     letterSpacing: planTracking(1),
                     fontWeight: FontWeight.w800,
                     color: (snap?.isSnap ?? false)
                         ? MColors.surfaceDeep
                         : p.mutedDeep,
-                  ),
+                  )),
                 ),
               ),
               const Spacer(),
@@ -1909,14 +1903,14 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                         PlanTool.beam => tr('BEAM'),
                         _ => tr('COLUMN'),
                       }} $sizeWord',
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
+                      style: _manrope(TextStyle(
+                       
+                       
                         fontSize: 8,
                         letterSpacing: planTracking(0.8),
                         fontWeight: FontWeight.w700,
                         color: p.inkSoft,
-                      ),
+                      )),
                     ),
                   ),
                 ),
@@ -2001,14 +1995,12 @@ class _Readout extends StatelessWidget {
       children: [
         Text(
           label,
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+          style: _manrope(TextStyle(
             fontSize: 8,
             letterSpacing: planTracking(1),
             fontWeight: FontWeight.w700,
             color: SheetPalette.cad.mutedDeep,
-          ),
+          )),
         ),
         const SizedBox(width: 3),
         SizedBox(
@@ -2051,14 +2043,12 @@ class _NoteAction extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+          style: _manrope(TextStyle(
             fontSize: 8.5,
             letterSpacing: planTracking(0.6),
             fontWeight: FontWeight.w800,
             color: MColors.review,
-          ),
+          )),
         ),
       ),
     );
@@ -2089,9 +2079,7 @@ class _Pill extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+          style: _manrope(TextStyle(
             fontSize: 8.5,
             letterSpacing: planTracking(1.1),
             fontWeight: FontWeight.w800,
@@ -2099,7 +2087,7 @@ class _Pill extends StatelessWidget {
             // screen's deepest ink, because white on white is a control with no
             // label, which is the one state a man has to be able to read.
             color: filled ? MColors.surfaceDeep : SheetPalette.cad.muted,
-          ),
+          )),
         ),
       ),
     );
