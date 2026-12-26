@@ -3051,6 +3051,7 @@ const Map<String, String> _ar = {
   'B': 'ك',
   'C': 'ع',
   'O': 'ف',
+  'V': 'ف',
   'BEAM above slab': 'كمرة فوق البلاطة',
   'OPENING': 'فتحة',
   'ERASE': 'مسح',

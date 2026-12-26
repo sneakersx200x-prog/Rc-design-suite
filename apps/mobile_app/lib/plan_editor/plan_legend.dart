@@ -66,5 +66,7 @@ List<PlanCount> planCounts(PlanDoc doc) => [
   PlanCount(doc.walls.length, 'W', always: true),
   PlanCount(doc.beams.length, 'B'),
   PlanCount(doc.columns.length, 'C', always: true),
-  PlanCount(doc.openings.length, 'O'),
+  // V for a void, not O for an opening: an O in a count badge is read as a
+  // zero, and "10" for one hole is a wrong count printed as a right one.
+  PlanCount(doc.openings.length, 'V'),
 ];

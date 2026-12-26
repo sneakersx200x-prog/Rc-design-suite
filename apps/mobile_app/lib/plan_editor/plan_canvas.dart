@@ -948,6 +948,44 @@ class PlanPainter extends CustomPainter {
     const rowH = 13.0;
     final x0 = 12.0;
     var y = size.height - 30 - rowH * entries.length;
+    // The key is read while drawing, so it cannot share a surface with the
+    // grid: lines ran straight through the words and the key stopped being a
+    // key. It sits on its own patch of the sheet, the way a key is printed on
+    // a drawing.
+    var widest = 0.0;
+    for (final e in entries) {
+      final tp = TextPainter(
+        text: TextSpan(
+          text: tr(e.label),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 8,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.2,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      if (tp.width > widest) widest = tp.width;
+    }
+    final panel = Rect.fromLTWH(
+      x0 - 6,
+      y - 5,
+      18 + 8 + widest + 12,
+      rowH * entries.length + 8,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(panel, const Radius.circular(4)),
+      Paint()..color = palette.ground.withValues(alpha: 0.9),
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(panel, const Radius.circular(4)),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = palette.fill.withValues(alpha: 0.10),
+    );
     for (final e in entries) {
       final ink = palette.mutedDeep.withValues(alpha: 0.9);
       final paint = Paint()

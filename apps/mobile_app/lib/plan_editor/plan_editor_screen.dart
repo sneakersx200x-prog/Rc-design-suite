@@ -1820,23 +1820,24 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
           GestureDetector(
             onTap: () => setState(() => _showMissing = !_showMissing),
             child: Text(
-              tr(
-                    'ALL DIMENSIONS IN mm · every wall, beam and hole is written to '
-                    'the project as it is drawn. ',
-                  ) +
-                  (_showMissing
-                      ? tr(
-                          'NOT IN THIS BUILD: slabs · stairs · chained and '
-                          'angular dimensions · properties · DXF and PDF out of '
-                          'this drawing',
-                        )
-                      : tr('Tap for what this screen does not do yet.')),
+              _showMissing
+                  ? tr(
+                      'ALL DIMENSIONS IN mm · NOT IN THIS BUILD: slabs · stairs · '
+                      'chained dimensions · properties · DXF and PDF out of this '
+                      'drawing',
+                    )
+                  : tr(
+                      'ALL DIMENSIONS IN mm · tap for what this screen does not '
+                      'do yet',
+                    ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: MTypeSheet.of(context).meta.copyWith(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 7.5,
                 letterSpacing: 0.2,
-                height: 1.3,
+                height: 1.2,
                 color: p.review.withValues(alpha: 0.95),
               ),
             ),
