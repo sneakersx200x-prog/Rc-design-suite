@@ -453,7 +453,7 @@ class PortalJointSteelPainter extends CustomPainter {
     _dimV(canvas, ldX, ySoffit, yCoverLine, dimAccent);
     _labelRight(
       canvas,
-      s.columnBarReachMm.round().toString(),
+      'L = ${s.columnBarReachMm.round()}',
       Offset(ldX - 4, (ySoffit + yCoverLine) / 2 - 5),
       colors.accent,
       8.5,

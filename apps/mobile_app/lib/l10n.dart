@@ -341,8 +341,10 @@ const Map<String, String> _ar = {
   'Longitudinal bars': 'حديد طولي',
   'Hoops and stirrups': 'كانات وأساور',
   'Dimensions and cover': 'الأبعاد والغطا',
-  '6-8-2-2-3 · THE COLUMN AT THE JOINT': '\u20666-8-2-2-3\u2069 · العمود عند الوصلة',
-  '6-8-2-3-2 · THE COLUMN AT THE JOINT': '\u20666-8-2-3-2\u2069 · العمود عند الوصلة',
+  '6-8-2-2-3 · THE COLUMN AT THE JOINT':
+      '\u20666-8-2-2-3\u2069 · العمود عند الوصلة',
+  '6-8-2-3-2 · THE COLUMN AT THE JOINT':
+      '\u20666-8-2-3-2\u2069 · العمود عند الوصلة',
   'CODE, p.6-66': 'الكود، ص. \u20666-66\u2069',
   'CODE, p.6-84': 'الكود، ص. \u20666-84\u2069',
   'CODE, p.6-87': 'الكود، ص. \u20666-87\u2069',
@@ -1502,6 +1504,29 @@ const Map<String, String> _ar = {
   'PILE CAP / THE SHEET SAMPLE CAP': 'قاعدة خازوقية / نموذج الشيت',
   'CHECKS': 'الفحوص',
   'DRAWING': 'الرسم',
+  'FR-B1 is cut straight, and a straight end through this joint does not develop L_d: the joint offers {0} mm against {1} mm. A hook would add its own tail and bend to this cut, and this page does not compute that addition rather than guess it.': 'FR-B1 مقصوص مستقيم. والنهاية المستقيمة في الوصلة دي مش بتطوّر الطول المطلوب Ld. الوصلة بتدّي {0} مم مقابل {1} مم. والسنّارة بتضيف ذيلها وانحناءها على الطول ده، والصفحة دي مش بتحسب الإضافة دي بدل ما تخمّنها.',
+  'How each cut is built: the beam runs over the span and into both joints, so its length is the span plus the column depth less two covers. The column runs from the base cover to the beam soffit and on through the joint to the underside of the top bars. A link is the perimeter inside the cover, plus two hook tails of 10 d - never under 75 mm - plus the two bends the table on printed 4-52 gives at that diameter. The terms under the marks are in metres, the same unit as the cut column, in the order they are added.': 'من أين جاء كل طول: الكمرة ماشية على البحر وداخلة الوصلتين، فطولها البحر زائد عمق العمود ناقص غطاءين. والعمود من غطاء القاعدة لوش الكمرة السفلي وبيكمل في الوصلة لحد تحت حديد الكمرة العلوي. والكانة محيطها من جوه الغطاء، زائد ذيلين 10Ø — مش أقل من 75 مم — زائد الانحناءتين اللي جدول 4-52 بيديهم عند القطر ده. والحدود اللي تحت العلامة بالمتر، نفس وحدة عمود القص، بترتيب جمعها.',
+  'THE BARS, CUT AND COUNTED': 'الحديد، مقصوص ومعدود',
+  'Portal frame': 'إطار جاسئ',
+  'one bay, one storey, both joints': 'باكية واحدة، دور واحد، الوصلتان',
+  'beam top, over the span and through both joints':
+      'الكمرة علوي، على البحر وداخل الوصلتين',
+  'beam bottom, over the span and through both joints':
+      'الكمرة سفلي، على البحر وداخل الوصلتين',
+  'beam stirrups, at the end spacing': 'كانات الكمرة، على تباعد الطرف',
+  'beam stirrups': 'كانات الكمرة',
+  'column main, base to the underside of the beam top bars':
+      'العمود رئيسي، من القاعدة لتحت حديد الكمرة العلوي',
+  'column stirrups, over the storey': 'كانات العمود، على ارتفاع الدور',
+  'column stirrups': 'كانات العمود',
+  'joint hoops, inside the beam depth': 'كانات الوصلة، داخل عمق الكمرة',
+  'the engine returns no stirrup spacing for this beam, so there is no count to print':
+      'المحرك مبيرجعش تباعد كانات للكمرة دي، فمفيش عدد يتطبع',
+  'the column stirrup spacing is not entered on this screen, so the column is tied at no spacing this page can cut to': 'تباعد كانات العمود مش مدخل على الشاشة، فالعمود متمربوطش بتباعد الصفحة دي تقدر تقص عليه',
+  'Anchorage is not added to a length here: a bar ends where its joint ends, and the drawing above says whether that length develops L_d.': 'التثبيت مش مضاف على أي طول هنا: السيخ بينتهي عند نهاية وصلته، والرسمة فوق بتقول الطول ده بيطوّر Ld ولا لأ.',
+  'One row per call the engine made. The cut lengths are written out term by term under the table: a length a man cannot check is a length he cuts wrong forty times.': 'صف لكل قرار خده المحرك. وأطوال القص مكتوبة تحت الجدول بحدودها واحد واحد: الطول اللي الراجل مش قادر يراجعه هو الطول اللي بيقصه غلط أربعين مرة.',
+  'THE FRAME, SOLVED': 'حل الإطار',
+  'Anchorage the joint offers': 'طول التثبيت المتاح في الوصلة',
   'CAP': 'القاعدة',
   'REINFORCEMENT': 'التسليح',
   'CHECKS PASS': 'الفحوص ناجحة',
@@ -2226,7 +2251,8 @@ const Map<String, String> _ar = {
   '{0} of {1} items are still open.': '{0} من {1} بند لسه مفتوح.',
   'Adequate': 'كافية',
   '{0} N/mm² is not a grade the code prints: its steel rows are 240, 360, 400, 420 and 500, and the joint hoop row is printed at 420 and at 500 and nowhere between. Change the grade in the project\'s materials.': '{0} N/mm² مش درجة يطبعها الكود: صفوف الحديد فيه 240 و360 و400 و420 و500، وصف كانات الوصلة مطبوع عند 420 وعند 500 ومفيش صف بينهم. غيّر الدرجة من مواد المشروع.',
-  'Set it above, 6-8-2-1: Ductility.': 'تحدده من المدخلات فوق، بند 6-8-2-1: درجة المطاولة.',
+  'Set it above, 6-8-2-1: Ductility.':
+      'تحدده من المدخلات فوق، بند 6-8-2-1: درجة المطاولة.',
   'Limited': 'محدودة',
   'Below the limited rules': 'أقل من المحدودة',
   'Foundations, footings and piles are not designed for this: no seismic case '
@@ -3085,7 +3111,8 @@ const Map<String, String> _ar = {
   'Column stirrup spacing': 'تباعد كانات العمود',
   'not asked': 'مش متسأل',
   'Design checks': 'التحقق من التصميم',
-  'ECP 203 / 2025 · preliminary, not an execution approval': 'الكود المصري 203 / 2025 · مبدئي، مش اعتماد تنفيذ',
+  'ECP 203 / 2025 · preliminary, not an execution approval':
+      'الكود المصري 203 / 2025 · مبدئي، مش اعتماد تنفيذ',
   'Review': 'مراجعة',
   'failures': 'راسب',
   'CHECK': 'البند',
