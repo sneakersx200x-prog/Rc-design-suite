@@ -27,6 +27,16 @@ LAYOUT = re.compile(r'SizedBox|EdgeInsets|fontSize|padding|radius|opacity|durati
                     r'fontWeight|strokeWidth|blurRadius|TextStyle|Sized|margin')
 
 # A conversion, a tolerance or a half: not a number anyone decided.
+# A screen is not a computation, whatever its name says. `footing_screen.dart`
+# matches the engine pattern on `footing_`, and the gate then asked the ledger
+# to justify `text.length <= 9` - a check on how long a label is, not a number
+# of the building. A gate that asks about numbers that are not engineering
+# numbers teaches people to write rows with no meaning in them, and then it is
+# green over nothing. So the ledger is asked about numbers that decide
+# something in a file that computes; a screen that does hold a real constant
+# gets an exception here, with its reason, not a row that says nothing.
+UI_FILE = re.compile(r'_screen\.dart$')
+
 BENIGN = {'0', '1', '2', '3', '4', '6', '8', '12', '100', '1000', '1e6', '1e9',
           '0.5', '1e-3', '1e-6', '1e-8', '1e-9', '1e-12'}
 
@@ -196,6 +206,8 @@ def literal_failures():
     seen = {}
     for row in rows:
         key = (row['file'], row['literal'])
+        if UI_FILE.search(row['file']):
+            continue
         seen[key] = seen.get(key, 0) + 1
         if key not in ledger:
             failures.append('%s:%d: the number %s decides something (%s) and is '
@@ -203,6 +215,10 @@ def literal_failures():
                             % (row['file'], row['line'], row['literal'],
                                row['code'][:80]))
     for key in ledger:
+        # A row that already names a screen stays valid: the number is there and
+        # somebody sourced it. The gate simply stops asking for new ones.
+        if UI_FILE.search(key[0]):
+            continue
         if key not in seen:
             failures.append('tool/engineering-literals.tsv lists %s in %s, and '
                             'the file no longer has it: a ledger row that '

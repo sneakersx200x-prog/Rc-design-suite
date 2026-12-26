@@ -428,7 +428,7 @@ report/column_pdf.dart	0.02	1	bare
 report/combined_footing_pdf.dart	1.0	4	code:'the lesser of the three 4-46 expressions',
 report/report_page.dart	10.5	1	bare
 report/report_page.dart	7.6	1	bare
-report/report_shell.dart	90	1	bare
+report/report_shell.dart	0.01	1	unit: the page-fit tolerance: a sheet is refused only when its flow is more than one hundredth of a point past its limit, so a rounding error at the boundary does not refuse a page that fits and does not let one that does not fit print
 report/slab_pdf.dart	0.002	1	bare
 report/slab_pdf.dart	0.51	1	bare
 report/slab_pdf.dart	60	1	layout: the smallest height in points left for the plan drawing before the page throws instead of pushing words off the sheet (see the comment at report/slab_pdf.dart:303)
