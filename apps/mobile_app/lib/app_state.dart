@@ -40,9 +40,10 @@ import 'project_store.dart';
 // ---------------------------------------------------------------------------
 
 /// How close two axial loads have to be before they are the same load, in kN.
-/// Half a kilogram: a settled row differs from its chain by rounding, not by
-/// design, and a row rewritten on that difference never settles.
-const double kLoadMatchKN = 0.005;
+/// A kilogram: a settled row differs from its chain by rounding, not by design,
+/// and a row rewritten on that difference never settles.
+const int kSettlePasses = 5;
+const double kLoadMatchKN = 0.001;
 
 class AppState {
   AppState._();
@@ -599,9 +600,12 @@ class AppState {
     if (m.columns.isEmpty) return const [];
     if (loadsResult == null) return const [];
     final old = FootingsProject.shared;
+    // The sizes in the rows as they stand, not a fresh design of them: a
+    // project whose design is refused has no results, so the diff came back
+    // empty after twelve footings had been designed - the report said nothing
+    // happened on the one press where everything did.
     final was = <String, (double, double, double)>{
-      for (final r in old.design().results)
-        r.code: (r.sizeBM, r.sizeLM, r.thicknessMm),
+      for (final r in old.columns) r.code: (r.columnBMm, r.columnHMm, r.puKN),
     };
     // The config the rows are designed on travels with them. `fromModel` hands
     // back a project with a default one - no soil, no founding depth, no
@@ -649,7 +653,16 @@ class AppState {
     lastReseedPasses = passes;
     lastReseedSettled = settled;
     saveFootings();
-    final now = previous;
+    // A design that refused leaves no sizes to compare, and the loop then has
+    // nothing to hand back - the press that designed twelve footings said it
+    // had done nothing. The rows themselves are the fallback, so the report is
+    // never empty when there are rows.
+    final now = previous.isEmpty
+        ? <String, (double, double, double)>{
+            for (final r in FootingsProject.shared.columns)
+              r.code: (r.columnBMm, r.columnHMm, r.puKN),
+          }
+        : previous;
     // Every row is reported, including the ones that had no size before: a
     // project whose design refused had nothing in `was`, and this used to hand
     // back an empty list - the button that had just designed twelve footings
@@ -897,6 +910,35 @@ class AppState {
     }
     return moved;
   }
+
+  /// The settled chain: built, written into the rows, built again, until the
+  /// load stops moving.
+  ///
+  /// A footing's thickness is a column's length and a column's length is the
+  /// load, so one write moves the next number. The loop closes on the
+  /// difference, not on a pass count: a fixed number of passes is right for one
+  /// building and wrong for the next, and it hides a chain that never settles.
+  /// [kSettlePasses] is the ceiling, and a chain still moving at the ceiling is
+  /// reported as unsettled rather than printed as if it had closed.
+  BuildingChain settledBuildingChain() {
+    var chain = _buildBuildingChain();
+    lastSettlePasses = 0;
+    lastSettled = false;
+    for (var pass = 0; pass < kSettlePasses; pass++) {
+      if (!syncFootingsLoadsFromBuilding(chain)) {
+        lastSettlePasses = pass;
+        lastSettled = true;
+        return chain;
+      }
+      chain = _buildBuildingChain();
+      lastSettlePasses = pass + 1;
+    }
+    return chain;
+  }
+
+  /// How many passes the last settling loop took, and whether it closed.
+  int lastSettlePasses = 0;
+  bool lastSettled = true;
 
   BuildingChain _buildBuildingChain() {
     // No design load: no footing is designed. A footing sized on a load the

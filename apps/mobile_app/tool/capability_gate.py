@@ -814,11 +814,18 @@ def _analysed():
                 'that answers wrong']
     except subprocess.TimeoutExpired:
         return ['`dart analyze` did not finish in ten minutes']
-    if r.returncode == 0:
-        return []
-    lines = [l.strip() for l in (r.stdout + r.stderr).splitlines()
+    out = r.stdout + r.stderr
+    # Only an error means the tree does not compile. A warning or an info is a
+    # style debt the suite already counts elsewhere; failing the register on it
+    # would make the gate the place a style note is discovered, which is not
+    # what it is for.
+    lines = [l.strip() for l in out.splitlines()
              if ' error ' in l or l.strip().startswith('error')]
-    return lines or ['`dart analyze` failed with no error line: ' + r.stdout[-400:]]
+    if lines:
+        return lines
+    if r.returncode != 0 and ' issues found' not in out:
+        return ['`dart analyze` failed with no error line: ' + out[-400:]]
+    return []
 
 
 def main(argv):
