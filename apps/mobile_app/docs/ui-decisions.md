@@ -24,3 +24,17 @@ names says what to put back.
   is being tried and it must not ship: an app does not tell a buyer which parts
   of it are missing. Collapsed by default, Arabic, and it leaves the screen
   before the first release. Recorded as a launch item.
+
+## Arabic text that carries a number
+
+- **A sentence the app builds with a number in it is a `trf` template with a
+  slot, never `tr` on a finished string.** A display parameter prints as
+  written, and a string that already holds "6.25" has no key: the dictionary
+  is asked for the whole sentence including the number and answers nothing, so
+  the row prints English on an Arabic screen. `trf('45 deg triangle {0} m2', …)`
+  is a key; `'45 deg triangle 6.25 m2'` is not.
+- **A sentence built in an engine is translated where it is built.** The screen
+  cannot translate a string that arrives with its number already inside it.
+- **Two numbers in one Arabic sentence are one left-to-right run.** `sizePair`
+  does it; without it bidi reverses the pair and prints 1.6 × 2.000 as
+  2.000 × 1.6, which is a different load.
