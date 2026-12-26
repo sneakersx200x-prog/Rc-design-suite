@@ -308,7 +308,7 @@ class WallGuideScreen extends StatelessWidget {
           child: chip == null && basis == null
               ? Text(
                   value ?? '',
-                  style: TextStyle(fontSize: 12.8, height: 1.55, color: g.ink),
+                  style: TextStyle(fontSize: 12.8, height: lineHeight(1.55), color: g.ink),
                 )
               : Align(
                   alignment: Alignment.centerRight,
@@ -352,6 +352,6 @@ class WallGuideScreen extends StatelessWidget {
       borderRadius: BorderRadius.circular(8),
       border: Border(right: BorderSide(color: bar, width: 3)),
     ),
-    child: Text(text, style: TextStyle(fontSize: 12.3, height: 1.5, color: fg)),
+    child: Text(text, style: TextStyle(fontSize: 12.3, height: lineHeight(1.5), color: fg)),
   );
 }

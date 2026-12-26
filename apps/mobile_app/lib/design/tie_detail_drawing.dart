@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../design/tokens.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -362,9 +363,9 @@ class _TiePainter extends CustomPainter {
         text: text,
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: DrawingInk.tCallout,
-          letterSpacing: 0.3,
+          letterSpacing: track(0.3),
           fontWeight: FontWeight.w600,
           color: pal.inkSoft,
         ),
@@ -559,9 +560,9 @@ class _SpacingPainter extends CustomPainter {
         text: text,
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: DrawingInk.tDim,
-          letterSpacing: 0.2,
+          letterSpacing: track(0.2),
           fontWeight: FontWeight.w600,
           color: pal.inkSoft,
         ),

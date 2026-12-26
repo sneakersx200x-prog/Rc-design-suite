@@ -10,13 +10,20 @@
 
 import 'dart:math' as math;
 
+/// The state a verdict is in, as a value.
+///
+/// It used to be a mark in front of the sentence - U+26A0 fail, U+2713 pass,
+/// U+2139 review - and none of the three is in Manrope or in either Plex
+/// static, so on a report page each printed as an empty box. A state is not
+/// text: the word for it is printed by the layer that knows the reader's
+/// language (l10n.dart, punchStateWord), and this engine stays pure Dart.
+enum PunchState { pass, fail, review, notComputed }
+
 /// The verdict sentences, verbatim from M294.
-// His own words, both halves, because the verdict line on screen is the
-// sheet's sentence verbatim and the test holds it character for character.
-const String punchInteriorOnly = 'ℹ داخلي فقط | interior only';
-const String punchMNotHeld = 'ℹ REVIEW: M not held';
-const String punchQOk = '✓ q ≤ qcup';
-const String punchQOver = '⚠ q > qcup';
+const String punchInteriorOnly = 'داخلي فقط | interior only';
+const String punchMNotHeld = 'M not held';
+const String punchQOk = 'q ≤ qcup';
+const String punchQOver = 'q > qcup';
 
 /// The refusal, when the grade the block divides by is not the project's.
 ///
@@ -25,7 +32,7 @@ const String punchQOver = '⚠ q > qcup';
 /// concrete of a given grade. 30 MPa was the app's own, and the screen had no
 /// way to say so.
 const String punchNoFcu =
-    '⚠ مش مدخلة: رتبة الخرسانة f_cu | the concrete grade is not entered';
+    'مش مدخلة: رتبة الخرسانة f_cu | the concrete grade is not entered';
 
 /// His note under the exact block, verbatim from L295.
 const String punchExactNote =
@@ -138,6 +145,7 @@ class PunchDesign {
     required this.termOneMm4,
     required this.qExact,
     required this.verdict,
+    required this.state,
   });
 
   final PunchInput input;
@@ -175,6 +183,10 @@ class PunchDesign {
 
   /// M294, the sheet's own sentence.
   final String verdict;
+
+  /// The verdict's state, so a screen colours it and prints its word without
+  /// testing the sentence for a character.
+  final PunchState state;
 
   /// Term 1 as a share of Jcy, from the numbers this design prints, so the
   /// ratio on the screen divides from the figures beside it.
@@ -261,6 +273,13 @@ PunchDesign? designPunching(PunchInput i, PunchConfig config) {
       : (i.momentKnm == null
             ? punchMNotHeld
             : (qExact != null && qExact <= qcup ? punchQOk : punchQOver));
+  final state = i.columnType != 1
+      ? PunchState.review
+      : (i.momentKnm == null
+            ? PunchState.notComputed
+            : (qExact != null && qExact <= qcup
+                  ? PunchState.pass
+                  : PunchState.fail));
 
   return PunchDesign(
     input: i,
@@ -287,5 +306,6 @@ PunchDesign? designPunching(PunchInput i, PunchConfig config) {
     termOneMm4: termOne,
     qExact: qExact,
     verdict: verdict,
+    state: state,
   );
 }

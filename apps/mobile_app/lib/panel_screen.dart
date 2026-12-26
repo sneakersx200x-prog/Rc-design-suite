@@ -99,7 +99,7 @@ class _PanelScreenState extends State<PanelScreen> {
             style: TextStyle(
               color: context.palette.review,
               fontSize: 12,
-              height: 1.5,
+              height: lineHeight(1.5),
             ),
           ),
         ),
@@ -113,7 +113,7 @@ class _PanelScreenState extends State<PanelScreen> {
           style: TextStyle(
             color: context.palette.muted,
             fontSize: 11,
-            height: 1.6,
+            height: lineHeight(1.6),
           ),
         ),
       ],
@@ -244,7 +244,7 @@ class _PanelScreenState extends State<PanelScreen> {
                   style: TextStyle(
                     color: context.palette.review,
                     fontSize: 12,
-                    height: 1.4,
+                    height: lineHeight(1.4),
                   ),
                 ),
                 const SizedBox(height: 6),

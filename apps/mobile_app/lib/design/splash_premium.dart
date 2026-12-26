@@ -6,6 +6,7 @@
 // while the photograph drifts, slowly, for as long as the screen is open.
 
 import 'dart:ui' as ui;
+import '../design/tokens.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -15,20 +16,20 @@ import '../app_identity.dart';
 
 const _display = TextStyle(
   fontFamily: 'Manrope',
-  fontFamilyFallback: ['NotoSansArabic'],
+  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
   fontSize: 40,
-  height: 1.02,
-  letterSpacing: -1.4,
+  height: lineHeight(1.02),
+  letterSpacing: track(-1.4),
   fontWeight: FontWeight.w800,
   color: Colors.white,
 );
 
 const _micro = TextStyle(
   fontFamily: 'Manrope',
-  fontFamilyFallback: ['NotoSansArabic'],
+  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
   fontSize: 11,
-  height: 1.2,
-  letterSpacing: 2.4,
+  height: lineHeight(1.2),
+  letterSpacing: track(2.4),
   fontWeight: FontWeight.w600,
   color: Color(0xFF9FB3C8),
 );
@@ -259,11 +260,11 @@ class _PrimaryActionState extends State<_PrimaryAction> {
                       tr('Get started'),
                       style: const TextStyle(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: ['NotoSansArabic'],
+                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 17,
                         fontWeight: FontWeight.w600,
                         color: Colors.white,
-                        letterSpacing: 0.1,
+                        letterSpacing: track(0.1),
                       ),
                     ),
                     const SizedBox(width: 10),

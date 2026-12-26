@@ -11,6 +11,7 @@
 // elevation, and its numbers read a dash.
 
 import 'dart:math' as math;
+import '../design/tokens.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -336,9 +337,9 @@ TextPainter _tp(String text, double size, {Color? color}) => TextPainter(
     text: text,
     style: TextStyle(
       fontFamily: 'Manrope',
-      fontFamilyFallback: const ['NotoSansArabic'],
+      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
       fontSize: size,
-      letterSpacing: 0.4,
+      letterSpacing: track(0.4),
       fontWeight: FontWeight.w600,
       color: color ?? const Color(0xFFF2F2EE),
     ),

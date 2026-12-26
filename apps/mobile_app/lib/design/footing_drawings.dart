@@ -9,6 +9,7 @@
 // of another footing.
 
 import 'dart:math' as math;
+import '../design/tokens.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -289,9 +290,9 @@ class _PlanPainter extends CustomPainter {
       text: text,
       style: TextStyle(
         fontFamily: 'Manrope',
-        fontFamilyFallback: const ['NotoSansArabic'],
+        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         fontSize: size,
-        letterSpacing: 0.4,
+        letterSpacing: track(0.4),
         fontWeight: FontWeight.w600,
         color: ink.text,
       ),
@@ -567,9 +568,9 @@ class _SectionPainter extends CustomPainter {
       text: text,
       style: TextStyle(
         fontFamily: 'Manrope',
-        fontFamilyFallback: const ['NotoSansArabic'],
+        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         fontSize: size,
-        letterSpacing: 0.4,
+        letterSpacing: track(0.4),
         fontWeight: FontWeight.w600,
         color: ink.text,
       ),

@@ -167,7 +167,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
                 tr('Counting the bars of every element...'),
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 12,
                   color: context.palette.muted,
                 ),
@@ -222,7 +222,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
             tr('This page is not printed yet. The project has not set:'),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 13,
               fontWeight: FontWeight.w700,
               color: context.palette.ink,
@@ -257,9 +257,9 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
                       tr(u),
                       style: TextStyle(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 12,
-                        height: 1.3,
+                        height: lineHeight(1.3),
                         color: context.palette.ink,
                       ),
                     ),
@@ -274,9 +274,9 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
             ),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11.5,
-              height: 1.45,
+              height: lineHeight(1.45),
               color: context.palette.ink,
             ),
           ),
@@ -304,9 +304,9 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
             ),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11.5,
-              height: 1.45,
+              height: lineHeight(1.45),
               color: context.palette.ink,
             ),
           ),
@@ -375,7 +375,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
               ),
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 10.5,
                 fontWeight: FontWeight.w700,
                 color: context.palette.ink,
@@ -395,7 +395,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
               ),
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 10.5,
                 fontWeight: FontWeight.w700,
                 color: context.palette.ink,
@@ -414,7 +414,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
         '$label ',
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 10,
           color: context.palette.muted,
         ),
@@ -427,7 +427,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
           sym(value),
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 11.5,
             fontWeight: FontWeight.w700,
             color: context.palette.ink,
@@ -449,9 +449,9 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
             title,
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 10,
-              letterSpacing: 2.0,
+              letterSpacing: track(2.0),
               fontWeight: FontWeight.w700,
               color: context.palette.muted,
             ),
@@ -461,7 +461,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
             sym('${shown.length}'),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 10,
               color: context.palette.muted,
             ),
@@ -497,9 +497,9 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
             tr('NOT IN THIS BUILDING - SAMPLE INPUT, NOT COUNTED'),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11,
-              letterSpacing: 1.2,
+              letterSpacing: track(1.2),
               fontWeight: FontWeight.w700,
               color: context.palette.ink,
             ),
@@ -514,7 +514,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
             ),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 10.5,
               fontWeight: FontWeight.w700,
               color: context.palette.ink,
@@ -527,9 +527,9 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
             ),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 10,
-              height: 1.45,
+              height: lineHeight(1.45),
               color: context.palette.muted,
             ),
           ),
@@ -548,9 +548,9 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
     '${tr('None of these lengths carries an anchorage or a lap the app has not transcribed, and no count is typed in anywhere: each one comes from the element\'s own engine.')}',
     style: TextStyle(
       fontFamily: 'Manrope',
-      fontFamilyFallback: const ['NotoSansArabic'],
+      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
       fontSize: 10,
-      height: 1.45,
+      height: lineHeight(1.45),
       color: context.palette.muted,
     ),
   );

@@ -289,18 +289,18 @@ class _PanelledScreenState extends State<PanelledScreen> {
           SheetValue(
             label: tr('Line load'),
             value: entry.$2!.lineLoadKNm.toStringAsFixed(2),
-            unit: 'kN/m',
+            unit: unitOf('kN/m'),
             note: tr('share × spacing × W_av'),
           ),
           SheetValue(
             label: tr('Moment wL²/8'),
             value: entry.$2!.momentKNm.toStringAsFixed(1),
-            unit: 'kNm',
+            unit: unitOf('kNm'),
           ),
           SheetValue(
             label: tr('after the sin theta reduction'),
             value: entry.$2!.designMomentKNm.toStringAsFixed(1),
-            unit: 'kNm',
+            unit: unitOf('kNm'),
             note:
                 'theta ${entry.$2!.angleDeg.toStringAsFixed(1)}°, '
                 'RF ${entry.$2!.reduction.toStringAsFixed(3)}',
@@ -324,7 +324,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
           SheetValue(
             label: tr('Steel As'),
             value: entry.$2!.asMm2.toStringAsFixed(0),
-            unit: 'mm²',
+            unit: unitOf('mm²'),
             source: '4-2-1-2-4-ج p.4-10',
             note:
                 '${entry.$2!.bars} · ${entry.$2!.layers} layer(s) · '
@@ -375,7 +375,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
           value:
               '${hangerSteelFor(b1.asMm2).low.toStringAsFixed(0)} – '
               '${hangerSteelFor(b1.asMm2).high.toStringAsFixed(0)}',
-          unit: 'mm²',
+          unit: unitOf('mm²'),
           source: hangerSteelFor(b1.asMm2).basis,
         ),
       ] else
@@ -443,12 +443,12 @@ class _PanelledScreenState extends State<PanelledScreen> {
                 SheetValue(
                   label: tr('M at the edge, wL²/11'),
                   value: beam.momentEdgeKNm.toStringAsFixed(1),
-                  unit: 'kNm',
+                  unit: unitOf('kNm'),
                 ),
                 SheetValue(
                   label: tr('M inside, wL²/9'),
                   value: beam.momentInteriorKNm.toStringAsFixed(1),
-                  unit: 'kNm',
+                  unit: unitOf('kNm'),
                   note:
                       '${tr('designed for')} '
                       '${beam.designMomentKNm.toStringAsFixed(1)} kNm',
@@ -456,7 +456,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
                 SheetValue(
                   label: tr('Steel As'),
                   value: beam.asMm2.toStringAsFixed(0),
-                  unit: 'mm²',
+                  unit: unitOf('mm²'),
                   source:
                       'minimum 4-2-1-2-4-ج p.4-10: '
                       '${beam.asMinClauseMm2.toStringAsFixed(0)} mm2. '
@@ -597,7 +597,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
         // an entered number cannot be mistaken for placeholder text.
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           color: context.palette.ink,
           fontSize: 13,
         ),
@@ -626,9 +626,9 @@ class _PanelledScreenState extends State<PanelledScreen> {
         text,
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 11.5,
-          height: 1.5,
+          height: lineHeight(1.5),
           color: context.palette.ink,
         ),
       ),

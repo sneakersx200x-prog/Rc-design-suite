@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../design/tokens.dart';
 
 import '../plan_editor/plan_canvas.dart';
 import '../plan_editor/plan_doc.dart';
@@ -257,7 +258,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         'Dashboard',
                         style: TextStyle(
                           fontFamily: 'Manrope',
-                          fontFamilyFallback: ['NotoSansArabic'],
+                          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: p.ink,
@@ -268,9 +269,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         projectLabel,
                         style: TextStyle(
                           fontFamily: 'Manrope',
-                          fontFamilyFallback: ['NotoSansArabic'],
+                          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                           fontSize: 9,
-                          letterSpacing: 1.2,
+                          letterSpacing: track(1.2),
                           fontWeight: FontWeight.w700,
                           color: p.muted,
                         ),
@@ -357,10 +358,10 @@ class _Header extends StatelessWidget {
           label,
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 19,
             fontWeight: FontWeight.w700,
-            letterSpacing: -0.3,
+            letterSpacing: track(-0.3),
             color: p.ink,
           ),
         ),
@@ -370,7 +371,7 @@ class _Header extends StatelessWidget {
           '${depthM.toStringAsFixed(1)} m · ECP 203/2025',
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 11.5,
             color: p.muted,
           ),
@@ -380,7 +381,7 @@ class _Header extends StatelessWidget {
           '${checks.length} checks computed · ${pass} pass',
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 10,
             color: p.muted,
           ),
@@ -452,10 +453,10 @@ class _Chip extends StatelessWidget {
             countFirst ? '$count $word' : '$word $count',
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
-              height: 1.1,
+              height: lineHeight(1.1),
               color: colour,
             ),
           ),
@@ -553,9 +554,9 @@ class _LivePlanPanel extends StatelessWidget {
                   'LIVE PLAN',
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 9,
-                    letterSpacing: 1.4,
+                    letterSpacing: track(1.4),
                     fontWeight: FontWeight.w700,
                     color: p.muted,
                   ),
@@ -565,7 +566,7 @@ class _LivePlanPanel extends StatelessWidget {
                   'N.T.S.',
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 9,
                     color: p.mutedDeep,
                   ),
@@ -609,7 +610,7 @@ class _LivePlanPanel extends StatelessWidget {
                           axis.$3,
                           style: TextStyle(
                             fontFamily: 'Manrope',
-                            fontFamilyFallback: ['NotoSansArabic'],
+                            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                             fontSize: 9.5,
                             fontWeight: FontWeight.w700,
                             color: p.muted,
@@ -624,7 +625,7 @@ class _LivePlanPanel extends StatelessWidget {
                           row.$3,
                           style: TextStyle(
                             fontFamily: 'Manrope',
-                            fontFamilyFallback: ['NotoSansArabic'],
+                            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                             fontSize: 9.5,
                             fontWeight: FontWeight.w700,
                             color: p.muted,
@@ -665,7 +666,7 @@ class _LivePlanPanel extends StatelessWidget {
                           layer,
                           style: TextStyle(
                             fontFamily: 'Manrope',
-                            fontFamilyFallback: ['NotoSansArabic'],
+                            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
                             color: p.muted,
@@ -683,7 +684,7 @@ class _LivePlanPanel extends StatelessWidget {
               '${plan.columns.length} columns, ${plan.runs.length} walls',
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 9.5,
                 color: p.mutedDeep,
               ),
@@ -721,9 +722,9 @@ class _ChecksPanel extends StatelessWidget {
                 'CHECKS',
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 9,
-                  letterSpacing: 1.4,
+                  letterSpacing: track(1.4),
                   fontWeight: FontWeight.w700,
                   color: p.muted,
                 ),
@@ -733,7 +734,7 @@ class _ChecksPanel extends StatelessWidget {
                 '${rows.length} checks, $failing failing',
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 9,
                   color: p.mutedDeep,
                 ),
@@ -786,7 +787,7 @@ class _CheckCard extends StatelessWidget {
                   row.name,
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
                     color: p.ink,
@@ -797,9 +798,9 @@ class _CheckCard extends StatelessWidget {
                 row.status,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 8.5,
-                  letterSpacing: 0.8,
+                  letterSpacing: track(0.8),
                   fontWeight: FontWeight.w700,
                   color: colour,
                 ),
@@ -811,7 +812,7 @@ class _CheckCard extends StatelessWidget {
             '${row.detail} · utilisation ${row.utilisation.toStringAsFixed(2)}',
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 9.5,
               color: p.mutedDeep,
             ),
@@ -876,9 +877,9 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
                 'QUANTITIES',
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 9,
-                  letterSpacing: 1.4,
+                  letterSpacing: track(1.4),
                   fontWeight: FontWeight.w700,
                   color: p.muted,
                 ),
@@ -888,7 +889,7 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
                 'by element',
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 9,
                   color: p.mutedDeep,
                 ),
@@ -920,7 +921,7 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
                           isSteel ? 'Steel' : 'Concrete',
                           style: TextStyle(
                             fontFamily: 'Manrope',
-                            fontFamilyFallback: ['NotoSansArabic'],
+                            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                             color: _steel == isSteel ? p.ink : p.muted,
@@ -938,7 +939,7 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
               'nothing scheduled yet',
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 11,
                 color: p.mutedDeep,
               ),
@@ -966,10 +967,10 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
                                 : total.toStringAsFixed(1),
                             style: TextStyle(
                               fontFamily: 'Manrope',
-                              fontFamilyFallback: ['NotoSansArabic'],
+                              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                               fontSize: 17,
                               fontWeight: FontWeight.w700,
-                              height: 1,
+                              height: lineHeight(1),
                               color: p.ink,
                               fontFeatures: const [
                                 FontFeature.tabularFigures(),
@@ -980,7 +981,7 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
                             unit,
                             style: TextStyle(
                               fontFamily: 'Manrope',
-                              fontFamilyFallback: ['NotoSansArabic'],
+                              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                               fontSize: 9,
                               color: p.muted,
                             ),
@@ -1016,7 +1017,7 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontFamily: 'Manrope',
-                                  fontFamilyFallback: ['NotoSansArabic'],
+                                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                                   fontSize: 10.5,
                                   color: p.muted,
                                 ),
@@ -1027,7 +1028,7 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
                               '${(rows[i].value / total * 100).toStringAsFixed(0)}%',
                               style: TextStyle(
                                 fontFamily: 'Manrope',
-                                fontFamilyFallback: ['NotoSansArabic'],
+                                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w600,
                                 color: p.ink,
@@ -1056,7 +1057,7 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
               '${rows.map((r) => r.key).join(' · ')}',
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 9.5,
                 color: p.mutedDeep,
               ),

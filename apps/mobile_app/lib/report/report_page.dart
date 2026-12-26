@@ -48,7 +48,7 @@ class ReportPage extends StatelessWidget {
     double h = 1.35,
   }) => TextStyle(
     fontFamily: 'Manrope',
-    fontFamilyFallback: const ['NotoSansArabic'],
+    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
     fontSize: size,
     fontWeight: weight,
     color: color,

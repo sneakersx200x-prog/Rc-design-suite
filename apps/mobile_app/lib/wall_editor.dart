@@ -201,7 +201,7 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
                 label,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 10,
                   color: context.palette.muted,
                 ),
@@ -215,7 +215,7 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
                   '—',
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 11,
                     color: context.palette.muted,
                   ),
@@ -228,7 +228,7 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
                         '$o',
                         style: TextStyle(
                           fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                           fontSize: 11,
                           color: context.palette.ink,
                         ),
@@ -246,9 +246,9 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
             hint,
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 8.5,
-              height: 1.35,
+              height: lineHeight(1.35),
               color: context.palette.muted,
             ),
           ),
@@ -275,7 +275,7 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
             tr('Support case'),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 10,
               fontWeight: FontWeight.w600,
               color: context.palette.ink,
@@ -292,7 +292,7 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
                     o.$2,
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       fontSize: 9.5,
                     ),
                   ),
@@ -349,7 +349,7 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
               editing ? tr('Edit the wall') : tr('Add a wall'),
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: context.palette.ink,
@@ -362,9 +362,9 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
               ),
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 9.5,
-                height: 1.4,
+                height: lineHeight(1.4),
                 color: context.palette.muted,
               ),
             ),
@@ -382,7 +382,7 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
                       tr('Field'),
                       style: TextStyle(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 8.5,
                         color: context.palette.muted,
                       ),
@@ -395,7 +395,7 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
                       tr('Unit'),
                       style: TextStyle(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 8.5,
                         color: context.palette.muted,
                       ),
@@ -408,7 +408,7 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
                       textAlign: TextAlign.right,
                       style: TextStyle(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 8.5,
                         color: context.palette.muted,
                       ),
@@ -430,9 +430,9 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
               ),
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 9,
-                height: 1.35,
+                height: lineHeight(1.35),
                 color: context.palette.muted,
               ),
             ),
@@ -454,9 +454,9 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
                       tr('a suggestion from the grid, not a measurement'),
                       style: TextStyle(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 8.5,
-                        height: 1.3,
+                        height: lineHeight(1.3),
                         color: context.palette.muted,
                       ),
                     ),
@@ -482,10 +482,10 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
             ),
             _field(tr('bracing'), _bracing, '1 / 2', 'G'),
             _field(tr('rho'), _rho, '%', 'H'),
-            _field(tr('Pu'), _pu, 'kN', 'I'),
-            _field(tr('M2'), _m2, 'kN·m', 'J'),
-            _field(tr('M1'), _m1, 'kN·m', 'K'),
-            _field(tr('qU'), _qU, 'kN', '—'),
+            _field(tr('Pu'), _pu, unitOf('kN'), 'I'),
+            _field(tr('M2'), _m2, unitOf('kN·m'), 'J'),
+            _field(tr('M1'), _m1, unitOf('kN·m'), 'K'),
+            _field(tr('qU'), _qU, unitOf('kN'), '—'),
             _field(tr('Clear storey height hu'), _hu, 'mm', '—'),
             _pick(
               tr('Exposure class'),
@@ -511,9 +511,9 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
               ),
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 9,
-                height: 1.35,
+                height: lineHeight(1.35),
                 color: context.palette.muted,
               ),
             ),
@@ -576,9 +576,9 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
               hint,
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 8.5,
-                height: 1.35,
+                height: lineHeight(1.35),
                 color: context.palette.muted,
               ),
             ),
@@ -600,7 +600,7 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
           label,
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 10,
             color: context.palette.muted,
           ),
@@ -622,7 +622,7 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
             cursorColor: context.palette.ink,
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11,
               color: context.palette.ink,
             ),
@@ -645,7 +645,7 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
             unit,
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 8.5,
               color: context.palette.muted,
             ),
@@ -659,7 +659,7 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
           textAlign: TextAlign.right,
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 8,
             color: context.palette.muted.withValues(alpha: 0.8),
           ),

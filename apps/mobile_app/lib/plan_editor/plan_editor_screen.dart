@@ -52,7 +52,7 @@ double planTracking(double latin) => isArabic ? 0 : latin;
 /// does.
 TextStyle _manrope(TextStyle s) => s.copyWith(
   fontFamily: 'Manrope',
-  fontFamilyFallback: const ['NotoSansArabic'],
+  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
 );
 
 class PlanEditorScreen extends StatefulWidget {
@@ -1972,7 +1972,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                     ),
                     style: MTypeSheet.of(context).meta.copyWith(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       fontSize: 9,
                       height: 1.45,
                       letterSpacing: planTracking(0.2),
@@ -2091,7 +2091,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   lengthText(segmentLength(anchor, cursor)),
                   style: MTypeSheet.of(context).value.copyWith(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 15,
                   ),
                 ),
@@ -2100,7 +2100,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   'mm',
                   style: MTypeSheet.of(context).unit.copyWith(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -2108,7 +2108,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   '${angleText(segmentAngleDeg(anchor, cursor))}°',
                   style: MTypeSheet.of(context).value.copyWith(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 13,
                     color: MColors.selection,
                   ),
@@ -2290,7 +2290,7 @@ class _Readout extends StatelessWidget {
             maxLines: 1,
             style: MTypeSheet.of(context).value.copyWith(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 12,
               color: SheetPalette.cad.inkSoft,
             ),

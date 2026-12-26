@@ -239,7 +239,7 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
                           fontSize: 9,
                           color: Color(0xFF00FF66),
                           fontFamily: 'monospace',
-                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         ),
                       ),
                     ),
@@ -376,7 +376,7 @@ class _BuildFailure extends StatelessWidget {
                   textDirection: TextDirection.rtl,
                   style: TextStyle(
                     fontFamily: 'NotoSansArabic',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFFE6EDF5),
@@ -389,9 +389,9 @@ class _BuildFailure extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: 'NotoSansArabic',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 12.5,
-                    height: 1.5,
+                    height: lineHeight(1.5),
                     color: Color(0xFF9FB3C8),
                   ),
                 ),
@@ -407,7 +407,7 @@ class _BuildFailure extends StatelessWidget {
                     textDirection: TextDirection.rtl,
                     style: TextStyle(
                       fontFamily: 'NotoSansArabic',
-                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: Color(0xFF4C8DFF),

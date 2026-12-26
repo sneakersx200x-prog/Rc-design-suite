@@ -481,7 +481,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
               tr('How this was computed'),
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 11.5,
                 fontWeight: FontWeight.w700,
                 color: context.palette.ink,
@@ -562,9 +562,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
             textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 10,
-              height: 1.4,
+              height: lineHeight(1.4),
               color: ok ? context.palette.pass : context.palette.review,
             ),
           ),
@@ -588,9 +588,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
               textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 9.5,
-                height: 1.4,
+                height: lineHeight(1.4),
                 color: context.palette.muted,
               ),
             ),
@@ -636,9 +636,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
     textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
     style: TextStyle(
       fontFamily: 'Manrope',
-      fontFamilyFallback: const ['NotoSansArabic'],
+      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
       fontSize: 9.5,
-      height: 1.4,
+      height: lineHeight(1.4),
       color: context.palette.muted,
     ),
   );
@@ -734,9 +734,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
           textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 9.5,
-            height: 1.4,
+            height: lineHeight(1.4),
             color: context.palette.muted,
           ),
         ),
@@ -753,9 +753,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
         ),
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 9.5,
-          height: 1.4,
+          height: lineHeight(1.4),
           color: context.palette.muted,
         ),
       ),
@@ -778,9 +778,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
         fresh ? tr('FRESH') : tr('STALE'),
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 8,
-          letterSpacing: 0.6,
+          letterSpacing: track(0.6),
           fontWeight: FontWeight.w700,
           color: tone,
         ),
@@ -799,9 +799,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
     textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
     style: TextStyle(
       fontFamily: 'Manrope',
-      fontFamilyFallback: const ['NotoSansArabic'],
+      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
       fontSize: 9,
-      height: 1.4,
+      height: lineHeight(1.4),
       color: context.palette.mutedDeep,
     ),
   );
@@ -836,7 +836,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
                 maxLines: 1,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   color: context.palette.ink,
@@ -856,7 +856,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
                     ]),
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: ['NotoSansArabic'],
+                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       fontSize: 10.5,
                       color: context.palette.inkSoft,
                     ),
@@ -869,9 +869,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
                     ]),
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: ['NotoSansArabic'],
+                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       fontSize: 8.5,
-                      letterSpacing: 0.8,
+                      letterSpacing: track(0.8),
                       color: context.palette.mutedDeep,
                     ),
                   ),
@@ -889,7 +889,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
                     ]),
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: ['NotoSansArabic'],
+                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       fontSize: 8.5,
                       color: context.palette.muted,
                     ),
@@ -903,7 +903,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
               u.toStringAsFixed(3),
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
                 color: tone,
@@ -938,9 +938,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
           ),
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 9.5,
-            height: 1.45,
+            height: lineHeight(1.45),
             color: context.palette.muted,
           ),
         ),
@@ -948,9 +948,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
     }
     final line = TextStyle(
       fontFamily: 'Manrope',
-      fontFamilyFallback: const ['NotoSansArabic'],
+      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
       fontSize: 9.5,
-      height: 1.45,
+      height: lineHeight(1.45),
       color: context.palette.muted,
     );
     final strong = line.copyWith(color: context.palette.inkSoft);
@@ -1087,7 +1087,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
         SheetValue(
           label: tr('As provided'),
           value: _ref!.asProvided.toStringAsFixed(0),
-          unit: 'mm²',
+          unit: unitOf('mm²'),
         ),
         const SizedBox(height: 6),
         Text(
@@ -1111,9 +1111,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
                 ),
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 9.5,
-            height: 1.4,
+            height: lineHeight(1.4),
             color: design.fireCoverPass
                 ? context.palette.pass
                 : context.palette.review,
@@ -1132,9 +1132,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
           ),
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 9.5,
-            height: 1.4,
+            height: lineHeight(1.4),
             color: context.palette.mutedDeep,
           ),
         ),
@@ -1160,12 +1160,12 @@ class _ColumnScreenState extends State<ColumnScreen> {
       SheetValue(
         label: tr('Demand at that size  Pd'),
         value: g.pdKN.toStringAsFixed(1),
-        unit: 'kN',
+        unit: unitOf('kN'),
       ),
       SheetValue(
         label: tr('Capacity at that size  P cap'),
         value: g.pCapKN.toStringAsFixed(1),
-        unit: 'kN',
+        unit: unitOf('kN'),
       ),
       if (!g.publishedCarriesDemand)
         Padding(
@@ -1186,9 +1186,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
             ),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 10,
-              height: 1.4,
+              height: lineHeight(1.4),
               color: context.palette.fail,
             ),
           ),
@@ -1214,12 +1214,12 @@ class _ColumnScreenState extends State<ColumnScreen> {
       SheetValue(
         label: tr('Steel provided  As'),
         value: g.asProvidedMm2.toStringAsFixed(0),
-        unit: 'mm²',
+        unit: unitOf('mm²'),
       ),
       SheetValue(
         label: tr('Steel minimum  As,min'),
         value: g.asMinMm2.toStringAsFixed(0),
-        unit: 'mm²',
+        unit: unitOf('mm²'),
       ),
       SheetValue(
         label: tr('Steel ratio'),
@@ -1239,9 +1239,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
             ),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 10,
-              height: 1.4,
+              height: lineHeight(1.4),
               color: context.palette.muted,
             ),
           ),
@@ -1257,9 +1257,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
             ),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 10,
-              height: 1.4,
+              height: lineHeight(1.4),
               color: context.palette.muted,
             ),
           ),
@@ -1273,9 +1273,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
         ),
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 9.5,
-          height: 1.4,
+          height: lineHeight(1.4),
           color: context.palette.mutedDeep,
         ),
       ),
@@ -1335,7 +1335,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
       SheetValue(
         label: tr('Axial  Pu'),
         value: g.puKN.toStringAsFixed(1),
-        unit: 'kN',
+        unit: unitOf('kN'),
       ),
       Padding(
         padding: const EdgeInsets.only(top: 2, bottom: 4),
@@ -1348,9 +1348,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
           ),
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 9.5,
-            height: 1.4,
+            height: lineHeight(1.4),
             color: context.palette.mutedDeep,
           ),
         ),
@@ -1366,9 +1366,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
             ]),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 10.5,
-              height: 1.35,
+              height: lineHeight(1.35),
               color: context.palette.ink,
             ),
           ),
@@ -1382,9 +1382,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
             ]),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 10.5,
-              height: 1.35,
+              height: lineHeight(1.35),
               color: context.palette.ink,
             ),
           ),
@@ -1410,9 +1410,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
             ),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 9.5,
-              height: 1.35,
+              height: lineHeight(1.35),
               color: context.palette.muted,
             ),
           ),
@@ -1420,22 +1420,22 @@ class _ColumnScreenState extends State<ColumnScreen> {
       SheetValue(
         label: tr('Joint moment  Mx'),
         value: g.mxKNm.toStringAsFixed(2),
-        unit: 'kN·m',
+        unit: unitOf('kN·m'),
       ),
       SheetValue(
         label: tr('Joint moment  My'),
         value: g.myKNm.toStringAsFixed(2),
-        unit: 'kN·m',
+        unit: unitOf('kN·m'),
       ),
       SheetValue(
         label: tr('Design moment  Md x'),
         value: g.mdXKNm.toStringAsFixed(2),
-        unit: 'kN·m',
+        unit: unitOf('kN·m'),
       ),
       SheetValue(
         label: tr('Design moment  Md y'),
         value: g.mdYKNm.toStringAsFixed(2),
-        unit: 'kN·m',
+        unit: unitOf('kN·m'),
       ),
       // Where the design moment comes from, said where it is read. It is the
       // app's own frame analysis, and his sheet has no such cell: his rule takes
@@ -1452,9 +1452,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
           ),
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 9.5,
-            height: 1.4,
+            height: lineHeight(1.4),
             color: context.palette.mutedDeep,
           ),
         ),
@@ -1469,9 +1469,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
             ]),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 9.5,
-              height: 1.4,
+              height: lineHeight(1.4),
               color: context.palette.muted,
             ),
           ),
@@ -1537,9 +1537,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
     final t = g.tie;
     final note = TextStyle(
       fontFamily: 'Manrope',
-      fontFamilyFallback: const ['NotoSansArabic'],
+      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
       fontSize: 9,
-      height: 1.5,
+      height: lineHeight(1.5),
       color: context.palette.mutedDeep,
     );
     return Column(
@@ -1576,9 +1576,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
                     ),
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       fontSize: 10.5,
-                      height: 1.35,
+                      height: lineHeight(1.35),
                       color: context.palette.inkSoft,
                     ),
                   ),
@@ -1598,9 +1598,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
                     ),
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       fontSize: 10,
-                      height: 1.4,
+                      height: lineHeight(1.4),
                       color: context.palette.muted,
                     ),
                   ),
@@ -1615,9 +1615,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
                     ),
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       fontSize: 10,
-                      height: 1.4,
+                      height: lineHeight(1.4),
                       color: context.palette.muted,
                     ),
                   ),
@@ -1646,9 +1646,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
             ),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 9.5,
-              height: 1.45,
+              height: lineHeight(1.45),
               color: context.palette.muted,
             ),
           ),
@@ -1683,7 +1683,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
     final t = g.tie;
     final cell = TextStyle(
       fontFamily: 'Manrope',
-      fontFamilyFallback: const ['NotoSansArabic'],
+      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
       fontSize: 9.5,
       color: context.palette.ink,
     );
@@ -1827,7 +1827,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
         _EditRow(
           label: tr('Axial  Pu'),
           value: AppState.instance.number('columns', '${g.code}:pu', g.puKN),
-          suffix: 'kN',
+          suffix: unitOf('kN'),
           onChanged: (v) => _set(g.code, 'pu', v),
         ),
         Padding(
@@ -1838,9 +1838,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
             ),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 9.5,
-              height: 1.4,
+              height: lineHeight(1.4),
               color: context.palette.mutedDeep,
             ),
           ),
@@ -1882,9 +1882,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
           tr('STRAIN-COMPATIBILITY CROSS-CHECK  NOT VERIFIED'),
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 9,
-            letterSpacing: 1.1,
+            letterSpacing: track(1.1),
             fontWeight: FontWeight.w700,
             color: context.palette.muted,
           ),
@@ -1900,16 +1900,16 @@ class _ColumnScreenState extends State<ColumnScreen> {
           ),
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 8.5,
-            height: 1.35,
+            height: lineHeight(1.35),
             color: context.palette.muted,
           ),
         ),
         SheetValue(
           label: 'M cap sc x',
           value: r.mCapXKNm.toStringAsFixed(1),
-          unit: 'kN·m',
+          unit: unitOf('kN·m'),
           state: r.valid
               ? '${dx >= 0 ? '+' : ''}${dx.toStringAsFixed(1)}% vs the design path'
               : 'OUT OF RANGE',
@@ -1918,7 +1918,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
         SheetValue(
           label: 'M cap sc y',
           value: r.mCapYKNm.toStringAsFixed(1),
-          unit: 'kN·m',
+          unit: unitOf('kN·m'),
           state: r.valid
               ? '${dy >= 0 ? '+' : ''}${dy.toStringAsFixed(1)}% vs the design path'
               : 'OUT OF RANGE',
@@ -1937,9 +1937,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
             'the cross-check NOT VERIFIED, and so does this card.',
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 9.5,
-              height: 1.4,
+              height: lineHeight(1.4),
               color: context.palette.mutedDeep,
             ),
           ),
@@ -1967,9 +1967,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
           'Fire, ${covers.periodText} h',
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 10,
-            letterSpacing: 1.4,
+            letterSpacing: track(1.4),
             fontWeight: FontWeight.w700,
             color: short ? context.palette.review : context.palette.muted,
           ),
@@ -1979,9 +1979,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
           covers.verdictLine(f),
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 10.5,
-            height: 1.4,
+            height: lineHeight(1.4),
             color: short ? context.palette.review : context.palette.inkSoft,
           ),
         ),
@@ -1996,9 +1996,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
                     '${covers.aggregate.label} aggregate',
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 10.5,
-            height: 1.4,
+            height: lineHeight(1.4),
             color: dimOk ? context.palette.inkSoft : context.palette.fail,
           ),
         ),
@@ -2009,9 +2009,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
           covers.durabilityLine(f),
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 10.5,
-            height: 1.4,
+            height: lineHeight(1.4),
             color: f.durabilitySet && !f.durabilityGoverns
                 ? context.palette.inkSoft
                 : context.palette.review,
@@ -2023,9 +2023,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
             covers.meshRuleLine(f)!,
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 10.5,
-              height: 1.4,
+              height: lineHeight(1.4),
               color: context.palette.review,
             ),
           ),
@@ -2035,9 +2035,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
           covers.coverMeasurementPoint,
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 9.5,
-            height: 1.4,
+            height: lineHeight(1.4),
             color: context.palette.mutedDeep,
           ),
         ),
@@ -2082,8 +2082,8 @@ class _Hero extends StatelessWidget {
                 tr('GOVERNING CHECK'),
                 style: MTypeSheet.of(context).meta.copyWith(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
-                  letterSpacing: 1.6,
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                  letterSpacing: track(1.6),
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -2092,8 +2092,8 @@ class _Hero extends StatelessWidget {
                 '${g.code}  ·  group ${g.group}',
                 style: MTypeSheet.of(context).meta.copyWith(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
-                  letterSpacing: 1.0,
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                  letterSpacing: track(1.0),
                 ),
               ),
             ],
@@ -2107,11 +2107,11 @@ class _Hero extends StatelessWidget {
                 util.toStringAsFixed(3),
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 40,
-                  height: 1.0,
+                  height: lineHeight(1.0),
                   fontWeight: FontWeight.w800,
-                  letterSpacing: -1.2,
+                  letterSpacing: track(-1.2),
                   color: tone,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
@@ -2123,7 +2123,7 @@ class _Hero extends StatelessWidget {
                   over ? 'over 1.0' : 'under 1.0',
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: tone,
@@ -2137,7 +2137,7 @@ class _Hero extends StatelessWidget {
             'governed by $governing  ·  axial ${g.axialUtil.toStringAsFixed(3)}  ·  bending ${g.bendingUtil.toStringAsFixed(3)}',
             style: MTypeSheet.of(context).item.copyWith(
               fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11,
               color: context.palette.muted,
             ),
@@ -2191,7 +2191,7 @@ class _EditRowState extends State<_EditRow> {
               widget.label,
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 11,
                 color: context.palette.inkSoft,
               ),
@@ -2213,7 +2213,7 @@ class _EditRowState extends State<_EditRow> {
                 ),
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 13,
                   color: context.palette.ink,
                 ),
@@ -2226,7 +2226,7 @@ class _EditRowState extends State<_EditRow> {
                   suffixText: widget.suffix,
                   suffixStyle: TextStyle(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 9.5,
                     color: context.palette.muted,
                   ),
@@ -2391,9 +2391,9 @@ class _ColumnConfinementNote extends StatelessWidget {
         textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 9.5,
-          height: 1.4,
+          height: lineHeight(1.4),
           color: state == 'seismic' && grade != null
               ? context.palette.pass
               : context.palette.review,

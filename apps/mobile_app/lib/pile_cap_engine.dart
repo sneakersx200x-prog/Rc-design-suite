@@ -1043,7 +1043,7 @@ PileCapResult? designPileCap(PileCapInput input) {
           key: 'pile_capacity',
           d.pileLoadMaxServiceKn!,
           input.pileCapacityKn,
-          'kN',
+          unitOf('kN'),
           note: tr(
             'Q max at the service load against Q allowable. The allowable is a '
             'geotechnical input and the service load is an input, so nothing '
@@ -1055,7 +1055,7 @@ PileCapResult? designPileCap(PileCapInput input) {
           name: tr('PILE CAPACITY'),
           key: 'pile_capacity',
           verdict: CapVerdict.notComputed,
-          unit: 'kN',
+          unit: unitOf('kN'),
           capacity: input.pileCapacityKn,
           demand: d.pileLoadMaxKn,
           note: trf(
@@ -1074,7 +1074,7 @@ PileCapResult? designPileCap(PileCapInput input) {
           name: tr('PILE IN UPLIFT'),
           key: 'pile_in_uplift',
           verdict: CapVerdict.notComputed,
-          unit: 'kN',
+          unit: unitOf('kN'),
           note: tr(
             'No service pile load, so uplift cannot be read. The ultimate load '
             'does not settle it either: uplift is a service phenomenon.',
@@ -1086,7 +1086,7 @@ PileCapResult? designPileCap(PileCapInput input) {
           key: 'pile_in_uplift',
           verdict: CapVerdict.notApplicable,
           demand: 0,
-          unit: 'kN',
+          unit: unitOf('kN'),
           note: trf(
             'Every pile is in compression; the least loaded is {0} kN.',
             [d.pileLoadMinServiceKn!.toStringAsFixed(1)],
@@ -1098,7 +1098,7 @@ PileCapResult? designPileCap(PileCapInput input) {
           key: 'pile_in_uplift',
           verdict: CapVerdict.overLimit,
           demand: -d.pileLoadMinServiceKn!,
-          unit: 'kN',
+          unit: unitOf('kN'),
           note: trf(
             'A pile is in uplift by {0} kN. cl. 6-7-5-1-3 requires top steel '
             'for the tension moment, and this engine does not design it: the '
@@ -1144,7 +1144,7 @@ PileCapResult? designPileCap(PileCapInput input) {
         key: 'flexure_x',
         d.momentX,
         d.muMaxX,
-        'kN·m',
+        unitOf('kN·m'),
         note: trf('As {0} mm², against Mu,max of Table 4-1.', [
           d.asX.toStringAsFixed(0),
         ]),
@@ -1154,7 +1154,7 @@ PileCapResult? designPileCap(PileCapInput input) {
         key: 'flexure_y',
         d.momentY,
         d.muMaxY,
-        'kN·m',
+        unitOf('kN·m'),
         note: trf('As {0} mm² in the other direction.', [
           d.asY.toStringAsFixed(0),
         ]),
@@ -1188,7 +1188,7 @@ PileCapResult? designPileCap(PileCapInput input) {
         key: 'bearing',
         input.puKn,
         d.bearingCapacityKn,
-        'kN',
+        unitOf('kN'),
         note: 'cl 4-2-4-1 with the factor of 2.',
       ),
       check(

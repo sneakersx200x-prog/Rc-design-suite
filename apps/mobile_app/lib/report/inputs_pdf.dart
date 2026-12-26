@@ -14,6 +14,7 @@
 // English only, the rule every sheet in this set follows.
 
 import 'package:pdf/widgets.dart' as pw;
+import '../l10n.dart';
 
 import '../beam_design.dart';
 import '../beam_loads.dart';
@@ -354,7 +355,7 @@ class InputsPdfReport {
             lang,
             'Allowable bearing',
             footings.qAllow == null ? 'not entered' : _f(footings.qAllow!, 0),
-            'kN/m²',
+            unitOf('kN/m²'),
             'an input from the geotechnical report, never derived here',
             'ARITHMETIC',
           ),
@@ -363,7 +364,7 @@ class InputsPdfReport {
             lang,
             'Soil density',
             _f(footings.soilDensity, 0),
-            'kN/m³',
+            unitOf('kN/m³'),
             'used by the footing sheets for the overburden',
             'ARITHMETIC',
           ),
@@ -383,7 +384,7 @@ class InputsPdfReport {
             lang,
             'Concrete density',
             _f(footings.concreteDensity, 0),
-            'kN/m³',
+            unitOf('kN/m³'),
             'self weight in the footing and cap sheets',
             'ARITHMETIC',
           ),
@@ -460,7 +461,7 @@ class InputsPdfReport {
               lang,
               l.name,
               _f(l.design.designLoadKNm, 3),
-              'kN/m',
+              unitOf('kN/m'),
               'slab ${_f(l.design.slabLoadKNm, 3)} (factored) + wall '
                   '${_f(l.design.wallKNm, 3)} x ${_f(loads.deadFactor, 2)} = '
                   '${_f(l.design.wallKNm * loads.deadFactor, 3)} + self '
@@ -478,7 +479,7 @@ class InputsPdfReport {
             lang,
             l.name,
             _f(l.design.shearLoadKNm, 2),
-            'kN/m',
+            unitOf('kN/m'),
             'his Q: the slab equivalent that reproduces the panel shear, lower than the '
                 '${_f(l.design.slabLoadKNm, 3)} moment equivalent; it sizes the stirrups and the '
                 'support reaction, not the moment steel',
@@ -528,7 +529,7 @@ class InputsPdfReport {
             lang,
             'Slab self weight',
             _fn(loads.slabSelfKnm2, 3),
-            'kN/m²',
+            unitOf('kN/m²'),
             'his Loads C27: 140 mm of concrete at 25',
             'ARITHMETIC',
           ),
@@ -537,7 +538,7 @@ class InputsPdfReport {
             lang,
             'Superimposed dead',
             _fn(loads.sdlKnm2, 3),
-            'kN/m²',
+            unitOf('kN/m²'),
             'his Loads C25: flooring, soffit plaster, partitions',
             'ARITHMETIC',
           ),
@@ -546,7 +547,7 @@ class InputsPdfReport {
             lang,
             'Live',
             _fn(loads.liveKnm2, 3),
-            'kN/m²',
+            unitOf('kN/m²'),
             'his Loads C30',
             'ARITHMETIC',
           ),
@@ -564,7 +565,7 @@ class InputsPdfReport {
             lang,
             'Factored areal load',
             _fn(loads.factoredKnm2, 3),
-            'kN/m²',
+            unitOf('kN/m²'),
             'dead and live, each with its factor; the figure the columns were sized on',
             'ARITHMETIC',
           ),
@@ -573,7 +574,7 @@ class InputsPdfReport {
             lang,
             'Wall line load',
             _f(loads.wallKnm, 3),
-            'kN/m',
+            unitOf('kN/m'),
             'his Loads C43: added, factored, to every exterior beam line',
             'ARITHMETIC',
           ),
@@ -592,7 +593,7 @@ class InputsPdfReport {
                   lang,
                   l.name,
                   _f(l.design.designLoadKNm, 3),
-                  'kN/m',
+                  unitOf('kN/m'),
                   'slab ${_f(l.design.slabLoadKNm, 3)} (factored) + wall '
                       '${_f(l.design.wallKNm, 3)} x ${_f(loads.deadFactor, 2)} = '
                       '${_f(l.design.wallKNm * loads.deadFactor, 3)} + self '
@@ -610,7 +611,7 @@ class InputsPdfReport {
                 lang,
                 l.name,
                 _f(l.design.shearLoadKNm, 2),
-                'kN/m',
+                unitOf('kN/m'),
                 'his Q: the slab equivalent that reproduces the panel shear, lower than the '
                     '${_f(l.design.slabLoadKNm, 3)} moment equivalent; it sizes the stirrups and the '
                     'support reaction, not the moment steel',

@@ -291,7 +291,7 @@ class _ContinuousPainter extends CustomPainter {
           color: colour,
           fontSize: size,
           fontFamily: 'Roboto',
-          fontFamilyFallback: const ['Manrope'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         ),
       ),
       textDirection: TextDirection.ltr,

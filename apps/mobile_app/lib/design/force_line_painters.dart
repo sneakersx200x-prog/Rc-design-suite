@@ -4,6 +4,7 @@
 // point it belongs to, so nothing is read off a table below the drawing.
 
 import 'dart:math' as math;
+import '../design/tokens.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -39,11 +40,11 @@ TextPainter _text(
         fontSize: size,
         color: c,
         fontWeight: w,
-        height: 1,
+        height: lineHeight(1),
         // The same face the screen draws with, so a value on a diagram is
         // not a row of boxes in a headless render.
         fontFamily: 'Manrope',
-        fontFamilyFallback: const ['NotoSansArabic', 'Roboto'],
+        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
       ),
     ),
     textDirection: TextDirection.ltr,

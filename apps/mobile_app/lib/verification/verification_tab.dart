@@ -81,7 +81,7 @@ class VerificationTab extends StatelessWidget {
     Color? colour,
   }) => TextStyle(
     fontFamily: 'Manrope',
-    fontFamilyFallback: const ['NotoSansArabic'],
+    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
     fontSize: size,
     height: height,
     fontWeight: weight,

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'design/tokens.dart';
 
 import 'column_engine.dart';
 import 'design/widgets.dart' show MStatusKind, statusKindOf;
@@ -179,9 +180,9 @@ class FamilyVerdictStrip extends StatelessWidget {
             label,
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11,
-              height: 1.3,
+              height: lineHeight(1.3),
               fontWeight: FontWeight.w700,
               color: tone,
             ),
@@ -192,9 +193,9 @@ class FamilyVerdictStrip extends StatelessWidget {
               '${c.$1}: ${c.$2}',
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 11,
-                height: 1.3,
+                height: lineHeight(1.3),
                 // The same weight as the label beside them: at 11 pt regular
                 // on a light page the counts read as pale grey even in the
                 // palette's own ink.

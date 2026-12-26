@@ -640,7 +640,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
               markers: markers,
               labelStyle: const TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               ),
               ground: p.background,
               soft: p.textSecondary,
@@ -672,9 +672,9 @@ class _BuildingModelViewState extends State<BuildingModelView> {
           textAlign: TextAlign.start,
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 10.5,
-            height: 1.4,
+            height: lineHeight(1.4),
             color: p.textSecondary,
           ),
         ),
@@ -689,9 +689,9 @@ class _BuildingModelViewState extends State<BuildingModelView> {
             ),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 10,
-              height: 1.35,
+              height: lineHeight(1.35),
               color: p.textSecondary,
             ),
           ),
@@ -791,7 +791,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
             ),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11,
               color: p.textSecondary,
             ),
@@ -806,7 +806,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
                 w,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                   color: context.palette.review,
@@ -823,7 +823,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
               '${cam.zoom.toStringAsFixed(2)}×',
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
                 color: p.textPrimary,
@@ -880,7 +880,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
                 tr('Section'),
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: p.textPrimary,
@@ -903,7 +903,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
                 _cutX == null ? tr('whole') : '${_cutX!.toStringAsFixed(1)} m',
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 12,
                   color: p.textPrimary,
                 ),
@@ -914,7 +914,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
             tr('Cuts across the plan, from one side.'),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11,
               color: p.textSecondary,
             ),
@@ -925,7 +925,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
                 tr('Cut at level'),
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: p.textPrimary,
@@ -948,7 +948,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
                 _cutZ == null ? tr('whole') : '${_cutZ!.toStringAsFixed(1)} m',
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 12,
                   color: p.textPrimary,
                 ),
@@ -959,7 +959,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
             tr('Takes everything above this level away.'),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11,
               color: p.textSecondary,
             ),
@@ -996,7 +996,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
                 hidden,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,
                   color: p.warning,
@@ -1009,7 +1009,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
                   .replaceAll('{0}', '$failed'),
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
                 color: p.error,
@@ -1024,7 +1024,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
               _pickedLabel ?? tr('nothing selected - tap any part to see it'),
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
                 color: _pickedLabel == null ? p.textSecondary : p.textPrimary,
@@ -1050,7 +1050,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
           label,
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 11.5,
             fontWeight: FontWeight.w600,
             color: on ? p.onBrand : p.textSecondary,

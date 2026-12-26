@@ -203,9 +203,9 @@ class _StairsScreenState extends State<StairsScreen> {
                     ),
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       fontSize: 11.5,
-                      height: 1.3,
+                      height: lineHeight(1.3),
                       fontWeight: FontWeight.w700,
                       color: p.ink,
                     ),
@@ -450,9 +450,9 @@ class _StairsScreenState extends State<StairsScreen> {
             tr(l.verdict),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 13,
-              height: 1.5,
+              height: lineHeight(1.5),
               fontWeight: FontWeight.w700,
               color: context.palette.ink,
             ),
@@ -466,9 +466,9 @@ class _StairsScreenState extends State<StairsScreen> {
                   '${tr(r.message)}\n${tr(r.rule.citation)}',
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 11,
-                    height: 1.45,
+                    height: lineHeight(1.45),
                     color: tone,
                   ),
                 ),
@@ -522,7 +522,7 @@ class _StairsScreenState extends State<StairsScreen> {
             '${rule.value.toStringAsFixed(0)} ${rule.unit}',
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 12,
               fontWeight: FontWeight.w700,
               color: context.palette.ink,
@@ -549,7 +549,7 @@ class _StairsScreenState extends State<StairsScreen> {
       SheetValue(
         label: 'Load the heaviest flight puts on the beam',
         value: d.beamLoadKnm.toStringAsFixed(1),
-        unit: 'kN/m',
+        unit: unitOf('kN/m'),
         source:
             'half the factored load over the flight span, per metre of beam',
       ),
@@ -557,7 +557,7 @@ class _StairsScreenState extends State<StairsScreen> {
         SheetValue(
           label: 'Landing beam, designed',
           value: d.landingBeamDesign!.asMm2.toStringAsFixed(0),
-          unit: 'mm2',
+          unit: unitOf('mm2'),
           source:
               '${d.landingBeamDesign!.section}, load '
               '${d.landingBeamDesign!.loadKnm.toStringAsFixed(1)} kN/m, moment '
@@ -663,7 +663,7 @@ class _StairsScreenState extends State<StairsScreen> {
         // The unit column is 44 px wide on every sheet in the app: 'mm2/step'
         // ellipsised to 'mm2/...' and the row read as a truncated number. The
         // label already says per step, so the unit is the area alone.
-        unit: 'mm2',
+        unit: unitOf('mm2'),
         source:
             'S = going (${(r.goingM * 1000).round()} mm), 1.0 m = width; '
             'reference p.18-19',
@@ -887,7 +887,7 @@ class _StairsScreenState extends State<StairsScreen> {
                 m.mark,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
                   color: context.palette.ink,
@@ -963,7 +963,7 @@ class _StairsScreenState extends State<StairsScreen> {
             tr(m.source),
             style: TextStyle(
               fontSize: 9.5,
-              height: 1.4,
+              height: lineHeight(1.4),
               color: context.palette.muted,
             ),
           ),
@@ -983,7 +983,7 @@ class _StairsScreenState extends State<StairsScreen> {
         v,
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 11,
           fontWeight: FontWeight.w700,
           color: context.palette.ink,
@@ -1093,7 +1093,7 @@ class _StairsScreenState extends State<StairsScreen> {
             ),
             style: TextStyle(
               fontSize: 9.5,
-              height: 1.4,
+              height: lineHeight(1.4),
               color: context.palette.muted,
             ),
           ),
@@ -1148,7 +1148,7 @@ class _StairsScreenState extends State<StairsScreen> {
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w800,
-              letterSpacing: 0.6,
+              letterSpacing: track(0.6),
               color: context.palette.ink,
             ),
           ),
@@ -1160,7 +1160,7 @@ class _StairsScreenState extends State<StairsScreen> {
             tr(v.note),
             style: TextStyle(
               fontSize: 9.5,
-              height: 1.4,
+              height: lineHeight(1.4),
               color: context.palette.muted,
             ),
           ),
@@ -1494,7 +1494,7 @@ class _StairsScreenState extends State<StairsScreen> {
                   '${(widthMm / 1000).toStringAsFixed(2)} m',
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: context.palette.ink,
@@ -1538,7 +1538,7 @@ class _StairsScreenState extends State<StairsScreen> {
         text,
         style: TextStyle(
           fontSize: warn ? 10.5 : 10,
-          height: 1.5,
+          height: lineHeight(1.5),
           fontWeight: warn ? FontWeight.w700 : FontWeight.w400,
           color: warn ? MColors.review : context.palette.mutedDeep,
         ),
@@ -1575,7 +1575,7 @@ class _StairsScreenState extends State<StairsScreen> {
               ),
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 12,
                 color: context.palette.ink,
               ),

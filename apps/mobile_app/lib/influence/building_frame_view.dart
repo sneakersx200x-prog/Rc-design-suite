@@ -4,6 +4,7 @@
 library;
 
 import 'dart:math' as math;
+import '../design/tokens.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -204,7 +205,7 @@ class _BuildingFrameViewState extends State<BuildingFrameView> {
             style: TextStyle(
               color: p.textSecondary,
               fontSize: 10.5,
-              height: 1.4,
+              height: lineHeight(1.4),
             ),
           ),
         ]),

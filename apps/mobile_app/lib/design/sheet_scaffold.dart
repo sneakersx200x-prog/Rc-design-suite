@@ -4,6 +4,7 @@
 // each carrying the cell it came from, and the standing notice.
 
 import 'package:material_ui/material_ui.dart';
+import '../design/tokens.dart';
 
 import '../app_route.dart';
 import '../assistant/assistant_screen.dart';
@@ -411,8 +412,7 @@ class SheetTopBar extends StatelessWidget {
                         maxLines: 1,
                         style: MTypeSheet.of(context).screen.copyWith(
                           fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['NotoSansArabic'],
-                          fontSize: 26,
+                          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         ),
                       ),
                     ),
@@ -436,7 +436,7 @@ class SheetTopBar extends StatelessWidget {
                               maxLines: 1,
                               style: MTypeSheet.of(context).eyebrow.copyWith(
                                 fontFamily: 'Manrope',
-                                fontFamilyFallback: const ['NotoSansArabic'],
+                                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                               ),
                             ),
                           ),
@@ -523,11 +523,11 @@ class StateChip extends StatelessWidget {
                   softWrap: false,
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 11.5,
                     letterSpacing: 0,
                     fontWeight: FontWeight.w600,
-                    height: 1.1,
+                    height: lineHeight(1.1),
                     color: color,
                   ),
                 ),
@@ -554,9 +554,9 @@ class SheetTabs extends StatelessWidget {
   /// The tab's own text style, so the width can be measured before it is drawn.
   TextStyle _style(BuildContext context, int i) => TextStyle(
     fontFamily: 'Manrope',
-    fontFamilyFallback: const ['NotoSansArabic'],
+    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
     fontSize: 10,
-    letterSpacing: 1.4,
+    letterSpacing: track(1.4),
     fontWeight: FontWeight.w700,
     color: index == i ? context.palette.ink : context.palette.muted,
   );
@@ -664,7 +664,7 @@ class SectionLabel extends StatelessWidget {
     final note = trailing == null ? null : tr(trailing!);
     var nameStyle = MTypeSheet.of(context).section.copyWith(
       fontFamily: 'Manrope',
-      fontFamilyFallback: const ['NotoSansArabic'],
+      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
     );
     // The 2.0 spacing that makes a Latin eyebrow breathe splits a clause
     // number: «6-6» printed as «6 - 6», which is not the clause's number. Arabic
@@ -673,8 +673,8 @@ class SectionLabel extends StatelessWidget {
     if (isArabic) nameStyle = nameStyle.copyWith(letterSpacing: 0);
     final trailStyle = MTypeSheet.of(context).meta.copyWith(
       fontFamily: 'Manrope',
-      fontFamilyFallback: const ['NotoSansArabic'],
-      letterSpacing: 1.1,
+      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+      letterSpacing: track(1.1),
       color: ours ? MColors.selection : context.palette.mutedDeep,
     );
 
@@ -841,7 +841,7 @@ class SheetField extends StatelessWidget {
                           label,
                           style: TextStyle(
                             fontFamily: 'Manrope',
-                            fontFamilyFallback: const ['NotoSansArabic'],
+                            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                             color: context.palette.inkSoft,
@@ -877,9 +877,9 @@ class SheetField extends StatelessWidget {
                       source!,
                       style: TextStyle(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: ['NotoSansArabic'],
+                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 8.5,
-                        letterSpacing: 1.0,
+                        letterSpacing: track(1.0),
                         color: context.palette.mutedDeep,
                       ),
                     ),
@@ -898,7 +898,7 @@ class SheetField extends StatelessWidget {
                 textDirection: TextDirection.ltr,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                   color: context.palette.ink,
@@ -912,7 +912,7 @@ class SheetField extends StatelessWidget {
                   suffixText: unit,
                   suffixStyle: TextStyle(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 9.5,
                     color: context.palette.muted,
                   ),
@@ -977,7 +977,7 @@ class SheetValue extends StatelessWidget {
                     tr(label),
                     style: MTypeSheet.of(context).item.copyWith(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: ['NotoSansArabic'],
+                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       color: missing
                           ? context.palette.muted
                           : context.palette.ink,
@@ -990,7 +990,7 @@ class SheetValue extends StatelessWidget {
                   textAlign: TextAlign.end,
                   style: MTypeSheet.of(context).value.copyWith(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     color: missing ? context.palette.muted : tone,
                   ),
                 ),
@@ -1004,7 +1004,7 @@ class SheetValue extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: MTypeSheet.of(context).unit.copyWith(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: ['NotoSansArabic'],
+                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       ),
                     ),
                   ),
@@ -1022,8 +1022,8 @@ class SheetValue extends StatelessWidget {
                       tr(state!),
                       style: MTypeSheet.of(context).meta.copyWith(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: ['NotoSansArabic'],
-                        letterSpacing: 1.0,
+                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
+                        letterSpacing: track(1.0),
                         fontWeight: FontWeight.w700,
                         color: (stateColor ?? tone).withValues(alpha: 0.95),
                       ),
@@ -1035,7 +1035,7 @@ class SheetValue extends StatelessWidget {
                       [?source, ?note].map(tr).join('   '),
                       style: MTypeSheet.of(context).meta.copyWith(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       ),
                     ),
                   ),
@@ -1070,7 +1070,7 @@ class SheetFixed extends StatelessWidget {
               label,
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
                 color: context.palette.muted,
@@ -1081,7 +1081,7 @@ class SheetFixed extends StatelessWidget {
             value,
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11.5,
               fontWeight: FontWeight.w700,
               color: context.palette.inkSoft,
@@ -1093,9 +1093,9 @@ class SheetFixed extends StatelessWidget {
               source!,
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 8.5,
-                letterSpacing: 0.8,
+                letterSpacing: track(0.8),
                 color: context.palette.mutedDeep,
               ),
             ),
@@ -1155,7 +1155,7 @@ class NoticeStrip extends StatelessWidget {
               text ?? tr('NOT VERIFIED - DO NOT USE FOR FINAL DESIGN'),
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: severe ? 12 : 10,
                 height: severe ? 1.5 : 1.4,
                 letterSpacing: severe ? 0 : 0.8,
@@ -1216,9 +1216,9 @@ class _StartedOnOpen extends StatelessWidget {
               ),
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 12,
-                height: 1.5,
+                height: lineHeight(1.5),
                 color: context.palette.inkSoft,
               ),
             ),
@@ -1239,9 +1239,9 @@ class _StartedOnOpen extends StatelessWidget {
               tr('New project'),
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 9.5,
-                letterSpacing: 0.6,
+                letterSpacing: track(0.6),
                 color: context.palette.muted,
               ),
             ),
@@ -1294,7 +1294,7 @@ class GuideRow extends StatelessWidget {
                 maxLines: 1,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 11.5,
                   fontWeight: FontWeight.w700,
                   color: p.ink,
@@ -1308,7 +1308,7 @@ class GuideRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 9.5,
                     color: p.muted,
                   ),
@@ -1367,9 +1367,9 @@ class _UnsetInputsState extends State<_UnsetInputs> {
   Widget build(BuildContext context) {
     final line = TextStyle(
       fontFamily: 'Manrope',
-      fontFamilyFallback: const ['NotoSansArabic'],
+      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
       fontSize: 11,
-      height: 1.45,
+      height: lineHeight(1.45),
       fontWeight: FontWeight.w700,
       color: context.palette.ink,
     );
@@ -1414,9 +1414,9 @@ class _UnsetInputsState extends State<_UnsetInputs> {
               tr('Nothing on this sheet is a design until these are entered.'),
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 10.5,
-                height: 1.4,
+                height: lineHeight(1.4),
                 color: context.palette.ink,
               ),
             ),
@@ -1452,9 +1452,9 @@ class _UnsetInputsState extends State<_UnsetInputs> {
                         tr(u),
                         style: TextStyle(
                           fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                           fontSize: 11,
-                          height: 1.3,
+                          height: lineHeight(1.3),
                           color: context.palette.ink,
                         ),
                       ),
@@ -1546,7 +1546,7 @@ class SheetBarActions extends StatelessWidget {
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                           fontSize: 8.5,
                           fontWeight: FontWeight.w700,
                           height: 1.4,
@@ -1595,7 +1595,7 @@ class SheetBarActions extends StatelessWidget {
                 isArabic ? 'EN' : 'عربي',
                 style: const TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontFamilyFallback: ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                 ),
@@ -1618,7 +1618,7 @@ class SheetBarActions extends StatelessWidget {
             tr('Needs attention'),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 15,
               fontWeight: FontWeight.w600,
               color: p.ink,
@@ -1630,7 +1630,7 @@ class SheetBarActions extends StatelessWidget {
                 : trf('{0} checks over their limit', ['$attention']),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 12,
               height: 1.4,
               color: p.muted,

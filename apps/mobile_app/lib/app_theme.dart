@@ -20,7 +20,7 @@ ThemeData appTheme(Brightness b) {
     // Set here so a widget that forgets a style still gets the right fonts
     // rather than the platform default.
     fontFamily: 'Manrope',
-    fontFamilyFallback: const ['NotoSansArabic'],
+    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
     // The screen's ground comes from the sheet palette, which is where the
     // user's black lives. It used to come from Palette.background, a sixth
     // colour source: the sheet said 0x000000 and the Material scaffold painted

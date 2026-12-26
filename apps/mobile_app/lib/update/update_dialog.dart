@@ -393,14 +393,14 @@ class _UpdateDialogState extends State<UpdateDialog> {
 
   TextStyle get _labelStyle => TextStyle(
     fontFamily: 'Manrope',
-    fontFamilyFallback: const ['NotoSansArabic'],
+    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
     fontSize: 11,
     color: context.palette.muted,
   );
 
   TextStyle get _valueStyle => TextStyle(
     fontFamily: 'Manrope',
-    fontFamilyFallback: const ['NotoSansArabic'],
+    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
     fontSize: 12,
     fontWeight: FontWeight.w600,
     color: context.palette.ink,

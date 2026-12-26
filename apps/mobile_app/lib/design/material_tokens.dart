@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../design/tokens.dart';
 
 import 'tokens.dart';
 
@@ -122,7 +123,7 @@ class MaterialCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 12.5,
                     fontWeight: FontWeight.w500,
                     color: p.muted,
@@ -145,10 +146,10 @@ class MaterialCard extends StatelessWidget {
                         text: printed,
                         style: TextStyle(
                           fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                           fontSize: 27,
-                          height: 1.1,
-                          letterSpacing: -0.6,
+                          height: lineHeight(1.1),
+                          letterSpacing: track(-0.6),
                           fontWeight: value == null
                               ? FontWeight.w400
                               : FontWeight.w700,
@@ -160,7 +161,7 @@ class MaterialCard extends StatelessWidget {
                         text: ' $unit',
                         style: TextStyle(
                           fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                           fontSize: 12.5,
                           fontWeight: FontWeight.w500,
                           color: p.muted,
@@ -178,7 +179,7 @@ class MaterialCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 11.5,
                   color: p.mutedDeep,
                   fontFeatures: const [FontFeature.tabularFigures()],

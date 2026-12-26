@@ -5,6 +5,7 @@
 // The dashboard it used to double as is a screen of its own, reached from here
 // like every other one.
 import 'package:material_ui/material_ui.dart';
+import '../design/tokens.dart';
 
 import '../app_route.dart';
 import '../l10n.dart';
@@ -103,10 +104,10 @@ class ModuleDrawerPanel extends StatelessWidget {
                 'ASTRUCT',
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 0.4,
+                  letterSpacing: track(0.4),
                   color: p.ink,
                 ),
               ),
@@ -120,9 +121,9 @@ class ModuleDrawerPanel extends StatelessWidget {
                   group.label(context),
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 9,
-                    letterSpacing: 1.6,
+                    letterSpacing: track(1.6),
                     fontWeight: FontWeight.w700,
                     color: p.mutedDeep,
                   ),
@@ -171,7 +172,7 @@ class _ModulesRow extends StatelessWidget {
               tr('Modules'),
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
                 color: p.ink,
@@ -225,7 +226,7 @@ class _DrawerRow extends StatelessWidget {
                 tr(entry.title),
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,
                   color: built ? p.ink : p.mutedDeep,
@@ -237,9 +238,9 @@ class _DrawerRow extends StatelessWidget {
                 tr('planned'),
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 8,
-                  letterSpacing: 0.6,
+                  letterSpacing: track(0.6),
                   fontWeight: FontWeight.w700,
                   color: p.mutedDeep,
                 ),

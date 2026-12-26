@@ -247,7 +247,7 @@ class _PlanPainter extends CustomPainter {
           color: colour,
           fontSize: size,
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['Roboto'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         ),
       ),
       textDirection: TextDirection.ltr,

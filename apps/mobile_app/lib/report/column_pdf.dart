@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../l10n.dart';
 
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -146,7 +147,7 @@ class ColumnPdfReport {
             lang,
             'Axial  Pu',
             g.puKN.toStringAsFixed(1),
-            'kN',
+            unitOf('kN'),
             'the beam line\'s reaction at this column',
             'HIS SHEET',
           ),
@@ -155,7 +156,7 @@ class ColumnPdfReport {
             lang,
             'Design moment  Md x / y',
             '${g.mdXKNm.toStringAsFixed(2)} / ${g.mdYKNm.toStringAsFixed(2)}',
-            'kN·m',
+            unitOf('kN·m'),
             'checked against these; each already carries his ${g.type.name} factor '
                 '${config.momentFactor(g.type).toStringAsFixed(2)}',
             'ARITHMETIC ONLY',
@@ -190,7 +191,7 @@ class ColumnPdfReport {
             lang,
             'Steel required  As, axial route',
             g.axialAsMm2.toStringAsFixed(0),
-            'mm²',
+            unitOf('mm²'),
             'from the axial demand',
             'HIS SHEET',
           ),
@@ -199,7 +200,7 @@ class ColumnPdfReport {
             lang,
             'Steel minimum  As,min',
             g.asMinMm2.toStringAsFixed(0),
-            'mm²',
+            unitOf('mm²'),
             'his own minimum rule',
             'HIS SHEET',
           ),
@@ -208,7 +209,7 @@ class ColumnPdfReport {
             lang,
             'Steel provided  As',
             g.asProvidedMm2.toStringAsFixed(0),
-            'mm²',
+            unitOf('mm²'),
             '${g.barLayout}, ratio ${g.steelPct.toStringAsFixed(2)} %; '
                 '${g.barsPerFaceB} bars on b, ${g.barsPerFaceH} on h',
             'HIS SHEET',
@@ -221,7 +222,7 @@ class ColumnPdfReport {
             lang,
             'Axial capacity  P cap',
             g.pCapKN.toStringAsFixed(1),
-            'kN',
+            unitOf('kN'),
             '',
             'HIS SHEET',
           ),
@@ -230,7 +231,7 @@ class ColumnPdfReport {
             lang,
             'Design axial  Pd',
             g.pdKN.toStringAsFixed(1),
-            'kN',
+            unitOf('kN'),
             'Pu raised for slenderness and the joint moments',
             'HIS SHEET',
           ),
@@ -248,7 +249,7 @@ class ColumnPdfReport {
             lang,
             'Equivalent moment  Meq x / y',
             '${g.mEqXKNm.toStringAsFixed(2)} / ${g.mEqYKNm.toStringAsFixed(2)}',
-            'kN·m',
+            unitOf('kN·m'),
             'the joint moments after the biaxial beta',
             'HIS SHEET',
           ),
@@ -257,7 +258,7 @@ class ColumnPdfReport {
             lang,
             'Moment capacity  Mx / My',
             '${g.mCapXKNm.toStringAsFixed(2)} / ${g.mCapYKNm.toStringAsFixed(2)}',
-            'kN·m',
+            unitOf('kN·m'),
             '',
             'HIS SHEET',
           ),

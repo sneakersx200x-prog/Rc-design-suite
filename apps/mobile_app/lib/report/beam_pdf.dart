@@ -1,4 +1,5 @@
 import 'package:pdf/pdf.dart';
+import '../l10n.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../torsion_engine.dart';
@@ -197,7 +198,7 @@ class BeamPdfReport {
             lang,
             'Design moment  M+',
             d.muKNm.toStringAsFixed(2),
-            'kN·m',
+            unitOf('kN·m'),
             'the beam line\'s own solve',
             'ARITHMETIC ONLY',
           ),
@@ -206,7 +207,7 @@ class BeamPdfReport {
             lang,
             'Hogging moment  M-',
             d.hoggingKNm.toStringAsFixed(2),
-            'kN·m',
+            unitOf('kN·m'),
             'the beam line\'s own solve',
             'ARITHMETIC ONLY',
           ),
@@ -215,7 +216,7 @@ class BeamPdfReport {
             lang,
             'Design shear  V',
             d.shearKN.toStringAsFixed(2),
-            'kN',
+            unitOf('kN'),
             'taken at the face of the {0} m column'.replaceAll(
               '{0}',
               d.columnWidthM.toStringAsFixed(2),
@@ -248,7 +249,7 @@ class BeamPdfReport {
             lang,
             'Sagging  As',
             d.asPosMm2.toStringAsFixed(0),
-            'mm²',
+            unitOf('mm²'),
             'the flexure route on M+',
             'ARITHMETIC ONLY',
           ),
@@ -257,7 +258,7 @@ class BeamPdfReport {
             lang,
             'Hogging  As',
             d.asNegMm2.toStringAsFixed(0),
-            'mm²',
+            unitOf('mm²'),
             'the flexure route on M-',
             'ARITHMETIC ONLY',
           ),
@@ -266,7 +267,7 @@ class BeamPdfReport {
             lang,
             'Minimum  As,min',
             d.asMinMm2.toStringAsFixed(0),
-            'mm²',
+            unitOf('mm²'),
             'his own minimum rule',
             'ARITHMETIC ONLY',
           ),
@@ -275,7 +276,7 @@ class BeamPdfReport {
             lang,
             'Moment capacity  Mu,lim',
             d.muLimKNm.toStringAsFixed(2),
-            'kN·m',
+            unitOf('kN·m'),
             'his own Mu,lim expression',
             'ARITHMETIC ONLY',
           ),

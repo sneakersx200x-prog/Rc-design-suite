@@ -123,7 +123,7 @@ class _FrameActionsScreenState extends State<FrameActionsScreen> {
         const SizedBox(height: 12),
         _panel(
           tr('Bending moment'),
-          'kN·m',
+          unitOf('kN·m'),
           env.maxMomentKNm,
           (m) => env.moment[m],
           env,
@@ -132,7 +132,7 @@ class _FrameActionsScreenState extends State<FrameActionsScreen> {
         const SizedBox(height: 18),
         _panel(
           tr('Shear'),
-          'kN',
+          unitOf('kN'),
           env.maxShearKN,
           (m) => env.shear[m],
           env,
@@ -141,7 +141,7 @@ class _FrameActionsScreenState extends State<FrameActionsScreen> {
         const SizedBox(height: 18),
         _panel(
           tr('Axial force'),
-          'kN',
+          unitOf('kN'),
           env.maxAxialKN,
           (m) => env.axial[m],
           env,
@@ -318,7 +318,7 @@ class FrameActionDiagram extends CustomPainter {
             color: soft,
             fontSize: 7.5,
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           ),
         ),
         textDirection: dir,

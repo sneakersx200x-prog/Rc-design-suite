@@ -2,6 +2,7 @@
 // the two dimensions a sheet gives, with the piles picked out in blue.
 
 import 'dart:math' as math;
+import '../design/tokens.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -258,9 +259,9 @@ class _PlanPainter extends CustomPainter {
         text: text,
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: DrawingInk.tCallout,
-          letterSpacing: 0.8,
+          letterSpacing: track(0.8),
           fontWeight: FontWeight.w600,
           color: color ?? inkSet.text,
         ),
@@ -290,9 +291,9 @@ class _PlanPainter extends CustomPainter {
         text: text,
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: DrawingInk.tCallout,
-          letterSpacing: 0.8,
+          letterSpacing: track(0.8),
           fontWeight: FontWeight.w600,
           color: inkSet.text,
         ),

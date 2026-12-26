@@ -1,4 +1,5 @@
 import 'app_state.dart';
+import 'punching_engine.dart';
 
 // One dictionary, one function. Every visible string that is not an engineering
 // symbol goes through tr(); engineering symbols and units stay as they are,
@@ -3795,6 +3796,39 @@ const Map<String, String> _statusAr = {
 };
 
 bool get isArabic => AppState.instance.language == 'ar';
+
+/// The word for a punching verdict's state, in the reader's language.
+String punchStateWord(PunchState state) => switch (state) {
+  PunchState.pass => tr('PASS'),
+  PunchState.fail => tr('FAIL'),
+  PunchState.review => tr('REVIEW'),
+  PunchState.notComputed => tr('NOT COMPUTED'),
+};
+
+/// A unit, in the reader's language: the symbol stays Latin, the unit is
+/// Arabic. Decided here once instead of at three hundred call sites.
+String unitOf(String latin) => isArabic ? (_units[latin] ?? latin) : latin;
+
+const Map<String, String> _units = {
+  'kN': 'ك.ن',
+  'kN/m': 'ك.ن/م',
+  'kN/m²': 'ك.ن/م²',
+  'kN/m³': 'ك.ن/م³',
+  'kN·m': 'ك.ن·م',
+  'kN.m': 'ك.ن·م',
+  'kNm': 'ك.ن·م',
+  'mm²': 'مم²',
+  'mm2': 'مم²',
+  'cm²': 'سم²',
+  'cm2': 'سم²',
+  'm²': 'م²',
+  'm³': 'م³',
+  'mm': 'مم',
+  'cm': 'سم',
+  'm': 'م',
+  'kg': 'كجم',
+  'ton': 'طن',
+};
 
 /// The string in the chosen language. English is the key, so a missing entry is
 /// the English text and never an empty line.

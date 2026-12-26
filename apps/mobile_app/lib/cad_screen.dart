@@ -13,6 +13,7 @@
 // the file a man sends is the file the tests measured.
 
 import 'package:material_ui/material_ui.dart';
+import 'design/tokens.dart';
 
 import 'app_state.dart';
 import 'design/sheet_body_scaffold.dart';
@@ -129,9 +130,9 @@ class _CadScreenState extends State<CadScreen> {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 12.5,
-                    height: 1.5,
+                    height: lineHeight(1.5),
                     color: p.textSecondary,
                   ),
                 ),
@@ -157,12 +158,12 @@ class _CadScreenState extends State<CadScreen> {
                           : trf('EXPORT THE WHOLE SET  ({0} SHEETS)', [
                               '${sheets.length}',
                             ]),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: ['NotoSansArabic'],
+                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        letterSpacing: 0.6,
+                        letterSpacing: track(0.6),
                       ),
                     ),
                   ),
@@ -181,9 +182,9 @@ class _CadScreenState extends State<CadScreen> {
                   ),
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 11.5,
-                    height: 1.5,
+                    height: lineHeight(1.5),
                     color: p.textSecondary,
                   ),
                 ),
@@ -208,7 +209,7 @@ class _CadScreenState extends State<CadScreen> {
                         '${s.number}   ${s.title}',
                         style: TextStyle(
                           fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                           fontSize: 12.5,
                           color: p.textPrimary,
                         ),
@@ -218,7 +219,7 @@ class _CadScreenState extends State<CadScreen> {
                         '${s.sheet.entities.length} ${t('items', 'عنصر')}',
                         style: TextStyle(
                           fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                           fontSize: 11,
                           color: p.textSecondary,
                         ),

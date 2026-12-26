@@ -8,6 +8,7 @@
 // English only, the rule every sheet in this set follows.
 
 import 'package:pdf/widgets.dart' as pw;
+import '../l10n.dart';
 
 import '../seismic_note_text.dart';
 
@@ -92,7 +93,7 @@ class CombinedFootingPdfReport {
             lang,
             'Sum of service loads',
             _f(d.sumServiceKn, 0),
-            'kN',
+            unitOf('kN'),
             'the two columns service loads, summed',
             'ARITHMETIC',
           ),
@@ -137,7 +138,7 @@ class CombinedFootingPdfReport {
             lang,
             'Footing self weight',
             _f(d.selfWeightKn, 1),
-            'kN',
+            unitOf('kN'),
             'the footings own weight, from its size and depth',
             'ARITHMETIC',
           ),
@@ -146,7 +147,7 @@ class CombinedFootingPdfReport {
             lang,
             'Total service load',
             _f(d.totalServiceKn, 1),
-            'kN',
+            unitOf('kN'),
             'the service loads plus the footing self weight',
             'ARITHMETIC',
           ),
@@ -173,7 +174,7 @@ class CombinedFootingPdfReport {
             lang,
             'q average / max / min',
             '${_f(d.qAvgKnm2, 1)} / ${_f(d.qMaxKnm2, 1)} / ${_f(d.qMinKnm2, 1)}',
-            'kN/m²',
+            unitOf('kN/m²'),
             'the load over the area, with the eccentricity both ways',
             'ARITHMETIC',
           ),
@@ -257,7 +258,7 @@ class CombinedFootingPdfReport {
               lang,
               'V ultimate',
               _f(d.totalUltimateKn, 1),
-              'kN',
+              unitOf('kN'),
               'the factored loads of the two columns',
               'ARITHMETIC',
             ),
@@ -266,7 +267,7 @@ class CombinedFootingPdfReport {
               lang,
               'q ultimate max / min',
               '${_f(d.quMaxKnm2, 1)} / ${_f(d.quMinKnm2, 1)}',
-              'kN/m²',
+              unitOf('kN/m²'),
               'the factored load over the area, with the eccentricity',
               'ARITHMETIC',
             ),
@@ -275,7 +276,7 @@ class CombinedFootingPdfReport {
               lang,
               'Strip load w',
               _f(d.stripLoadKnm, 3),
-              'kN/m',
+              unitOf('kN/m'),
               'the factored columns only, spread over the strip',
               'ARITHMETIC',
             ),
@@ -284,7 +285,7 @@ class CombinedFootingPdfReport {
               lang,
               'Largest sagging M',
               _f(d.maxSaggingKnm, 1),
-              'kN·m',
+              unitOf('kN·m'),
               'the factored strip load on the span, at the column centre',
               'ARITHMETIC',
             ),
@@ -293,7 +294,7 @@ class CombinedFootingPdfReport {
               lang,
               'Largest hogging M',
               _f(d.maxHoggingKnm, 1),
-              'kN·m',
+              unitOf('kN·m'),
               'the factored strip load at the support',
               'ARITHMETIC',
             ),
@@ -315,7 +316,7 @@ class CombinedFootingPdfReport {
             lang,
             'V at those sections',
             '${_f(d.vS1Kn, 1)} / ${_f(d.vS2Kn, 1)} / ${_f(d.vS3Kn, 1)} / ${_f(d.vS4Kn, 1)}',
-            'kN',
+            unitOf('kN'),
             'the factored load outside each section',
             'ARITHMETIC',
           ),
@@ -430,7 +431,7 @@ class CombinedFootingPdfReport {
             lang,
             'Moments, strip basis',
             '${_f(d.maxSaggingKnm, 1)} / ${_f(d.maxHoggingKnm, 1)}',
-            'kN·m',
+            unitOf('kN·m'),
             'the moments are for the full ${_f(d.i.widthMm, 0)} mm strip, as the steel formula above shows '
                 '(it multiplies by the width); per metre they are '
                 '${_f(d.maxSaggingKnm * 1000 / d.i.widthMm, 3)} and '

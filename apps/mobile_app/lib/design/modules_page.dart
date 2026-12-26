@@ -11,6 +11,7 @@
 // drawer's row and on the screen's own header. A module whose screen is not
 // built keeps its name, loses its mark and says "planned" in words.
 import 'package:material_ui/material_ui.dart';
+import '../design/tokens.dart';
 
 import '../app_route.dart';
 import '../app_state.dart';
@@ -72,7 +73,7 @@ class _ModulesPageState extends State<ModulesPage> {
                         tr('Modules'),
                         style: TextStyle(
                           fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: p.ink,
@@ -83,9 +84,9 @@ class _ModulesPageState extends State<ModulesPage> {
                         '$built / ${kNavCatalogue.length}',
                         style: TextStyle(
                           fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                           fontSize: 9,
-                          letterSpacing: 1.2,
+                          letterSpacing: track(1.2),
                           fontWeight: FontWeight.w700,
                           color: p.muted,
                         ),
@@ -195,7 +196,7 @@ class _ProjectHeader extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: p.ink,
@@ -226,7 +227,7 @@ class _ProjectHeader extends StatelessWidget {
                       tr('NO RESULTS YET'),
                       style: TextStyle(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 9,
                         fontWeight: FontWeight.w700,
                         color: p.muted,
@@ -243,7 +244,7 @@ class _ProjectHeader extends StatelessWidget {
             '${trf('{0} modules', ['${project.modules.length}'])}',
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 10,
               color: p.mutedDeep,
             ),
@@ -272,7 +273,7 @@ class _NoProject extends StatelessWidget {
             tr('No project open'),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 12,
               color: p.muted,
             ),
@@ -294,7 +295,7 @@ class _NoProject extends StatelessWidget {
               tr('Add project'),
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: p.ground,
@@ -364,9 +365,9 @@ class _GuideChooser extends StatelessWidget {
               tr('Design guides'),
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 12,
-                letterSpacing: 0.8,
+                letterSpacing: track(0.8),
                 fontWeight: FontWeight.w700,
                 color: p.mutedDeep,
               ),
@@ -400,7 +401,7 @@ class _GuideChooser extends StatelessWidget {
                             tr(g.title),
                             style: TextStyle(
                               fontFamily: 'Manrope',
-                              fontFamilyFallback: const ['NotoSansArabic'],
+                              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                               color: p.ink,
@@ -411,7 +412,7 @@ class _GuideChooser extends StatelessWidget {
                             trf('{0} steps', ['${g.count}']),
                             style: TextStyle(
                               fontFamily: 'Manrope',
-                              fontFamilyFallback: const ['NotoSansArabic'],
+                              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                               fontSize: 10.5,
                               color: p.mutedDeep,
                             ),
@@ -446,9 +447,9 @@ class _GroupHeader extends StatelessWidget {
           group.label(context),
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 9,
-            letterSpacing: 1.6,
+            letterSpacing: track(1.6),
             fontWeight: FontWeight.w700,
             color: p.mutedDeep,
           ),
@@ -460,7 +461,7 @@ class _GroupHeader extends StatelessWidget {
           '$count',
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 9,
             fontWeight: FontWeight.w700,
             color: p.mutedDeep,
@@ -584,9 +585,9 @@ class _ModuleCard extends StatelessWidget {
                       tr('planned'),
                       style: TextStyle(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 8,
-                        letterSpacing: 0.6,
+                        letterSpacing: track(0.6),
                         fontWeight: FontWeight.w700,
                         color: p.mutedDeep,
                       ),
@@ -601,9 +602,9 @@ class _ModuleCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 11.5,
-                  height: 1.15,
+                  height: lineHeight(1.15),
                   fontWeight: FontWeight.w600,
                   color: built ? p.ink : p.mutedDeep,
                 ),

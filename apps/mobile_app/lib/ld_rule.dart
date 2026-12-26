@@ -68,8 +68,8 @@ class LdRule {
   }) {
     final ld = forBar(diameterMm, top: top);
     if (availableMm >= ld) return 'ℹ كاف';
-    if (availableMm >= 0.75 * ld) return '⚠ بخطاف';
-    return '⚠ قصير';
+    if (availableMm >= 0.75 * ld) return 'تحذير: بخطاف';
+    return 'تحذير: قصير';
   }
 
   /// The English gloss for the printed sheet, where Arabic cannot be set.
