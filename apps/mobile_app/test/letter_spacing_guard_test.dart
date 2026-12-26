@@ -5,7 +5,7 @@
 // - a section label reading «6-6» came out as two separated glyphs - so an
 // Arabic screen must draw at zero.
 //
-// The app still writes 0 non-zero literal trackings in lib/. Each one is
+// The app still writes 0 non-zero literal trackings non-zero literal trackings in lib/. Each one is
 // a place where an Arabic string can be drawn wrong, so the number is pinned
 // here, per file, and the test fails if it goes up. Converting a screen means
 // deleting its line from this map, not editing a number: the map is the
@@ -22,7 +22,6 @@ import 'package:flutter_test/flutter_test.dart';
 /// The non-zero literal trackings each file still carries, as of the day the
 /// Arabic face landed.
 const Map<String, int> pinned = {
-
 };
 
 final _tracking = RegExp(r'letterSpacing:\s*([^,\n]+)');

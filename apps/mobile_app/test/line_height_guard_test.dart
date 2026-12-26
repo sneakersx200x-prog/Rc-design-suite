@@ -12,7 +12,7 @@
 // conditional that reads the direction - `lineHeight(1.35)` or
 // `arabic ? 1.7 : 1.35` - is the target and is not counted.
 //
-// The app still writes 137 such heights in lib/. Converting a screen
+// The app still writes 7 such heights in lib/. Converting a screen
 // means deleting its line from this map.
 
 import 'dart:io';
@@ -22,61 +22,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// The non-zero literal line heights each file still writes inside a
 /// `TextStyle`, as of the day the Arabic face landed.
 const Map<String, int> pinned = {
-  'lib/analysis_screen.dart': 1,
-  'lib/assistant/assistant_screen.dart': 1,
-  'lib/assistant/online/online_section.dart': 1,
-  'lib/bar_schedules_screen.dart': 5,
-  'lib/building_screen.dart': 2,
-  'lib/charts_screen.dart': 6,
-  'lib/combined_footing_screen.dart': 4,
-  'lib/design/bar_schedule_table.dart': 2,
-  'lib/design/dashboard_screen.dart': 2,
-  'lib/design/eq_view.dart': 3,
-  'lib/design/force_line_painters.dart': 1,
-  'lib/design/home_premium.dart': 4,
-  'lib/design/material_tokens.dart': 1,
-  'lib/design/modules_page.dart': 1,
-  'lib/design/pi_extension_rows.dart': 1,
-  'lib/design/polygon_plan.dart': 1,
-  'lib/design/project_dashboard.dart': 1,
-  'lib/design/sheet_dialog.dart': 1,
-  'lib/design/site_plan.dart': 1,
-  'lib/design/splash_premium.dart': 2,
-  'lib/design/splash_vector.dart': 3,
-  'lib/design/stair_view.dart': 1,
-  'lib/design/start_screen.dart': 5,
   'lib/design/tokens.dart': 7,
-  'lib/design/value_row.dart': 1,
-  'lib/family_verdict.dart': 2,
-  'lib/feedback/feedback_screen.dart': 1,
-  'lib/influence/building_frame_view.dart': 1,
-  'lib/influence/equation.dart': 2,
-  'lib/influence/frame_view.dart': 3,
-  'lib/influence/influence_screen.dart': 6,
-  'lib/loads_screen.dart': 1,
-  'lib/main.dart': 1,
-  'lib/ownership.dart': 3,
-  'lib/painters.dart': 1,
-  'lib/panel_screen.dart': 3,
-  'lib/panelled_screen.dart': 1,
-  'lib/pile_cap_screen.dart': 4,
-  'lib/port_notice.dart': 1,
-  'lib/projects_screen.dart': 6,
-  'lib/punching_screen.dart': 4,
-  'lib/reports_screen.dart': 1,
-  'lib/ribbed_screen.dart': 3,
-  'lib/schedule_screen.dart': 2,
-  'lib/seismic_note.dart': 1,
-  'lib/seismic_screen.dart': 5,
-  'lib/settings_screen.dart': 4,
-  'lib/slab_drawing.dart': 2,
-  'lib/slab_panel_3d.dart': 1,
-  'lib/slab_screen.dart': 3,
-  'lib/slabs_screen.dart': 2,
-  'lib/source_ref.dart': 1,
-  'lib/tools_screen.dart': 6,
-  'lib/wall_editor.dart': 6,
-  'lib/wall_guide_screen.dart': 2,
 };
 
 /// The text of every `TextStyle(...)` in [source], parens balanced.
