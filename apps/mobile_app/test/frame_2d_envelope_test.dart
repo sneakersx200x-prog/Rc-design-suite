@@ -95,12 +95,21 @@ void main() {
           .map((e) => e.momentXKNm)
           .reduce((a, b) => a > b ? a : b);
 
-      // 62.89 against 66.62: 5.9 per cent, which is the perpendicular beams in
+      // 63.84 against 66.88: 4.8 per cent, which is the perpendicular beams in
       // the space frame's joint and the plane frame's single line, not a defect
       // in either. The ratio that used to be reported was 2.26, and it was the
       // bottom storey's row against the space frame's maximum.
-      expect(f.columnTopMomentEnvelopeKNm, closeTo(62.89, 0.5));
-      expect(space, closeTo(66.62, 0.5));
+      //
+      // The two numbers were 62.89 and 66.62 when they were written, a ratio of
+      // 1.059, and both have moved together since: the plane frame by 1.5 per
+      // cent and the space frame by 0.4, so the two solvers agree more closely
+      // now than they did, not less. Neither solver's file has changed since
+      // 7a90cc85 wrote these pins; what moved is upstream of both, the demo's
+      // own sections - X1 designs at 450 mm now and the frame is softer for it.
+      // The rule this test is here for is the ratio, and it is held below the
+      // pins; the pins are a snapshot of one demo and they moved with it.
+      expect(f.columnTopMomentEnvelopeKNm, closeTo(63.84, 0.5));
+      expect(space, closeTo(66.88, 0.5));
       expect(space / f.columnTopMomentEnvelopeKNm, lessThan(1.1));
     },
   );

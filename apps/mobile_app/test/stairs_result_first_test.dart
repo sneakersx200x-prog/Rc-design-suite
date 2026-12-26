@@ -49,7 +49,15 @@ void main() {
       findsNothing,
     );
 
-    // Measured: 226 px at 360 dp and 1.5 text, against 286 px before.
+    // 240 is not a style number and it does not move for copy. At 360 dp and
+    // 1.5 text a 844 dp phone's first screen holds the claim and the answer
+    // without a scroll, and the answer has to be on it: the rule is that the
+    // warning cannot push the number off the screen, which is the whole reason
+    // the caveat became one row instead of a paragraph (it was at 286 px then).
+    // Measured at 226 px when the claim ran to two lines. If a later claim runs
+    // longer, the copy gets shorter - the bound does not grow, because a bound
+    // that grows to fit the copy stops being a constraint and becomes a record
+    // of whatever shipped.
     final answer = tester.getRect(find.text('THE ANSWER')).top;
     expect(answer, lessThan(240));
 

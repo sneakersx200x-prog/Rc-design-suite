@@ -31,7 +31,8 @@ const Map<String, String> _ar = {
   'storeys': 'أدوار',
   'slab': 'بلاطة',
   'Design checks': 'فحوصات التصميم',
-  'ECP 203 / 2025 · preliminary, not an execution approval': 'ECP 203 / 2025 · مبدئي، مش اعتماد تنفيذي',
+  'ECP 203 / 2025 · preliminary, not an execution approval':
+      'ECP 203 / 2025 · مبدئي، مش اعتماد تنفيذي',
   'Review': 'مراجعة',
   'failures': 'إخفاق',
   'CHECK': 'الفحص',
@@ -858,7 +859,8 @@ const Map<String, String> _ar = {
   '{0} things need attention.': '{0} حاجة محتاجة انتباه.',
   'Needs attention': 'محتاج انتباه',
   '{0} checks over their limit': '{0} فحص فوق الحد',
-  'nothing on this screen needs attention': 'مفيش حاجة على الشاشة دي محتاجة انتباه',
+  'nothing on this screen needs attention':
+      'مفيش حاجة على الشاشة دي محتاجة انتباه',
   'Riser': 'القائمة',
   'Going': 'النائمة',
   'Risers': 'عدد القوائم',
@@ -870,7 +872,8 @@ const Map<String, String> _ar = {
   'FROM THE SPACE': 'من الفراغ',
   'THE LIMITS IT WAS JUDGED BY': 'الحدود اللي اتحكم بيها',
   'WITH SOURCES': 'بالمصادر',
-  'from the storey height, under the code maximum': 'من ارتفاع الدور، تحت الحد الأقصى للكود',
+  'from the storey height, under the code maximum':
+      'من ارتفاع الدور، تحت الحد الأقصى للكود',
   'from the riser through 2R + T': 'من القائمة عبر 2R + T',
   'practice, band 600 to 640': 'العُرف: بين 600 و640',
   'from the riser and the going': 'من القائمة والنائمة',
@@ -905,7 +908,8 @@ const Map<String, String> _ar = {
   'Utilisation': 'نسبة الاستغلال',
   'd required': 'd المطلوب',
   'after soil and concrete overburden': 'بعد التربة وردم الخرسانة',
-  'the pressure the thickness and steel are computed from': 'الضغط اللي بيتحسب منه السماكة والحديد',
+  'the pressure the thickness and steel are computed from':
+      'الضغط اللي بيتحسب منه السماكة والحديد',
   'Adjacent spacing': 'المسافة بين المتجاورين',
   'Adopted length': 'الطول المعتمد',
   'Bottom steel adopted': 'حديد سفلي معتمد',
@@ -937,8 +941,10 @@ const Map<String, String> _ar = {
   'q_u / q_cu, length': 'q_u / q_cu، الطول',
   'q_u / q_cu, transverse': 'q_u / q_cu، العرضي',
   'q_up / q_cup': 'q_up / q_cup',
-  'the factored columns only, spread over the strip': 'الأعمدة بالمُعاملات بس، موزّعة على الشريط',
-  'the largest of the four sections at d from the faces': 'أكبر الأربع قطاعات عند d من الأوجه',
+  'the factored columns only, spread over the strip':
+      'الأعمدة بالمُعاملات بس، موزّعة على الشريط',
+  'the largest of the four sections at d from the faces':
+      'أكبر الأربع قطاعات عند d من الأوجه',
   't³ over 12 on a metre strip': 't³ على 12 لشريط بعرض متر',
   'OWN DESIGN': 'تصميم التطبيق',
   'cl 6-7-2-3': 'بند 6-7-2-3',
@@ -2555,8 +2561,8 @@ const Map<String, String> _ar = {
   'Not computed: {0} is not set': 'مش محسوب: {0} مش متحدد',
   'Not computed: {0} is not set, and {1} more':
       'مش محسوب: {0} مش متحدد، وفيه {1} كمان',
-  'Not a code check: the 2025 print has no design clause for stairs':
-      'مش فحص كود: طبعة 2025 ملهاش بند تصميم للسلالم',
+  'Not a code check: no stair clause in the 2025 print':
+      'مش فحص كود: مفيش بند للسلم في طبعة 2025',
   'Governing': 'الحاكم',
   'Bearing': 'التأسيس',
   'Size': 'المقاس',
@@ -3615,10 +3621,8 @@ const Map<String, String> _ar = {
       'تقدير كميات - ليس حصر تنفيذي',
   "The quantities are the design's. The prices are yours, and they are saved with this project.":
       'الكميات من التصميم، والأسعار من عندك، وتُحفظ مع هذا المشروع.',
-  'The footings are not designed yet ({0}), so the concrete under the ground is not in these figures.':
-      'الأساسات لسه ما اتصممتش ({0})، فالخرسانة اللي تحت الأرض مش داخلة في الأرقام دي.',
-  "Bricks {0} - {1} % external walls{2}. The mortar share is the takeoff's own: mortar volume over wall volume, not a chosen percentage.":
-      'الطوب {0} — {1}% حوائط خارجية{2}. نسبة المونة من حساب الكميات نفسه: حجم المونة على حجم الحوائط، مش نسبة مختارة.',
+  'The footings are not designed yet ({0}), so the concrete under the ground is not in these figures.': 'الأساسات لسه ما اتصممتش ({0})، فالخرسانة اللي تحت الأرض مش داخلة في الأرقام دي.',
+  "Bricks {0} - {1} % external walls{2}. The mortar share is the takeoff's own: mortar volume over wall volume, not a chosen percentage.": 'الطوب {0} — {1}% حوائط خارجية{2}. نسبة المونة من حساب الكميات نفسه: حجم المونة على حجم الحوائط، مش نسبة مختارة.',
   '{0} of {1} priced': '{0} من {1} مسعّرة',
   'Tie beams are not counted: the app designs no tie beam yet, so the concrete of the tie beams is not in these figures.': 'كمرات الربط غير محسوبة: التطبيق لا يصمم كمرة ربط بعد، فخرسانة كمرات الربط ليست في هذه الأرقام.',
   "His own sheet's take-off on this same building is {0} m3 of concrete, or {1} m3 with its 3 % waste and its pile cap. That is his take-off, not this report's figure.": 'حصر شيتاته على نفس المبنى: {0} م³ خرسانة، أو {1} م³ مع نسبة الهالك 3٪ والكمرة العلوية. هذا حصره هو، وليس رقم هذا التقرير.',
