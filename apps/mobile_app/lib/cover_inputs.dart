@@ -345,9 +345,15 @@ class CoverInputs {
   double get _beamFireCoverMm =>
       fireHours == 2 && !beamTwoHourImpossible ? 30 : 0;
 
-  // جدول 2-28 (column, p 2-41): 40 mm at 2 h, 45 at 3 h, 50 at 4 h.
+  // جدول ٢-٢٨ (column, p 2-41): read whole on p.2-41 (PDF 69, footer «٤١-٢»).
+  // 20 at 30 min, 25 at 1 h, 35 at 1.5 h, 40 at 2 h, 45 at 3 h, 50 at 4 h.
+  // The cover row is one row for every aggregate: the aggregate grades the
+  // column's least dimension, not its cover.
   double get _columnFireCoverMm => switch (fireHours) {
     null => 0,
+    0.5 => 20,
+    1 => 25,
+    1.5 => 35,
     2 => 40,
     3 => 45,
     4 => 50,
@@ -374,7 +380,7 @@ class CoverInputs {
 
   String get _columnTableText => switch (fireHours) {
     null => 'no fire period is set in the project, so no cover row applies',
-    2 || 3 || 4 => 'cl 2-4-4-3-2-4, $periodText h',
+    0.5 || 1 || 1.5 || 2 || 3 || 4 => 'cl 2-4-4-3-2-4, $periodText h',
     _ => 'no cover row is transcribed for $periodText h',
   };
 

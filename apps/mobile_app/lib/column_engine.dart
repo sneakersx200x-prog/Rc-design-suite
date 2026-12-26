@@ -338,7 +338,7 @@ class ColumnsConfig {
   final double momentCorner;
   final double firstStoreyFactor;
   final double floorFactor;
-  final int? fireHours;
+  final double? fireHours;
 
   /// Loads!C5 and Loads!C6: 0.67 fcu / 1.5 and fy / 1.15.
   double get fcd => 0.67 * fcu! / 1.5;
@@ -400,11 +400,17 @@ class ColumnsConfig {
     ColumnType.none => 0,
   };
 
-  /// Table 2-28, page 2-41, by fire rating in hours.
+  /// جدول 2-28, page 2-41, by fire rating in hours.
+  ///
+  /// Read on p.2-41 (PDF 69, footer «٤١-٢»): 30 min 20, 1 h 25, 1.5 h 35,
+  /// 2 h 40, 3 h 45, 4 h 50. The half-hour is written 0.5 and not 0 — the old
+  /// `0 => 20` landed on the right number while meaning nothing, so a 1.5 h
+  /// column fell through to 50 and took the four-hour cover.
   double get fireCoverRequired => switch (fireHours) {
     null => 0,
-    0 => 20,
+    0.5 => 20,
     1 => 25,
+    1.5 => 35,
     2 => 40,
     3 => 45,
     _ => 50,
