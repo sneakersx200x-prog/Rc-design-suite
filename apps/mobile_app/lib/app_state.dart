@@ -578,7 +578,7 @@ class AppState {
       if ((e.value.$1 - other.$1).abs() > 1e-9) return false;
       if ((e.value.$2 - other.$2).abs() > 1e-9) return false;
       if ((e.value.$3 - other.$3).abs() > 1e-9) return false;
-      if ((e.value.$4 - other.$4).abs() > 0.005) return false;
+      if ((e.value.$4 - other.$4).abs() > kLoadMatchKN) return false;
     }
     return true;
   }
