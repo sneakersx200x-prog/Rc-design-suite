@@ -622,3 +622,11 @@ wind_tables.dart	10	3	code:Figure (7-7), p. 96: C_f for a fence or a billboard.
 wind_tables.dart	180	1	bare
 wind_tables.dart	9	21	code:The table as the code names it: "table (7-3)".
 stiffness_note_text.dart	9	2	unit: the exponent of 1e-9, a float tolerance on comparing this project's stiffness with the clause's, so 0.70 against 0.7000000001 is not read as a declared difference
+assistant/assistant_screen.dart	12.5	1	unresolved:a font size, not an engineering value
+assistant/assistant_search.dart	0.45	1	unresolved:how far below the best score a hit may fall and still be shown
+assistant/assistant_search.dart	2.0	1	unresolved:the weight the check line carries in the search score
+assistant/online/online_client.dart	200	1	unresolved:the start of the HTTP success range
+assistant/online/online_client.dart	300	1	unresolved:the end of the HTTP success range
+feedback/feedback_capture.dart	220	1	unresolved:how many lines of the screen a report carries
+feedback/feedback_capture.dart	1.0	1	unresolved:the pixel ratio a report's picture is taken at
+slab_deflection.dart	200000	1	code:4-3-1-3-1-2 - the modulus of steel, Es = 200 000 N/mm2, the value the cracked-section analysis and Eq [4-85] divide by; the print names Es and this is its conventional value in the Egyptian code
