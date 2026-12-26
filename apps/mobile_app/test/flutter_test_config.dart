@@ -15,15 +15,59 @@
 // blank frame carries one colour and a few words.
 
 import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/app_state.dart';
+import 'package:astruct/footings_project.dart';
+import 'package:astruct/pile_cap_project.dart';
+import 'package:astruct/project_store.dart';
+
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   goldenFileComparator = BlankGuard(goldenFileComparator);
+  // The second rule, and the one that decides whether a comparison means
+  // anything: every test starts on a store nobody has written to before.
+  //
+  // The app keeps its projects on disk and opens on the last one it used. A
+  // test that never points the app at its own store therefore opens whatever
+  // the previous run left behind - so the same masters pass one run and fail
+  // the next, and a failure count is a property of the machine's history
+  // rather than of the code. The store below is a new temporary folder per
+  // test, dropped afterwards: nothing a test writes survives it, and nothing a
+  // run before it wrote can be read.
+  setUp(_freshState);
+  tearDown(_dropState);
   await testMain();
+}
+
+Directory? _stateRoot;
+
+/// The project a test starts from: none. A test that needs one creates it, so
+/// no test can be green because of what ran before it.
+void _freshState() {
+  final dir = Directory.systemTemp.createTempSync('astruct-test-state-');
+  _stateRoot = dir;
+  final state = AppState.instance;
+  state.store.dispose();
+  state.store = ProjectStore(root: dir, docsRoot: dir);
+  state.project = null;
+  FootingsProject.resetShared();
+  PileCapProject.resetShared();
+}
+
+void _dropState() {
+  // The store is dropped, not the folder: a test may still hold a handle on it
+  // through a screen it pumped, and deleting a folder out from under a live
+  // write is a crash the suite does not need. The temporary folder is the
+  // platform's to clean, and the next test never reads it.
+  final state = AppState.instance;
+  state.store.dispose();
+  state.project = null;
+  _stateRoot = null;
 }
 
 /// Wraps the runner's own comparator, so paths, `--update-goldens` and the
