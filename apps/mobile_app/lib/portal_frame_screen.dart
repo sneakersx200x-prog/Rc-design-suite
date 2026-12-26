@@ -40,6 +40,8 @@ import 'design/value_row.dart';
 import 'family_verdict.dart';
 import 'frame_joint_checks.dart';
 import 'l10n.dart';
+import 'verification/element_checks.dart';
+import 'verification/verification_tab.dart';
 import 'portal_frame_drawing.dart';
 import 'portal_frame_engine.dart';
 import 'portal_frame_schedule.dart';
@@ -970,6 +972,14 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         ),
         p.muted,
       ),
+      const SizedBox(height: 14),
+      // The element's own test sheet, which the five stages replaced when this
+      // screen was rebuilt: the board above is the joint's code clauses, and
+      // this is the element's verification, the same requirement read at the
+      // level of the member. It sits under the board rather than in a sixth
+      // tab, because five tabs already fill a 360 dp strip and a hidden tab is
+      // how this content disappeared once.
+      VerificationTab(sheet: frameVerification(d)),
     ];
 
     final scheduleStage = <Widget>[
