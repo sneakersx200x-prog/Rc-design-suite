@@ -1,0 +1,84 @@
+# The named numbers in lib/report/, one row each: what it decides and the
+# measurement it came from.
+#
+# The capability gate reads tool/engineering-literals.tsv, and it looks for bare
+# numbers written into a comparison. A named constant is invisible to it, which
+# is the wrong way round: the named ones are the decisions - a page's capacity,
+# the smallest scale a drawing may print at, the room the footer keeps. This
+# file is where each of them is written down with its evidence, so the next
+# person changing a row height can see what they are invalidating.
+#
+# tool/number_guard.py's report_constant_failures() reads this file on every
+# gate run and fails when a row names a file or a constant that no longer
+# exists - the same check that caught the dead `90` row in the literal ledger.
+#
+# What is not here, and why: the stair sheet's table geometry - cellPad,
+# textRoom, gap, cols - are typography, not capacities. They decide how a cell
+# looks, not how much a sheet carries, so they are recorded by their title
+# strips and row height above and left as typography. Every number that decides
+# a capacity, a scale, a floor or the paper is a row.
+#
+# A row whose file is drawing_scales.dart names a constant that the drawing
+# and the floor beside it both read: those two are one statement, so they
+# live in one file.
+#
+# The paper moved by 0.000236 pt on 2026-12-26, when report_shell stopped
+# transcribing A4 as 595.276 x 841.89 and read it from PdfPageFormat.cm. That is
+# 0.0007 device pixels at the 3x the report goldens render at, so the raster is
+# identical, and that was measured rather than assumed: report_page_test reports
+# the same 4874 px against its stale golden before and after the change, and
+# zz_reports_render_test the same 2 588 750 px. Both goldens compare pixels
+# exactly - there is no pixelTolerance anywhere in test/ - so "no golden moved"
+# here is a measurement, not a threshold hiding the shift.
+#
+# file	name	value	decides	measured	date
+schedule_pdf.dart	rowsPerPage	16	members one bar-schedule sheet carries	18 rows needed 607.2 pt against 578.6 in Arabic with the ld lines inside the rows; with them under the table 18 still did not fit, 16 does in both languages	2026-12-26
+sections_pdf.dart	beamRowsPerPage	18	beam lines that share Sections page one with the column table	20 lines is 0.9 pt over the foot once the caption counts, with the fixture's 24 column groups; 18 fits	2026-12-26
+inputs_pdf.dart	lineRowsPerPage	6	beam lines that share the Loads sheet with the areal loads	7 lines need 564.5 pt against 560.4; every line prints twice there, moment and shear	2026-12-26
+boq_pdf.dart	linesPerPage	12	priced lines one bill sheet carries	19 lines plus the scope paragraph, the totals and the five-row NOT CARRIED list are 11.7 pt past the foot; 12 leaves the room the other sheets have	2026-12-26
+geotech_pdf.dart	layersPerPage	6	borehole layers that share the Foundation and piles sheet	12 layers need 578.7 pt against 560.9; 6 leaves room	2026-12-26
+seismic_pdf.dart	sheetCount	3	sheets the seismic report always prints	fixed by the report's own three parts: input, results, assumptions and limits	2026-12-26
+drawing_scales.dart	kColumnSmallestScale	1:25	the coarsest the column section may print at	C1-G2 prints at 1:15 to 1:23; 1:25 is the coarsest allowed, so the floor is 83.0 pt for a 450 mm section and 88.7 for 500	2026-12-26
+drawing_scales.dart	kColumnDrawingSmallestScale	1:25	the coarsest the column detail may print at	the same section with its own dimension pads, so the floor is 139.0 pt for 450 mm	2026-12-26
+drawing_scales.dart	kBeamSmallestScale	1:80	the coarsest the beam section may print at	the set prints beams at 1:43, 1:51 and 1:73; 1:80 is the coarsest allowed, so the floor is 103.0 pt for a 650 mm section	2026-12-26
+drawing_scales.dart	kWallSmallestScale	1:160	the coarsest the wall elevation may print at	W1 prints at 1:123 in 129 pt, W2 at 1:155 in 115 pt; 1:160 is the coarsest allowed, so the floor is 113.1 pt for a 3 m wall	2026-12-26
+drawing_scales.dart	kPunchSmallestScale	1:50	the coarsest the punching plan may print at	the plan is a column plus its critical perimeter; the floor is 83.7 pt for a 500 mm column with d 200	2026-12-26
+report_shell.dart	footerReserve	56 pt	the room the flow may not enter, where the footer prints	the footer is four lines: the Arabic credit at 7.2 pt, two Latin lines at 6.8 and the palette legend at 5.8, measured at 45 pt, plus 11 pt of air	2026-12-26
+report_shell.dart	bottomMargin	26 pt	the page's own foot: text below it is off the paper	A4 with the footer's band inside the margin; the footer's bottom edge sits on it	2026-12-26
+report_shell.dart	topMargin	32 pt	where the title block starts	A4, leaving the header clear of the paper edge	2026-12-26
+report_shell.dart	sideMargin	38 pt	the table's width: pageWidth - 2 x sideMargin = 519.3 pt	A4 with the columns the sheets print	2026-12-26
+stair_pdf.dart	kSheetMargin	10 mm	the stair sheet's own margin, A3 landscape	the stair sheet is drawn on a canvas of 1170.55 x 821.89 pt with 10 mm clear all round	2026-12-26
+stair_pdf.dart	minPt	7.1 pt	the smallest type the stair sheet sets	2.5 mm on paper, the smallest a site drawing is read at	2026-12-26
+report_shell.dart	pageWidth	21.0 * PdfPageFormat.cm (595.2756 pt)	A4's width, the paper every sheet prints on	ISO 216 A4, from the pdf package's own cm (72/2.54) - the same standard PdfPageFormat.a4 is built from, so the layout and the page the writers print are one number. The old transcription 595.276 was 0.0004 pt off it	2026-12-26
+report_shell.dart	pageHeight	29.7 * PdfPageFormat.cm (841.8898 pt)	A4's height	ISO 216 A4, the same source as the width; the old transcription 841.89 was 0.0002 pt off, which moved every page's available height by that much when it was removed	2026-12-26
+drawing_palette.dart	strokeMain	0.50 mm	the pen the main steel is drawn with	drafting line weights: main steel heaviest so a bar reads before its link	2026-12-26
+drawing_palette.dart	strokeLinks	0.35 mm	the pen the links are drawn with	one step under the main steel, so a link is visibly secondary	2026-12-26
+drawing_palette.dart	strokeMesh	0.30 mm	the pen the mesh is drawn with	under the links: a mesh is a note, not a bar	2026-12-26
+drawing_palette.dart	strokeOutline	0.25 mm	the pen the concrete outline is drawn with	thin, so the steel inside it carries the weight	2026-12-26
+drawing_palette.dart	strokeDim	0.18 mm	the pen the dimension lines are drawn with	the thinnest: a dimension must not compete with the member it measures	2026-12-26
+report_page.dart	w	595 pt	the on-screen sheet's width	the paper: 595.276 pt rounded to the widget's pixel	2026-12-26
+report_page.dart	h	842 pt	the on-screen sheet's height	the paper: 841.89 pt rounded	2026-12-26
+drawing_scales.dart	kPtPerMm	2.834645669	the unit a floor is built from: a member's millimetres to the points it prints in; the exact figure the floors convert with	72 / 25.4 pt per mm; the same literal stands in all five drawing writers, so a floor's millimetres and its points agree	2026-12-26
+drawing_scales.dart	kDraftingPtPerMm	2.835 pt	the rounded unit the pen widths are named against	2.835 is the drafting convention rounded from 2.834645669 (72/25.4); the pens are whole drafting steps - 0.50, 0.35, 0.30, 0.25, 0.18 mm - and a 0.50 mm pen is 2.835 x 0.50 = 1.4175 pt, the same width the DXF writes	2026-12-26
+drawing_scales.dart	kColumnPad	16.0 pt	the section drawing's padding, each side	the drawing's own box: the floor is the longest side at 1:25 plus 2 x 16, which is the 32 the floor used to add as a bare number	2026-12-26
+drawing_scales.dart	kColumnDrawingPadTop	26.0 pt	the band above the section, where its title sits	the detail sheet's own layout: title 26 above, dimensions 62 below	2026-12-26
+drawing_scales.dart	kColumnDrawingPadBottom	62.0 pt	the band below the section, where the dimension lines sit	the detail sheet's own layout: two dimension rows and their text at 7.2 pt	2026-12-26
+drawing_scales.dart	kColumnDrawingPadLeft	54.0 pt	the column of dimension text to the left of the section	the detail sheet's own layout	2026-12-26
+drawing_scales.dart	kColumnDrawingPadRight	16.0 pt	the air to the right of the section	the detail sheet's own layout	2026-12-26
+drawing_scales.dart	kBeamPad	40.0 pt	the beam section's padding, each side	the beam sheet's own box: 40 above and below the section for its title and its dimension row	2026-12-26
+drawing_scales.dart	kWallPad	30.0 pt	the wall elevation's padding, each side	the wall sheet's own box: 30 above and below for the title and the dimension row	2026-12-26
+drawing_scales.dart	kPunchPad	22.0 pt	the punching plan's padding, each side	the punch sheet's own box: the critical perimeter is drawn at the column's face plus d, and 22 pt keeps its dimension off the plan	2026-12-26
+column_drawing_pdf.dart	width	260.0 pt	the phone-width page this detail prints on, its own size rather than A4	chosen, not measured: a page narrow enough to read on a phone and wide enough for the section at 1:25; 12 pt margin all round	2026-12-26
+column_drawing_pdf.dart	height	360.0 pt	the same page's height	chosen with its width: the section at 1:25 plus the 26/62 dimension bands	2026-12-26
+punch_pdf.dart	dash	6.0 pt	the dash of the critical perimeter's dashed line, 6 on and 4 off	chosen, not measured: long enough to read as a line at 1:50, short enough to read as dashed beside the column's solid outline	2026-12-26
+slab_pdf.dart	pad	26.0 pt	the slab plan's padding each side, inside its box	the plan's own box: 26 pt keeps its dimension row and its labels off the panel's edge	2026-12-26
+wall_pdf.dart	bars	6	the vertical bars drawn inside the wall's elevation	schematic: the elevation shows the spacing, not the real bar count, so six bars read as 'evenly spaced' at any wall length	2026-12-26
+stair_pdf.dart	bandTop	38.0 pt	where the drawing band starts, measured up from the sheet's foot	the sheet's bands are measured up from the bottom: the title block and the notes under the schedule are fixed, and the drawings take what is left	2026-12-26
+stair_pdf.dart	titleBlockH	30.0 pt	the stair sheet's title block	the block's own three lines at 7.2 pt plus their rules	2026-12-26
+stair_pdf.dart	detailRatio	1:5	the ratio the detail band's height is measured at	the detail's geometry at 1:5: the band is measured from what the detail needs, and the plan above gives up the height - a band that clipped it would leave the detail's caption wrong	2026-12-26
+stair_pdf.dart	cellTitleH	20.0 pt	a detail cell's title strip	the cell's own title at 7.2 pt plus its pad and text room	2026-12-26
+stair_pdf.dart	sectionTitleH	20.0 pt	a section cell's title strip	the cell's own title at 7.2 pt plus its pad and text room	2026-12-26
+stair_pdf.dart	titleH	20.0 pt	a drawing cell's title strip	the cell's own title at 7.2 pt plus its pad and text room	2026-12-26
+stair_pdf.dart	titleStrip	22.0 pt	the strip above the drawing frame that the pixel check must include	the strip is drawn above the frame, so a rectangle that stops at the frame calls the cell's own title ink a leak	2026-12-26
+stair_pdf.dart	dash	2.6 pt	the stair drawing's dash, 2.6 on and 1.8 off	chosen, not measured: the dashed line the stair's own conventions use	2026-12-26
+stair_pdf.dart	rowH	15.0 pt	one row of the stair schedule	the schedule's own row: its text at 7.2 pt plus air, twelve rows inside the block the notes leave	2026-12-26

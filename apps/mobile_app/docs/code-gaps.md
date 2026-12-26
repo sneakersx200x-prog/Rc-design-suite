@@ -44,3 +44,32 @@ Until that is fixed the row can print INSIDE for a section nobody can cast.
 **Where the limit lives now:** the values and the citation are in
 `SteelLimit` (`lib/column_interaction.dart`), read from the row's `ColumnType`.
 The engine's `muMax` is still 4% flat.
+
+## 2. The redistribution ceiling is described but never computed
+
+**Found:** 26 Dec 2026, chasing why a beam sheet printed one moment twice.
+
+**The case:** the beam line on the demo set, its moments after the ten percent.
+
+**What the engine produced:** `redistributeMoments` applies the sheet's **10 %** to
+every interior support, moves half the drop into each span beside it, and leaves
+the end supports alone. `beam_patterns.envelopeBeam` passes `requested = 0.10`
+and `permitted = 0.10`, both by default.
+
+**What is missing:** the code allows up to **20 %** where its quality
+requirements are met (p.4-7), and this app never computes the section's own
+ceiling. `permittedRedistribution` has **no caller anywhere in the tree** — the
+only parameter of that shape that does not — so `cappedBySection` is false on
+every run the app makes, and the comment that promised a ceiling from the
+section's reinforcement ratio was describing something that does not happen. It
+now says so instead: the ten percent is a conservative choice inside the twenty,
+and `beam_guide.dart` records that the clause has not been read at its heading.
+
+**Why it matters:** the design is safe — 10 % is inside the 20 % the paper
+allows — but the app cannot tell an engineer whose section would allow more that
+it is leaving redistribution on the table, and a reader of the code was told a
+check existed that does not.
+
+**Still open:** read p.4-7 at its heading, take the ceiling it sets by
+reinforcement ratio, and pass it as `permittedRedistribution`. Until then the
+seam is documented as never firing rather than left looking like a guard.

@@ -14,6 +14,7 @@ import '../drawing_units.dart';
 import 'column_drawing.dart';
 import 'report_fonts.dart';
 import 'drawing_palette.dart';
+import 'drawing_scales.dart';
 import 'report_shell.dart';
 
 class ColumnDrawingPdfReport {
@@ -90,20 +91,17 @@ class ColumnDrawingPdfReport {
     );
   }
 
-  /// The smallest scale this sheet may print the section at: 1:25, the same
-  /// shop scale the column sheet uses.
-  static const double smallestScale = 1 / 25;
-
-  /// The height this drawing needs at [smallestScale]: the section's larger
-  /// side at that scale plus the pads the drawing keeps for the dimension
-  /// lines, top and bottom - 26 pt above and 62 pt below, as `_paint` uses
-  /// them. A 450 mm column is 51.0 pt at 1:25, so its floor is 139.0 pt; a
-  /// 300 mm one is 122.0 pt.
+  /// The height this drawing needs at [kColumnDrawingSmallestScale]: the
+  /// section's larger side at that scale plus the pads the drawing keeps for
+  /// the dimension lines, top and bottom ([kColumnDrawingPadTop] above,
+  /// [kColumnDrawingPadBottom] below, the same constants `_paint` subtracts
+  /// before it works out its scale). A 450 mm column is 51.0 pt at 1:25, so
+  /// its floor is 139.0 pt; a 300 mm one is 122.0 pt.
   double get minDrawingHeight {
-    const ptPerMm = 2.834645669;
-    const pads = 26.0 + 62.0;
     final longest = drawing.bMm > drawing.hMm ? drawing.bMm : drawing.hMm;
-    return longest * smallestScale * ptPerMm + pads;
+    return longest * kColumnDrawingSmallestScale * kPtPerMm +
+        kColumnDrawingPadTop +
+        kColumnDrawingPadBottom;
   }
 
   /// The same section on a phone-width page, so it can be read without zooming:
@@ -148,10 +146,10 @@ class ColumnDrawingPdfReport {
   }) {
     final font = PdfTtfFont(doc.document, ReportFonts.current!.latinBytes);
     // Room for the dimension lines on the left and under the section.
-    const padLeft = 54.0;
-    const padRight = 16.0;
-    const padTop = 26.0;
-    const padBottom = 62.0;
+    const padLeft = kColumnDrawingPadLeft;
+    const padRight = kColumnDrawingPadRight;
+    const padTop = kColumnDrawingPadTop;
+    const padBottom = kColumnDrawingPadBottom;
     final scale = math.min(
       (size.x - padLeft - padRight) / d.bMm,
       (size.y - padTop - padBottom) / d.hMm,

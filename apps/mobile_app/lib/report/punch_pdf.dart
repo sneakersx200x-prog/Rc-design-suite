@@ -15,6 +15,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../punching_engine.dart';
 import 'report_fonts.dart';
+import 'drawing_scales.dart';
 import 'report_shell.dart';
 
 class PunchPdfReport {
@@ -395,19 +396,13 @@ class PunchPdfReport {
     );
   }
 
-  /// The smallest scale the plan prints at: 1:50, the same as the beam and
-  /// wall sections.
-  static const double smallestScale = 1 / 50;
-
-  /// The height the plan needs at [smallestScale]: the column plus its
-  /// critical perimeter at that scale, and the 22 pt pad above and below.
+  /// The height the plan needs at [kPunchSmallestScale]: the column plus its
+  /// critical perimeter at that scale, and the [kPunchPad] above and below.
   double get minDrawingHeight {
-    const ptPerMm = 2.834645669;
-    const pad = 22.0;
     final d = design;
-    if (d == null) return 2 * pad;
+    if (d == null) return 2 * kPunchPad;
     final outer = d.input.bMm + d.input.dMm;
-    return outer * smallestScale * ptPerMm + 2 * pad;
+    return outer * kPunchSmallestScale * kPtPerMm + 2 * kPunchPad;
   }
 
   /// The column footprint and the critical perimeter, to scale: the rectangle
@@ -422,7 +417,7 @@ class PunchPdfReport {
     final font = PdfTtfFont(doc.document, ReportFonts.current!.latinBytes);
     final a = d.input.aMm, b = d.input.bMm, dd = d.input.dMm;
     final outerW = a + dd, outerH = b + dd;
-    const pad = 22.0;
+    const pad = kPunchPad;
     final scale = math.min(
       (size.x - 2 * pad) / outerW,
       (size.y - 2 * pad) / outerH,

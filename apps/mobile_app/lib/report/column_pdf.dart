@@ -9,6 +9,7 @@ import '../frame3_for_model.dart';
 import '../stiffness_note_text.dart';
 import 'report_fonts.dart';
 import 'drawing_palette.dart';
+import 'drawing_scales.dart';
 import 'doc_l10n.dart';
 import 'report_shell.dart';
 import '../slab_two_way.dart';
@@ -464,30 +465,25 @@ class ColumnPdfReport {
     );
   }
 
-  /// The smallest scale this sheet may print the section at. 1:25 is a shop
-  /// scale for a column section: the bar, the link and the cover are still
-  /// readable on paper at it.
-  static const double smallestScale = 1 / 25;
-
-  /// The height the drawing needs to print at [smallestScale]: the section's
-  /// larger dimension at that scale, plus the pad the drawing keeps above and
-  /// below it. The scale label sits inside that pad, so it takes no more.
+  /// The height the drawing needs to print at [kColumnSmallestScale]: the
+  /// section's larger dimension at that scale, plus the pad the drawing keeps
+  /// above and below it ([kColumnPad], the same constant `_section` subtracts
+  /// before it works out its scale). The scale label sits inside that pad, so
+  /// it takes no more.
   ///
   /// A 450 mm column at 1:25 is 51.0 pt, so its floor is 83.0 pt; a 500 mm one
   /// is 88.7 pt. The sheet with 87 pt for a 450 column therefore prints it at
   /// 1:23 and is inside its floor, where the shell's round 90 refused it.
   double get minDrawingHeight {
-    const pad = 16.0;
-    const ptPerMm = 2.834645669;
     final longest = group.bMm > group.hMm ? group.bMm : group.hMm;
-    return longest * smallestScale * ptPerMm + 2 * pad;
+    return longest * kColumnSmallestScale * kPtPerMm + 2 * kColumnPad;
   }
 
   /// The section to scale: concrete outline, stirrup, main bars, dimensions.
   void _section(PdfGraphics canvas, PdfPoint size, pw.Document doc) {
     final g = group;
     final b = g.bMm, h = g.hMm;
-    const pad = 16.0;
+    const pad = kColumnPad;
     final scale = ((size.y - 2 * pad) / h).clamp(0.0, (size.x - 2 * pad) / b);
     final w = b * scale, d = h * scale;
     final ox = (size.x - w) / 2, oy = (size.y - d) / 2;

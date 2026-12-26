@@ -19,6 +19,8 @@
 
 import 'package:pdf/pdf.dart';
 
+import 'drawing_scales.dart';
+
 class DrawingPalette {
   /// The outline, the dimensions and the text.
   static const ink = PdfColor.fromInt(0xFF11161C);
@@ -32,14 +34,15 @@ class DrawingPalette {
   /// so the two sets of drawings print the same shade.
   static const warning = PdfColor.fromInt(0xFF806400);
 
-  // Line widths in points, the same printed millimetres the DXF uses: 1 mm is
-  // 2.835 pt. A monochrome printer has no colour, so the widths carry the order
-  // on their own: main steel over links over mesh over outline over dimension.
-  static const double strokeMain = 0.50 * 2.835;
-  static const double strokeLinks = 0.35 * 2.835;
-  static const double strokeMesh = 0.30 * 2.835;
-  static const double strokeOutline = 0.25 * 2.835;
-  static const double strokeDim = 0.18 * 2.835;
+  // Line widths in points, the same printed millimetres the DXF uses. A
+  // monochrome printer has no colour, so the widths carry the order on their
+  // own: main steel over links over mesh over outline over dimension. The unit
+  // lives in drawing_scales.dart, once.
+  static const double strokeMain = 0.50 * kDraftingPtPerMm;
+  static const double strokeLinks = 0.35 * kDraftingPtPerMm;
+  static const double strokeMesh = 0.30 * kDraftingPtPerMm;
+  static const double strokeOutline = 0.25 * kDraftingPtPerMm;
+  static const double strokeDim = 0.18 * kDraftingPtPerMm;
 
   /// What the colours mean, printed on every report page: a drawing whose
   /// colours are not explained is a drawing that asks the reader to guess.

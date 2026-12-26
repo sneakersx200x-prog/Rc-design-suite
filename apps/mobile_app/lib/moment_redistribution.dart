@@ -13,13 +13,17 @@
 // 53.1012472 and each end span's 84.5655794 rises by half of it, 5.2284361, to
 // 89.7940155. Those are the acceptance numbers for this function.
 //
-// The fraction is the sheet's ten percent by default. The code's own ceiling
-// comes from the section's reinforcement ratio (p.4-7: up to 20 % where the
-// quality requirements are met, and there the maximum ratio is half the value
-// table (4-2) gives for the 10 % case). It is passed in as a permitted limit
-// and it can only lower the applied fraction, never raise it: the approved
-// behaviour is the ten percent, and a section that would allow more still stops
-// there.
+// The fraction is the sheet's ten percent. The code allows up to 20 % where its
+// quality requirements are met (p.4-7), and this app does not compute the
+// section's own ceiling: the ten percent is a conservative choice inside that
+// twenty, taken because the sheet takes it and because the clause's conditions
+// have not been read at their heading (`beam_guide.dart` says so in the guide).
+//
+// `permittedFraction` is the seam where such a ceiling would arrive. No caller
+// passes anything but its default today, so it can only lower the fraction and
+// never does: `cappedBySection` is false on every run the app makes. It is kept
+// because the alternative - a comment promising a cap nothing computes - is the
+// thing this note is replacing.
 
 /// One member's moments after redistribution.
 class RedistributedMoments {

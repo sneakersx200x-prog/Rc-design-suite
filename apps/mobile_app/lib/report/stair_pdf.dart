@@ -22,6 +22,7 @@ import '../stair_drawings.dart';
 import '../stair_space.dart';
 import 'report_fonts.dart';
 import 'drawing_palette.dart';
+import 'drawing_scales.dart';
 import 'doc_l10n.dart';
 import 'report_shell.dart';
 import '../app_identity.dart';
@@ -244,14 +245,13 @@ class StairPdfReport {
     final sheets0 = StairDrawing.sheets(detail);
     const detailRatio = 5;
     const cellTitleH = 20.0, cellPad = 12.0, cellTextRoom = 16.0;
-    const ptPerMm = 2.834645669;
     final dgeo = _geo(sheets0.detail);
     final detailNeedH =
-        dgeo.h / detailRatio * ptPerMm +
+        dgeo.h / detailRatio * kPtPerMm +
         cellTitleH +
         2 * cellPad +
         cellTextRoom;
-    final detailNeedW = dgeo.w / detailRatio * ptPerMm + 2 * cellPad + 20;
+    final detailNeedW = dgeo.w / detailRatio * kPtPerMm + 2 * cellPad + 20;
     final bottomH = math.min(bandH * 0.62, math.max(210.0, detailNeedH));
     final topH = bandH - bottomH;
     // The detail takes the width its own geometry needs at 1:5, up to a share

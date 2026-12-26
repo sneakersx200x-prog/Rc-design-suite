@@ -173,7 +173,12 @@ class SectionsPdfReport {
       doc.addPage(beamsPage(f, doc, sheetNumber: 2, sheetCount: count));
     }
     doc.addPage(
-      pageTwo(f, doc, sheetNumber: beamsOnTheirOwn ? 3 : 2, sheetCount: count),
+      pageTwo(
+        f,
+        doc,
+        sheetNumber: beamsOnTheirOwn ? 3 : 2,
+        sheetCount: count,
+      ),
     );
     return doc.save();
   }
@@ -224,10 +229,12 @@ class SectionsPdfReport {
     ],
     showDrawing: false,
     drawing: (height) => pw.SizedBox(height: height),
+    // Short on purpose: the note sits in the sheet's fixed block, so every
+    // wrapped line comes out of the table. The two pointers are what a reader
+    // needs; where the arithmetic lives is in the row itself.
     note:
-        'One row per beam line, with the bars that line was designed with. The '
-        'column groups are on the sheet before this one; the footings are on the '
-        'sheet after it.',
+        'One row per beam line, with its bars. Column groups: the sheet before. '
+        'Footings: the sheet after.',
   );
 
   pw.Page pageOne(

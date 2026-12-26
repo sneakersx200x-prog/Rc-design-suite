@@ -585,6 +585,35 @@ const Map<String, String> docAr = {
   'LOADS AND SECTION': 'الأحمال والقطاع',
   'Design moment  M+': 'عزم التصميم  M+',
   "the beam line's own solve": 'حل خط الكمرة نفسه',
+  'Redistribution': 'إعادة التوزيع',
+  'redistribution {} % on the interior supports; the end supports and the sum of the moments are unchanged':
+      'إعادة توزيع {}٪ على السنادات الداخلية؛ سنادات الطرف ومجموع العزوم ما بيتغيروش',
+  'redistribution {} % - the section ratio allows no more, so the requested {} % is reduced to it':
+      'إعادة توزيع {}٪ — نسبة تسليح المقطع ما تسمحش بأكتر، فالـ{}٪ المطلوبة اتنزلت ليه',
+  // The split sheets, in Arabic: the titles and captions the page split added
+  // printed English on an Arabic set until these lines existed, and the
+  // coverage test that guards them was the one test nobody ran.
+  'Sections and bars (beams)': 'القطاعات والأسياخ (كمرات)',
+  'every beam line the set designs, with the bars it was given':
+      'كل خط كمرة المجموعة صممته، بالأسياخ اللي اتاخدت له',
+  'on the sheet before this one': 'في الورقة اللي قبل دي',
+  'One row per beam line, with its bars. Column groups: the sheet before. Footings: the sheet after.':
+      'صف لكل خط كمرة، بأسياكه. مجموعات الأعمدة: الورقة اللي قبل. القواعد: الورقة اللي بعد.',
+  'Foundation and piles (soil profile)': 'الأساسات والخوازيق (قطاع التربة)',
+  'Borehole {} · the layers the capacity was taken from':
+      'الجسة {} · الطبقات اللي القدرة اتاخدت منها',
+  'The log as entered, with the founding level. Sheet one\'s capacity is their sum; nothing here is a design.':
+      'السجل زي ما اتسجل بمنسوب التأسيس. قدرة الورقة الأولى مجموعهم؛ ومفيش هنا تصميم.',
+  '{} of the log': '{} من السجل',
+  'Loads (each beam line)': 'الأحمال (كل خط كمرة)',
+  'the load every beam line was designed against, moment and shear':
+      'الحمل اللي كل خط كمرة اتصمم عليه، عزم وقص',
+  'Each line\'s arithmetic adds up. Shear uses his Q, a different slab load: it sizes the stirrups.':
+      'حساب كل سطر بيجمع. القص بحمله الـQ، حمل بلاطة تاني: بيسيّز الكانات.',
+  'after the {} % redistribution on this line':
+      'بعد إعادة التوزيع {}٪ على الخط ده',
+  'after the {} % redistribution; {} kN·m before it':
+      'بعد إعادة التوزيع {}٪؛ {} ك.ن.م قبلها',
   'Hogging moment  M-': 'عزم عند الركيزة  M-',
   'Design shear  V': 'قص التصميم  V',
   'taken at the face of the {} m column': 'مأخوذ عند وش العمود {} م',

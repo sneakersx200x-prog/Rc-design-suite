@@ -205,11 +205,10 @@ class GeotechPdfReport {
     documentTitle: 'Foundation and piles',
     showDrawing: false,
     drawing: (height) => pw.SizedBox(height: height),
+    // Short on purpose, as above: a wrapped note costs the table a row.
     note:
-        'Every layer here is the borehole log as entered, in the order it was '
-        'entered, with the level the founding depth gives it. The capacity on '
-        'the first sheet is the sum of these layers; nothing on this page is a '
-        'design.',
+        'The log as entered, with the founding level. Sheet one\'s capacity is '
+        'their sum; nothing here is a design.',
     meta: [
       ('Hole', hole.id),
       ('Layers', '${hole.layers.length}'),
@@ -218,23 +217,26 @@ class GeotechPdfReport {
     flow: [_soilSection(f)],
   );
 
-  pw.Widget _soilSection(
-    ReportFonts f,
-  ) => ReportShell.section(f, lang, 'SOIL PROFILE', [
-    for (final l in hole.layers)
-      ReportShell.row(
-        f,
-        lang,
-        '${l.kind.labelEn} ${_f(l.fromM, 1)}-${_f(l.toM, 1)} m',
-        hole.hasLevel
-            ? 'level ${_f(hole.levelOf(l.fromM), 2)} to ${_f(hole.levelOf(l.toM), 2)}'
-            : 'level not entered',
-        '',
-        'SPT ${l.sptN} · '
-            '${l.kind.cohesive ? 'cu ${_f(l.cuKpa, 0)} kPa' : 'phi ${_f(l.phiDeg, 0)}°'}',
-        'REPORT',
-      ),
-  ]);
+  pw.Widget _soilSection(ReportFonts f) => ReportShell.section(
+    f,
+    lang,
+    'SOIL PROFILE',
+    [
+      for (final l in hole.layers)
+        ReportShell.row(
+          f,
+          lang,
+          '${l.kind.labelEn} ${_f(l.fromM, 1)}-${_f(l.toM, 1)} m',
+          hole.hasLevel
+              ? 'level ${_f(hole.levelOf(l.fromM), 2)} to ${_f(hole.levelOf(l.toM), 2)}'
+              : 'level not entered',
+          '',
+          'SPT ${l.sptN} · '
+              '${l.kind.cohesive ? 'cu ${_f(l.cuKpa, 0)} kPa' : 'phi ${_f(l.phiDeg, 0)}°'}',
+          'REPORT',
+        ),
+    ],
+  );
 
   pw.Page page(
     ReportFonts f,

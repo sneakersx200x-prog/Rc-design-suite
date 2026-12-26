@@ -139,6 +139,11 @@ class _ReportButtonState extends State<_ReportButton> {
           inputs: widget.lineDesign.inputs,
           design: widget.lineDesign.design,
           review: widget.lineDesign.design.review,
+          redistributionNote: widget.lineDesign.redistributionNote,
+          redistributionFraction: widget.lineDesign.redistributionFraction,
+          elasticMomentKNm: widget.lineDesign.elasticMomentKNm,
+          elasticHoggingKNm: widget.lineDesign.elasticHoggingKNm,
+          elasticSaggingKNm: widget.lineDesign.elasticSaggingKNm,
           calls: drawnBeamCalls(
             beamElementSchedules(
               widget.model,

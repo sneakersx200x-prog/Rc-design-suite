@@ -100,6 +100,9 @@ BeamPatternEnvelope envelopeBeam({
   required List<double> wDeadKnm,
   required List<double> wLiveKnm,
   required double columnWidthM,
+  // The sheet's ten percent, a conservative choice inside the code's twenty
+  // (p.4-7). The section's own ceiling is not computed anywhere yet; see the
+  // note in moment_redistribution.dart.
   double requestedRedistribution = 0.10,
   double permittedRedistribution = 0.10,
 }) {

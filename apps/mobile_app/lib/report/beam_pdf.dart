@@ -8,6 +8,7 @@ import '../beam_design.dart';
 import 'report_fonts.dart';
 import '../bar_schedules.dart';
 import 'drawing_palette.dart';
+import 'drawing_scales.dart';
 import 'report_shell.dart';
 
 /// One beam as a sheet: the loads it carries, the section that came out, the
@@ -28,6 +29,11 @@ class BeamPdfReport {
     this.isDemo = true,
     this.torsion,
     this.review,
+    this.redistributionNote,
+    this.redistributionFraction = 0,
+    this.elasticMomentKNm,
+    this.elasticHoggingKNm,
+    this.elasticSaggingKNm,
   });
 
   final String lang;
@@ -51,10 +57,42 @@ class BeamPdfReport {
   /// are verified comes with it.
   final TorsionDesign? torsion;
 
+  /// What the moments on this sheet went through, when they went through
+  /// anything: the redistribution's own sentence, the fraction it applied, and
+  /// the moments before it.
+  ///
+  /// The sheet printed "the beam line's own solve" beside a design moment that
+  /// had been redistributed, which is worse than saying nothing: a reviewer
+  /// rebuilding the number from the sheet lands on a different one and has no
+  /// way to know why. The line design has carried these facts since the screen
+  /// started printing them; the report was built with `inputs` and `design`
+  /// only, so they stopped at that boundary.
+  final String? redistributionNote;
+  final double redistributionFraction;
+  final double? elasticMomentKNm;
+  final double? elasticHoggingKNm;
+  final double? elasticSaggingKNm;
+
   /// The engine's refusal for this row, when it has one. It prints as its own
   /// line above the numbers, not as a footnote under them: a row that is not a
   /// design must be read before the numbers it carries.
   final String? review;
+
+  /// Where a moment on this sheet came from.
+  ///
+  /// A redistributed moment is not the beam line's own solve, and it is not the
+  /// elastic one either: the sheet says which, and prints the number it came
+  /// from so the reader can redo the step by hand.
+  String _momentSource(double? elastic) {
+    if (redistributionNote == null) return 'the beam line\'s own solve';
+    final pct = (redistributionFraction * 100).toStringAsFixed(0);
+    if (elastic == null) {
+      return 'after the {0} % redistribution on this line'.replaceAll('{0}', pct);
+    }
+    return 'after the {0} % redistribution; {1} kN·m before it'
+        .replaceAll('{0}', pct)
+        .replaceAll('{1}', elastic.toStringAsFixed(2));
+  }
 
   /// The strings that state a diameter, a cover or a section, in one place, so
   /// the strip, the note and the drawing cannot disagree: they all read this.
@@ -196,10 +234,14 @@ class BeamPdfReport {
           ReportShell.row(
             f,
             lang,
+            // The span's own moment, not the governing absolute one: the two
+            // rows print the two sections that are designed - bottom steel on
+            // the sagging, top steel on the hogging - and printing the same
+            // number twice said one of them was sized on the other's moment.
             'Design moment  M+',
-            d.muKNm.toStringAsFixed(2),
-            unitOf('kN·m'),
-            'the beam line\'s own solve',
+            d.saggingKNm.toStringAsFixed(2),
+            'kN·m',
+            _momentSource(elasticSaggingKNm ?? elasticMomentKNm),
             'ARITHMETIC ONLY',
           ),
           ReportShell.row(
@@ -207,10 +249,14 @@ class BeamPdfReport {
             lang,
             'Hogging moment  M-',
             d.hoggingKNm.toStringAsFixed(2),
-            unitOf('kN·m'),
-            'the beam line\'s own solve',
+            'kN·m',
+            _momentSource(elasticHoggingKNm),
             'ARITHMETIC ONLY',
           ),
+          // No row of its own: the sheet has 97 pt for its drawing and the
+          // section needs 97.7, so a row here is a row the drawing pays for. The
+          // fraction and the moment before it are in the two source columns
+          // above, and the rule itself is the page's note.
           ReportShell.row(
             f,
             lang,
@@ -360,9 +406,12 @@ class BeamPdfReport {
         ),
         painter: (canvas, size) => _section(canvas, size, doc),
       ),
-      note:
-          'The section to scale, the stirrup inside the cover and a bar at each corner of it. '
-          'The steel areas are the ones in the table; this drawing is not a bar schedule.',
+      note: redistributionNote == null
+          ? 'The section to scale, the stirrup inside the cover and a bar at each corner of it. '
+                'The steel areas are the ones in the table; this drawing is not a bar schedule.'
+          : 'The section to scale, the stirrup inside the cover and a bar at each corner of it. '
+                'The steel areas are the ones in the table; this drawing is not a bar schedule. '
+                '$redistributionNote',
     );
   }
 
@@ -461,21 +510,16 @@ class BeamPdfReport {
     );
   }
 
-  /// The smallest scale the beam section prints at: 1:60.
+  /// The height the section needs at [kBeamSmallestScale]: its depth at that
+  /// scale plus the [kBeamPad] the drawing keeps above and below.
   ///
-  /// Measured on the set: the beam pages print their sections at 1:43 to
-  /// 1:73 - a 700 mm section in 119 pt, a 500 mm one in 105 pt, a 650 mm one
-  /// in 105 pt - so a floor at 1:50 or 1:60 would refuse pages that print
-  /// today. 1:80 is the coarsest the sheet may print at: a 650 mm section
-  /// needs 103.0 pt at it, inside the 105 pt its tightest page has.
-  static const double smallestScale = 1 / 80;
-
-  /// The height the section needs at [smallestScale]: its depth at that scale
-  /// plus the 40 pt pad the drawing keeps above and below.
+  /// Measured on the set, which is why that scale is 1:80 and not finer: the
+  /// beam pages print their sections at 1:43 to 1:73 - a 700 mm section in
+  /// 119 pt, a 500 mm one in 105 pt, a 650 mm one in 105 pt - so a floor at
+  /// 1:50 or 1:60 would refuse pages that print today. At 1:80 a 650 mm
+  /// section needs 103.0 pt, inside the 105 pt its tightest page has.
   double get minDrawingHeight {
-    const ptPerMm = 2.834645669;
-    const pad = 40.0;
-    return design.depthMm * smallestScale * ptPerMm + 2 * pad;
+    return design.depthMm * kBeamSmallestScale * kPtPerMm + 2 * kBeamPad;
   }
 
   void _section(PdfGraphics canvas, PdfPoint size, pw.Document doc) {
@@ -486,7 +530,7 @@ class BeamPdfReport {
     // asserts on a NaN - so a beam that has no section did not print a refusal,
     // it crashed the sheet.
     if (b <= 0 || h <= 0 || size.x <= 80 || size.y <= 80) return;
-    const pad = 40.0;
+    const pad = kBeamPad;
     final scale = ((size.y - 2 * pad) / h).clamp(0.0, (size.x - 2 * pad) / b);
     if (!scale.isFinite || scale <= 0) return;
     final w = b * scale, ht = h * scale;

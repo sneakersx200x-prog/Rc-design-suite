@@ -461,7 +461,7 @@ class InputsPdfReport {
               lang,
               l.name,
               _f(l.design.designLoadKNm, 3),
-              unitOf('kN/m'),
+              'kN/m',
               'slab ${_f(l.design.slabLoadKNm, 3)} (factored) + wall '
                   '${_f(l.design.wallKNm, 3)} x ${_f(loads.deadFactor, 2)} = '
                   '${_f(l.design.wallKNm * loads.deadFactor, 3)} + self '
@@ -479,7 +479,7 @@ class InputsPdfReport {
             lang,
             l.name,
             _f(l.design.shearLoadKNm, 2),
-            unitOf('kN/m'),
+            'kN/m',
             'his Q: the slab equivalent that reproduces the panel shear, lower than the '
                 '${_f(l.design.slabLoadKNm, 3)} moment equivalent; it sizes the stirrups and the '
                 'support reaction, not the moment steel',
@@ -489,13 +489,12 @@ class InputsPdfReport {
     ],
     showDrawing: false,
     drawing: (height) => pw.SizedBox(height: height),
+    // Short on purpose: this note is in the fixed block under a table that is
+    // already at its row cap. The fact a reader needs is the last sentence, so
+    // that is the one that stayed.
     note:
-        'Each line prints its own arithmetic and the parts add up to the total: '
-        'the slab figure is already factored, and the wall and the beam self '
-        'weight are each multiplied by the dead factor on the row itself. The '
-        'shear side is a different slab load, his Q, which reproduces the panel '
-        'shear and sizes the stirrups; printing it beside the moment load '
-        'without saying so is what made the two look like they should agree.',
+        'Each line\'s arithmetic adds up. Shear uses his Q, a different slab '
+        'load: it sizes the stirrups.',
   );
 
   pw.Page loadsPage(
@@ -593,7 +592,7 @@ class InputsPdfReport {
                   lang,
                   l.name,
                   _f(l.design.designLoadKNm, 3),
-                  unitOf('kN/m'),
+                  'kN/m',
                   'slab ${_f(l.design.slabLoadKNm, 3)} (factored) + wall '
                       '${_f(l.design.wallKNm, 3)} x ${_f(loads.deadFactor, 2)} = '
                       '${_f(l.design.wallKNm * loads.deadFactor, 3)} + self '
@@ -611,7 +610,7 @@ class InputsPdfReport {
                 lang,
                 l.name,
                 _f(l.design.shearLoadKNm, 2),
-                unitOf('kN/m'),
+                'kN/m',
                 'his Q: the slab equivalent that reproduces the panel shear, lower than the '
                     '${_f(l.design.slabLoadKNm, 3)} moment equivalent; it sizes the stirrups and the '
                     'support reaction, not the moment steel',
