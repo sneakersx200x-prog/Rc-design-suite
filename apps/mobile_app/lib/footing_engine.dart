@@ -300,6 +300,8 @@ class FootingInput {
     required this.mxKNm,
     required this.myKNm,
     this.dowelCount = 8,
+    this.frameMxKNm,
+    this.frameMyKNm,
   });
 
   final String code;
@@ -311,6 +313,13 @@ class FootingInput {
   final double mxKNm;
   final double myKNm;
   final int dowelCount;
+
+  /// The frame analysis's first-storey moment for this column, or null when no
+  /// analysis ran. The design is made on [mxKNm] - his number - and carries
+  /// this one beside it so the report can say where the design moment came
+  /// from, which is a question a man checking the footing on paper asks.
+  final double? frameMxKNm;
+  final double? frameMyKNm;
 }
 
 /// One designed footing: the row of the sheet.
@@ -432,6 +441,10 @@ class FootingResult {
     required this.steelGovernsL,
     required this.columnBMm,
     required this.columnHMm,
+    this.mxKNm = 0,
+    this.myKNm = 0,
+    this.frameMxKNm,
+    this.frameMyKNm,
     this.bandShareB = 0,
     this.bandSteelBMm2 = 0,
     this.bandWidthBMm = 0,
@@ -624,6 +637,15 @@ class FootingResult {
   final bool steelGovernsL;
   final double columnBMm;
   final double columnHMm;
+
+  /// The moment the design was made on, as the input carried it.
+  final double mxKNm;
+  final double myKNm;
+
+  /// The frame analysis's first-storey moment for this column, or null when
+  /// no analysis ran. Held beside the design moment, never instead of it.
+  final double? frameMxKNm;
+  final double? frameMyKNm;
 
   /// B/6 of the footing: the eccentricity at which one edge reaches zero
   /// stress. This is a GEOMETRIC KERN LIMIT and not cl. 3/6: the clause that
@@ -1203,6 +1225,10 @@ class FootingsDesign {
       steelGovernsL: asL > asMinTotalMm2 + 1e-9,
       columnBMm: f.columnBMm,
       columnHMm: f.columnHMm,
+      mxKNm: f.mxKNm,
+      myKNm: f.myKNm,
+      frameMxKNm: f.frameMxKNm,
+      frameMyKNm: f.frameMyKNm,
       kernMm: math.min(sizeB, sizeL) * 1000 / 6,
       eccentricityRatio:
           (math.max(ex.abs(), ey.abs()) / (math.min(sizeB, sizeL) / 6)),
