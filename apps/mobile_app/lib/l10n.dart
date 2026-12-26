@@ -1629,6 +1629,19 @@ const Map<String, String> _ar = {
   'OVER LIMIT': 'تجاوز الحد',
   'NOT COMPUTED': 'غير محسوب',
   'NOT APPLICABLE': 'لا يسري',
+  // The CheckVerdict enum carries its own Arabic pair, but the screens that
+  // print a verdict through tr() read the English side, and this entry was
+  // missing while the enum's Arabic sat unused. A reader on the Arabic sheet
+  // saw "NOT CHECKED BY THE ENGINE" in English on a row that is the app's
+  // own gap, which is the one row that must not be hard to read.
+  'NOT CHECKED BY THE ENGINE': 'المحرك مابيفحصه',
+  'CODE SILENT': 'الكود ساكت',
+  // CheckEvidence carries the same three words the verification rows print,
+  // and none of them had a dictionary entry: the row's evidence column read
+  // CODE / CALCULATION / LABORATORY in English on the Arabic sheet.
+  'CODE': 'كود',
+  'CALCULATION': 'حساب',
+  'LABORATORY': 'معمل',
   'SCHEDULES / BARS': 'الجداول / الأسياخ',
   'SCHEDULE': 'الجدول',
   'PLAN': 'المسقط',
