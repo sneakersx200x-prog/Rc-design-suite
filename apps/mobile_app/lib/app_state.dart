@@ -611,11 +611,21 @@ class AppState {
     if (FootingsProject.shared.seededFromModel) return;
     final m = model;
     if (m.columns.isEmpty) return;
-    FootingsProject.shared = FootingsProject.fromModel(
+    // The soil, the founding depth, the allowable and the grades are the
+    // project's, and the new list is a new object: seeding used to replace the
+    // one that held them, so a project seeded after its soil was entered lost
+    // the soil and the design refused for a reason the screen could not name.
+    // The old config comes across, and the two values computed from this
+    // project's loads are set on the new object rather than on the old one.
+    final carried = FootingsProject.shared.config;
+    final fresh = FootingsProject.fromModel(
       m,
       LoadChain.build(m),
       columnDesign: settledColumns,
     );
+    fresh.config = carried;
+    FootingsProject.shared = fresh;
+    syncFootingsConfig();
   }
 
   /// The project's levels: the survey's datum, the model's heights, and the
@@ -655,10 +665,26 @@ class AppState {
   /// The load chain over this project: the model's own grid and areal load,
   /// with the footings the footings screen designed under it. One graph, so a
   /// screen that shows a column's load shows the load the beams gave it.
+  /// The footings read this project, so their config has to carry this
+  /// project's numbers before anything designs with them.
+  ///
+  /// The footings screen set the service ratio and the grades, and nothing else
+  /// did. A page that never opened that screen - the chain, the bar schedule, the
+  /// DXF set, the report - designed with a ratio of null, and a footing with no
+  /// ratio is not designed at all: the chain found no footings, so it had no
+  /// column lengths, so no column had a self weight, and the footings screen
+  /// printed no Pu until it had been opened once.
+  void syncFootingsConfig() {
+    FootingsProject.shared.setServiceRatio(serviceRatioFromAppState());
+    final m = materialsFromAppState();
+    FootingsProject.shared.setMaterials(fcu: m.fcu, fy: m.fy);
+  }
+
   LoadChain get loadChain {
     // No design load: no footing is designed. A footing sized on a load the
     // project does not have is a footing for another building, and the chain
     // says the load is missing instead of starting from one.
+    syncFootingsConfig();
     final design = loadsResult == null
         ? FootingsDesign(FootingsProject.shared.config, const [])
         : FootingsProject.shared.design();
