@@ -20,9 +20,23 @@ import 'site_tests.dart';
 import 'verification_check.dart';
 
 class VerificationTab extends StatelessWidget {
-  const VerificationTab({super.key, required this.sheet});
+  const VerificationTab({
+    super.key,
+    required this.sheet,
+    this.siteTestsOpen = true,
+    this.onToggleSiteTests,
+  });
 
   final ElementVerification sheet;
+
+  /// Whether the site tests are showing. Forty rows of laboratory clauses
+  /// between the checks and the drawing is the same fault as an input below the
+  /// fold: the thing a man needs is off the bottom of the screen. A screen that
+  /// has somewhere else to go passes a toggle and starts closed.
+  final bool siteTestsOpen;
+
+  /// Null leaves the section as it was, open and not collapsible.
+  final VoidCallback? onToggleSiteTests;
 
   Color _verdictColour(BuildContext context, CheckVerdict v) {
     final p = context.palette;
@@ -89,9 +103,22 @@ class VerificationTab extends StatelessWidget {
             _plain(context, sheet.checksNote()),
         ],
         const SizedBox(height: 20),
-        SectionLabel(tr('SITE TESTS'), trailing: tr('WHAT THE CODE REQUIRES')),
-        const SizedBox(height: 8),
-        if (sheet.siteTests.isEmpty)
+        GestureDetector(
+          onTap: onToggleSiteTests,
+          behavior: HitTestBehavior.opaque,
+          child: SectionLabel(
+            tr('SITE TESTS'),
+            trailing: onToggleSiteTests == null
+                ? tr('WHAT THE CODE REQUIRES')
+                : (siteTestsOpen
+                      ? tr('OPEN, TAP TO CLOSE')
+                      : trf('{0} TESTS, TAP TO OPEN', [
+                          '${sheet.siteTests.length}',
+                        ])),
+          ),
+        ),
+        if (!siteTestsOpen) const SizedBox(height: 8),
+        if (siteTestsOpen && sheet.siteTests.isEmpty)
           _plain(
             context,
             sheet.siteTestsNote().isEmpty
@@ -101,7 +128,7 @@ class VerificationTab extends StatelessWidget {
                   )
                 : sheet.siteTestsNote(),
           )
-        else ...[
+        else if (siteTestsOpen) ...[
           ..._siteRows(context),
           if (sheet.siteTestsNote().isNotEmpty)
             _plain(context, sheet.siteTestsNote()),

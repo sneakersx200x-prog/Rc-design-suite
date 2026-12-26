@@ -1666,7 +1666,10 @@ class StairDrawing {
     texts.add(
       SheetText(
         const SheetPoint(0, -70),
-        'DETAIL A  1:5  ·  ONE STEP, WAIST AND COVER',
+        // No scale in this text: the cell prints the scale it was drawn at, and
+        // a second one inside the drawing read 1:10 while the cell said 1:5 -
+        // two scales on one detail, which is the one thing a detail must not be.
+        'DETAIL A  ·  ONE STEP, WAIST AND COVER',
         heightMm: 22,
         bold: true,
       ),

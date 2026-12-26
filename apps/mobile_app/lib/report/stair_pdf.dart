@@ -847,17 +847,22 @@ class StairPdfReport {
   // ---------------------------------------------------------------------------
   void _schedule(PdfGraphics canvas, PdfFont font, double yTop) {
     const rowH = 15.0;
+    // The columns are pitched so that the longest value each one carries fits
+    // inside it. WHAT IT IS used to end at 0.235 and FACE started there, and a
+    // role long enough to reach the line ran into the face: 'horizontal in the
+    // top landing' printed over 'bottom', which is a schedule where a reader
+    // cannot tell which face a bar is in.
     const cols = [
       (0.0, 'MARK'),
       (0.045, 'WHAT IT IS'),
-      (0.235, 'FACE'),
-      (0.272, 'FLIGHTS'),
-      (0.330, 'BAR'),
-      (0.380, 'SPACING'),
-      (0.440, 'COUNT'),
-      (0.490, 'CUT'),
-      (0.570, 'TOTAL LENGTH'),
-      (0.690, 'WEIGHT'),
+      (0.305, 'FACE'),
+      (0.345, 'FLIGHTS'),
+      (0.395, 'BAR'),
+      (0.445, 'SPACING'),
+      (0.500, 'COUNT'),
+      (0.545, 'CUT'),
+      (0.620, 'TOTAL LENGTH'),
+      (0.730, 'WEIGHT'),
     ];
     final w = 1170.55;
 
@@ -894,7 +899,7 @@ class StairPdfReport {
     for (final m in detail.marks) {
       row([
         m.mark,
-        m.role,
+        _fitsColumn(m.role),
         m.position,
         _flightsOf(m),
         'phi ${m.diameterMm.round()}',
@@ -923,6 +928,16 @@ class StairPdfReport {
       '${(length / 1000).toStringAsFixed(1)} m',
       '${detail.totalMassKg.toStringAsFixed(1)} kg',
     ], bold: true);
+  }
+
+  /// A role that would reach past its column is cut at a word and ended with
+  /// an ellipsis: a truncated description still names the bar, and a description
+  /// printed over the next column names nothing.
+  static String _fitsColumn(String role, {int max = 84}) {
+    if (role.length <= max) return role;
+    final cut = role.substring(0, max);
+    final space = cut.lastIndexOf(' ');
+    return '${space > 40 ? cut.substring(0, space) : cut}\u2026';
   }
 
   // ---------------------------------------------------------------------------
