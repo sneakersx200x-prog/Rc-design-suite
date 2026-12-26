@@ -15,6 +15,7 @@ import 'development_length.dart';
 import 'dart:math' as math;
 
 import 'k_limits.dart';
+import 'crack_width.dart';
 
 enum FootingType {
   interior(1),
@@ -118,6 +119,8 @@ class FootingsConfig {
     // not got them has no service load to size on.
     this.serviceRatio,
     this.serviceRatioCapped = false,
+    this.crackSection,
+    this.ecMpa,
     this.minThicknessStep = 50,
     this.iterateSizing = true,
   });
@@ -240,6 +243,13 @@ class FootingsConfig {
   /// from any factor.
   final double? serviceRatio;
 
+  /// The exposure section of these footings, Table 4-11 of cl. 4-3-2-2, and Ec
+  /// in N/mm2. Both null until the project holds them, and then the crack check
+  /// refuses by name: a footing under ground has its own exposure, and the
+  /// mildest section is not assumed for it.
+  final ExposureSection? crackSection;
+  final double? ecMpa;
+
   /// True when `Tables!C101`'s 1.5 is what set [serviceRatio] rather than the
   /// project's loads. A ratio that hit its ceiling is a different statement from
   /// one that came out of a division, and the sheet prints which.
@@ -305,6 +315,7 @@ class FootingInput {
     required this.mxKNm,
     required this.myKNm,
     this.dowelCount = 8,
+    this.psKN,
     this.frameMxKNm,
     this.frameMyKNm,
   });
@@ -312,6 +323,13 @@ class FootingInput {
   final String code;
   final FootingType type;
   final double puKN;
+
+  /// The service axial load on this footing, from the chain that produced it
+  /// with the loads before the factors. Null until that chain carries it, and
+  /// then the service quantity comes from the project's ratio instead - which
+  /// is an approximation for one site, and every line that rests on it says so.
+  final double? psKN;
+
   final double columnBMm;
   final double columnHMm;
 
@@ -386,6 +404,8 @@ footingBandSteel({
 class FootingResult {
   FootingResult({
     required this.code,
+    this.crackLine = '',
+    this.serviceFromChain = false,
     required this.type,
     required this.puKN,
     required this.serviceKN,
@@ -470,6 +490,14 @@ class FootingResult {
   final FootingType type;
   final double puKN;
   final double serviceKN;
+
+  /// True when the service load came from the chain rather than from the
+  /// project's ratio.
+  final bool serviceFromChain;
+
+  /// The crack check of cl. 4-3-2-2 on this footing, or the reason it did not
+  /// run. Never a number taken from the ratio without saying so.
+  final String crackLine;
   final double exM;
   final double eyM;
   final double netAllowable;
@@ -868,9 +896,12 @@ class FootingsDesign {
     final bM = f.columnBMm / 1000;
     final hM = f.columnHMm / 1000;
 
-    // Service load is the factored load over one global ratio, as the sheet
-    // does it, not a sum of service actions.
-    final service = f.puKN / c.serviceRatio!;
+    // The service load, from the chain when the chain carries it. The fallback
+    // is the sheet's global ratio, kept because it is what sizes every footing
+    // today; it is a ratio for one site, so [serviceFromChain] travels with the
+    // result and every line that rests on it says which one it used.
+    final serviceFromChain = f.psKN != null;
+    final service = f.psKN ?? (f.puKN / c.serviceRatio!);
     final ex = f.puKN == 0 ? 0.0 : f.mxKNm / f.puKN;
     final ey = f.puKN == 0 ? 0.0 : f.myKNm / f.puKN;
 
@@ -907,6 +938,17 @@ class FootingsDesign {
     final cantL = (sizeL - hM) / 2;
     final momentB = maxPressure * cantB * cantB / 2;
     final momentL = maxPressure * cantL * cantL / 2;
+
+    // The same cantilevers under the service pressure. The moment is linear in
+    // the pressure and the geometry does not move between the two, so this is
+    // the same footing under its own service load rather than the ultimate
+    // moment scaled by a chosen factor: the pressure itself comes from the
+    // service load, and the arm is the same arm the section is built on.
+    final servicePressure = f.puKN == 0
+        ? 0.0
+        : maxPressure * (service / f.puKN);
+    final serviceMomentB = servicePressure * cantB * cantB / 2;
+    final serviceMomentL = servicePressure * cantL * cantL / 2;
 
     // Punching resistance, 4-2-2-3, both equations as printed on p.4-28, with
     // the clause's own column-position factor:
@@ -1208,8 +1250,60 @@ class FootingsDesign {
     final maxGross =
         service / (sizeB * sizeL) * (1 + pressureFactor) + selfWeight;
 
+    // The crack check, on the worst of the two cantilever moments under the
+    // service pressure. It refuses by name for each missing input, and when the
+    // service load itself came from the project's ratio it says that too: a
+    // crack width computed on an approximated service load is a review, not a
+    // pass.
+    var crackLine = '';
+    if (c.crackSection == null) {
+      crackLine = 'REVIEW | footing ${f.code}: crack width not checked. Exposure '
+          'section is not set (Table 4-11 of cl. 4-3-2-2); the mildest section is '
+          'not assumed for a footing under ground';
+    } else if (c.ecMpa == null) {
+      crackLine = 'REVIEW | footing ${f.code}: crack width not checked. Ec '
+          '(N/mm2) has no source in the app yet, and it is not defaulted';
+    } else if (f.psKN == null) {
+      crackLine = 'REVIEW | footing ${f.code}: crack width not checked. The '
+          'service axial load of this footing is not in the chain, and it is not '
+          'taken from the project\'s ratio here';
+    } else {
+      final serviceMoment =
+          math.max(serviceMomentB, serviceMomentL);
+      if (serviceMoment <= 0) {
+        crackLine = 'REVIEW | footing ${f.code}: crack width not checked. There '
+            'is no service moment on this footing';
+      } else {
+        final barCount = asB <= 0
+            ? 0
+            : (asB /
+                    (3.141592653589793 * c.footingBarMm * c.footingBarMm / 4))
+                .round();
+        if (barCount <= 0) {
+          crackLine = 'REVIEW | footing ${f.code}: crack width not checked. The '
+              'steel is zero, so there is no section to check';
+        } else {
+          final r = crackCheckForRectangularSection(
+            exposure: c.crackSection!,
+            bMm: 1000,
+            hMm: thicknessM * 1000,
+            coverMm: c.coverMm,
+            barDiaMm: c.footingBarMm,
+            barCount: barCount,
+            fcu: c.fcu!,
+            fy: c.fy!,
+            serviceMomentKnm: serviceMoment,
+            ecMpa: c.ecMpa!,
+          );
+          crackLine = crackLine(r);
+        }
+      }
+    }
+
     return FootingResult(
       code: f.code,
+      crackLine: crackLine,
+      serviceFromChain: serviceFromChain,
       type: f.type,
       puKN: f.puKN,
       serviceKN: service,
