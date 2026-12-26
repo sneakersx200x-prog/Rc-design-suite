@@ -3187,8 +3187,8 @@ const Map<String, String> _ar = {
   'the frame now builds {0} mm beams, from the one you drew': 'الإطار بقى بيبني كمرات {0} مم، من اللي رسمته',
   'saved: the drawing is now in the project {0}': 'اتحفظ: الرسمة بقت في المشروع {0}',
   '{0} mm square': 'مربع {0} مم',
-  'PICK': 'تحديد',
-  'PICK {0}': 'محدد {0}',
+  'PICK': 'متعدد',
+  'PICK {0}': 'متعدد {0}',
   'no project open: the wall is not saved yet':
       'مفيش مشروع مفتوح: الحيطة مش محفوظة',
   'no project open: the column is not saved yet':

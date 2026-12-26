@@ -22,6 +22,8 @@ import 'package:astruct/plan_editor/plan_doc.dart';
 import 'package:astruct/plan_editor/plan_editor_screen.dart';
 import 'package:astruct/project_store.dart';
 
+import 'app_frame.dart';
+
 Widget _scope(Widget home) => MaterialApp(
   builder: (context, child) => SheetScope(
     palette: SheetPalette.dark,
@@ -51,7 +53,7 @@ Offset _screenOf(WidgetTester tester, Offset model) {
 }
 
 Future<void> _wall(WidgetTester tester, Offset a, Offset b) async {
-  await tester.tap(find.text('WALL'));
+  await tester.tap(find.text('حيطة'));
   await tester.pump();
   await tester.tapAt(_screenOf(tester, a));
   await tester.pump();
@@ -137,18 +139,20 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
 
+    // The app the user has: Arabic, right to left, the sheet on its own
+    // palette. A proof recorded in English is a screen nobody runs.
     await tester.pumpWidget(
-      _scope(const PlanEditorScreen(initial: PlanDoc.empty)),
+      appFrame(const PlanEditorScreen(initial: PlanDoc.empty), language: 'ar'),
     );
     await _settle(tester);
     await _wall(tester, const Offset(0, 0), const Offset(6, 0));
     await _wall(tester, const Offset(0, 2), const Offset(6, 2));
     await _settle(tester);
 
-    await tester.tap(find.text('SELECT'));
+    await tester.tap(find.text('تحديد'));
     await _settle(tester);
     // The mode is turned on before anything is picked.
-    await tester.tap(find.text('PICK'));
+    await tester.tap(find.text('متعدد'));
     await _settle(tester);
 
     await tester.tapAt(_screenOf(tester, const Offset(3, 0)));
@@ -198,24 +202,26 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
 
+    // The app the user has: Arabic, right to left, the sheet on its own
+    // palette. A proof recorded in English is a screen nobody runs.
     await tester.pumpWidget(
-      _scope(const PlanEditorScreen(initial: PlanDoc.empty)),
+      appFrame(const PlanEditorScreen(initial: PlanDoc.empty), language: 'ar'),
     );
     await _settle(tester);
     await _wall(tester, const Offset(0, 0), const Offset(6, 0));
     await _wall(tester, const Offset(0, 2), const Offset(6, 2));
     await _settle(tester);
 
-    await tester.tap(find.text('SELECT'));
+    await tester.tap(find.text('تحديد'));
     await _settle(tester);
-    await tester.tap(find.text('PICK'));
+    await tester.tap(find.text('متعدد'));
     await _settle(tester);
     await tester.tapAt(_screenOf(tester, const Offset(3, 0)));
     await tester.pump();
     await tester.tapAt(_screenOf(tester, const Offset(3, 2)));
     await _settle(tester);
 
-    await tester.tap(find.text('ERASE'));
+    await tester.tap(find.text('مسح'));
     await _settle(tester);
     // Any tap on the sheet takes the set: the picked members are the subject.
     await tester.tapAt(_screenOf(tester, const Offset(1, 3)));
