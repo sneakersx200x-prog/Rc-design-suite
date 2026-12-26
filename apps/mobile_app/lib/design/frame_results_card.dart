@@ -21,7 +21,6 @@ import '../design/tokens.dart';
 
 import '../family_verdict.dart';
 import '../l10n.dart';
-import 'tokens.dart';
 
 /// What became of one row.
 enum BoardState { ok, review, notComputed }

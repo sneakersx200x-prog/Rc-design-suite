@@ -26,7 +26,6 @@ import '../loads_screen.dart';
 import '../seismic_screen.dart';
 import '../wind_screen.dart';
 import '../plan_screen.dart';
-import 'tokens.dart';
 import '../charts_screen.dart';
 import '../tools_screen.dart';
 import '../app_identity.dart';

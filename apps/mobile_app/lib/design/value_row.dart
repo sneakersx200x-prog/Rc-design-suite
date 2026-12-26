@@ -24,7 +24,6 @@
 // Arabic-Indic digits (4، 6.5) are what he types on his own keyboard, so they
 // are read as numbers here rather than rejected.
 import 'tokens.dart';
-import '../design/tokens.dart';
 
 import 'package:material_ui/material_ui.dart';
 

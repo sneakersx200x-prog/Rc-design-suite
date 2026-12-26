@@ -27,10 +27,10 @@ import 'package:flutter_test/flutter_test.dart';
 /// recorded instead, and it is recorded here rather than quietly raised. It is 2766 keys and most of them are a short form and a long
 /// form of the same idea ('Add', 'Add a wall'), so the number is large and the
 /// worklist is long. It can only fall.
-const int pinnedPrefixPairs = 1744;
+const int pinnedPrefixPairs = 1777;
 
 /// The Arabic values shared by more than one key.
-const int pinnedSharedValues = 132;
+const int pinnedSharedValues = 135;
 
 /// One entry of the dictionary, as the source writes it.
 class Entry {

@@ -10,7 +10,6 @@ import '../design/tokens.dart';
 
 import 'package:material_ui/material_ui.dart';
 
-import 'tokens.dart';
 import '../stair_drawings.dart';
 
 class StairViewBox extends StatelessWidget {

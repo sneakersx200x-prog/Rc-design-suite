@@ -10,7 +10,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../analysis/line_shapes.dart';
 import '../analysis/line_solver.dart';
-import 'tokens.dart';
 
 class _Style {
   const _Style(

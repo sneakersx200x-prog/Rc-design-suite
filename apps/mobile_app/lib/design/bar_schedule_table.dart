@@ -8,7 +8,6 @@ import '../design/tokens.dart';
 
 import '../bar_schedule.dart';
 import '../l10n.dart';
-import 'tokens.dart';
 
 class BarScheduleTable extends StatelessWidget {
   const BarScheduleTable({

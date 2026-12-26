@@ -9,7 +9,6 @@ import 'package:material_ui/material_ui.dart';
 import '../design/tokens.dart';
 
 import '../l10n.dart';
-import 'tokens.dart';
 
 class SheetDialog extends StatelessWidget {
   const SheetDialog({

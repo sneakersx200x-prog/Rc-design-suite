@@ -11,7 +11,6 @@ import '../app_route.dart';
 import '../l10n.dart';
 import 'module_nav.dart';
 import 'modules_page.dart';
-import 'tokens.dart';
 
 /// A screen with the drawer over it.
 ///

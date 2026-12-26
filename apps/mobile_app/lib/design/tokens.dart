@@ -11,7 +11,6 @@
 
 import 'package:material_ui/material_ui.dart';
 import '../l10n.dart';
-import '../design/tokens.dart';
 
 import 'system/tokens.dart';
 

@@ -11,7 +11,6 @@ import '../design/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n.dart';
-import 'tokens.dart';
 import '../app_identity.dart';
 
 final _display = TextStyle(

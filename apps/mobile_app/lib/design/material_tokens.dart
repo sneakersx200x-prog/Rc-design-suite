@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
-import 'tokens.dart';
 
 /// One colour per material, and nothing else in colour.
 ///

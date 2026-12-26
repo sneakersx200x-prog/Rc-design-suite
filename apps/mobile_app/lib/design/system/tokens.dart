@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../design/tokens.dart';
 
-import '../tokens.dart';
 
 // Astruct's design system: the single source of colour, type, spacing, radius
 // and elevation for every screen.

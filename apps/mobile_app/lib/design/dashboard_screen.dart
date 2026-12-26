@@ -11,7 +11,6 @@ import 'module_drawer.dart';
 import 'modules_page.dart';
 import '../materials/project_materials.dart';
 import 'material_tokens.dart';
-import 'tokens.dart';
 
 /// One line of the checks panel: the check's own name, the number that decides
 /// it, and its utilisation against the limit.

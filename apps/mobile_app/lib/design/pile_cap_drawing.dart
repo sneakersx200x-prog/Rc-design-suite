@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../pile_cap_engine.dart';
 import 'bar_layer.dart';
-import 'tokens.dart';
 import 'drawing_ink.dart';
 
 class PileCapPlanDrawing extends StatelessWidget {

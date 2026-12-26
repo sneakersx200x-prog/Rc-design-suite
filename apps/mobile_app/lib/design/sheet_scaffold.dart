@@ -17,7 +17,6 @@ import 'element_status.dart';
 import 'module_drawer.dart';
 import 'module_nav.dart';
 import 'modules_page.dart';
-import 'tokens.dart';
 
 class SheetScaffold extends StatelessWidget {
   const SheetScaffold({
