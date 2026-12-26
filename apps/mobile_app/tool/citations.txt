@@ -175,14 +175,20 @@
 #   column strip's.
 6-8-2-2
 6-8-2-2-1
-# CORRECTED 2026-12-24, the same day: this entry used to register 4-2-1-2-4 from
-#   printed p.4-2. That number is not printed. The items on p.4-2 belong to
-#   4-2-1-1, whose heading is on p.4-1 and whose numbered items run ١ to ١١
-#   across pp.4-1 to 4-4; 4-2-1-2 does not start until p.4-4 and has lettered
-#   sub-clauses only. The item ٤ on p.4-2 is 4-2-1-1-4 - design steel stresses
-#   must satisfy the cracking limit state, pointing at cl 2-4-3 - and it says
-#   nothing about minimum steel, which is why the torsion note that cited it for
-#   minimum steel had the number removed rather than replaced with a guess.
+# CORRECTED 2026-12-24, and amended 2026-12-25: this entry used to register
+#   4-2-1-2-4 from printed p.4-2. The page was wrong. The items on p.4-2 belong
+#   to 4-2-1-1, whose heading is on p.4-1 and whose numbered items run ١ to ١١
+#   across pp.4-1 to 4-4; 4-2-1-2 does not start until p.4-4. The item ٤ on
+#   p.4-2 is 4-2-1-1-4 - design steel stresses must satisfy the cracking limit
+#   state, pointing at cl 2-4-3 - and it says nothing about minimum steel, which
+#   is why the torsion note that cited it for minimum steel had the number
+#   removed rather than replaced with a guess.
+#   The first correction went one step too far and said the number is not
+#   printed at all. The entry further down, read on p.4-5 on 2026-12-25, has the
+#   headings printing five groups with the letter last, and the register carries
+#   4-2-1-2-4 verified on that reading. That sentence was dropped rather than
+#   left standing against the register's own entry. The app cites the heading's
+#   form; the body of the print shortens the same clause to 4-2-1-2-ج on p.4-5.
 4-2-1-1-4
 # verified - read on printed p.4-64 (PDF 144, footer «صفحة رقم: ٤-٦٤») at 600
 #   dpi, 2026-12-24: 4-3-1-3 is «نسبة البحر الخالص إلى العمق الكلي ما لم يتم حساب
@@ -276,6 +282,51 @@
 #   shear-friction clause for a corbel, and the app cited 6-5-2-2-1-2, a
 #   numbered item inside it rather than a clause of its own.
 6-5-2-2-1
+
+# verified - chapters 8 and 9, read out of the 2025 print three times each in the
+#   clause-index pass of ٢٥ ديسمبر ٢٠٢٦, clause by clause, and the printed page
+#   confirmed from the footer on each range rather than counted from an offset -
+#   the offset is not constant in this scan. Each row carries the clause, the
+#   printed page and the text as printed into the site-test table the verification
+#   tab is built from. These are the quality-control (8) and execution (9)
+#   clauses: no chapter-8 or chapter-9 number is cited for design.
+8-2-أ
+8-2-ب
+8-2-ج
+8-7
+8-8
+9-6-4
+9-6-5
+9-6-5-أ
+9-6-5-ب
+9-6-5-ج
+9-7-ج
+9-7-و
+9-7-ز
+9-7-ه
+9-7-ط
+9-8
+9-9-2
+# verified - 3-3-4-3-ب is the cover clause chapter 9 sends the reader to: clause
+#   9-8 prints no cover number and refers out to it and to tables 2-5 to 2-9.
+3-3-4-3-ب
+# verified - 4-2-5-4 prints the three splice routes (lap, welding where the steel
+#   type allows it, mechanical splice) and the ban on splicing in the
+#   highest-stress zones, and states no test for either welded or mechanical.
+4-2-5-4
+
+# verified - read on printed p.8-17 (PDF 348) of the 2025 print, ٢٥ ديسمبر ٢٠٢٦:
+#   the page prints «١١-٨ التسجيلات» · «١٢-٨ الاختبارات غير المتلفة» ·
+#   «١٣-٨ اختبار القلب الخرساني». So 8-13 is the concrete core test and it is
+#   printed on p.8-17. This settles the conflict the register carried: the
+#   chapter-8 contents index was right, and the old note that said 8-13 appears
+#   on no page was wrong. The clause BODY (frequency, acceptance) is still not
+#   read - the headings on the page are what was read.
+8-13
+# verified - 8-4-1-3 is «مناولة العينات» on printed p.8-4 (PDF 335), read there
+#   ٢٤ ديسمبر with 8-4-1-1 and 8-4-1-2 beside it. It is not on p.8-17 and it is
+#   not the core test; the register said both, and both were wrong.
+8-4-1-3
 
 # PENDING means the app cites it and nobody has read it yet. It is not a claim
 # pending - cited in lib/ and in no other group: added because a number in the
@@ -1011,7 +1062,11 @@
 #   then 8-4-2 cement on the same page; p.8-5 (PDF 336) runs 8-4-3 aggregate to
 #   8-4-6 mixing water, admixtures and curing compounds. The chapter-8 index
 #   lists 8-4-1-1, 8-4-1-2 and 8-4-1-3 and nothing more, so 8-4-1-4 does not
-#   exist on any page. Nearest clause is 8-4-1-3 concrete core test, p.8-17.
+#   exist on any page. CORRECTED ٢٥ ديسمبر: this note used to call 8-4-1-3
+#   "concrete core test, p.8-17". It is «مناولة العينات» (handling the samples)
+#   on p.8-4 (PDF 335), and the core test is 8-13 on p.8-17, read there verbatim
+#   with 8-11 and 8-12 beside it. A citation of 8-4-1-3 for the core test is a
+#   citation of a different clause, and it comes out.
 8-4-1-4
 
 # pending - 6-8-1-3 and 6-1-7, added 2026-12-24 with the column seismic block.
@@ -1195,7 +1250,11 @@
 #   then 8-4-2 cement on the same page; p.8-5 (PDF 336) runs 8-4-3 aggregate to
 #   8-4-6 mixing water, admixtures and curing compounds. The chapter-8 index
 #   lists 8-4-1-1, 8-4-1-2 and 8-4-1-3 and nothing more, so 8-4-1-4 does not
-#   exist on any page. Nearest clause is 8-4-1-3 concrete core test, p.8-17.
+#   exist on any page. CORRECTED ٢٥ ديسمبر: this note used to call 8-4-1-3
+#   "concrete core test, p.8-17". It is «مناولة العينات» (handling the samples)
+#   on p.8-4 (PDF 335), and the core test is 8-13 on p.8-17, read there verbatim
+#   with 8-11 and 8-12 beside it. A citation of 8-4-1-3 for the core test is a
+#   citation of a different clause, and it comes out.
 # absent from the print, or from an earlier edition
 6-1-3-6 | 6-1 is one clause with lettered items (a to l) and no numbered sub-clauses
 6-1-3-8 | 6-1 is one clause with lettered items (a to l) and no numbered sub-clauses
@@ -1343,3 +1402,12 @@
 #   it is more, and item 2 is the T-rib case. There is no printed 6-2-2-3-1 or
 #   6-2-2-3-2, so those two numbers came off the shape and now cite 6-2-2-3.
 6-2-2-3
+
+# pending - chapter 8, cited by the verification tab's unread list. The number,
+#   the printed page and the title come off the chapter-8 contents index (PDF 21,
+#   ص.س), which was read; the clause body has not been, and a title is not a
+#   reading. 8-13 has left this list: it was read on p.8-17 and it is verified
+#   above, with 8-11 and 8-12 beside it.
+8-3-4
+8-4-7
+8-4-8
