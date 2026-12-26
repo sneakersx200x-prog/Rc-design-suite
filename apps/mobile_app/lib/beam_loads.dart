@@ -86,6 +86,7 @@ class BeamLineDesign {
     required this.designLoadKNm,
     required this.frameLoadKNm,
     required this.slabLoadKNm,
+    required this.serviceMomentKNm,
     required this.wallKNm,
     required this.selfWeightKNm,
     required this.shearLoadKNm,
@@ -142,6 +143,16 @@ class BeamLineDesign {
   final double designLoadKNm;
   final double frameLoadKNm;
   final double slabLoadKNm;
+
+  /// The same moment before the factors: the panel's share at the service
+  /// areal, plus the wall and the beam's own weight, which carry no factor in
+  /// either case.
+  ///
+  /// A crack width is checked at service load, and a service moment derived by
+  /// dividing this one is a number nobody computed. The pattern cases are the
+  /// same cases - the same solve, the same spans, the same shape - with the
+  /// floor's own weight in place of the design one.
+  final double serviceMomentKNm;
   final double wallKNm;
   final double selfWeightKNm;
 
@@ -414,6 +425,20 @@ BeamLineDesign? designBeamLineWithLoads(
     designLoadKNm: slab.momentKNm.first + model.deadFactor * (wall + self),
     frameLoadKNm: slab.shearKNm.first + model.deadFactor * (wall + self),
     slabLoadKNm: slab.momentKNm.first,
+    serviceMomentKNm: () {
+      final l = model.loads;
+      final self = l.slabSelfKnm2;
+      final sdl = l.sdlKnm2;
+      final live = l.liveKnm2;
+      // No service areal, no service moment: zero here means "not computed",
+      // and a crack check must say so rather than read it as a load.
+      if (self == null || sdl == null || live == null) return 0.0;
+      final share = computeBeamLineLoads(model, line, self + sdl + live);
+      final panel = share == null || share.momentKNm.isEmpty
+          ? 0.0
+          : share.momentKNm.first;
+      return panel + wall + self;
+    }(),
     wallKNm: wall,
     selfWeightKNm: self,
     shearLoadKNm: slab.shearKNm.first,
