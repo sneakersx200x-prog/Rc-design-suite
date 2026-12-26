@@ -1566,7 +1566,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         child: Row(
           children: [
             chip(
-              'GRID',
+              tr('GRID'),
               on: _snap.grid,
               onTap: () => setState(() {
                 _snap = _snap.copyWith(grid: !_snap.grid);
@@ -1583,28 +1583,28 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               }),
             ),
             chip(
-              'END',
+              tr('END'),
               on: _snap.endpoint,
               onTap: () => setState(() {
                 _snap = _snap.copyWith(endpoint: !_snap.endpoint);
               }),
             ),
             chip(
-              'MID',
+              tr('MID'),
               on: _snap.midpoint,
               onTap: () => setState(() {
                 _snap = _snap.copyWith(midpoint: !_snap.midpoint);
               }),
             ),
             chip(
-              'PERP',
+              tr('PERP'),
               on: _snap.perpendicular,
               onTap: () => setState(() {
                 _snap = _snap.copyWith(perpendicular: !_snap.perpendicular);
               }),
             ),
             chip(
-              'ORTHO',
+              tr('ORTHO'),
               on: _snap.ortho,
               onTap: () => setState(() {
                 _snap = _snap.copyWith(ortho: !_snap.ortho);
