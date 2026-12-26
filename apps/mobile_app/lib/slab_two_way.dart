@@ -22,6 +22,7 @@ import 'dart:math' as math;
 
 import 'k_limits.dart';
 import 'crack_width.dart';
+import 'crack_width.dart' as cw;
 
 import 'slab_engine.dart' show flexureAs;
 import 'slab_thickness_path.dart';
@@ -160,7 +161,12 @@ class TwoWayDesign {
   /// The crack check of cl. 4-3-2-2 on this panel, or the reason it did not
   /// run. It refuses by name when the exposure section or Ec is not held, the
   /// same way the beam does, because the mildest section is not assumed.
-  String crackLine({ExposureSection? section, double? ecMpa, int? barCount}) {
+  String crackLine({
+    ExposureSection? section,
+    double? ecMpa,
+    int? barCount,
+    double? fy,
+  }) {
     if (section == null) {
       return 'REVIEW | slab panel: crack width not checked. Exposure section is '
           'not set (Table 4-11 of cl. 4-3-2-2); the mildest section is not '
@@ -169,6 +175,10 @@ class TwoWayDesign {
     if (ecMpa == null) {
       return 'REVIEW | slab panel: crack width not checked. Ec (N/mm2) has no '
           'source in the app yet, and it is not defaulted';
+    }
+    if (fy == null) {
+      return 'REVIEW | slab panel: crack width not checked. f_y is not held on '
+          'this panel, and the steel stress is not guessed';
     }
     final moment = [
       serviceMPosShort,
@@ -186,14 +196,17 @@ class TwoWayDesign {
       return 'REVIEW | slab panel: crack width not checked. The cover or the bar '
           'diameter of this panel is not held';
     }
-    final count = barCount ??
-        (asPosShort <= 0 ? 0 : (asPosShort / (3.141592653589793 * barMm * barMm / 4)).round());
+    final count =
+        barCount ??
+        (asPosShort <= 0
+            ? 0
+            : (asPosShort / (3.141592653589793 * barMm * barMm / 4)).round());
     if (count <= 0) {
       return 'REVIEW | slab panel: crack width not checked. The sagging steel '
           'is zero, so there is no section to check';
     }
     final r = crackCheckForRectangularSection(
-      exposure: section,
+      section: section,
       bMm: 1000,
       hMm: thickness,
       coverMm: coverMm,
@@ -204,8 +217,9 @@ class TwoWayDesign {
       serviceMomentKnm: moment,
       ecMpa: ecMpa,
     );
-    return crackLine(r);
+    return cw.crackLine(r);
   }
+
   final double shearShare;
 
   /// The 1.15 the shear expression applies when the panel is continuous, and

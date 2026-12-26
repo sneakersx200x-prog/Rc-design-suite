@@ -1,3 +1,4 @@
+import 'crack_width.dart';
 import 'dart:math' as math;
 
 import 'l10n.dart';
@@ -456,7 +457,7 @@ class PileCapDesign {
     } else {
       try {
         final r = cw.crackCheckForRectangularSection(
-          exposure: i.crackSection!,
+          section: i.crackSection!,
           bMm: i.widthMm,
           hMm: i.thicknessMm,
           coverMm: i.coverMm,
