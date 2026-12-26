@@ -44,3 +44,21 @@ A frame that differs only by chrome is not 396 defects. It is one re-cut.
 `@Tags(['golden'])`**, so `--exclude-tags "golden,live"` does not exclude it: it
 runs on every CI run and it will go red the moment the footing seeding lands.
 That one is not a quiet rot; it is a build that stops.
+
+## Frames examined one by one, with the verdict
+
+Each of these was opened as a pair — master on the left, what the screen draws
+today on the right — before anything was decided about it.
+
+| frame | what moved | verdict |
+| --- | --- | --- |
+| `all_dark_aggregate.png` and the rest of the `all_*` family | header icon row, the bottom bar, and the proofread's Latin citations; every figure identical | stale master, screen right |
+| `shot_slab_plan.png` | the bars' colour only, from `SheetPalette.dark.brand`; the schedule identical (`98 × B2 · 69 × B4`, `B2 Ø10@125`, `t = 140 · c = 20`) | stale master — **and it was hiding a real improvement: the centre bars were nearly invisible on the dark ground and are now readable** |
+| `x_footings_refusal.png` | the header and the bottom bar, plus the `CHECKS AND TESTS` tab | stale master |
+| `influence_hall_frame.png` | the icon row and the bottom bar | stale master |
+| `set_button.png` | palette and chrome; the status line changed on purpose in `701caa78` | stale master, and the test needed its palette pinned |
+
+The one that was not stale: `column_tie_block_ar_light.png`, which differs by a
+single pixel of height — a line that wraps or does not, in the Arabic block.
+Measured in one pump, block and picture were both 760, so nothing is cropped;
+the pixel is a real layout difference and it wants eyes, not a re-cut.
