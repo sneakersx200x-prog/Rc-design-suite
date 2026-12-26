@@ -293,6 +293,13 @@ class LoadChain {
   ];
 
   /// What [id] sends on: the edges that leave it.
+  /// What arrives at an element, in kN: the sum of every edge into it.
+  double loadInto(String id) => _sum([id]);
+
+  /// The element's own weight, in kN: the self-weight edge into it, and nothing
+  /// else. Zero when the element is not a solid the chain weighs.
+  double selfWeightOf(String id) => _sumFrom(kSelfWeight, id);
+
   List<ChainLink> leavingFrom(String id) => [
     for (final l in links)
       if (l.from == id) l,
@@ -656,6 +663,12 @@ class LoadChain {
     /// does not have gets less steel.
     int level = 0,
 
+    /// How many floors the chain multiplies one floor's frame by. Null is the
+    /// model's own count, which is what a single-chain screen wants. A building
+    /// chain passes 1 and stacks the storeys itself, so each storey's figures
+    /// are that storey's own and nothing is multiplied twice.
+    int? floorsOverride,
+
     /// The length of each column from the top of its footing to the floor it
     /// carries, by column id, in metres. Empty means the self weight is not
     /// counted, and the chain says so rather than adding a zero.
@@ -699,7 +712,7 @@ class LoadChain {
         elements: const [],
         links: const [],
         paths: const [],
-        floors: model.floors,
+        floors: floorsOverride ?? model.floors,
         arealKNm2: null,
         panelAreaM2: 0,
         footings: footings,
@@ -1217,7 +1230,7 @@ class LoadChain {
       elements: elements,
       links: links,
       paths: paths,
-      floors: model.floors,
+      floors: floorsOverride ?? model.floors,
       arealKNm2: w,
       panelAreaM2: panelArea,
       footings: footings,
