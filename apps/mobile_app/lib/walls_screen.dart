@@ -938,7 +938,7 @@ class _WallsScreenState extends State<WallsScreen> {
       _kv('Mi', _f(w.mi, 1), 'kN·m', 'W'),
       _kv('emin', _f(w.emin, 1), 'mm', 'X'),
       _kv('Md', _f(w.md, 1), 'kN·m', 'Y'),
-      _kv("d′", _f(w.dPrime, 1), 'mm', 'AH'),
+      _kv("d'", _f(w.dPrime, 1), 'mm', 'AH'),
       _kv('z', _f(w.z, 1), 'mm', 'AI'),
       _kv('As,prov', _f(w.asProvided, 0), 'mm²', 'AJ'),
       _kv('Pb', _f(w.pb, 1), 'kN', 'AL'),
