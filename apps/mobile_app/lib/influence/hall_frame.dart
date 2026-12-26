@@ -94,26 +94,29 @@ HallFrameResult analyzeHallFrame(
   double loadKNm, {
   int samples = 40,
 }) {
-  if (g.type == HallFrameType.threeHinged && !g.inclined) {
+  if (g.type == HallFrameType.threeHinged) {
     final l = g.spanM;
-    final h = g.heightM;
+    // ارتفاع المفصل التالت فوق خط القواعد: لليفل هو ارتفاع العمود، وللمايل
+    // ارتفاع العمود + ارتفاع القمة. الدفع بيتقاس على الارتفاع ده، مش على
+    // ارتفاع العمود، لأن المفصل اللي بيقفل المعادلة هو مفصل القمة.
+    final hCrown = g.heightM + (g.inclined ? g.riseM : 0);
     final v = loadKNm * l / 2;
-    final thrust = loadKNm * l * l / (8 * h);
+    final thrust = loadKNm * l * l / (8 * hCrown);
     return HallFrameResult(
       vKN: v,
       hKN: thrust,
-      mEaveKNm: thrust * h,
+      mEaveKNm: thrust * g.heightM,
       mCrownKNm: 0,
-      mBeamMaxKNm: 0, // العزم على الكمرة بين وصلة والقمة بيعدي بالصفر
+      mBeamMaxKNm: thrust * g.heightM,
       mBaseKNm: 0,
       method: 'حل مغلق للإطار المحدد',
       source: 'محاضرة 8 ص 5 و6 (النظام محدد)',
       members: [
         // العمود: N = V، وQ = H ثابت، والعزم من صفر عند المفصل لعزم الوصلة
-        (label: 'عمود', nMax: v, qMax: thrust, mMax: thrust * h),
+        (label: 'عمود', nMax: v, qMax: thrust, mMax: thrust * g.heightM),
         // الكمرة: N = H (ضغط)، وQ من V عند الوصلة لصفر عند القمة،
         // والعزم أقصاه عند الوصلة وصفر عند المفصل
-        (label: 'كمرة', nMax: thrust, qMax: v, mMax: thrust * h),
+        (label: 'كمرة', nMax: thrust, qMax: v, mMax: thrust * g.heightM),
       ],
     );
   }
