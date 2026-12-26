@@ -1,3 +1,4 @@
+import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/app_state.dart';
@@ -255,4 +256,62 @@ void enterDesignInputs({String project = 'design'}) {
   PileCapProject.shared = PileCapProject(
     input: const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
   );
+}
+
+/// Photographs a tall page as a stack of slices, one golden each.
+///
+/// A page photographed in one frame is a frame the run can die on: 1080 x 9600
+/// is 10.4 million pixels, and the comparison holds both images as raw bytes.
+/// On this machine that killed the process part-way through the suite, and
+/// every test after it was reported "did not complete" - seven screens that
+/// were never photographed and never compared, while the run still printed a
+/// failure count as if they had been.
+///
+/// So the page is laid out one slice tall and scrolled by an exact number of
+/// logical pixels for each slice: `jumpTo`, never `ensureVisible`, because the
+/// offset has to be the same number on every run or the golden fails at random.
+/// The slice count is part of the record: a page that grows from 8400 to 9600
+/// physical pixels shows up as another slice, not as a pixel difference in the
+/// last one, and a page that shrinks fails on the count with its name.
+Future<void> expectGoldenSlices(
+  WidgetTester tester,
+  Finder finder, {
+  required String goldenBase,
+  required int expectedSlices,
+  double sliceHeight = 800,
+  double devicePixelRatio = 3.0,
+}) async {
+  final scrollable = find.byType(Scrollable).first;
+  final state = tester.state<ScrollableState>(scrollable);
+
+  tester.view.devicePixelRatio = devicePixelRatio;
+  tester.view.physicalSize = Size(1080, sliceHeight * devicePixelRatio);
+  addTearDown(tester.view.reset);
+  await tester.pumpAndSettle();
+
+  // The page's own height, measured from the scroll it was given, not assumed
+  // from the old master's pixel count.
+  final pageHeight =
+      state.position.maxScrollExtent + state.position.viewportDimension;
+  final slices = (pageHeight / sliceHeight).ceil();
+  if (slices != expectedSlices) {
+    throw TestFailure(
+      '$goldenBase: the page is ${pageHeight.toStringAsFixed(1)} logical '
+      'pixels and takes $slices slices of $sliceHeight, not $expectedSlices. '
+      'A page that changes height changes the number of pictures it is; record '
+      'the new count with the page, do not squeeze it into the old one.',
+    );
+  }
+
+  for (var i = 0; i < slices; i++) {
+    // The last slice stops where the page stops: an exact offset per slice, so
+    // the picture is the same every run.
+    final offset = (i * sliceHeight).clamp(0.0, state.position.maxScrollExtent);
+    state.position.jumpTo(offset);
+    await tester.pumpAndSettle();
+    await expectLater(
+      finder,
+      matchesGoldenFile('$goldenBase.slice$i.png'),
+    );
+  }
 }
