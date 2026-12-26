@@ -10,6 +10,7 @@ library;
 // rows and the 3D.
 
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -133,6 +134,17 @@ void main() {
         .widgetList<Building3D>(find.byType(Building3D))
         .first;
     expect(building.onlyFloor, 1, reason: 'the second storey is the one shown');
+
+    // The camera opens on the side the walls are on. This sheet is the second
+    // storey, whose wall runs along y = 4, so the eye stands on the y = 4 side:
+    // the wall is a face in the picture, not the sliver of a top edge behind
+    // the slab.
+    final eyeY = math.sin(math.pi / 4 - building.yaw);
+    expect(
+      eyeY,
+      greaterThan(0.1),
+      reason: 'the camera stands on the side the wall faces',
+    );
 
     // The picture is the building, not the sheet: both walls are in it, each on
     // its own storey, and only the one on the storey shown is drawn.

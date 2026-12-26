@@ -1045,6 +1045,49 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     );
   }
 
+
+  /// Turns the camera to the side the walls are on.
+  ///
+  /// The preview opens on the building, and at the isometric default a wall on
+  /// the far edge stands behind the slab: the picture reads as a plate on legs,
+  /// and the wall he drew is a sliver of its top. So the camera starts on the
+  /// side the walls face - the mean outward normal of the walls on this sheet -
+  /// and a drawing with no walls keeps the angle it had.
+  void _aimAtTheWalls() {
+    final walls = _doc.walls;
+    if (walls.isEmpty) return;
+    var cx = 0.0, cy = 0.0;
+    for (final w in walls) {
+      cx += (w.a.dx + w.b.dx) / 2;
+      cy += (w.a.dy + w.b.dy) / 2;
+    }
+    cx /= walls.length;
+    cy /= walls.length;
+    var nx = 0.0, ny = 0.0;
+    for (final w in walls) {
+      final dx = w.b.dx - w.a.dx;
+      final dy = w.b.dy - w.a.dy;
+      final len = math.sqrt(dx * dx + dy * dy);
+      if (len < 1e-9) continue;
+      // The normal to the run, turned to point away from the middle of the
+      // walls: the outside of the room they close.
+      var ux = -dy / len, uy = dx / len;
+      final mx = (w.a.dx + w.b.dx) / 2 - cx;
+      final my = (w.a.dy + w.b.dy) / 2 - cy;
+      if (ux * mx + uy * my < 0) {
+        ux = -ux;
+        uy = -uy;
+      }
+      nx += ux;
+      ny += uy;
+    }
+    if (nx.abs() < 1e-9 && ny.abs() < 1e-9) return;
+    // The painter's camera sits at theta = pi/4 - yaw, so this is the yaw that
+    // puts the eye on the side the walls face.
+    final theta = math.atan2(ny, nx);
+    setState(() => _camYaw = math.pi / 4 - theta);
+  }
+
   /// The 3D of the drawing, on the sheet beside it.
   Widget _preview3d() {
     final p = SheetPalette.cad;
@@ -1245,7 +1288,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
           _IconAction(
             icon: Icons.view_in_ar_outlined,
             tooltip: tr('3D'),
-            onTap: () => setState(() => _show3d = !_show3d),
+            onTap: () => setState(() {
+              if (!_show3d) _aimAtTheWalls();
+              _show3d = !_show3d;
+            }),
           ),
           const SizedBox(width: 4),
           _levelStrip(p),
