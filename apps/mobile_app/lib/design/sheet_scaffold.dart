@@ -994,7 +994,7 @@ class SheetValue extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    label,
+                    tr(label),
                     style: MTypeSheet.of(context).item.copyWith(
                       fontFamily: 'Manrope',
                       fontFamilyFallback: ['NotoSansArabic'],
@@ -1039,7 +1039,7 @@ class SheetValue extends StatelessWidget {
                     // The state word is a note on the value, not a badge: no box,
                     // no border, just the word in the colour that carries meaning.
                     Text(
-                      state!,
+                      tr(state!),
                       style: MTypeSheet.of(context).meta.copyWith(
                         fontFamily: 'Manrope',
                         fontFamilyFallback: ['NotoSansArabic'],
@@ -1052,10 +1052,10 @@ class SheetValue extends StatelessWidget {
                   ],
                   Expanded(
                     child: Text(
-                      [?source, ?note].join('   '),
+                      [?source, ?note].map(tr).join('   '),
                       style: MTypeSheet.of(context).meta.copyWith(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: ['NotoSansArabic'],
+                        fontFamilyFallback: const ['NotoSansArabic'],
                       ),
                     ),
                   ),

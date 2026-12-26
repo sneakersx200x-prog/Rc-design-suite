@@ -590,7 +590,7 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
         label: 'Area of slab it stands under',
         value: area.toStringAsFixed(3),
         unit: 'm2',
-        source: '${paths.length} routes, each counted once',
+        source: trf('{0} routes, each counted once', ['${paths.length}']),
       ),
       SheetValue(
         label: 'Load, one floor',
@@ -615,7 +615,7 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
         unit: 'kN',
         source: building == null
             ? 'one floor x ${chain.floors} floors, plus its own weight once'
-            : 'every storey that stands on it, plus the column itself',
+            : tr('every storey that stands on it, plus the column itself'),
       ),
     ];
     // The row prints whether or not the footings screen holds a number. It used
@@ -669,9 +669,9 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
           // The area is geometric; the load the column takes is the
           // continuous beam's reaction, which is a different number on
           // purpose and is printed above.
-          source:
-              'geometric share, ${p.loadKN.toStringAsFixed(2)} kN at the '
-              'areal load',
+          source: trf('geometric share, {0} kN at the areal load', [
+            p.loadKN.toStringAsFixed(2),
+          ]),
         ),
       );
     }
