@@ -223,6 +223,21 @@ String columnGroupStatus(ColumnGroupResult g, {required bool fireCoverPass}) {
   if (!g.publishedCarriesDemand) {
     return 'FAIL: the published size does not carry its own demand';
   }
+  // Two numbers the engine computes and the badge did not read, so a column
+  // whose steel is under the minimum, or over the ceiling for its position,
+  // came back with the generic REVIEW sentence while the row's own check sheet
+  // said FAIL. Same element, two answers, and the one on the strip is the one
+  // that travels. The clauses are the check sheet's own.
+  if (g.asMinMm2 > 0 && g.asProvidedMm2 < g.asMinMm2 - 1e-9) {
+    return 'FAIL: the provided steel ${g.asProvidedMm2.toStringAsFixed(0)} mm² '
+        'is under the minimum ${g.asMinMm2.toStringAsFixed(0)} mm² '
+        '(cl. 6-4-7-أ, p.6-55)';
+  }
+  if (g.steelOverMax) {
+    return 'FAIL: the longitudinal steel ${g.steelPct.toStringAsFixed(2)} % is '
+        'over the ${g.steelMaxPct.toStringAsFixed(2)} % ceiling for this '
+        'column\'s position (cl. 6-4-7-ب, p.6-55)';
+  }
   if (g.puKN <= 0 || g.bMm <= 0 || g.hMm <= 0) {
     return 'REVIEW: no demand or no size on this group, so nothing was '
         'computed and nothing is claimed';

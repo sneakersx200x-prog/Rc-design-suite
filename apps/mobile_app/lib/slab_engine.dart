@@ -212,9 +212,19 @@ class PanelResult {
     requiredMm: minThickness.requiredMm,
     requiredBasis: 'cl. ${minThickness.clause}, p ${minThickness.page}',
     exemptionApplies: waiverApplies,
-    exemptionReason: waiverReason.isEmpty
-        ? 'the Table 4-10 exemption does not cover this panel'
-        : waiverReason,
+    // The reason is the waiver's own words, which name the condition that did
+    // not hold (the span, the live load, fy, the element's use). Only when the
+    // waiver covered the panel and the thickness fell short is there nothing to
+    // quote, and then the line names the two numbers instead of a general
+    // sentence.
+    exemptionReason: waiverApplies
+        ? 'the thickness ${thickness.toStringAsFixed(0)} mm is under the '
+              '${waiverRequiredMm.toStringAsFixed(0)} mm the Table 4-10 '
+              'exemption requires'
+        : (waiverReason.isEmpty
+              ? 'the Table 4-10 exemption does not cover this panel, and no '
+                    'condition was named'
+              : waiverReason),
   );
 
   bool get deflectionOk => deflectionVerdict.ok;
