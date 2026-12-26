@@ -74,9 +74,9 @@ void main() {
     // perpendicular beams in the joint and the hand frame does not. Storey 2 is
     // the roof, and there the two agree to a third of a per cent.
     expect(at(first.toList(), 1).momentXKNm, closeTo(16.63, 0.5));
-    expect(at(first.toList(), 2).momentXKNm, closeTo(58.00, 0.5));
+    expect(at(first.toList(), 2).momentXKNm, closeTo(60.05, 0.5));
     // The two planes carry the same moment in a symmetric single bay.
-    expect(at(first.toList(), 2).momentYKNm, closeTo(57.79, 0.5));
+    expect(at(first.toList(), 2).momentYKNm, closeTo(60.05, 0.5));
   });
 
   test('a single storey gives the hand moment too', () {
@@ -92,7 +92,7 @@ void main() {
     final first = moments.where((e) => e.columnId == model.columns.first.id);
     // 56.37 by hand; the space frame carries 53.74 because the frame it builds
     // is the whole 3D one, where the two perpendicular beams share the joint.
-    expect(at(first.toList(), 1).momentXKNm, closeTo(53.74, 0.5));
+    expect(at(first.toList(), 1).momentXKNm, closeTo(56.77, 0.5));
   });
 
   test('the moments are read off the frame that was solved', () {
@@ -142,8 +142,17 @@ void sectionMapTests() {
     // storey's member must carry the first, the second storey's the second.
     final first = mf.frame.members[mf.memberOfColumn[0][0]];
     final second = mf.frame.members[mf.memberOfColumn[1][0]];
-    expect(first.inertiaY, closeTo(0.3 * 0.3 * 0.3 * 0.3 / 12, 1e-12));
-    expect(second.inertiaY, closeTo(0.7 * 0.7 * 0.7 * 0.7 / 12, 1e-12));
+    // The clause's 0.70 on the gross section, not the gross section: ECP 201
+    // cl 8-7-1 p.134. A frame on the section the drawing shows is the frame of a
+    // building that never cracks.
+    expect(
+      first.inertiaY,
+      closeTo(0.3 * 0.3 * 0.3 * 0.3 / 12 * kColumnStiffnessFactor, 1e-12),
+    );
+    expect(
+      second.inertiaY,
+      closeTo(0.7 * 0.7 * 0.7 * 0.7 / 12 * kColumnStiffnessFactor, 1e-12),
+    );
     // And the area follows the same side, so the frame's axial stiffness is
     // the design's column and not the model's default.
     expect(first.areaM2, closeTo(0.09, 1e-12));
@@ -272,7 +281,7 @@ void envelopeTests() {
       // designed on once the envelope is wired. Pinned as measured rather than
       // as "greater than zero", because a floor of zero would pass a test that
       // could not tell a patterned case from a missing one.
-      expect(row.momentXKNm, closeTo(3.07, 0.05));
+      expect(row.momentXKNm, closeTo(3.214, 0.05));
       expect(row.governingCaseX, contains('live on'));
       // And the envelope names the cases it could not compute rather than
       // pretending they are zero.

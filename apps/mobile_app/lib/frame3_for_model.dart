@@ -34,6 +34,8 @@ class ModelFrame3 {
     required this.nodeOf,
     required this.memberOfColumn,
     required this.totalLoadKN,
+    required this.columnStiffnessFactor,
+    required this.beamStiffnessFactor,
   });
 
   final Frame3 frame;
@@ -52,6 +54,19 @@ class ModelFrame3 {
   /// The gravity load the frame was given: every beam's design load over its
   /// own length, at every storey. The reactions have to add up to it.
   final double totalLoadKN;
+
+  /// The stiffness the frame was solved on, as a fraction of the gross section
+  /// per element. A column moment read off this frame is a moment from a frame
+  /// of this stiffness, and a reader is owed that fact rather than a tooltip:
+  /// it is the difference between a number he can defend and one he cannot.
+  final double columnStiffnessFactor;
+  final double beamStiffnessFactor;
+
+  /// One line naming the stiffness, for a card or a report to print beside the
+  /// moments it produced.
+  String get stiffnessLine =>
+      'ECP 201 8-7-1: columns ${columnStiffnessFactor.toStringAsFixed(2)} Ig, '
+      'beams ${beamStiffnessFactor.toStringAsFixed(2)} Ig, A_eff = A_g';
 }
 
 /// Build the space frame for a building.
@@ -70,6 +85,13 @@ ModelFrame3 frame3ForModel(
   // building - and it looks exactly like a result. The caller passes the
   // project's grade or does not build the frame.
   required double fcuMpa,
+
+  /// ECP 201 cl 8-7-1 stiffness for the columns, as a fraction of the gross
+  /// section. The clause's 0.70 unless the project declares its own.
+  double columnStiffnessFactor = kColumnStiffnessFactor,
+
+  /// The same for the beams, with the slab contributing: 0.50 in the clause.
+  double beamStiffnessFactor = kBeamStiffnessFactor,
   double gRatio = 2.4,
   List<Frame3Load> loads = const [],
 
@@ -164,7 +186,10 @@ ModelFrame3 frame3ForModel(
                 model.columnSideM * 1000) /
             1000;
       }
-      final inertia = side * side * side * side / 12;
+      // The clause's stiffness, not the gross section: a frame solved on the
+      // section the drawing shows is the frame of a building that never cracks.
+      final inertia =
+          side * side * side * side / 12 * columnStiffnessFactor;
       row.add(members.length);
       members.add(
         Frame3Member(
@@ -220,7 +245,10 @@ ModelFrame3 frame3ForModel(
     }
 
     final depth = (depthMm[line.name] ?? model.beamDepthM * 1000) / 1000;
-    final inertia = beamB * depth * depth * depth / 12;
+    // The clause's 0.50 for a beam with the slab contributing. A tee beam's
+    // slab is not free: it is the flange that makes the beam stiffer than its
+    // web, and the clause already allows for it in the 0.50.
+    final inertia = beamB * depth * depth * depth / 12 * beamStiffnessFactor;
     final alongX = line.axis.toLowerCase().contains('x');
     final fixedIndex = alongX
         ? int.tryParse(line.name.substring(1)) ?? 1
@@ -284,6 +312,8 @@ ModelFrame3 frame3ForModel(
     nodeOf: nodeOf,
     memberOfColumn: memberOfColumn,
     totalLoadKN: totalLoad,
+    columnStiffnessFactor: columnStiffnessFactor,
+    beamStiffnessFactor: beamStiffnessFactor,
   );
 }
 
@@ -457,22 +487,25 @@ class LateralCase {
   bool get isSeismic => name.toLowerCase().contains('seismic');
 }
 
-/// How much of an uncracked wall's lateral stiffness a cracked wall keeps.
+/// The analysis stiffness of each element, from ECP 201 cl 8-7-1, printed p.134.
 ///
-/// This is an assumption and it is named as one: no clause in the project's
-/// codes gives a factor for a wall's stiffness in a frame analysis, so a value
-/// here would be a clause invented. A half is the conservative first step - it
-/// takes the walls' share down, which moves the centre of rigidity back toward
-/// the columns and puts more of the torsion on them.
+/// The clause gives the stiffness a frame analysis is run on, not the gross
+/// section the drawing shows: 0.70 Ig for columns and uncracked walls, 0.35 Ig
+/// for cracked walls, 0.50 Ig for beams with the slab contributing, 0.25 Ig for
+/// ribs and flat slabs, and A_eff = A_g with no reduction of the area.
 ///
-/// In the app's own vocabulary of sources (lib/source_ref.dart) this is an
-/// office value, `SourceKind.office`: this app's choice, not a clause value and
-/// not a reading of the workbook. It is written as a constant with a name
-/// rather than a literal so that every screen and every test that feels it can
-/// say so, and so that the day a clause is read into the register the number
-/// changes in one place. A half here moves every sway in the building and every
-/// second-order effect that follows from it, which is why it is not inlined.
-const double kWallCrackedStiffness = 0.5;
+/// These are the defaults because the clause is the project's code. A project
+/// may declare its own - whether a wall is cracked is a fact about the building
+/// and not about the code - and passes them to [frame3ForModel].
+///
+/// Before this, the frame was built on gross inertia everywhere, and the only
+/// reduction in it was one half on a wall's stiffness with no clause behind it.
+/// The seismic module meanwhile told the engineer to analyse on the clause's
+/// factors, so the app held two stiffnesses for one building.
+const double kColumnStiffnessFactor = 0.70;
+const double kBeamStiffnessFactor = 0.50;
+const double kWallStiffnessFactorUncracked = 0.70;
+const double kWallStiffnessFactorCracked = 0.35;
 
 /// The column moments over the cases that break the symmetry.
 ///
@@ -508,13 +541,14 @@ Frame3Envelope frame3Envelope(
   List<LateralCase> lateralCases = const [],
 
   /// How much of a wall's uncracked lateral stiffness it keeps when the centre
-  /// of rigidity is worked out. Defaults to [kWallCrackedStiffness]; a caller
-  /// that has read a clause passes that clause's factor instead, and a test
-  /// passes 1.0 to see the uncracked answer beside the cracked one.
+  /// of rigidity is worked out: ECP 201 cl 8-7-1's 0.70 for an uncracked wall.
   ///
-  /// The default is this app's choice, not a clause value - see the constant's
-  /// own note. A caller that leaves it alone is taking the app's assumption.
-  double wallStiffnessFactor = kWallCrackedStiffness,
+  /// A project whose walls are cracked passes
+  /// [kWallStiffnessFactorCracked] - 0.35, the clause's number for a cracked
+  /// wall - because whether a wall has cracked is a fact about the building.
+  /// Until 26 Dec 2026 this was a named half with no clause behind it; the
+  /// clause was read that day and this is its number.
+  double wallStiffnessFactor = kWallStiffnessFactorUncracked,
 }) {
   final spans = <(String, int)>[
     for (final l in model.beamLines)

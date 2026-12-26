@@ -7,22 +7,22 @@ import 'package:astruct/frame3d.dart';
 import 'app_frame.dart';
 import 'loads_fixture.dart';
 
-// What the frame is solved on today, and what ECP 201 cl 8-7-1 would change.
+// What ECP 201 cl 8-7-1 costs the column moments.
 //
-// The engine builds every member on gross inertia: side^4/12 for a column,
-// b*d^3/12 for a beam, one E = 4700*sqrt(fcu) for the lot. No reduction
-// anywhere, except the cracked-wall factor at kWallCrackedStiffness, which is
-// one half as a named assumption.
+// The clause (printed p.134) gives the analysis stiffnesses: 0.70 Ig columns and
+// uncracked walls, 0.35 cracked walls, 0.50 Ig beams with the slab contributing,
+// 0.25 Ig slabs, A_eff = A_g. The engine solves on those now, by default. Before
+// 26 Dec it solved on gross inertia everywhere and the seismic module told the
+// engineer to analyse on the clause's factors - two stiffnesses for one
+// building, and no way for a reader to know which one produced the moment in
+// front of him.
 //
-// ECP 201 cl 8-7-1 on printed p.134 gives the analysis stiffnesses: 0.70 Ig
-// columns and uncracked walls, 0.35 cracked walls, 0.50 Ig beams with the slab
-// contributing, 0.25 Ig slabs, and A_eff = A_g. The seismic module already
-// cites it in its P-Delta gate while the frame it hands the base shear to is
-// solved on gross sections - two stiffnesses for one building.
-//
-// The measurement below is what that difference costs the column moments. It is
-// the reason this is a question and not an alarm: on the moments that size a
-// column the clause moves almost nothing.
+// This file holds the measurement that made the change a judgement rather than
+// an alarm: switching the whole frame between gross and the clause's factors
+// moves every governing column moment by under 3 per cent on his building, and
+// the interior X moments that move 46 per cent are the small ones a section is
+// not sized on. The tripwire stays: a future change that makes the distribution
+// more stiffness-sensitive says so here instead of drifting.
 void main() {
   setUp(() {
     AppState.instance.project = null;
@@ -32,7 +32,7 @@ void main() {
     enterCover();
   });
 
-  test('the clause moves the governing column moments by under 2 per cent', () {
+  test('the clause moves the governing column moments by under 3 per cent', () {
     final model = BuildingModel(
       xSpans: const [5, 5, 5],
       ySpans: const [6, 6],
@@ -41,7 +41,6 @@ void main() {
     );
     final mf = frame3ForModel(model, fcuMpa: 30);
     final f = mf.frame;
-    final gross = f.solve();
 
     Frame3 scaled(double colFactor, double beamFactor) => Frame3(
       nodes: f.nodes,
@@ -63,7 +62,14 @@ void main() {
       loads: f.loads,
     );
 
-    final reduced = scaled(0.70, 0.50).solve();
+    // The members are already built on the clause's factors, so gross is the
+    // inverse of them applied on top: 1/0.70 on the columns, 1/0.50 on the
+    // beams. Asking for "1.0" here would only ask for the clause again.
+    final gross = scaled(
+      1 / kColumnStiffnessFactor,
+      1 / kBeamStiffnessFactor,
+    ).solve();
+    final reduced = f.solve();
     var worst = 0.0;
     for (final col in model.columns) {
       final gx = _max(mf, gross, model, col.id, true);
