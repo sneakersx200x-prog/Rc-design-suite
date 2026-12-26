@@ -102,6 +102,8 @@ class PlanCanvas extends StatefulWidget {
     this.snap,
     this.slab,
     this.selectedId,
+    this.picked = const <String>{},
+    this.pickMany = false,
     this.onDragBegin,
     this.onDragTo,
     this.onDragEnd,
@@ -146,6 +148,17 @@ class PlanCanvas extends StatefulWidget {
   final List<Offset>? slab;
 
   final String? selectedId;
+
+  /// The members picked together, when several are picked at once. They are
+  /// drawn as picked: a member that is in the set but looks like every other
+  /// member is a member the user cannot count.
+  final Set<String> picked;
+
+  /// Whether picking several is armed. In that mode a tap on a member that is
+  /// not picked yet adds it, so the tap has to reach the screen: a down on such
+  /// a member does not start a drag, or the tap would be swallowed as a drag
+  /// that moved nothing.
+  final bool pickMany;
 
   final bool showGrid;
 
@@ -224,7 +237,12 @@ class _PlanCanvasState extends State<PlanCanvas> {
           widget.onHandleBegin!(corner.$1, corner.$2, model);
         } else {
           final hit = widget.doc.hitTest(model, tolM: tolM);
-          if (hit != null) {
+          // In pick-many a tap on a member that is not picked yet is a tap: it
+          // has to reach the screen and add the member to the set. A member
+          // that is already picked can be dragged, and dragging it drags the
+          // set.
+          final swallowed = widget.pickMany && !widget.picked.contains(hit?.id);
+          if (hit != null && !swallowed) {
             _dragId = hit.id;
             widget.onDragBegin!(hit.id, model);
           }
@@ -406,6 +424,8 @@ class _PlanCanvasState extends State<PlanCanvas> {
                 cursor: widget.cursor,
                 snap: widget.snap,
                 selectedId: widget.selectedId,
+                picked: widget.picked,
+                pickMany: widget.pickMany,
                 slab: widget.slab,
                 wallThicknessM: widget.wallThicknessM,
                 columnSizeM: widget.columnSizeM,
@@ -451,6 +471,8 @@ class PlanPainter extends CustomPainter {
     this.cursor,
     this.snap,
     this.selectedId,
+    this.picked = const <String>{},
+    this.pickMany = false,
     this.showGrid = true,
     this.hidden = const <PlanLayer>{},
   });
@@ -470,6 +492,10 @@ class PlanPainter extends CustomPainter {
   final Offset? cursor;
   final SnapHit? snap;
   final String? selectedId;
+
+  /// The members picked together, when several are picked at once.
+  final Set<String> picked;
+  final bool pickMany;
   final bool showGrid;
 
   /// The layers switched off. An element on a hidden layer is not drawn, and
@@ -721,7 +747,7 @@ class PlanPainter extends CustomPainter {
   void _walls(Canvas canvas) {
     if (hidden.contains(PlanLayer.walls)) return;
     for (final w in doc.walls) {
-      final selected = w.id == selectedId;
+      final selected = w.id == selectedId || picked.contains(w.id);
       final path = _wallPath(w);
       canvas.drawPath(
         path,
@@ -1393,6 +1419,8 @@ class PlanPainter extends CustomPainter {
       old.selectedId != selectedId ||
       old.slab != slab ||
       old.settings.grid != settings.grid ||
+      old.picked.length != picked.length ||
+      !old.picked.containsAll(picked) ||
       old.settings.gridStepM != settings.gridStepM ||
       old.tool != tool ||
       old.wallThicknessM != wallThicknessM ||
