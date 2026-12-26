@@ -296,6 +296,27 @@ class _BuildingFrameViewState extends State<BuildingFrameView> {
           const SizedBox(height: 6),
           _memberTable(p, bf, s),
         ]),
+        // The two loads the frame and the beam are designed on, said beside
+        // each other. The frame carries Q, the average of the two-way panel's
+        // triangular share, and a uniform load at the average is pL²/16 where
+        // the triangle is pL²/12 - a quarter less. A reader who compares the
+        // frame's beam moment with the beam design's would find a difference
+        // and no reason for it.
+        if (bf.momentLoadKNm != null)
+          _card(p, [
+            Text(
+              'عزوم الكمرات هنا محسوبة على متوسط الحمل: الجانب القصّي '
+              'Q = ${(bf.perFloorKN / bf.spanTotal).toStringAsFixed(2)} ك.ن/م. '
+              'الكمرة بتتصمم على الجانب العزمي '
+              'P = ${bf.momentLoadKNm!.toStringAsFixed(2)} ك.ن/م، وعزومها أعلى '
+              '— متقارنش الاتنين.',
+              style: TextStyle(
+                color: p.textSecondary,
+                fontSize: 10,
+                height: 1.5,
+              ),
+            ),
+          ]),
         _ilCard(p, colors, bf, s),
         _card(p, [
           Text(

@@ -56,6 +56,7 @@ class BuildingFrame {
     required this.baseSupport,
     required this.spanTotal,
     required this.perFloorKN,
+    this.momentLoadKNm,
     required this.bays,
     required this.columnSections,
     required this.beamSection,
@@ -80,6 +81,17 @@ class BuildingFrame {
   /// its own span. The sum of the vertical reactions must equal
   /// floors × this.
   final double perFloorKN;
+
+  /// His Beams!P on this line: the moment-equivalent share, which is what the
+  /// beam's moment is designed on.
+  ///
+  /// [perFloorKN] is built from Q, the shear share - the average of the two-way
+  /// panel's triangular distribution, which is the right total for the building
+  /// and the wrong shape for a beam. A uniform load at the average gives
+  /// pL²/16 where the triangle gives pL²/12: the frame's beam moments are a
+  /// quarter under the design's, so the two must never be compared. The screen
+  /// says so beside the numbers.
+  final double? momentLoadKNm;
 
   final List<double> bays;
 
@@ -263,6 +275,7 @@ BuildingFrame buildBuildingFrame(
     baseSupport: baseSupport,
     spanTotal: xs.last,
     perFloorKN: perFloor,
+    momentLoadKNm: line.beams.isEmpty ? null : line.beams.first.slabMomentKNm,
     bays: List<double>.unmodifiable(spans),
     columnSections: columnSections,
     beamSection: beamSection,
