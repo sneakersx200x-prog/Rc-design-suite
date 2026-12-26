@@ -3,6 +3,20 @@
 Every master in the tree that a run of the golden suite reported red, with the class
 that decides what happens to it. A row without a class is not a finding yet.
 
+How this was measured, and the rule that decides where the time goes:
+
+- The classification is measured, not eyeballed. A master older than the last
+  change to what draws it is `stale-master`; a master newer than that change and
+  still red is a real defect, because nothing about the screen moved since it
+  was recorded. The freshness comparison here is `git log -1` on the master
+  against `git log -1` on `lib/`: a master committed after the newest lib change
+  cannot be stale.
+- **The name decides between `refusal-master` and `setup-gap`, not the picture.**
+  `x_footings_refusal` is named for a refusal, so its refusal is the screen.
+  `x_combined_design` is named for a design and photographs "No combined
+  footing is designed: 3 missing", so the test never entered the three inputs
+  and has never photographed a design.
+
 Classes:
 
 - `setup-gap` - the test never enters what the screen needs, so it photographed a refusal
@@ -151,12 +165,12 @@ Measured 26 December 2026: 217 masters red out of the tree's 417.
 | `pv-bar-schedule-refused.png` | 36.82% | `unclassified` |  |
 | `pv-bar-schedule-rows.png` | 35.53% | `unclassified` |  |
 | `all_light_geotech.png` | 34.05% | `unclassified` |  |
-| `footing_screen_phone.png` | 31.01% | `unclassified` |  |
+| `footing_screen_phone.png` | 31.01% | `setup-gap` | fresh and red: recorded this morning from a run whose store still held the previous project. |
 | `all_dark_settings.png` | 29.53% | `unclassified` |  |
 | `all_light_settings.png` | 29.53% | `unclassified` |  |
 | `levels_section.png` | 27.85% | `unclassified` |  |
 | `tools_punching.png` | 27.77% | `unclassified` |  |
-| `building_screen.png` | 26.92% | `unclassified` |  |
+| `building_screen.png` | 26.92% | `setup-gap` | fresh and red. The master draws the footing pads under the columns; the render has none, because the project the test pumps carries no footings. Recorded while a leftover project still had them. |
 | `levels_list.png` | 26.38% | `unclassified` |  |
 | `all_dark_frame_actions.png` | 24.02% | `unclassified` |  |
 | `all_dark_frame_loads.png` | 23.93% | `unclassified` |  |
@@ -166,7 +180,7 @@ Measured 26 December 2026: 217 masters red out of the tree's 417.
 | `all_dark_aggregate.png` | 23.20% | `unclassified` |  |
 | `all_light_load_chain.png` | 23.18% | `unclassified` |  |
 | `all_light_aggregate.png` | 22.95% | `unclassified` |  |
-| `home_premium.png` | 22.03% | `unclassified` |  |
+| `home_premium.png` | 22.03% | `setup-gap` | fresh and red. The master says 'CURRENT PROJECT design' with Open; the render says 'No project yet', because the test never creates the project it photographs. |
 | `all_dark_analysis.png` | 19.33% | `unclassified` |  |
 | `agg_empty_top.png` | 18.58% | `unclassified` |  |
 | `all_light_analysis.png` | 18.42% | `unclassified` |  |
