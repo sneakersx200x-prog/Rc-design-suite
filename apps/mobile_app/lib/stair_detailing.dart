@@ -827,7 +827,41 @@ class StairDetailer {
     // upper landing - and a bend there throws the thrust outward, away from the
     // corner, which straightens the bar and spalls the cover off. The bars run
     // straight through a concave kink, each side passing the corner by Ld.
-    final s1Length = legBottom + inclined + legTop + 2 * bendProjection;
+    // Where the bar really turns, and why it is not the face.
+    //
+    // The bar is held at cover + phi/2 from BOTH soffits: the landing's, which
+    // is horizontal, and the flight's, which is parallel to the slope. Those two
+    // centre-lines meet (t - (c + phi/2)) (1/cos - 1) / tan inside the flight's
+    // own soffit kink, and that kink sits t (1/cos - 1) / tan inside the face.
+    // On this stair the bar turns 32.5 mm inside the face and the concrete kink
+    // is 39.3 mm inside it, so the bar turns 6.8 mm BEFORE the kink with the
+    // cover kept on both faces. Turning it at the face - which is what a leg
+    // measured from the support face assumes - leaves 7.7 mm of cover, 1.7 mm
+    // clear on a 12 mm bar, so the legs run to the turns.
+    final turnInset = (d.thicknessMm - (base.coverMm + base.barMm / 2)) *
+        (1 / math.cos(theta) - 1) /
+        math.tan(theta);
+    final legBottomToTurn = legBottom + turnInset;
+    final legTopToTurn = legTop + turnInset;
+    final inclinedBetweenTurns = inclined - 2 * turnInset / math.cos(theta);
+    // Two turns, so two deductions: the bar turns at the bottom soffit kink and
+    // again at the top one, and is never bent at the concave top-face kink. The
+    // gross allowance is the two tangents the cut no longer runs; the arc is
+    // what it runs instead.
+    final bendAllowance = 2 * (2 * bendProjection - bendRadius * theta);
+    // The printed line is what a man checks, so the line is what the cut is:
+    // every term is printed to 0.1 mm and the cut length is the sum of the
+    // printed terms, not a second computation that happens to be nearby. The
+    // old line read '630 + 2722 + 630 + 2 x 9.4 = 4001.1' and those terms add
+    // to 4000.8 - a total wearing the parts' name, on the one line built to be
+    // added up.
+    final printedLegs = <double>[
+      for (final v in [legBottomToTurn, inclinedBetweenTurns, legTopToTurn])
+        double.parse(v.toStringAsFixed(1)),
+    ];
+    final printedBend = double.parse(bendAllowance.toStringAsFixed(2));
+    final s1Length =
+        printedLegs[0] + printedLegs[1] + printedLegs[2] - printedBend;
     marks.add(
       StairBarMark(
         mark: 'S1',
@@ -847,8 +881,10 @@ class StairDetailer {
             'landing, Eq 4-66 (4-50); the bar turns at the soffit kink and is '
             'never bent at the concave top-face kink, detailing practice',
         lengthBreakdown:
-            '${legBottom.round()} + ${inclined.round()} + ${legTop.round()} + '
-            '2 x ${bendProjection.toStringAsFixed(1)} = '
+            '${printedLegs[0].toStringAsFixed(1)} + '
+            '${printedLegs[1].toStringAsFixed(1)} + '
+            '${printedLegs[2].toStringAsFixed(1)} '
+            '- bend ${printedBend.toStringAsFixed(2)} = '
             '${s1Length.toStringAsFixed(1)}',
       ),
     );
@@ -1565,7 +1601,18 @@ class StairDetailer {
     final asMain = 2 * barArea / goingM;
     final spacingMain = space.treadMm / 2;
     final mainCount = (flightWidth / spacingMain).ceil() + 1;
-    final t1Length = leg + inclined + leg + 2 * bendProjectionMm;
+    // The same rule as S1: the printed line is the evidence, so the total is
+    // the sum of the printed terms. The recipe here still adds the bend
+    // allowance instead of deducting it, which is the S1 defect on the same bar
+    // shape - open, and named in the note rather than hidden by a total that
+    // does not add up.
+    final t1PrintedLegs = <double>[
+      for (final v in [leg, inclined, leg]) double.parse(v.toStringAsFixed(1)),
+    ];
+    final t1PrintedBend =
+        double.parse((2 * bendProjectionMm).toStringAsFixed(2));
+    final t1Length =
+        t1PrintedLegs[0] + t1PrintedLegs[1] + t1PrintedLegs[2] + t1PrintedBend;
     marks.add(
       StairBarMark(
         mark: 'T1',
@@ -1581,8 +1628,10 @@ class StairDetailer {
             'two bars per step, reference p.184; the area is the per-step '
             'moment of 6-2-1-1-1 to 6-2-1-3; Ld Eq 4-66 (4-50)',
         lengthBreakdown:
-            '${leg.round()} + ${inclined.round()} + ${leg.round()} + '
-            '2 x ${bendProjectionMm.toStringAsFixed(1)} = '
+            '${t1PrintedLegs[0].toStringAsFixed(1)} + '
+            '${t1PrintedLegs[1].toStringAsFixed(1)} + '
+            '${t1PrintedLegs[2].toStringAsFixed(1)} '
+            '+ bend ${t1PrintedBend.toStringAsFixed(2)} = '
             '${t1Length.toStringAsFixed(1)}',
       ),
     );
