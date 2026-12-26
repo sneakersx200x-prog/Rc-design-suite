@@ -4,14 +4,14 @@
 #       the gate fails when the count falls below this number. It is the
 #       count in the file, not a round number: 105 rows on 26 Dec, after the
 #       gate began reading module_nav.dart's 39 doors.
-# gaps: capabilities with no proof. This may only fall. It is fourteen today,
+# gaps: capabilities with no proof. This may only fall. It is twelve today,
 #       each with its reason in tool/capability-gaps.tsv: the four the app had,
-#       and the ten scripts under tool/ that nothing runs. A script nothing runs
+#       and the eight scripts under tool/ that nothing runs. A script nothing runs
 #       is a capability with no proof, and the floor now says so out loud.
 #
 # Moving either number is a commit of its own, and the message says why.
 rows=197
-gaps=14
+gaps=12
 # Engineering numbers in tool/engineering-literals.tsv whose source is still
 # `bare`. The list only falls: a new number that decides something fails.
 literals=227
