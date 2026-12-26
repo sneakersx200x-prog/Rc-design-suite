@@ -87,6 +87,7 @@ class ValueRow extends StatefulWidget {
     this.fieldWidth = 66,
     this.labelWidth = 104,
     this.trailing,
+    this.hint,
   }) : controller = null;
 
   const ValueRow.field({
@@ -103,9 +104,17 @@ class ValueRow extends StatefulWidget {
     this.fieldWidth = 66,
     this.labelWidth = 104,
     this.trailing,
+    this.hint,
   }) : value = null;
 
   final String label;
+
+  /// What an empty field says instead of nothing.
+  ///
+  /// An empty box on a design screen is read as a zero, and a zero is a value
+  /// somebody entered. A field that is deliberately not entered - an optional
+  /// limit the reader has not stated - says so in the box.
+  final String? hint;
 
   /// The value, for the plain row. Null on a [ValueRow.field].
   final double? value;
@@ -288,7 +297,15 @@ class _ValueRowState extends State<ValueRow> {
                     color: scheme.onSurface,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
+                    hintText: widget.hint,
+                    hintStyle: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 9,
+                      fontWeight: FontWeight.w500,
+                      color: muted,
+                    ),
                     isDense: true,
                     filled: false,
                     border: InputBorder.none,

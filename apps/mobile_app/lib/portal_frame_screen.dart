@@ -197,6 +197,14 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     columnStirrupSpacingMm: parseNumber(_stirrupSpacing.text.trim()),
   );
 
+  /// A number and its unit as one LTR run.
+  ///
+  /// In an Arabic sentence the unit was printing before the figure - «مم 828»
+  /// for 828 mm - because the number and the unit were two runs and the
+  /// paragraph is right to left. One isolate keeps them together and in order.
+  static String _mm(double v, {int digits = 0}) =>
+      '\u2066${v.toStringAsFixed(digits)} مم\u2069';
+
   /// The colours the elevation is drawn in. One place, so the frame on an
   /// incomplete project and the frame on a designed one are the same picture.
   PortalDrawColors _drawColours(SheetPalette p) => PortalDrawColors(
@@ -294,7 +302,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         min: 20,
         max: 60,
         step: 5,
-        unit: 'N/mm2',
+        unit: 'N/mm²',
         enabled: false,
         onChanged: (_) {},
       ),
@@ -304,7 +312,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         min: 240,
         max: 500,
         step: 10,
-        unit: 'N/mm2',
+        unit: 'N/mm²',
         enabled: false,
         onChanged: (_) {},
       ),
@@ -432,6 +440,9 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         max: 300,
         step: 10,
         unit: 'mm',
+        // An empty box on a design screen reads as a zero. This one is «not
+        // entered», which is a different thing and says so.
+        hint: tr('not entered'),
         onChanged: (_) => setState(() {}),
       ),
     ];
@@ -635,20 +646,21 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
               ? trf(
                   'The column bar is anchored straight through the joint: L_d {0} mm against {1} mm offered.',
                   [
-                    d.continuity.columnBarLdMm.toStringAsFixed(0),
-                    d.continuity.columnBarAvailableMm.toStringAsFixed(0),
+                    _mm(d.continuity.columnBarLdMm),
+                    _mm(d.continuity.columnBarAvailableMm),
                   ],
                 )
               : trf(
                   'The column bar is not anchored straight: L_d {0} mm against {1} mm offered, so it is short by {2} mm. What would work: a column {3} mm deep, or a bar no larger than {4} mm, or a hook.',
                   [
-                    d.continuity.columnBarLdMm.toStringAsFixed(0),
-                    d.continuity.columnBarAvailableMm.toStringAsFixed(0),
-                    (d.continuity.columnBarLdMm -
-                            d.continuity.columnBarAvailableMm)
-                        .toStringAsFixed(0),
-                    d.continuity.columnDepthNeededMm.toStringAsFixed(0),
-                    d.continuity.barNeededMm.toStringAsFixed(1),
+                    _mm(d.continuity.columnBarLdMm),
+                    _mm(d.continuity.columnBarAvailableMm),
+                    _mm(
+                      d.continuity.columnBarLdMm -
+                          d.continuity.columnBarAvailableMm,
+                    ),
+                    _mm(d.continuity.columnDepthNeededMm),
+                    _mm(d.continuity.barNeededMm, digits: 1),
                   ],
                 ),
           d.continuity.columnBarAnchored ? p.pass : p.review,
@@ -690,7 +702,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         SectionLabel('THE JOINT, EQ [6-58]', trailing: 'CODE, p.6-66'),
         _row(tr('Q_ujh'), d.joint.qUjhKN, 'kN'),
         _row(tr('b_j'), d.joint.bjMm, 'mm'),
-        _row(tr('A_j = b_j c2'), d.joint.ajMm2, 'mm2'),
+        _row(tr('A_j = b_j c2'), d.joint.ajMm2, 'mm²'),
         _row(tr('k_j, table 6-15'), d.joint.kj, ''),
         _row(tr('Q_ujmax'), d.joint.qUjmaxKN, 'kN'),
         _row(tr('Demand over capacity'), d.joint.utilisation * 100, '%'),
@@ -796,6 +808,25 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         _row(tr('Peak'), picked.peakValue, picked.unit),
         _row(tr('Peak at'), picked.xAtPeak, 'm'),
         _row(tr('Lowest'), picked.minValue, picked.unit),
+        const SizedBox(height: 2),
+        _note(
+          trf(
+            'The ordinate is per kN of unit load, not scaled to 1.00: at '
+            'midspan this line reads {0} kN·m/kN, against 0.75 for a beam '
+            'fixed at both ends and 1.50 for a simple beam. The frame sits '
+            'between the two because its joints rotate.',
+            [
+              lines
+                  .firstWhere(
+                    (l) => l.label.toLowerCase().contains('midspan'),
+                    orElse: () => picked,
+                  )
+                  .at(spanM / 2)
+                  .toStringAsFixed(2),
+            ],
+          ),
+          p.muted,
+        ),
         SectionLabel('LOAD DISTRIBUTION', trailing: 'OWN ENGINE'),
         Text(
           tr(
@@ -843,8 +874,13 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
             Row(
               children: [
                 Expanded(child: cell(name)),
+                // The two numbers are named, not left to be worked out: the
+                // bar under them splits the same pair, and a reader who has to
+                // guess which is which reads the wrong column.
                 cell(
-                  '${left.toStringAsFixed(1)} / ${right.toStringAsFixed(1)} kN',
+                  '\u2066${left.toStringAsFixed(1)} / '
+                  '${right.toStringAsFixed(1)}\u2069 kN '
+                  '${tr('(left / right)')}',
                   bold: true,
                 ),
               ],
@@ -976,18 +1012,24 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
       children: [
         Container(width: 11, height: 3, color: colour),
         const SizedBox(width: 4),
-        Flexible(child: Text(text, style: _style(9.5, p.muted))),
+        Flexible(child: Text(text, style: _style(10.5, p.muted))),
       ],
     );
+    // Every bar callout is one LTR run: a count, a Ø and a diameter inside an
+    // Arabic sentence were being reordered, and "2Ø16" came out as "2016" - a
+    // bar callout that reads as a year. The isolate marks are invisible and
+    // cost nothing; the callout then keeps its own order in any sentence.
+    String bar(int count, double dia) =>
+        '\u2066$countØ${dia.round()}\u2069';
     final bars =
         '${tr('Longitudinal bars')}: '
-        '${tr('beam')} ${steel.beamTopBars}Ø${steel.topBarMm.round()} '
-        '${tr('top')} · ${steel.beamBottomBars}Ø${steel.bottomBarMm.round()} '
-        '${tr('bottom')} · ${tr('column')} ${steel.columnFaceBars}Ø'
-        '${steel.columnBarMm.round()} ${tr('a face')}';
+        '${tr('beam')} ${bar(steel.beamTopBars, steel.topBarMm)} '
+        '${tr('top')} · ${bar(steel.beamBottomBars, steel.bottomBarMm)} '
+        '${tr('bottom')} · ${tr('column')} '
+        '${bar(steel.columnFaceBars, steel.columnBarMm)} ${tr('a face')}';
     final ties =
         '${tr('Hoops and stirrups')}: '
-        'Ø${steel.hoopDiaMm.round()}@${steel.hoopSpacingMm.round()} '
+        '\u2066Ø${steel.hoopDiaMm.round()}@${steel.hoopSpacingMm.round()}\u2069 '
         '${tr('in the joint')}';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
