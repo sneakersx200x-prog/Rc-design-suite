@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/column_engine.dart';
 import 'package:astruct/building_model.dart';
+import 'package:astruct/charts_design_iso.dart';
 import 'package:astruct/charts_screen.dart';
 import 'package:astruct/column_convergence.dart';
 import 'package:astruct/app_state.dart';
@@ -29,6 +30,18 @@ Future<void> _loadManrope() async {
 }
 
 void main() {
+  // The room designs its column groups on its own isolate. A widget test's clock
+  // does not run an isolate, so the design is computed inline here and the
+  // screen's behaviour is the same; the app itself never takes this path.
+  setUp(() {
+    chartsDesignInline = true;
+    resetChartsDesignCacheForTest();
+  });
+  tearDown(() {
+    chartsDesignInline = false;
+    resetChartsDesignCacheForTest();
+  });
+
   // The design and the screens read the project: with no grades, cover, loads
   // or building they refuse, and a refusal is not what these tests check.
   setUp(installFullProject);
@@ -60,6 +73,46 @@ void main() {
     AppState.instance.project!
       ..setValue('slab', 'fcu', 30)
       ..setValue('slab', 'fy', 400);
+  });
+
+  testWidgets('the room settles while its design is on another isolate', (
+    tester,
+  ) async {
+    // The app's own path: the design runs on an isolate, so this frame is the
+    // waiting line. `pumpAndSettle` here is the thing that used to hang - the
+    // screen designed every column group inside build, and the settle waited
+    // for a frame that never stopped coming.
+    chartsDesignInline = false;
+    resetChartsDesignCacheForTest();
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: ChartsScreen()));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Designing the column groups'),
+      findsOneWidget,
+      reason: 'the room says it is designing instead of freezing',
+    );
+
+    // Give the isolate a real turn, the way the app does when it opens.
+    await tester.runAsync(
+      () => warmChartsDesign(
+        AppState.instance.model,
+        overrides: const {},
+        config: ColumnsConfig(
+          fcu: materialsFromAppState().fcu,
+          fy: materialsFromAppState().fy,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Designing the column groups'),
+      findsNothing,
+      reason: 'the design lands and the chart replaces the waiting line',
+    );
+    chartsDesignInline = true;
   });
 
   testWidgets('opens on the governing column and draws its curve', (
