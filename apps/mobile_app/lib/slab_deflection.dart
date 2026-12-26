@@ -297,9 +297,9 @@ class SlabPanelDeflectionInput {
 
   /// The part of the live load that stays on the member, and the two duration
   /// factors of Eq 4-80: the long-term one and the one at the age the finishes
-  /// went on. The print gives no value for the fraction - 2-1-1-3-4, p.4-62,
-  /// names "the permanent part of the live loads" and leaves it to the
-  /// designer - so it is an argument with no default, and while it is null the
+  /// went on. The code gives no value for the fraction: it names the permanent
+  /// part of the live loads and leaves it to the designer, so it is an argument
+  /// with no default, and while it is null the
   /// long-term part of the deflection is not computed and the element is not
   /// closed by this file.
   final double? sustainedLiveFraction;
@@ -415,8 +415,8 @@ SlabPanelDeflection? slabPanelDeflection(SlabPanelDeflectionInput i) {
   if (f == null || z1 == null || z2 == null) {
     notes.add(
       'the long-term part is not computed: the sustained share of the live load '
-      'is a project input the code leaves to the designer (2-1-1-3-4, p.4-62) '
-      'and it is not entered',
+      'is a project input the code leaves to the designer, and it is not '
+      'entered',
     );
   } else {
     final deadSustained = elasticDeflectionMm(

@@ -628,9 +628,9 @@ class _SlabPanelListState extends State<SlabPanelList> {
         wDeadKnm2: loads.deadFloor,
         wLiveKnm2: loads.liveFloor,
         zeta: LoadDuration.fiveYearsOrMore.zeta,
-        // 2-1-1-3-4 p.4-62 names "the permanent part of the live loads" and
-        // prints no value for it: it is the designer's, so it comes from the
-        // project or it is null and the long-term part is not computed.
+        // The code names "the permanent part of the live loads" and prints no
+        // value for it: it is the designer's, so it comes from the project or
+        // it is null and the long-term part is not computed.
         sustainedLiveFraction: null,
         zeta1: LoadDuration.fiveYearsOrMore.zeta,
         zeta2: LoadDuration.twelveMonths.zeta,
@@ -661,7 +661,10 @@ class _SlabPanelListState extends State<SlabPanelList> {
           tw.thicknessOk &&
           tw.flexureOk &&
           tw.shearOk &&
-          (defl == null || defl.ok);
+          // The instantaneous checks decide the design; the long-term part
+          // that is not computed is a missing check, not a failed one, and it
+          // is what keeps the panel PARTIAL below.
+          (defl == null || (defl.totalOk && defl.liveOk));
       return ElementStatus.forPanel(
         design: ok ? ElementStatus.working : ElementStatus.review,
         clauseApplies: tw.thicknessPath.clauseApplies,
