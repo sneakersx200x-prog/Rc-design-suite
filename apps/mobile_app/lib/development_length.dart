@@ -75,10 +75,23 @@ double alphaFor(BarEnd end, {required bool tension}) => switch (end) {
 double etaFor(BarPosition position, {required bool tension}) =>
     tension && position == BarPosition.belowThreeHundredMm ? 1.30 : 1.00;
 
-/// γ_s. Unconfirmed against the print: it matches the workbook's arithmetic.
+/// γ_s. Read from the print: clause 3-2-1-2-3 «معامل خفض المقاومة γ» on
+/// printed p.3-5 (PDF 79), Eq [3-15-b], γ_s = 1.15.
+///
+/// The clause names the effects these factors are taken for - axial and
+/// eccentric tension, bending, shear and torsion, bearing, and «التماسك»
+/// (bond) - and bond is what puts development and lap lengths under them.
 const double kGammaS = 1.15;
 
-/// γ_c. Unconfirmed against the print: it matches the workbook's arithmetic.
+/// γ_c. Read from the print: the same clause on printed p.3-5 (PDF 79),
+/// Eq [3-15-a], γ_c = 1.50.
+///
+/// This is the number the table agrees with, not one it merely tolerates:
+/// جدول (٤-٩) on printed p.4-53 prints L_d in multiples of φ for η = 1.0, and
+/// at f_cu = 25 N/mm², f_y = 420 N/mm², α = 1.00 and β = 0.75 (a deformed bar
+/// in tension) Eq [4-66] gives 55.9 φ with γ_c = 1.50 against 57.75 φ with
+/// γ_c = 1.60. The table prints 55, so the print's own arithmetic is the one
+/// that uses 1.50. The table's footnote sends f_y > 500 to Eq [4-66].
 const double kGammaC = 1.5;
 
 /// Eq [4-67] on 4-51: the bond stress the bar develops, N/mm².
