@@ -32,6 +32,7 @@ import 'walls_engine.dart'
 class WallInput {
   const WallInput({
     required this.id,
+    this.level,
     this.x0,
     this.y0,
     this.x1,
@@ -89,6 +90,10 @@ class WallInput {
 
   /// "W1", "W2" ... the wall's own name.
   final String id;
+
+  /// The storey this wall is on, 0 for the lowest, or null on a row written
+  /// before the drawing could say.
+  final int? level;
 
   /// Where the wall stands, in plan and in metres: from (x0, y0) to (x1, y1).
   /// A wall is axis aligned, so one of the two differences is zero. Null when

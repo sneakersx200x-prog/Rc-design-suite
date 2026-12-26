@@ -483,21 +483,39 @@ List<B3Box> buildBuildingBoxes(
       }
     }
   }
+  // A wall stands on every storey, from that storey's own level to its top:
+  // the same wall, once per floor. It used to stand from the ground to one
+  // storey's height and stop, so a five-storey building showed walls on the
+  // ground floor alone.
   for (final w in model.walls ?? const <WallNode>[]) {
     final half = w.thicknessM / 2;
     final horizontal = (w.y1 - w.y0).abs() < 1e-9;
-    out.add(
-      B3Box(
-        'wall',
-        horizontal ? math.min(w.x0, w.x1) : math.min(w.x0, w.x1) - half,
-        horizontal ? math.max(w.x0, w.x1) : math.max(w.x0, w.x1) + half,
-        horizontal ? math.min(w.y0, w.y1) - half : math.min(w.y0, w.y1),
-        horizontal ? math.max(w.y0, w.y1) + half : math.max(w.y0, w.y1),
-        0,
-        w.heightM,
-        cutAway: cutWalls && w.id == openWall,
-      ),
-    );
+    for (var f = 0; f < levels.length; f++) {
+      if (shownFloors != null &&
+          shownFloors.isNotEmpty &&
+          !shownFloors.contains(f)) {
+        continue;
+      }
+      // The storey the wall was drawn on, when the model says: a wall on the
+      // second storey is not a wall on the first. A model that does not say
+      // keeps the old picture, where the wall stands on every storey.
+      if (w.floor != null && w.floor != f) continue;
+      final bottom = f == 0 ? 0.0 : levels[f - 1];
+      final top = math.min(bottom + w.heightM, levels[f]);
+      if (top <= bottom + 1e-9) continue;
+      out.add(
+        B3Box(
+          'wall',
+          horizontal ? math.min(w.x0, w.x1) : math.min(w.x0, w.x1) - half,
+          horizontal ? math.max(w.x0, w.x1) : math.max(w.x0, w.x1) + half,
+          horizontal ? math.min(w.y0, w.y1) - half : math.min(w.y0, w.y1),
+          horizontal ? math.max(w.y0, w.y1) + half : math.max(w.y0, w.y1),
+          bottom,
+          top,
+          cutAway: cutWalls && w.id == openWall,
+        ),
+      );
+    }
   }
   final columnsById = {for (final c in model.columns) c.id: c};
   for (final f in model.footings ?? const <FootingNode>[]) {
@@ -632,18 +650,56 @@ List<B3Box> painterOrder(
   // rounds differently breaks those ties the other way and reshuffles the
   // per-element tones.
   final legacy = (pitch - Building3DPainter.defaultPitch).abs() < 1e-9;
+  // The key is the box's farthest point, not its middle: the corner of the
+  // box that is furthest from the eye. A plate and the member it carries
+  // touch, so their middles are far apart while their far corners are not: a
+  // beam under a roof sits a depth below the plate's own far corner, so the
+  // beam is painted first and the plate covers it. Sorted by the middle, a
+  // beam at the near edge of a cell came out after the plate it is under and
+  // drew its top over the roof, which is the pale strip he saw on the roof.
+  // The nearest corner would go the other way and let a plate swallow the
+  // members of its own storey, so the far corner is the one that holds.
   double key(B3Box b) {
-    final (rx, ry) = rot(b.cx, b.cy);
-    return legacy ? rx + ry + b.cz : rx * ex + ry * ey + b.cz * ez;
+    var far = double.infinity;
+    for (final x in [b.x0, b.x1]) {
+      for (final y in [b.y0, b.y1]) {
+        final (rx, ry) = rot(x, y);
+        for (final z in [b.z0, b.z1]) {
+          final k = legacy ? rx + ry + z : rx * ex + ry * ey + z * ez;
+          if (k < far) far = k;
+        }
+      }
+    }
+    return far;
   }
 
   final cutAwayOn = boxes.any((b) => b.cutAway);
+  // The storey a box belongs to: the plate it hangs under, or the plate it is.
+  // A plate has to be painted after the members of its own storey, or a member
+  // at the near edge of a bay is nearer the eye than the plate's far corner and
+  // its top is drawn across the roof - the pale strip he saw. It must not be
+  // painted after the storey above it either: a plate under the floor that
+  // stands on it leaves the building open to the sky.
+  final tops = [
+    for (final b in boxes)
+      if (b.kind == 'slab') b.z1,
+  ]..sort();
+  int storeyOf(B3Box b) {
+    for (var i = 0; i < tops.length; i++) {
+      if (b.z1 <= tops[i] + 1e-6) return i;
+    }
+    return tops.length;
+  }
+
   int kindOrder(B3Box b) {
-    if (!cutAwayOn) return 0;
-    return (b.kind == 'stair' || b.kind == 'landing') ? 1 : 0;
+    var tier = b.kind == 'slab' ? 1 : 0;
+    if (cutAwayOn && (b.kind == 'stair' || b.kind == 'landing')) tier += 2;
+    return tier;
   }
 
   return [...boxes]..sort((a, b) {
+    final byStorey = storeyOf(a).compareTo(storeyOf(b));
+    if (byStorey != 0) return byStorey;
     final byKind = kindOrder(a).compareTo(kindOrder(b));
     return byKind != 0 ? byKind : key(a).compareTo(key(b));
   });
@@ -782,7 +838,7 @@ class Building3DPainter extends CustomPainter {
             'column' => 0.06,
             'beam' => 0.02,
             'slab' => 0.0,
-            'wall' => 0.02,
+            'wall' => 0.05,
             'footing' => 0.30,
             _ => 0.02,
           }
@@ -790,7 +846,7 @@ class Building3DPainter extends CustomPainter {
             'column' => 0.42,
             'beam' => 0.30,
             'slab' => 0.0,
-            'wall' => 0.24,
+            'wall' => 0.36,
             'footing' => 0.22,
             _ => 0.10,
           };

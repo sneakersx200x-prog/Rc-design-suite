@@ -14,6 +14,8 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../design/tokens.dart';
+import '../l10n.dart';
+import '../drawing_units.dart';
 import 'plan_doc.dart';
 import 'plan_layers.dart';
 import 'plan_legend.dart';
@@ -59,6 +61,7 @@ class PlanViewport {
 
   /// The view that shows [model] whole, with room around it for the dimension
   /// lines that sit outside the plan.
+  ///
   static PlanViewport fit(PlanBox model, Size size, {double pad = 22}) {
     final w = math.max(model.width, 0.5);
     final h = math.max(model.height, 0.5);
@@ -72,6 +75,12 @@ class PlanViewport {
     );
   }
 }
+
+/// Tracking in the app's own face. Arabic is a joined script: letter spacing
+/// pulls the joins apart and the word reads as broken letters, so the spacing a
+/// Latin label can carry is zero in Arabic. One function so every label on the
+/// sheet answers the same way.
+double planTracking(double latin) => isArabic ? 0 : latin;
 
 class PlanCanvas extends StatefulWidget {
   const PlanCanvas({
@@ -89,6 +98,7 @@ class PlanCanvas extends StatefulWidget {
     this.anchor,
     this.cursor,
     this.snap,
+    this.slab,
     this.selectedId,
     this.showGrid = true,
     this.hidden = const <PlanLayer>{},
@@ -100,10 +110,17 @@ class PlanCanvas extends StatefulWidget {
   final SnapSettings settings;
   final double wallThicknessM;
   final double columnSizeM;
+
   final Offset? anchor;
   final Offset? cursor;
   final SnapHit? snap;
+
+  /// The project's slab outline in model metres, when the project has one: the
+  /// area the chain solves, drawn so a hole has an edge to be put in.
+  final List<Offset>? slab;
+
   final String? selectedId;
+
   final bool showGrid;
 
   /// The layers switched off. An element on a hidden layer is not drawn, and
@@ -276,6 +293,7 @@ class _PlanCanvasState extends State<PlanCanvas> {
                 cursor: widget.cursor,
                 snap: widget.snap,
                 selectedId: widget.selectedId,
+                slab: widget.slab,
                 wallThicknessM: widget.wallThicknessM,
                 columnSizeM: widget.columnSizeM,
                 tool: widget.tool,
@@ -294,6 +312,17 @@ class _PlanCanvasState extends State<PlanCanvas> {
   }
 }
 
+/// One number on a dimension line, waiting for every line on the sheet to be
+/// drawn before it is put down.
+class _DimText {
+  const _DimText(this.pos, this.angle, this.text, this.color, this.size);
+  final Offset pos;
+  final double angle;
+  final String text;
+  final Color color;
+  final double size;
+}
+
 /// The drawing itself.
 class PlanPainter extends CustomPainter {
   PlanPainter({
@@ -304,6 +333,7 @@ class PlanPainter extends CustomPainter {
     required this.palette,
     required this.wallThicknessM,
     required this.columnSizeM,
+    this.slab,
     this.anchor,
     this.cursor,
     this.snap,
@@ -319,6 +349,10 @@ class PlanPainter extends CustomPainter {
   final SheetPalette palette;
   final double wallThicknessM;
   final double columnSizeM;
+
+  /// The project's slab outline in model metres: the area the chain solves.
+  final List<Offset>? slab;
+
   final Offset? anchor;
   final Offset? cursor;
   final SnapHit? snap;
@@ -338,6 +372,7 @@ class PlanPainter extends CustomPainter {
     canvas.drawRect(Offset.zero & size, Paint()..color = palette.ground);
     if (showGrid) _grid(canvas, size);
     _axes(canvas, size);
+    _slabEdge(canvas, size);
     _beams(canvas);
     _walls(canvas);
     _columns(canvas);
@@ -546,8 +581,24 @@ class PlanPainter extends CustomPainter {
   // ---- dimensions ---------------------------------------------------------
   void _dimensions(Canvas canvas, Size size) {
     final centroid = doc.centroid;
+    // The overall set-out lines, drawn once below and once to the left. A run
+    // whose length is already stated there is not stated a second time: the
+    // sheet carried 12000 three times and 8000 twice, and a drawing that repeats
+    // a dimension reads as three different dimensions.
+    final out = doc.setOut;
+    final overallW = out?.width;
+    final overallH = out?.height;
+    bool sameAsOverall(double lengthM) {
+      const tol = 0.001;
+      final w = overallW;
+      final h = overallH;
+      return (w != null && (lengthM - w).abs() <= tol) ||
+          (h != null && (lengthM - h).abs() <= tol);
+    }
 
+    final texts = <_DimText>[];
     for (final w in doc.runs) {
+      if (sameAsOverall(w.lengthM)) continue;
       final a = viewport.toScreen(w.a);
       final b = viewport.toScreen(w.b);
       final d = b - a;
@@ -570,10 +621,11 @@ class PlanPainter extends CustomPainter {
         color: w.id == selectedId
             ? MColors.selection
             : palette.ink.withValues(alpha: 0.62),
+        later: texts,
       );
     }
 
-    final bounds = doc.bounds;
+    final bounds = out;
     if (bounds == null || doc.walls.length < 2) return;
     final bl = viewport.toScreen(bounds.bottomLeft);
     final tr = viewport.toScreen(bounds.topRight);
@@ -588,6 +640,7 @@ class PlanPainter extends CustomPainter {
       color: palette.ink.withValues(alpha: 0.78),
       fontSize: 9.5,
       tick: true,
+      later: texts,
     );
     _dimension(
       canvas,
@@ -598,7 +651,11 @@ class PlanPainter extends CustomPainter {
       color: palette.ink.withValues(alpha: 0.78),
       fontSize: 9.5,
       tick: true,
+      later: texts,
     );
+    for (final t in texts) {
+      _drawDimText(canvas, t);
+    }
   }
 
   void _dimension(
@@ -610,6 +667,7 @@ class PlanPainter extends CustomPainter {
     required Color color,
     double fontSize = 8.5,
     bool tick = false,
+    List<_DimText>? later,
   }) {
     final pa = a + off;
     final pb = b + off;
@@ -645,11 +703,22 @@ class PlanPainter extends CustomPainter {
     final offLen = off.distance;
     final outward = offLen < 1e-6 ? nrm : off / offLen;
     final textPos = mid + outward * (fontSize * 0.85);
+    // A number is never drawn under a line. Every dimension line on the sheet
+    // is drawn first and every number after them, so the overall set-out line
+    // cannot run through a bay's number: a line across the middle of the
+    // digits is a dimension that cannot be read, in print or on the phone.
+    if (later != null) {
+      later.add(_DimText(textPos, angle, text, color, fontSize));
+      return;
+    }
+    _drawDimText(canvas, _DimText(textPos, angle, text, color, fontSize));
+  }
 
+  void _drawDimText(Canvas canvas, _DimText t) {
     canvas.save();
-    canvas.translate(textPos.dx, textPos.dy);
-    canvas.rotate(angle);
-    _text(canvas, text, color, fontSize, mask: palette.ground);
+    canvas.translate(t.pos.dx, t.pos.dy);
+    canvas.rotate(t.angle);
+    _text(canvas, t.text, t.color, t.size, mask: palette.ground);
     canvas.restore();
   }
 
@@ -672,7 +741,7 @@ class PlanPainter extends CustomPainter {
           fontSize: size,
           fontWeight: weight,
           color: color,
-          letterSpacing: 0.2,
+          letterSpacing: planTracking(0.2),
           fontFeatures: const [FontFeature.tabularFigures()],
         ),
       ),
@@ -873,15 +942,16 @@ class PlanPainter extends CustomPainter {
 
     final tp = TextPainter(
       text: TextSpan(
-        text: metres == metres.roundToDouble()
-            ? '${metres.toStringAsFixed(0)} m'
-            : '${metres.toStringAsFixed(2)} m',
+        // The bar is measured in the same millimetres as the dimensions it
+        // sits beside: a scale that says "2 m" under a drawing that says 2000
+        // is the screen asking him to convert to read one picture.
+        text: dimTextOfMetres(metres),
         style: TextStyle(
           fontFamily: 'Manrope',
           fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 8,
           fontWeight: FontWeight.w600,
-          letterSpacing: 0.4,
+          letterSpacing: planTracking(0.4),
           color: palette.mutedDeep,
         ),
       ),
@@ -890,16 +960,69 @@ class PlanPainter extends CustomPainter {
     tp.paint(canvas, Offset(x0, y - tp.height - 3));
   }
 
+  /// The slab the engine solves, as the sheet's faint edge.
+  void _slabEdge(Canvas canvas, Size size) {
+    final pts = slab;
+    if (pts == null || pts.length < 3) return;
+    final paint = Paint()
+      ..color = palette.mutedDeep.withValues(alpha: 0.55)
+      ..strokeWidth = 1.2
+      ..style = PaintingStyle.stroke;
+    for (var i = 0; i < pts.length; i++) {
+      final a = viewport.toScreen(pts[i]);
+      final b = viewport.toScreen(pts[(i + 1) % pts.length]);
+      _dashed(canvas, a, b, paint, dash: 7, gap: 4);
+    }
+  }
+
   // ---- the key ------------------------------------------------------------
   /// The drawing's key, above the scale bar. Only what is on the sheet: an
   /// entry for an element the drawing does not hold is an entry that invents
   /// one.
   void _legend(Canvas canvas, Size size) {
-    final entries = planLegend(doc);
+    final entries = planLegend(doc, hasSlab: slab != null);
     if (entries.isEmpty) return;
     const rowH = 13.0;
     final x0 = 12.0;
     var y = size.height - 30 - rowH * entries.length;
+    // The key is read while drawing, so it cannot share a surface with the
+    // grid: lines ran straight through the words and the key stopped being a
+    // key. It sits on its own patch of the sheet, the way a key is printed on
+    // a drawing.
+    var widest = 0.0;
+    for (final e in entries) {
+      final tp = TextPainter(
+        text: TextSpan(
+          text: tr(e.label),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 8,
+            fontWeight: FontWeight.w600,
+            letterSpacing: planTracking(0.2),
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      if (tp.width > widest) widest = tp.width;
+    }
+    final panel = Rect.fromLTWH(
+      x0 - 6,
+      y - 5,
+      math.min(18 + 8 + widest + 14, size.width - x0 - 2),
+      rowH * entries.length + 8,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(panel, const Radius.circular(4)),
+      Paint()..color = palette.ground.withValues(alpha: 0.9),
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(panel, const Radius.circular(4)),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = palette.fill.withValues(alpha: 0.10),
+    );
     for (final e in entries) {
       final ink = palette.mutedDeep.withValues(alpha: 0.9);
       final paint = Paint()
@@ -939,6 +1062,23 @@ class PlanPainter extends CustomPainter {
             dash: 4,
             gap: 2.5,
           );
+        case PlanLegendSymbol.slab:
+          _dashed(
+            canvas,
+            Offset(left, mid - 3),
+            Offset(right, mid - 3),
+            paint,
+            dash: 4,
+            gap: 2.5,
+          );
+          _dashed(
+            canvas,
+            Offset(left, mid + 3),
+            Offset(right, mid + 3),
+            paint,
+            dash: 4,
+            gap: 2.5,
+          );
         case PlanLegendSymbol.opening:
           final r = Rect.fromCenter(
             center: Offset((left + right) / 2, mid),
@@ -957,7 +1097,7 @@ class PlanPainter extends CustomPainter {
             fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 7.5,
             fontWeight: FontWeight.w600,
-            letterSpacing: 0.5,
+            letterSpacing: planTracking(0.5),
             color: ink,
           ),
         ),
@@ -1041,6 +1181,7 @@ class PlanPainter extends CustomPainter {
       old.snap?.kind != snap?.kind ||
       old.snap?.point != snap?.point ||
       old.selectedId != selectedId ||
+      old.slab != slab ||
       old.settings.grid != settings.grid ||
       old.settings.gridStepM != settings.gridStepM ||
       old.tool != tool ||

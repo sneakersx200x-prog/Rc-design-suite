@@ -33,6 +33,7 @@ List<WallNode>? modelWalls(List<WallInput>? walls) {
         y1: y1,
         thicknessM: t / 1000,
         heightM: h / 1000,
+        floor: w.level,
       ),
     );
   }
