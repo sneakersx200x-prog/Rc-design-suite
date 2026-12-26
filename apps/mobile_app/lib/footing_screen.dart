@@ -1247,7 +1247,14 @@ class _FootingScreenState extends State<FootingScreen> {
       ),
       SheetValue(
         label: 'Service load',
-        value: f.serviceKN.toStringAsFixed(1),
+        // The source is printed, not just stored: a footing sized on the
+        // project's global ratio is not sized on its own service load, and its
+        // crack width is not checked on one either. The row says so where the
+        // number is, because a number with no source beside it reads as
+        // measured.
+        value: f.serviceFromChain
+            ? f.serviceKN.toStringAsFixed(1)
+            : '${f.serviceKN.toStringAsFixed(1)} (project ratio, not the chain)',
         unit: 'kN',
       ),
       SheetValue(

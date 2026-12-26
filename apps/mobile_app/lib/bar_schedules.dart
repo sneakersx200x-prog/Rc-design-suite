@@ -345,6 +345,11 @@ ElementSchedule slabElementSchedule(
         'The top marks are two strips, one at each support the bars serve, so '
         'the count of a top row is the strip count times two.',
       ),
+      // The crack check of cl. 4-3-2-2, on the service moments this panel now
+      // carries. It refuses by name until the panel's exposure section and Ec
+      // are held, which is the state of every slab today: the schedule says so
+      // instead of leaving the row silent.
+      d.crackLine(),
     ],
   );
 }
