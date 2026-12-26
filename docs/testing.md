@@ -114,3 +114,37 @@ Two consequences:
   finders are converted: measured, it turns `beam_page_render_test` from green
   to red, because that test searches for an English string the app no longer
   prints. Same commit as the finders, or after them.
+
+## A screenshot offered as proof comes from the app's own frame
+
+The rule, in one line: **every screenshot that goes out as evidence is rendered
+through `test/app_frame.dart` with the language the user runs, right to left,
+and the sheet scope the app root publishes.** Not a `MaterialApp` a test built
+for itself.
+
+`appFrame(home, language: 'ar')` is that frame: the app's theme, the reader's
+direction above the navigator, and `appSheetScope` for the palette. A harness
+that builds its own `MaterialApp` gets none of the three, and then the picture
+is of a screen nobody runs.
+
+Three times in one day the same root cause was found by looking at a picture
+rather than at a test:
+
+| What the picture showed | What the harness had done |
+| --- | --- |
+| every chip in English on an Arabic screen | never set the language, so `isArabic` was false |
+| icons drawn as empty squares | never loaded the app's fonts |
+| the sheet's toolbar in English while the app prints Arabic | built its own `MaterialApp` instead of using the frame |
+
+A golden recorded from such a harness is worse than no golden: it is a master
+for a screen the app does not show, and every future red is judged against it.
+
+What to do instead:
+
+- Pump `appFrame(home, language: 'ar')`, and give the proof the same viewport
+  the app runs at (360 × 780 dp, `devicePixelRatio` 3).
+- Tap and find by the words the app prints, which in Arabic are the Arabic
+  words: a finder for `'WALL'` is a finder for a screen that is not the app's.
+- Read the screenshot before sending it. The three faults above were invisible
+  to the tests and obvious in the picture, which is the whole point of the
+  picture.
