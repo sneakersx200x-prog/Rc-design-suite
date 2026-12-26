@@ -178,3 +178,22 @@ M2 0.742 to 0.716, and the whole internal-forces table differs line by line
 (-30.77 / -15.10 / -478.70 against -13.52 / -6.65 / -202.05 at the first row).
 A master in one language cannot be compared with a render in another, and a
 moment that halves is a question for the frame's owner.
+
+### `influence_hall_frame_weak.png`, cut again after the engine fix
+
+The master this batch cut first recorded a defect: a sloping three-hinged
+frame was solved by the indeterminate solver, which has pin bases and no crown
+hinge, so it printed a two-hinged frame's numbers under the three-hinged name.
+`81d69fca` closes it - both cases go through the closed form, H = wL^2 /
+(8(h + rise)), and the crown moment is zero by definition.
+
+Cut again on that engine, and the two hinges are where they should be:
+**crown moment 0.00 kN m, base moment 0.00 kN m**. The connection moment is
+1713.73 kN m, the thrust 285.62 kN, the vertical at the base 514.12 kN, the
+total load 1028.24 kN with Sigma V equal to it, and the internal-forces table
+carries 1713.73 / 285.62 / 514.12 on every member.
+
+The thrust is 285.62 and not the 324.44 the fix was described with, and the
+reason is the load, not the formula: this frame carries 51.41 kN/m, and
+51.41 x 20^2 / (8 x (6 + 3)) = 285.6. The 324.44 belongs to the 58.4 kN/m
+frame in the fix's own test.
