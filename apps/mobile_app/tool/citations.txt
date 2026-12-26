@@ -1464,3 +1464,7 @@
 8-3-4
 8-4-7
 8-4-8
+
+# 4-9 in lib/ is Eq 4-9 (beam_guide.dart:113 and :501). Its row here was
+# registered for the table, not for the clause, and it was removed so that it
+# cannot license citing the wrong object. Do not put it back.
