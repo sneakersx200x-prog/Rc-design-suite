@@ -351,7 +351,33 @@ const String kSiteTestsScopeEn =
 /// every cast element carries the same rows. An element the code says nothing
 /// element-specific about is not given a borrowed row: it gets this list and
 /// the note that says where the list stops.
-List<SiteTest> siteTestsFor(String elementId) => kSiteTests;
+/// What each element actually has, and so which scopes of chapter 8 apply to
+/// it. An element whose id is not here gets no rows at all: a list borrowed
+/// from another element is worse than an empty one, because it reads as that
+/// element's own requirements.
+const Map<String, Set<SiteScope>> kElementScopes = {
+  'slabs': {SiteScope.pour, SiteScope.reinforcement},
+  'beams': {SiteScope.pour, SiteScope.reinforcement},
+  'columns': {SiteScope.pour, SiteScope.reinforcement},
+  'footings': {SiteScope.pour, SiteScope.reinforcement},
+  'combined_footings': {SiteScope.pour, SiteScope.reinforcement},
+  'pile_caps': {SiteScope.pour, SiteScope.reinforcement},
+  'walls': {SiteScope.pour, SiteScope.reinforcement},
+  'stairs': {SiteScope.pour, SiteScope.reinforcement},
+  'ribbed': {SiteScope.pour, SiteScope.reinforcement},
+  'waffle': {SiteScope.pour, SiteScope.reinforcement},
+  'panelled': {SiteScope.pour, SiteScope.reinforcement},
+  'punching': {SiteScope.pour, SiteScope.reinforcement},
+  'portal_frame': {SiteScope.pour, SiteScope.reinforcement},
+};
+
+/// The site tests that belong to this element: the rows whose scope the
+/// element has, and nothing else.
+List<SiteTest> siteTestsFor(String elementId) {
+  final scopes = kElementScopes[elementId];
+  if (scopes == null) return const <SiteTest>[];
+  return kSiteTests.where((t) => scopes.contains(t.scope)).toList();
+}
 
 /// Chapter 8 clauses that apply to this work and whose bodies have not been
 /// read: the number, the printed page and the title come off the chapter index

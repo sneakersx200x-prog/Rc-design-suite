@@ -84,6 +84,7 @@ class VerificationTab extends StatelessWidget {
             ),
           )
         else ...[
+          _tableHead(context),
           for (final c in sheet.checks) _checkRow(context, c),
           if (sheet.checksNote().isNotEmpty)
             _plain(context, sheet.checksNote()),
@@ -181,13 +182,134 @@ class VerificationTab extends StatelessWidget {
     );
   }
 
+  /// The first number in a display string, so the bar can be drawn from the
+  /// same figures the row prints. Null when the cell holds no number - a
+  /// «مش محسوب» row gets no bar, because a bar is a comparison and there was
+  /// none.
+  static double? _numberIn(String s) {
+    final m = RegExp(r'-?\d+(?:\.\d+)?').firstMatch(s);
+    return m == null ? null : double.tryParse(m.group(0)!);
+  }
+
+  static const double _valueW = 66;
+  static const double _limitW = 66;
+  static const double _statusW = 64;
+
+  /// The table's head: CHECK | VALUE | LIMIT | STATUS. One line above the rows,
+  /// so the four columns are named once and every row under them is read the
+  /// same way.
+  Widget _tableHead(BuildContext context) {
+    final p = context.palette;
+    final style = _type(
+      context,
+      size: 8.5,
+      height: 1.2,
+      spacing: 0.7,
+      weight: FontWeight.w700,
+      colour: p.mutedDeep,
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(
+        children: [
+          Expanded(child: Text(pickText('الفحص', 'CHECK'), style: style)),
+          SizedBox(
+            width: _valueW,
+            child: Text(
+              pickText('المتاح', 'PROVIDED'),
+              textAlign: TextAlign.right,
+              style: style,
+            ),
+          ),
+          SizedBox(
+            width: _limitW,
+            child: Text(
+              pickText('المطلوب', 'REQUIRED'),
+              textAlign: TextAlign.right,
+              style: style,
+            ),
+          ),
+          SizedBox(
+            width: _statusW,
+            child: Text(
+              pickText('الحالة', 'STATUS'),
+              textAlign: TextAlign.right,
+              style: style,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The row's own sentence, in words only.
+  ///
+  /// No digits and no ≥ or ≤ on purpose. Inside an Arabic sentence the two
+  /// numbers and the operator form runs that bidi reorders, and a reader then
+  /// sees «المتاح 373 ≥ المطلوب 650» on a row that passes - the numbers were
+  /// right and the sentence lied about them. The figures are in the cells
+  /// above; this line says only which way the comparison went.
+  String? _comparison(VerificationCheck c) {
+    final agree = c.numbersAgree;
+    if (agree == null) return null;
+    final passed = c.verdict == CheckVerdict.pass;
+    if (c.atMost) {
+      return passed
+          ? pickText(
+              'عدّى: المتاح مش أكتر من السقف المسموح.',
+              'Passed: provided is not above the ceiling.',
+            )
+          : pickText(
+              'فشل: المتاح أكتر من السقف المسموح.',
+              'Failed: provided is above the ceiling.',
+            );
+    }
+    return passed
+        ? pickText(
+            'عدّى: المتاح يساوي المطلوب أو أكتر منه.',
+            'Passed: provided is at or above the requirement.',
+          )
+        : pickText(
+            'فشل: المتاح أقل من المطلوب.',
+            'Failed: provided is below the requirement.',
+          );
+  }
+
   Widget _checkRow(BuildContext context, VerificationCheck c) {
     final p = context.palette;
     final colour = _verdictColour(context, c.verdict);
-    final facts = <String>[
-      if (c.value.isNotEmpty) '${tr('VALUE')} ${c.value}',
-      if (c.limit.isNotEmpty) '${tr('LIMIT')} ${c.limit}',
-    ];
+    final value = _numberIn(c.value);
+    final limit = _numberIn(c.limit);
+    // The bar measures how close the row stands to the bound it must not
+    // cross: it fills as the value approaches that bound, reads 100 % at it,
+    // and passes 100 % only when the row fails. One instrument for every row.
+    //
+    // Which way round the division goes is not a table of cases: every row
+    // already declares it with [VerificationCheck.atMost]. A floor row - steel,
+    // cover, anchorage, a capacity against its demand - fills as the
+    // requirement approaches what is provided, so the bar is required over
+    // provided. A ceiling row - a stirrup spacing, an unbraced length, an
+    // eccentricity against the kern - fills as the value approaches the limit,
+    // so it is provided over limit.
+    //
+    // The other way round, provided over required on every row, made a passing
+    // floor row print 174 % and a failing ceiling row print 267 %: two rows,
+    // one green and one red, both above a hundred, and no way to tell from the
+    // number which was which.
+    final double? ratio = c.atMost
+        ? (value != null && limit != null && limit > 0 ? value / limit : null)
+        : (value != null && limit != null && value > 0 ? limit / value : null);
+    final sentenceOnly = c.value.isEmpty && c.limit.isEmpty;
+    // At the bound the badge says so. A row at exactly its limit is a pass, and
+    // it is also the one row where a reader wants to know he is AT the limit
+    // and not inside it - a full bar and a green word do not say which.
+    final atBound =
+        ratio != null &&
+        c.verdict == CheckVerdict.pass &&
+        (ratio - 1.0).abs() <= 0.005;
+    final verdictWord = atBound
+        ? pickText('عند الحد', 'at the limit')
+        : c.verdict.label();
     return _card(context, colour, [
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -197,52 +319,185 @@ class VerificationTab extends StatelessWidget {
               c.name(),
               style: _type(
                 context,
-                size: 11.5,
-                height: 1.35,
+                size: 11,
+                height: 1.3,
                 weight: FontWeight.w600,
               ),
             ),
           ),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                c.verdict.label(),
-                style: _type(
-                  context,
-                  size: 9.5,
-                  height: 1.2,
-                  spacing: 0.8,
-                  weight: FontWeight.w700,
-                  colour: colour,
-                ),
+          // A check the engine states as a sentence has no two numbers to put
+          // under VALUE and LIMIT. It gets no empty cells: the sentence is the
+          // finding and it is printed in full below, so the row never reads as
+          // a number that is missing.
+          if (!sentenceOnly) ...[
+            SizedBox(
+              width: _valueW,
+              child: Text(
+                c.value.isEmpty
+                    ? pickText('مش محسوب', 'NOT COMPUTED')
+                    : c.value,
+                textAlign: TextAlign.right,
+                style: _type(context, size: 10, height: 1.25),
               ),
-              const SizedBox(height: 2),
-              Text(
-                c.evidence.label(),
-                style: _type(
-                  context,
-                  size: 8.5,
-                  height: 1.2,
-                  spacing: 0.6,
-                  colour: p.mutedDeep,
-                ),
+            ),
+            SizedBox(
+              width: _limitW,
+              child: Text(
+                c.limit.isEmpty ? pickText('مفيش حد', 'NO LIMIT') : c.limit,
+                textAlign: TextAlign.right,
+                style: _type(context, size: 10, height: 1.25),
               ),
-            ],
+            ),
+          ] else
+            const Spacer(),
+          SizedBox(
+            width: _statusW,
+            child: Text(
+              verdictWord,
+              textAlign: TextAlign.right,
+              style: _type(
+                context,
+                size: 9.2,
+                height: 1.2,
+                spacing: 0.5,
+                weight: FontWeight.w700,
+                colour: colour,
+              ),
+            ),
           ),
         ],
       ),
-      if (facts.isNotEmpty) ...[
+      // The bar and its percentage: the comparison the row made, drawn once.
+      if (ratio != null) ...[
+        const SizedBox(height: 5),
+        Row(
+          children: [
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(3),
+                child: Stack(
+                  children: [
+                    // The track is NEUTRAL, not the verdict colour at low
+                    // alpha. Tinted, the track and the fill were two greens a
+                    // shade apart on a dark ground: at phone brightness every
+                    // bar read as full, and a row at 11 % looked exactly like a
+                    // row at 100 %. The length has to be the message, so the
+                    // ground it is measured against carries no colour of its
+                    // own.
+                    Container(
+                      height: 5,
+                      color: p.muted.withValues(alpha: 0.28),
+                    ),
+                    FractionallySizedBox(
+                      widthFactor: ratio.clamp(0.0, 1.0),
+                      child: Container(height: 5, color: colour),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            // The words around the figure, because the figure alone is read
+            // backwards. A bare 60 % over a floor row is read as "I provided
+            // 60 % of what is needed" - a fail, on a row badged OK - and it is
+            // the other way round: the requirement is 60 % of what is there.
+            //
+            //   floor    «المطلوب ٦٠٪ من المتاح»   required, as a share of what
+            //                                      is provided
+            //   ceiling  «١٠٠٪ من المسموح»         what is there, as a share of
+            //                                      the limit
+            //
+            // At the bound both read 100 %, which is the one property the bar
+            // is for.
+            if (!c.atMost) ...[
+              Text(
+                pickText('المطلوب', 'required'),
+                style: _type(
+                  context,
+                  size: 8.8,
+                  height: 1.2,
+                  weight: FontWeight.w600,
+                  colour: p.mutedDeep,
+                ),
+              ),
+              const SizedBox(width: 3),
+            ],
+            // The percent sign is the Latin one, in a run of its own set
+            // left to right. The Arabic sign (٪) is the correct mark in Arabic
+            // prose, but at nine points its two circles and its stroke read as
+            // a letter - the tab printed «168Z» on every row - and a percentage a
+            // reader can mistake for a letter is a number he will misread. The
+            // run is LTR so the sign cannot be moved to the front of the digits
+            // by the paragraph's direction.
+            Text(
+              '${(ratio * 100).toStringAsFixed(0)}%',
+              textDirection: TextDirection.ltr,
+              // Ten and a half, not nine: at nine points Manrope's percent sign
+              // collapses into a shape that reads as a letter, and a reader
+              // reported «168Z» on every row. The size is what makes the sign a
+              // sign; the Latin mark and the LTR run keep it in its place.
+              style: _type(
+                context,
+                size: 10.5,
+                height: 1.2,
+                weight: FontWeight.w800,
+                colour: colour,
+              ),
+            ),
+            const SizedBox(width: 3),
+            Text(
+              c.atMost
+                  ? pickText('من المسموح', 'of allowed')
+                  : pickText('من المتاح', 'of provided'),
+              style: _type(
+                context,
+                size: 8.8,
+                height: 1.2,
+                weight: FontWeight.w600,
+                colour: p.mutedDeep,
+              ),
+            ),
+          ],
+        ),
+      ],
+      // Why the row says what it says, in words, before any colour or bar: a
+      // pass with no reason is a word the reader has to take on trust.
+      if (_comparison(c) != null) ...[
         const SizedBox(height: 3),
-        Text(facts.join('  ·  '), style: _type(context)),
+        Text(
+          _comparison(c)!,
+          style: _type(
+            context,
+            size: 9.2,
+            height: 1.3,
+            weight: FontWeight.w600,
+            colour: colour,
+          ),
+        ),
       ],
       if (c.note().isNotEmpty) ...[
         const SizedBox(height: 3),
-        Text(c.note(), style: _type(context, size: 9.8, colour: p.mutedDeep)),
+        _Note(
+          c.note(),
+          style: _type(context, size: 9.4, height: 1.35, colour: p.mutedDeep),
+        ),
       ],
       const SizedBox(height: 3),
-      SourceLine(c.source, dense: true),
+      Row(
+        children: [
+          Expanded(child: SourceLine(c.source, dense: true)),
+          Text(
+            c.evidence.label(),
+            style: _type(
+              context,
+              size: 8.5,
+              height: 1.2,
+              spacing: 0.6,
+              colour: p.mutedDeep,
+            ),
+          ),
+        ],
+      ),
     ]);
   }
 
@@ -310,5 +565,61 @@ class VerificationTab extends StatelessWidget {
         ],
       ),
     ]);
+  }
+}
+
+/// A row's reason: the first sentence always, the rest behind a tap.
+///
+/// A twelve-row tab with a paragraph between every row is three screens of
+/// scrolling before a reader has seen his beam. One sentence is enough to say
+/// why the word beside it is what it is; the rest is there for the reader who
+/// wants the clause's detail, and it is one tap away rather than gone.
+class _Note extends StatefulWidget {
+  const _Note(this.text, {required this.style});
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  State<_Note> createState() => _NoteState();
+}
+
+class _NoteState extends State<_Note> {
+  bool _open = false;
+
+  /// The first sentence, cut at the first full stop that is followed by a
+  /// space, so a decimal point is not a sentence end.
+  String get _firstSentence {
+    final t = widget.text;
+    for (var i = 0; i < t.length - 1; i++) {
+      if (t[i] == '.' && t[i + 1] == ' ') return t.substring(0, i + 1);
+    }
+    return t;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final short = _firstSentence;
+    final hasMore = short.length < widget.text.length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(_open ? widget.text : short, style: widget.style),
+        if (hasMore)
+          GestureDetector(
+            onTap: () => setState(() => _open = !_open),
+            child: Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                _open ? pickText('أقل', 'less') : pickText('التفصيل', 'more'),
+                style: widget.style.copyWith(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 9,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
   }
 }

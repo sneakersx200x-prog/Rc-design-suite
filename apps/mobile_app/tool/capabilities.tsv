@@ -35,6 +35,7 @@ page.building	module	Building	lib/building_screen.dart	test/screens_from_home_te
 page.combined-footing	module	Combined footing	lib/combined_footing_screen.dart	test/screens_from_home_test.dart::walk:CombinedFootingScreen; test/combined_footing_result_first_test.dart::the strip is above the first section, and names the worst ratio	proven
 page.ribbed	module	Hollow block	lib/ribbed_screen.dart	test/screens_from_home_test.dart::walk:RibbedScreen; test/ribbed_screen_test.dart::no panel: refused, and the inputs it names are listed	proven
 screen.assistant	screen	AssistantScreen	lib/assistant/assistant_screen.dart	test/assistant_and_feedback_screens_test.dart::the assistant draws the step, and withholds a clause nobody read	proven
+screen.design_project_data_screen	screen	ProjectDataScreen	lib/design/project_data_screen.dart	test/project_data_screen_opens_test.dart::the sheet opens on the project, and an empty field reads missing	proven
 screen.feedback	screen	FeedbackScreen	lib/feedback/feedback_screen.dart	test/assistant_and_feedback_screens_test.dart::the reports page shows the reports that were saved	proven
 screen.error_log_screen	screen	ErrorLogScreen	lib/error_log_screen.dart	-	gap
 screen.ownership	screen	AboutScreen	lib/ownership.dart	test/screens_from_home_test.dart::walk:AboutScreen; test/ownership_test.dart::the About surface shows all four lines, Arabic right to left	proven

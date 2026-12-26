@@ -2567,7 +2567,24 @@ const Map<String, String> _ar = {
   'never less than the main rib': 'مش أقل من العصب الرئيسي',
   'Top steel': 'الحديد العلوي',
   'half the bottom, not less': 'نص السفلي، ومش أقل',
+  'No beam line can be designed yet, so there is no check to show. The list '
+          'tab says what each line is missing.':
+      'مفيش كمرة تتصمم لسه، فمفيش فحص يتعرض. تاب القايمة بيقول كل كمرة ناقصها إيه.',
+  'The governing line is the one that opens': 'الكمرة الحاكمة هي اللي بتفتح',
+  'The screens that work a number out. The design of each member is on its '
+          'own module.':
+      'الشاشات اللي بتطلع رقم. تصميم كل عنصر في موديوله.',
+  '{0} tools. Nothing else moved: every screen is still one tap from the '
+          'home page.':
+      '⁨{0}⁩ أدوات. مفيش حاجة تانية اتحركت: كل شاشة لسه دوسة واحدة من الرئيسية.',
   'LIMITS NOT MET': 'الحدود مش مستوفاة',
+  'No fire period is set, so the fire cover is not checked against جدول 2-28':
+      'مفيش مدة حريق متسجلة، فالغطاء مش بيتفحص على جدول 2-28',
+  // The ribbed screen's own limits: the figures the app chose, beside the
+  // ones that are his to change. The second reads parallel to
+  // 'YOURS TO SET' above, which is the same promise on another card.
+  'LIMITS THE APP SETS': 'حدود التطبيق',
+  'YOURS TO CHANGE': 'عليك تغييرها',
   'THE PANEL': 'البلاطة',
   'SUPPORT': 'الارتكاز',
   'COMPRESSION FLANGE': 'شفة الضغط',

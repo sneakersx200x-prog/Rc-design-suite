@@ -964,7 +964,7 @@ class _StairsScreenState extends State<StairsScreen> {
     final governing = f.governingCoverMm;
     final fireText = f.fireApplies
         ? 'fire ${f.fireMinimumMm.toStringAsFixed(0)} '
-              '(${f.aggregate.label}, ${f.fireHours.round()} h, ${f.tableName})'
+              '(${f.aggregate.label}, ${f.fireHours?.round() ?? '-'} h, ${f.tableName})'
         : 'fire not transcribed';
     // The durability value is the one read off the exposure table for this
     // member. Until it is entered it says so; it is never filled in from the

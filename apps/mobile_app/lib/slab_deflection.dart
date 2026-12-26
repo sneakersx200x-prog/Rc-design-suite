@@ -74,6 +74,12 @@ const DeflectionLimit kLimitAfterFinishesFree = DeflectionLimit(
 /// Eq 4-71-b and 4-71-c: the tensile strength the cracking moment is built on.
 ///
 /// 0.6 sqrt(fcu) for fy up to 500, and 0.37 sqrt(fcu) above it. N/mm2.
+///
+/// The only copy of it: the crack check calls this rather than writing the
+/// branch again. Both branches are printed on p.4-61, read on the page:
+/// Eq [4-71-b] 0.6 sqrt(fcu) N/mm2 for f_y <= 500 N/mm2, and Eq [4-71-c]
+/// 0.37 sqrt(fcu) N/mm2 for f_y > 500 N/mm2. The 500 is the clause's own
+/// boundary between them, not a figure this code chose.
 double fctrNmm2({required double fcu, required double fy}) =>
     (fy <= 500 ? 0.6 : 0.37) * math.sqrt(fcu);
 

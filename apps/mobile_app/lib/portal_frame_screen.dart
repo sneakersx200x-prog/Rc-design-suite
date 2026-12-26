@@ -35,8 +35,9 @@ import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'design/usage_guide.dart';
 import 'design/value_row.dart';
-import 'frame_joint_checks.dart';
 import 'l10n.dart';
+import 'verification/element_checks.dart';
+import 'verification/verification_tab.dart';
 import 'portal_frame_drawing.dart';
 import 'portal_frame_engine.dart';
 import 'portal_frame_guide.dart';
@@ -51,6 +52,7 @@ class PortalFrameScreen extends StatefulWidget {
 }
 
 class _PortalFrameScreenState extends State<PortalFrameScreen> {
+  int _tab = 0;
   final _span = TextEditingController(text: '6.0');
   final _height = TextEditingController(text: '4.0');
   final _beamB = TextEditingController(text: '250');
@@ -558,191 +560,227 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
       subtitle: tr('ONE BAY / ONE STOREY / MONOLITHIC JOINT'),
       stateWord: tr(d.verdict),
       stateColor: stateColour,
-      tabs: [tr('FRAME')],
-      tabIndex: 0,
-      onTab: (_) {},
-      children: [
-        UsageGuideRow(guide: portalFrameGuide),
-        const SizedBox(height: 8),
-        ...inputs,
-        const SizedBox(height: 12),
-        SectionLabel('THE FRAME IT SOLVES', trailing: 'OWN ENGINE'),
-        SizedBox(
-          height: 236,
-          child: CustomPaint(
-            painter: PortalFramePainter(
-              geometry: PortalFrameGeometry.of(d),
-              design: d,
-              colors: colours,
-            ),
-            child: const SizedBox.expand(),
-          ),
-        ),
-        const SizedBox(height: 10),
-        _row(
-          tr('Beam hogging, at the face'),
-          d.analysis.beamEndMomentAtFaceKNm,
-          'kN.m',
-        ),
-        _row(
-          tr('Beam sagging, midspan'),
-          d.analysis.beamMidspanMomentKNm,
-          'kN.m',
-        ),
-        _row(tr('Column moment, top'), d.analysis.columnTopMomentKNm, 'kN.m'),
-        _row(tr('Column moment, base'), d.analysis.columnBaseMomentKNm, 'kN.m'),
-        _row(tr('Column shear, Q_uCol'), d.analysis.columnShearKN, 'kN'),
-        _row(tr('Column axial'), d.analysis.columnAxialKN, 'kN'),
-        _row(tr('Sway'), d.analysis.swayMm, 'mm'),
-        _row(tr('Bay widening under the thrust'), d.analysis.spreadMm, 'mm'),
-        SectionLabel('THE COLUMN', trailing: 'OWN ENGINE'),
-        _row(tr('Demand over capacity'), d.columnDemand.utilisation * 100, '%'),
-        _row(
-          tr('Moment it carries at this axial'),
-          d.columnFix.momentCapacityKNm,
-          'kN.m',
-        ),
-        _row(
-          tr('Axial it carries at this moment'),
-          d.columnFix.axialCapacityAtDemandMomentKN,
-          'kN',
-        ),
-        _row(
-          tr('One more bar a face gives'),
-          d.columnFix.trialUtilisation * 100,
-          '%',
-        ),
-        SectionLabel('THE JOINT, EQ [6-58]', trailing: 'CODE, p.6-66'),
-        _row(tr('Q_ujh'), d.joint.qUjhKN, 'kN'),
-        _row(tr('b_j'), d.joint.bjMm, 'mm'),
-        _row(tr('A_j = b_j c2'), d.joint.ajMm2, 'mm2'),
-        _row(tr('k_j, table 6-15'), d.joint.kj, ''),
-        _row(tr('Q_ujmax'), d.joint.qUjmaxKN, 'kN'),
-        _row(tr('Demand over capacity'), d.joint.utilisation * 100, '%'),
-        SectionLabel('THE HOOPS IN THE JOINT', trailing: 'OWN ENGINE'),
-        _row(tr('Hoop diameter'), d.hoops.diaMm, 'mm'),
-        _row(tr('Hoop spacing'), d.hoops.spacingMm, 'mm'),
-        _text(tr('Legs per hoop'), '${d.hoops.legs}'),
-        _text(tr('Hoops across the joint'), '${d.hoops.count}'),
-        _row(tr('Joint depth tied'), d.hoops.depthMm, 'mm'),
-        _word(
-          tr('Confinement, 0.75 of the joint face'),
-          d.joint.confined
-              ? tr('Met')
-              : '${(d.joint.confinementRatio * 100).toStringAsFixed(0)}%',
-          d.joint.confined,
-        ),
-        if (!d.joint.passes) ...[
-          const SizedBox(height: 6),
-          _note(
-            '${tr('Eq [6-58] fails: the clause\'s answer is to enlarge the joint, not to add steel.')} '
-            '${trf('It needs A_j = {0} mm2, so b_j = {1} mm, which at this column depth is a beam {2} mm wide or a column {3} mm deep.', [d.hoops.ajNeededMm2.toStringAsFixed(0), d.hoops.bjNeededMm.toStringAsFixed(0), d.hoops.beamWidthNeededMm.toStringAsFixed(0), (d.hoops.bjNeededMm - d.input.beamWidthMm).toStringAsFixed(0)])}',
-            p.fail,
-          ),
-        ],
-        SectionLabel('THE CAGE, CONTINUOUS', trailing: 'OWN ENGINE'),
-        _row(tr('Beam bar L_d, eta 1.30'), d.continuity.beamTopLdMm, 'mm'),
-        _row(
-          tr('After A_s req / A_s prov'),
-          d.continuity.beamTopLdReducedMm,
-          'mm',
-        ),
-        _row(
-          tr('Offered through the joint'),
-          d.continuity.beamTopAvailableMm,
-          'mm',
-        ),
-        _row(tr('Column bar L_d'), d.continuity.columnBarLdMm, 'mm'),
-        _row(
-          tr('Offered into the beam'),
-          d.continuity.columnBarAvailableMm,
-          'mm',
-        ),
-        _row(
-          tr('Column depth that would work'),
-          d.continuity.columnDepthNeededMm,
-          'mm',
-        ),
-        _row(tr('Largest bar that works'), d.continuity.barNeededMm, 'mm'),
-        _row(tr('With a 90 degree hook'), d.continuity.beamTopLdHookedMm, 'mm'),
-        _row(tr('Bend diameter, table 4-7'), d.continuity.bendDiameterMm, 'mm'),
-        _word(
-          tr('Bar end, 150 mm from the axis'),
-          '${d.continuity.supportEndMm.toStringAsFixed(0)} mm',
-          d.continuity.supportEndOk,
-        ),
-        _word(
-          tr('Cover, 2 phi minimum'),
-          d.continuity.coverOk ? tr('Met') : tr('Short'),
-          d.continuity.coverOk,
-        ),
-        SectionLabel(
-          _grade == DuctilityLevel.limited
-              ? '6-8-2-2-3 · THE COLUMN AT THE JOINT'
-              : '6-8-2-3-2 · THE COLUMN AT THE JOINT',
-          trailing: _grade == DuctilityLevel.limited
-              ? 'CODE, p.6-84'
-              : 'CODE, p.6-87',
-        ),
-        for (final c in d.jointChecks) _check(c),
-        const SizedBox(height: 8),
-        _note(_verdictAr(d), stateColour),
-        _note(
-          tr(
-            'The joint is the part of the column inside the beam\'s depth, '
-            '6-6 on printed 6-64.',
-          ),
-          p.muted,
-        ),
-        _influencePanel(
-          p: p,
-          colours: colours,
-          influence: influence,
-          spanM: spanM,
-          loadPositionM: unitAt,
-          trailing: 'OWN ENGINE',
-          note:
-              'A unit load walks the bay and the frame is solved at every '
-              'position. The line is the answer per kN of live load at that '
-              'place: its peak says where to put the live load, and its sign '
-              'says whether that place helps or hurts.',
-        ),
-        const SizedBox(height: 4),
-        ValueRow(
-          label: tr('Unit load at'),
-          value: unitAt,
-          min: 0,
-          max: spanM,
-          step: 0.05,
-          unit: 'm',
-          onChanged: (v) => setState(() => _unitAtM = v),
-        ),
-        _row(tr('The line there'), picked.at(unitAt), picked.unit),
-        _row(tr('Peak'), picked.peakValue, picked.unit),
-        _row(tr('Peak at'), picked.xAtPeak, 'm'),
-        _row(tr('Lowest'), picked.minValue, picked.unit),
-        SectionLabel('LOAD DISTRIBUTION', trailing: 'OWN ENGINE'),
-        Text(
-          tr(
-            'The same frame with the dead load on the whole bay and the live '
-            'load on the whole bay, on the left half, and on the right half. '
-            'The full-span case splits the load in half and hides the case '
-            'that does not.',
-          ),
-          style: _style(10, p.muted),
-        ),
-        const SizedBox(height: 6),
-        _distributionTable(distribution),
-        const SizedBox(height: 6),
-        _note(
-          '${tr('Governing column axial')}: '
-          '${distribution.governingLeftKN.toStringAsFixed(1)} / '
-          '${distribution.governingRightKN.toStringAsFixed(1)} kN '
-          '${tr('(left / right)')}. '
-          '${trf('Live on one half puts {0} of the load on the loaded column, against {1} on the full span.', ['${(distribution.liveLeft.leftShare * 100).toStringAsFixed(1)}%', '${(distribution.symmetric.leftShare * 100).toStringAsFixed(1)}%'])}',
-          p.muted,
-        ),
-      ],
+      tabs: [tr('FRAME'), tr('CHECKS AND TESTS')],
+      tabIndex: _tab,
+      onTab: (i) => setState(() => _tab = i),
+      children: _tab == 1
+          ? [VerificationTab(sheet: frameVerification(d))]
+          : [
+              UsageGuideRow(guide: portalFrameGuide),
+              const SizedBox(height: 8),
+              ...inputs,
+              const SizedBox(height: 12),
+              SectionLabel('THE FRAME IT SOLVES', trailing: 'OWN ENGINE'),
+              SizedBox(
+                height: 236,
+                child: CustomPaint(
+                  painter: PortalFramePainter(
+                    geometry: PortalFrameGeometry.of(d),
+                    design: d,
+                    colors: colours,
+                  ),
+                  child: const SizedBox.expand(),
+                ),
+              ),
+              const SizedBox(height: 10),
+              _row(
+                tr('Beam hogging, at the face'),
+                d.analysis.beamEndMomentAtFaceKNm,
+                'kN.m',
+              ),
+              _row(
+                tr('Beam sagging, midspan'),
+                d.analysis.beamMidspanMomentKNm,
+                'kN.m',
+              ),
+              _row(
+                tr('Column moment, top'),
+                d.analysis.columnTopMomentKNm,
+                'kN.m',
+              ),
+              _row(
+                tr('Column moment, base'),
+                d.analysis.columnBaseMomentKNm,
+                'kN.m',
+              ),
+              _row(tr('Column shear, Q_uCol'), d.analysis.columnShearKN, 'kN'),
+              _row(tr('Column axial'), d.analysis.columnAxialKN, 'kN'),
+              _row(tr('Sway'), d.analysis.swayMm, 'mm'),
+              _row(
+                tr('Bay widening under the thrust'),
+                d.analysis.spreadMm,
+                'mm',
+              ),
+              SectionLabel('THE COLUMN', trailing: 'OWN ENGINE'),
+              _row(
+                tr('Demand over capacity'),
+                d.columnDemand.utilisation * 100,
+                '%',
+              ),
+              _row(
+                tr('Moment it carries at this axial'),
+                d.columnFix.momentCapacityKNm,
+                'kN.m',
+              ),
+              _row(
+                tr('Axial it carries at this moment'),
+                d.columnFix.axialCapacityAtDemandMomentKN,
+                'kN',
+              ),
+              _row(
+                tr('One more bar a face gives'),
+                d.columnFix.trialUtilisation * 100,
+                '%',
+              ),
+              SectionLabel('THE JOINT, EQ [6-58]', trailing: 'CODE, p.6-66'),
+              _row(tr('Q_ujh'), d.joint.qUjhKN, 'kN'),
+              _row(tr('b_j'), d.joint.bjMm, 'mm'),
+              _row(tr('A_j = b_j c2'), d.joint.ajMm2, 'mm2'),
+              _row(tr('k_j, table 6-15'), d.joint.kj, ''),
+              _row(tr('Q_ujmax'), d.joint.qUjmaxKN, 'kN'),
+              _row(tr('Demand over capacity'), d.joint.utilisation * 100, '%'),
+              SectionLabel('THE HOOPS IN THE JOINT', trailing: 'OWN ENGINE'),
+              _row(tr('Hoop diameter'), d.hoops.diaMm, 'mm'),
+              _row(tr('Hoop spacing'), d.hoops.spacingMm, 'mm'),
+              _text(tr('Legs per hoop'), '${d.hoops.legs}'),
+              _text(tr('Hoops across the joint'), '${d.hoops.count}'),
+              _row(tr('Joint depth tied'), d.hoops.depthMm, 'mm'),
+              _word(
+                tr('Confinement, 0.75 of the joint face'),
+                d.joint.confined
+                    ? tr('Met')
+                    : '${(d.joint.confinementRatio * 100).toStringAsFixed(0)}%',
+                d.joint.confined,
+              ),
+              if (!d.joint.passes) ...[
+                const SizedBox(height: 6),
+                _note(
+                  '${tr('Eq [6-58] fails: the clause\'s answer is to enlarge the joint, not to add steel.')} '
+                  '${trf('It needs A_j = {0} mm2, so b_j = {1} mm, which at this column depth is a beam {2} mm wide or a column {3} mm deep.', [d.hoops.ajNeededMm2.toStringAsFixed(0), d.hoops.bjNeededMm.toStringAsFixed(0), d.hoops.beamWidthNeededMm.toStringAsFixed(0), (d.hoops.bjNeededMm - d.input.beamWidthMm).toStringAsFixed(0)])}',
+                  p.fail,
+                ),
+              ],
+              SectionLabel('THE CAGE, CONTINUOUS', trailing: 'OWN ENGINE'),
+              _row(
+                tr('Beam bar L_d, eta 1.30'),
+                d.continuity.beamTopLdMm,
+                'mm',
+              ),
+              _row(
+                tr('After A_s req / A_s prov'),
+                d.continuity.beamTopLdReducedMm,
+                'mm',
+              ),
+              _row(
+                tr('Offered through the joint'),
+                d.continuity.beamTopAvailableMm,
+                'mm',
+              ),
+              _row(tr('Column bar L_d'), d.continuity.columnBarLdMm, 'mm'),
+              _row(
+                tr('Offered into the beam'),
+                d.continuity.columnBarAvailableMm,
+                'mm',
+              ),
+              _row(
+                tr('Column depth that would work'),
+                d.continuity.columnDepthNeededMm,
+                'mm',
+              ),
+              _row(
+                tr('Largest bar that works'),
+                d.continuity.barNeededMm,
+                'mm',
+              ),
+              _row(
+                tr('With a 90 degree hook'),
+                d.continuity.beamTopLdHookedMm,
+                'mm',
+              ),
+              _row(
+                tr('Bend diameter, table 4-7'),
+                d.continuity.bendDiameterMm,
+                'mm',
+              ),
+              _word(
+                tr('Bar end, 150 mm from the axis'),
+                '${d.continuity.supportEndMm.toStringAsFixed(0)} mm',
+                d.continuity.supportEndOk,
+              ),
+              _word(
+                tr('Cover, 2 phi minimum'),
+                d.continuity.coverOk ? tr('Met') : tr('Short'),
+                d.continuity.coverOk,
+              ),
+              SectionLabel(
+                _grade == DuctilityLevel.limited
+                    ? '6-8-2-2-3 · THE COLUMN AT THE JOINT'
+                    : '6-8-2-3-2 · THE COLUMN AT THE JOINT',
+                trailing: _grade == DuctilityLevel.limited
+                    ? 'CODE, p.6-84'
+                    : 'CODE, p.6-87',
+              ),
+              // The joint's clause rows are on the checks-and-tests tab: one list per
+              // module, and the place it appears carries the clause, the page and the
+              // proof word.
+              const SizedBox(height: 8),
+              _note(_verdictAr(d), stateColour),
+              _note(
+                tr(
+                  'The joint is the part of the column inside the beam\'s depth, '
+                  '6-6 on printed 6-64.',
+                ),
+                p.muted,
+              ),
+              _influencePanel(
+                p: p,
+                colours: colours,
+                influence: influence,
+                spanM: spanM,
+                loadPositionM: unitAt,
+                trailing: 'OWN ENGINE',
+                note:
+                    'A unit load walks the bay and the frame is solved at every '
+                    'position. The line is the answer per kN of live load at that '
+                    'place: its peak says where to put the live load, and its sign '
+                    'says whether that place helps or hurts.',
+              ),
+              const SizedBox(height: 4),
+              ValueRow(
+                label: tr('Unit load at'),
+                value: unitAt,
+                min: 0,
+                max: spanM,
+                step: 0.05,
+                unit: 'm',
+                onChanged: (v) => setState(() => _unitAtM = v),
+              ),
+              _row(tr('The line there'), picked.at(unitAt), picked.unit),
+              _row(tr('Peak'), picked.peakValue, picked.unit),
+              _row(tr('Peak at'), picked.xAtPeak, 'm'),
+              _row(tr('Lowest'), picked.minValue, picked.unit),
+              SectionLabel('LOAD DISTRIBUTION', trailing: 'OWN ENGINE'),
+              Text(
+                tr(
+                  'The same frame with the dead load on the whole bay and the live '
+                  'load on the whole bay, on the left half, and on the right half. '
+                  'The full-span case splits the load in half and hides the case '
+                  'that does not.',
+                ),
+                style: _style(10, p.muted),
+              ),
+              const SizedBox(height: 6),
+              _distributionTable(distribution),
+              const SizedBox(height: 6),
+              _note(
+                '${tr('Governing column axial')}: '
+                '${distribution.governingLeftKN.toStringAsFixed(1)} / '
+                '${distribution.governingRightKN.toStringAsFixed(1)} kN '
+                '${tr('(left / right)')}. '
+                '${trf('Live on one half puts {0} of the load on the loaded column, against {1} on the full span.', ['${(distribution.liveLeft.leftShare * 100).toStringAsFixed(1)}%', '${(distribution.symmetric.leftShare * 100).toStringAsFixed(1)}%'])}',
+                p.muted,
+              ),
+            ],
     );
   }
 
@@ -1085,69 +1123,6 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
       child: Text(text, style: _style(10, context.palette.inkSoft)),
     ),
   );
-
-  /// One row of 6-8-2-3-2 or 6-8-2-2-3: the letter and what it asks, the number
-  /// against the number, and the line that says why. A row with no verdict wears
-  /// its own word, never a tick.
-  Widget _check(FrameJointCheck c) => Padding(
-    padding: const EdgeInsets.only(bottom: 5),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              // The row's sentence used to be Arabic only, so the English
-              // screen printed the clause and the page and no sentence at all.
-              // The sentence has an English twin in the engine now, and the
-              // row says the same thing in either language; the letter is the
-              // clause's own, so it is transliterated for the English row.
-              child: Text(
-                isArabic
-                    ? '(${c.item}) ${c.textIn(arabic: true)}'
-                    : '(${_latinItem(c.item)}) ${c.textIn(arabic: false)}',
-                style: _style(10, context.palette.muted),
-              ),
-            ),
-            Text(
-              switch (c.state) {
-                FrameJointCheckState.passed => c.displayLine,
-                FrameJointCheckState.failed => c.displayLine,
-                FrameJointCheckState.advisory => c.displayLine,
-                FrameJointCheckState.notAsked => tr('not asked'),
-                FrameJointCheckState.notComputed => tr('not computed'),
-              },
-              style: _style(10.5, switch (c.state) {
-                FrameJointCheckState.passed => context.palette.pass,
-                FrameJointCheckState.failed => context.palette.fail,
-                FrameJointCheckState.advisory => context.palette.review,
-                _ => context.palette.muted,
-              }),
-            ),
-          ],
-        ),
-        // The note is the sentence that says why, and it has its English twin
-        // beside it: the English row used to carry no note at all, which reads
-        // as a row with nothing behind it.
-        if (c.noteIn(arabic: isArabic).isNotEmpty)
-          Text(
-            c.noteIn(arabic: isArabic),
-            style: _style(9, context.palette.inkSoft),
-          ),
-      ],
-    ),
-  );
-
-  /// The clause's letter in Latin letters: an English screen does not print
-  /// 'أ' any more than an Arabic one prints 'a'.
-  static String _latinItem(String item) => switch (item) {
-    'أ' => 'a',
-    'ب' => 'b',
-    'ج' => 'c',
-    'د' => 'd',
-    'ه' => 'e',
-    _ => item,
-  };
 
   static TextStyle _style(double size, Color colour) => TextStyle(
     fontFamily: 'Manrope',

@@ -75,7 +75,15 @@ SetPdfReport setForModel(
 
   // The grades the set prints on its slab sheets are the grades its columns
   // are designed on: one sheet, one pair of numbers.
-  final columnsConfig = ColumnsConfig(fcu: slab.fcu, fy: slab.fy);
+  // The cover and the period are the project's, like the grades: the set's
+  // column sheets were converged on the engine's own 25 mm and two hours,
+  // so a report could print a column the column screen had sized differently.
+  final columnsConfig = ColumnsConfig(
+    fcu: slab.fcu,
+    fy: slab.fy,
+    coverMm: covers.columnMm,
+    fireHours: covers.fireHours?.round(),
+  );
   final columns = convergeColumns(
     model,
     overrides: AppState.instance.columnOverrides,
@@ -147,6 +155,7 @@ SetPdfReport setForModel(
                 ? BeamDesignInputs(fcu: slab.fcu ?? 0, fy: slab.fy ?? 0)
                 : beams.first.design.inputs,
             footings: footingsForModel(
+              covers: covers,
               model,
               config: footingsConfigFromAppState(),
             ).config,
@@ -174,6 +183,7 @@ SetPdfReport setForModel(
                 ? BeamDesignInputs(fcu: slab.fcu ?? 0, fy: slab.fy ?? 0)
                 : beams.first.design.inputs,
             footings: footingsForModel(
+              covers: covers,
               model,
               config: footingsConfigFromAppState(),
             ).config,
@@ -336,6 +346,7 @@ SetPdfReport setForModel(
             revision: revision,
             date: date,
             design: footingsForModel(
+              covers: covers,
               model,
               config: footingsConfigFromAppState(),
             ),
@@ -347,6 +358,7 @@ SetPdfReport setForModel(
             revision: revision,
             date: date,
             design: footingsForModel(
+              covers: covers,
               model,
               config: footingsConfigFromAppState(),
             ),
@@ -610,6 +622,7 @@ SetPdfReport setForModel(
             date: date,
             isDemo: isDemo,
             footings: footingsForModel(
+              covers: covers,
               model,
               config: footingsConfigFromAppState(),
             ),
@@ -667,6 +680,7 @@ SetPdfReport setForModel(
             schedule:
                 withSlabs ?? schedule ?? const BarSchedule(rows: [], note: ''),
             footings: footingsForModel(
+              covers: covers,
               model,
               config: footingsConfigFromAppState(),
             ),

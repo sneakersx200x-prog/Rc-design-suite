@@ -1093,8 +1093,20 @@ class ColumnDimensionCheck {
 ColumnDimensionCheck columnDimensionCheck({
   required double leastMm,
   required AggregateType kind,
-  required double fireHours,
+  required double? fireHours,
 }) {
+  // No period in the project, or a period with no row read: both claim
+  // nothing, and neither may be fed the app's own two hours.
+  if (fireHours == null) {
+    return ColumnDimensionCheck(
+      leastMm: leastMm,
+      requiredMm: 0,
+      pass: true,
+      line:
+          'مفيش مدة حريق متسجلة في المشروع، فمفيش صف من ${ColumnDimensionCheck.table} '
+          'بيتقرا، ومفيش حكم على بعد العمود',
+    );
+  }
   // Only the two-hour row is transcribed; other periods claim nothing.
   if (fireHours != 2) {
     return ColumnDimensionCheck(

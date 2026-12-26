@@ -83,7 +83,9 @@ class CoverField {
     this.plasterMm = 0,
     this.plasterType = PlasterType.none,
     this.aggregate = AggregateType.carbonate,
-    this.fireHours = 2,
+    // The app's own two hours, for a member built with no project behind it.
+    // The project's path passes its period, or null when it set none.
+    this.fireHours = CoverInputs.firePeriodHours,
     this.exposure,
   });
 
@@ -111,7 +113,7 @@ class CoverField {
   /// siliceous slab asks 30 mm where the others ask 25, so a row that printed
   /// one number for both would be wrong for half the buildings.
   final AggregateType aggregate;
-  final double fireHours;
+  final double? fireHours;
 
   /// The exposure class the durability value was read for, when one has been.
   final ExposureClass? exposure;
@@ -189,7 +191,9 @@ class CoverInputs {
     this.slabThicknessMm = 140,
     this.exposure = ExposureClass.carbonation,
     this.durabilityCoverMm = 0,
-    this.fireHours = 2,
+    // The app's own two hours for a building with no project behind it; the
+    // project's path passes its period, or null when it set none.
+    this.fireHours = firePeriodHours,
     this.prestressed = false,
     this.fireProtectivePaint = false,
   });
@@ -223,7 +227,7 @@ class CoverInputs {
   final double durabilityCoverMm;
 
   /// The period the fire rows are checked at. Two hours is his default.
-  final double fireHours;
+  final double? fireHours;
 
   /// Prestressed members have their own rows, in the lower block of Table 2-5
   /// and in Table 2-7 on p 2-40. None of them is transcribed, so a prestressed
@@ -308,9 +312,15 @@ class CoverInputs {
   ];
 
   /// The period as the tables print it: 2 h, not 2.0 h.
-  String get periodText => fireHours == fireHours.roundToDouble()
-      ? fireHours.toStringAsFixed(0)
-      : fireHours.toStringAsFixed(1);
+  /// The period as it is printed, or the words for a project that has set
+  /// none. A project with no period is not a two-hour building: a fire row is
+  /// read at a period, and no period means no row applies and no fire verdict
+  /// is claimed - never the app's own two hours standing in for his.
+  String get periodText {
+    final h = fireHours;
+    if (h == null) return 'no period set';
+    return h == h.roundToDouble() ? h.toStringAsFixed(0) : h.toStringAsFixed(1);
+  }
 
   // The fire rows, by period. Only the rows that were read off the print are
   // here; where a row is not transcribed the value is zero and the card claims
@@ -337,19 +347,24 @@ class CoverInputs {
 
   // جدول 2-28 (column, p 2-41): 40 mm at 2 h, 45 at 3 h, 50 at 4 h.
   double get _columnFireCoverMm => switch (fireHours) {
+    null => 0,
     2 => 40,
     3 => 45,
     4 => 50,
     _ => 0,
   };
 
-  String get _slabTableText => fireHours == 2
+  String get _slabTableText => fireHours == null
+      ? 'no fire period is set in the project, so no cover row applies'
+      : fireHours == 2
       ? 'cl 2-4-4-3-2-1, $periodText h'
       : 'no cover row is transcribed for $periodText h';
 
   String get _slabTableName => '\u2068جدول 2-25\u2069';
 
-  String get _beamTableText => beamTwoHourImpossible
+  String get _beamTableText => fireHours == null
+      ? 'no fire period is set in the project, so no cover row applies'
+      : beamTwoHourImpossible
       ? 'cl 2-4-4-3-2-2, 2 h: the 120 mm width row prints a dash at 2 h'
       : fireHours == 2
       ? 'cl 2-4-4-3-2-2, $periodText h'
@@ -358,6 +373,7 @@ class CoverInputs {
   String get _beamTableName => '\u2068جدول 2-26\u2069';
 
   String get _columnTableText => switch (fireHours) {
+    null => 'no fire period is set in the project, so no cover row applies',
     2 || 3 || 4 => 'cl 2-4-4-3-2-4, $periodText h',
     _ => 'no cover row is transcribed for $periodText h',
   };
@@ -374,6 +390,7 @@ class CoverInputs {
 
   /// جدول 2-25: the thickness a slab needs for this period.
   double get slabMinimumThicknessMm => switch (fireHours) {
+    null => 0,
     1 || 1.5 || 2 => 100,
     3 || 4 => 150,
     _ => 0,
@@ -413,9 +430,13 @@ class CoverInputs {
           'its fire rows are the lower block of \u2068جدول 2-25\u2069 and \u2068جدول 2-7\u2069, '
           'neither of which is transcribed, so no fire verdict is claimed';
     }
+    if (fireHours == null) {
+      return '${f.label} ${f.mm.toStringAsFixed(0)} mm: the project sets no fire '
+          'period, so no fire requirement applies and no fire verdict is claimed';
+    }
     if (!f.fireValueTranscribed && f.key != 'footing') {
       return '${f.label} ${f.mm.toStringAsFixed(0)} mm: no fire row is transcribed at '
-          '${fireHours.toString()} h, so no fire verdict is claimed (${f.table})';
+          '$periodText h, so no fire verdict is claimed (${f.table})';
     }
     if (!f.fireApplies) {
       return '${f.label} ${f.mm.toStringAsFixed(0)} mm: no fire requirement applies, '
@@ -522,7 +543,8 @@ class CoverInputs {
     fireProtectivePaint: fireProtectivePaint,
   );
 
-  CoverInputs withFireHours(double hours) => CoverInputs(
+  /// The same inputs at another period, or at no period at all.
+  CoverInputs withFireHours(double? hours) => CoverInputs(
     slabMm: slabMm,
     beamMm: beamMm,
     columnMm: columnMm,

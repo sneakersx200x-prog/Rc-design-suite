@@ -1063,16 +1063,24 @@ class _ColumnScreenState extends State<ColumnScreen> {
         ),
         const SizedBox(height: 6),
         Text(
-          trf(
-            'Cover, our own check: {0} mm against {1} mm required for {2} h ({4}). {3}',
-            [
-              design.config.coverMm.toStringAsFixed(0),
-              design.config.fireCoverRequired.toStringAsFixed(0),
-              design.config.fireHours.toString(),
-              design.fireCoverPass ? tr('Passes.') : tr('Fails.'),
-              arName('جدول\u00A02-28'),
-            ],
-          ),
+          design.config.fireCoverRequired <= 0
+              // No period in the project, or a period whose row is not
+              // transcribed: no requirement, so no verdict either. "Against
+              // 0 mm" would read as a check that passed on nothing.
+              ? tr(
+                  'No fire period is set, so the fire cover is not checked '
+                  'against جدول 2-28',
+                )
+              : trf(
+                  'Cover, our own check: {0} mm against {1} mm required for {2} h ({4}). {3}',
+                  [
+                    design.config.coverMm.toStringAsFixed(0),
+                    design.config.fireCoverRequired.toStringAsFixed(0),
+                    design.config.fireHours?.toString() ?? tr('not set'),
+                    design.fireCoverPass ? tr('Passes.') : tr('Fails.'),
+                    arName('جدول\u00A02-28'),
+                  ],
+                ),
           style: TextStyle(
             fontFamily: 'Manrope',
             fontFamilyFallback: const ['NotoSansArabic'],
@@ -1883,7 +1891,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Fire, ${covers.fireHours.toStringAsFixed(0)} h',
+          'Fire, ${covers.periodText} h',
           style: TextStyle(
             fontFamily: 'Manrope',
             fontFamilyFallback: ['NotoSansArabic'],

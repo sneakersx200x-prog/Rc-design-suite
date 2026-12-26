@@ -176,6 +176,8 @@ class ColumnsConfig {
     this.momentCorner = 1.40,
     this.firstStoreyFactor = 0.90,
     this.floorFactor = 1.00,
+    // The app's own two hours for a config built with no project behind it.
+    // columnsConfigFromAppState passes the project's period, or null.
     this.fireHours = 2,
   });
 
@@ -325,7 +327,7 @@ class ColumnsConfig {
   final double momentCorner;
   final double firstStoreyFactor;
   final double floorFactor;
-  final int fireHours;
+  final int? fireHours;
 
   /// Loads!C5 and Loads!C6: 0.67 fcu / 1.5 and fy / 1.15.
   double get fcd => 0.67 * fcu! / 1.5;
@@ -389,6 +391,7 @@ class ColumnsConfig {
 
   /// Table 2-28, page 2-41, by fire rating in hours.
   double get fireCoverRequired => switch (fireHours) {
+    null => 0,
     0 => 20,
     1 => 25,
     2 => 40,
@@ -784,7 +787,9 @@ class ColumnsDesign {
   double get minDimUsedMm =>
       groups.isEmpty ? 0 : groups.map((g) => g.minDimMm).reduce(math.min);
   int get activeColumns => byLocation.where((l) => l.isNotEmpty).length;
-  bool get fireCoverPass => config.coverMm >= config.fireCoverRequired;
+  bool get fireCoverPass =>
+      config.fireCoverRequired > 0 &&
+      config.coverMm >= config.fireCoverRequired;
 
   void _run() {
     for (final loc in locations) {

@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'slab_deflection.dart' show fctrNmm2;
+
 // Crack width, ECP 203-2025 cl. 4-3-3 (p.4-66 to p.4-70).
 //
 //   [4-83] p.4-67  w_k   = beta * s_rm * eps_sm
@@ -238,8 +240,8 @@ double concreteModulusOrThrow({required double? ecMpa}) {
 /// The section properties are computed here from the geometry the caller
 /// already has, so the check runs on the same section the ultimate design
 /// chose: I_g = b h^3 / 12, y_t = h / 2, M_cr = f_ctr I_g / y_t with
-/// f_ctr = 0.6 sqrt(fcu) (eq [4-71-b], p.4-61), and the steel stress on a
-/// cracked section with n = Es/Ec.
+/// f_ctr = 0.6 sqrt(fcu) (eq [4-71-b], p.4-61, through fctrNmm2), and the
+/// steel stress on a cracked section with n = Es/Ec.
 CrackWidthResult crackCheckForRectangularSection({
   required ExposureSection section,
   required double bMm,
@@ -260,7 +262,10 @@ CrackWidthResult crackCheckForRectangularSection({
   final as = barCount * 3.141592653589793 * barDiaMm * barDiaMm / 4;
   final ig = bMm * hMm * hMm * hMm / 12;
   final yt = hMm / 2;
-  final fctr = fy > 500 ? 0.37 * math.sqrt(fcu) : 0.6 * math.sqrt(fcu);
+  // f_ctr from Eq 4-71-b and 4-71-c on p.4-61, read on the page: 0.6 sqrt(fcu)
+  // up to fy 500 and 0.37 sqrt(fcu) above it, through the one function the
+  // code keeps for the equation.
+  final fctr = fctrNmm2(fcu: fcu, fy: fy);
   final mcr = fctr * ig / yt / 1e6;
 
   // Cracked section: neutral axis depth ratio k from n and the steel ratio.

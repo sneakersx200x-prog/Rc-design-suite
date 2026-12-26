@@ -276,6 +276,7 @@ class WallDesign {
     required this.steelMaxCheck,
     required this.barDiaMm,
     required this.barSpacingMm,
+    required this.barSpacingCapMm,
     required this.asProvidedPerFaceMm2,
     required this.steelSpacingCheck,
     required this.seismic,
@@ -390,6 +391,10 @@ class WallDesign {
   /// spacing along the wall, mm. Null when no arrangement meets the spacing
   /// rules - the check says so rather than a spacing being rounded to fit.
   final double? barDiaMm, barSpacingMm;
+
+  /// min(3t, 300) mm: the cap the arrangement's spacing was held against, and
+  /// the limit the tab prints beside it.
+  final double? barSpacingCapMm;
 
   /// The steel that arrangement actually provides on one face, mm². It is at or
   /// above [asPerFace]: a wall is never detailed under the area it was designed
@@ -823,6 +828,10 @@ WallDesign designWall(WallInput w, WallConfig c) {
   double? barDiaMm;
   double? barSpacingMm;
   double? asProvidedPerFace;
+  // The cap the spacing was held against, min(3t, 300), kept as a number: the
+  // row that says OK on the spacing has to show the limit it passed, and a
+  // verdict with no limit is a claim a reader cannot check.
+  double? barSpacingCapMm;
   String steelSpacingCheck;
   final tMm = w.t;
   final lengthMm = w.length;
@@ -832,6 +841,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
     steelSpacingCheck = 'REVIEW: ادخل t و L | enter t and L';
   } else {
     final cap = math.min(3 * tMm, 300.0);
+    barSpacingCapMm = cap;
     const candidates = [10.0, 12.0, 16.0, 20.0, 25.0, 32.0];
     (double, double, double)? chosen;
     for (final d in candidates) {
@@ -916,6 +926,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
     steelMaxCheck: steelMaxCheck,
     barDiaMm: barDiaMm,
     barSpacingMm: barSpacingMm,
+    barSpacingCapMm: barSpacingCapMm,
     asProvidedPerFaceMm2: asProvidedPerFace,
     steelSpacingCheck: steelSpacingCheck,
     seismic: seismic,

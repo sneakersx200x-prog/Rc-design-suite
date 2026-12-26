@@ -825,7 +825,15 @@ _ScheduleSet _buildScheduleSet(
   final columns = <ElementSchedule>[];
   for (final g in convergeColumns(
     model,
-    config: ColumnsConfig(fcu: fcu, fy: fy),
+    // The schedule prints the project's cover on each column; the design behind
+    // it has to be the one designed at that cover, or the page certifies a
+    // column that was sized on the engine's 25 mm.
+    config: ColumnsConfig(
+      fcu: fcu,
+      fy: fy,
+      coverMm: covers.covers.columnMm,
+      fireHours: AppState.instance.projectFireHours?.round(),
+    ),
   ).design.groups) {
     columns.add(
       columnElementSchedule(
@@ -849,6 +857,7 @@ _ScheduleSet _buildScheduleSet(
   // the depth and the steel of the smaller pad. The value is the one entered on
   // the footings screen from the soil report, or there is no pad at all.
   final footingDesign = footingsForModel(
+    covers: coverInputsFromAppState(),
     model,
     config: footingsConfigFromAppState(),
     lateralCases: AppState.instance.lateralCasesForFrame,

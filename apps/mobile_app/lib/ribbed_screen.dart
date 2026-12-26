@@ -31,6 +31,22 @@ class _RibbedScreenState extends State<RibbedScreen> {
   double? _in(String key) =>
       AppState.instance.project?.value<num>('ribbed', key)?.toDouble();
 
+  /// The figures this panel is held against: the project's, or the engine's
+  /// defaults when it has set none.
+  ///
+  /// They are the app's numbers, not the clause's - the bodies of 6-2-2-1 and
+  /// 6-2-3 have not been read - so they are inputs a project can see and
+  /// change, with the source printed under them, rather than constants buried
+  /// in the engine. A default that a project has not touched leaves every
+  /// design exactly where it was.
+  RibbedLimits get _limits => RibbedLimits(
+    spacingRibbedMm: _in('limitSpacingRibbedMm') ?? 700,
+    spacingWaffleMm: _in('limitSpacingWaffleMm') ?? 1500,
+    ribWidthFloorMm: _in('limitRibWidthMm') ?? 100,
+    toppingFloorMm: _in('limitToppingMm') ?? 50,
+    bearingMm: _in('limitBearingMm') ?? 200,
+  );
+
   /// The support state the engineer entered, or null when the field is empty.
   /// Null is not a default: a panel whose support is not entered has no support
   /// moment, and the screen asks for the field.
@@ -141,6 +157,7 @@ class _RibbedScreenState extends State<RibbedScreen> {
         ribWidthMm: _in('ribWidthMm')!,
         toppingMm: _in('toppingMm')!,
         depthMm: _in('depthMm')!,
+        limits: _limits,
       ),
       shortSpanM: short,
       longSpanM: long,
@@ -438,6 +455,26 @@ class _RibbedScreenState extends State<RibbedScreen> {
                   '${(_in('ribSpacingMm')! + _in('ribWidthMm')!).toStringAsFixed(0)}',
         unit: 'mm',
         note: tr('clear space e, and centres S = e + b'),
+      ),
+      const SizedBox(height: 12),
+      SectionLabel(tr('LIMITS THE APP SETS'), trailing: tr('YOURS TO CHANGE')),
+      const SizedBox(height: 6),
+      Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: [
+          _num('Ribbed spacing max mm', 'limitSpacingRibbedMm'),
+          _num('Waffle spacing max mm', 'limitSpacingWaffleMm'),
+          _num('Rib width floor mm', 'limitRibWidthMm'),
+          _num('Topping floor mm', 'limitToppingMm'),
+          _num('Bearing min mm', 'limitBearingMm'),
+        ],
+      ),
+      const SizedBox(height: 6),
+      Text(
+        _limits.source('', arabic: isArabic),
+        style: Theme.of(context).textTheme.bodySmall
+            ?.copyWith(color: context.palette.mutedDeep),
       ),
       const SizedBox(height: 12),
       SectionLabel(tr('SUPPORT'), trailing: '6-2-2 p.6-5'),

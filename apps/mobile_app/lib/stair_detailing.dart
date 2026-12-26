@@ -145,9 +145,33 @@ class StairCheck {
     required this.source,
     this.unverified = false,
     this.tag = StairTag.arithmeticOnly,
+    this.value = '',
+    this.limit = '',
+    this.atMost = false,
+    this.qualitative = false,
+    this.notApplicable = false,
   });
 
   final String name;
+
+  /// The two numbers the check compared, formatted by the rule that made it.
+  /// The verification tab prints them in its two cells, so a verdict is always
+  /// a comparison a reader can reproduce. Empty where the comparison is not
+  /// between two numbers - then [qualitative] is set and both cells hold the
+  /// things compared in words instead of one of them being blank.
+  final String value, limit;
+
+  /// True where the comparison is a ceiling: the value must not exceed the
+  /// limit. A spacing, a cover, a projection.
+  final bool atMost;
+
+  /// True where the two cells hold words rather than a single number under one
+  /// rule - a band, or a condition on a stated input.
+  final bool qualitative;
+
+  /// True where the check does not apply to this stair at all, so the tab says
+  /// so instead of a pass nobody compared anything for.
+  final bool notApplicable;
 
   /// CODE-VERIFIED only when the rule behind the number was read at its printed
   /// page; everything else is ARITHMETIC ONLY. The default is the weaker tag on
@@ -586,6 +610,8 @@ class StairDetailer {
       StairCheck(
         name: 'Main steel at the top against required',
         passes: asMain + 1e-6 >= d.asRequired,
+        value: '${asMain.toStringAsFixed(0)} mm²/m',
+        limit: '${d.asRequired.toStringAsFixed(0)} mm²/m',
         detail:
             '${asMain.toStringAsFixed(0)} mm2/m provided, '
             '${d.asRequired.toStringAsFixed(0)} mm2/m required for w L^2/2',
@@ -594,6 +620,9 @@ class StairDetailer {
       StairCheck(
         name: 'Main bar spacing',
         passes: d.spacingMm <= 200 + 1e-6,
+        value: '${d.spacingMm.toStringAsFixed(0)} mm',
+        limit: '200 mm',
+        atMost: true,
         detail: '${d.spacingMm.toStringAsFixed(0)} mm c/c against 200 mm',
         source: '6-2-1-3 item 4',
       ),
@@ -601,6 +630,8 @@ class StairDetailer {
         name: 'Top bars anchored into the beam',
         passes: supportMm != null && available + 1e-6 >= ldHooked,
         unverified: supportMm == null,
+        value: supportMm == null ? '' : '${available.toStringAsFixed(0)} mm',
+        limit: '${ldHooked.toStringAsFixed(0)} mm',
         detail: supportMm == null
             ? 'the depth of the beam the flight hangs from is not known, so the '
                   'anchorage cannot be checked. What is the depth of that beam? '
@@ -614,6 +645,10 @@ class StairDetailer {
       StairCheck(
         name: 'Down-turn at the free end fits the waist',
         passes: base.coverMm + base.barMm + 2 * bendRadius <= waist,
+        value:
+            '${(base.coverMm + base.barMm + 2 * bendRadius).toStringAsFixed(0)} mm',
+        limit: '${waist.toStringAsFixed(0)} mm',
+        atMost: true,
         detail:
             '${(base.coverMm + base.barMm + 2 * bendRadius).toStringAsFixed(0)}'
             ' mm needed for cover, bar and the 90 deg bend, '
@@ -631,6 +666,9 @@ class StairDetailer {
       StairCheck(
         name: 'Longest projection this waist allows',
         passes: cantileverSpan + 1e-6 <= 10 * waist,
+        value: '${(cantileverSpan / 1000).toStringAsFixed(2)} m',
+        limit: '${(10 * waist / 1000).toStringAsFixed(2)} m',
+        atMost: true,
         detail:
             'Lc ${(cantileverSpan / 1000).toStringAsFixed(2)} m against '
             '${(10 * waist / 1000).toStringAsFixed(2)} m = 10 × '
@@ -644,6 +682,8 @@ class StairDetailer {
       StairCheck(
         name: 'Waist from the cantilever span',
         passes: waist + 1e-6 >= d.minThicknessMm,
+        value: '${waist.toStringAsFixed(0)} mm',
+        limit: '${d.minThicknessMm.toStringAsFixed(0)} mm',
         detail:
             '${waist.toStringAsFixed(0)} mm against '
             '${d.minThicknessMm.toStringAsFixed(0)} mm = Lc / 10',
@@ -1072,6 +1112,9 @@ class StairDetailer {
         StairCheck(
           name: name,
           passes: passes,
+          value: '${value.toStringAsFixed(0)} ${rule.unit}',
+          limit: '${rule.value.round()} ${rule.unit}',
+          atMost: comparison == 'not more than',
           detail:
               '${value.toStringAsFixed(0)} ${rule.unit} $comparison '
               '${rule.value.round()} ${rule.unit}',
@@ -1100,6 +1143,13 @@ class StairDetailer {
         passes:
             space.comfortMm >= StairRules.comfortMin.value - 0.5 &&
             space.comfortMm <= StairRules.comfortMax.value + 0.5,
+        // A band, not one limit: both cells hold the comparison in words so a
+        // reader sees the two bounds the value has to sit between.
+        value: '${space.comfortMm.toStringAsFixed(0)} mm',
+        limit:
+            '${StairRules.comfortMin.value.round()}-'
+            '${StairRules.comfortMax.value.round()} mm',
+        qualitative: true,
         detail:
             '${space.comfortMm.toStringAsFixed(0)} mm inside '
             '${StairRules.comfortMin.value.round()} to '
@@ -1142,6 +1192,8 @@ class StairDetailer {
         StairCheck(
           name: 'Main steel provided against required',
           passes: asMain + 1e-6 >= d.asRequired,
+          value: '${asMain.toStringAsFixed(0)} mm²/m',
+          limit: '${d.asRequired.toStringAsFixed(0)} mm²/m',
           detail:
               '${asMain.toStringAsFixed(0)} mm2/m provided, '
               '${d.asRequired.toStringAsFixed(0)} mm2/m required',
@@ -1152,6 +1204,9 @@ class StairDetailer {
         StairCheck(
           name: 'Main bar spacing',
           passes: spacingMain <= 200 + 1e-6,
+          value: '${spacingMain.toStringAsFixed(0)} mm',
+          limit: '200 mm',
+          atMost: true,
           detail: '${spacingMain.toStringAsFixed(0)} mm c/c against 200 mm',
           source: '6-2-1-3 item 4',
         ),
@@ -1160,6 +1215,8 @@ class StairDetailer {
         StairCheck(
           name: 'Hogging steel provided against required',
           passes: _areaFor(base.barMm, spacingTop) + 1e-6 >= asTop,
+          value: '${_areaFor(base.barMm, spacingTop).toStringAsFixed(0)} mm²/m',
+          limit: '${asTop.toStringAsFixed(0)} mm²/m',
           detail:
               '${_areaFor(base.barMm, spacingTop).toStringAsFixed(0)} mm2/m '
               'provided, ${asTop.toStringAsFixed(0)} mm2/m required at the top',
@@ -1170,6 +1227,8 @@ class StairDetailer {
         StairCheck(
           name: 'Distribution steel',
           passes: _areaFor(distDia, spacingDist) + 1e-6 >= asDist,
+          value: '${_areaFor(distDia, spacingDist).toStringAsFixed(0)} mm²/m',
+          limit: '${asDist.toStringAsFixed(0)} mm²/m',
           detail:
               '${_areaFor(distDia, spacingDist).toStringAsFixed(0)} mm2/m '
               'provided, ${asDist.toStringAsFixed(0)} mm2/m required',
@@ -1182,6 +1241,8 @@ class StairDetailer {
       StairCheck(
         name: 'Clear height between stacked flights',
         passes: clearance + 1e-6 >= StairRules.headroomMin.value,
+        value: '${clearance.toStringAsFixed(0)} mm',
+        limit: '${StairRules.headroomMin.value.round()} mm',
         detail:
             '${clearance.toStringAsFixed(0)} mm of clear height against the '
             '${StairRules.headroomMin.value.round()} mm the building code asks',
@@ -1192,6 +1253,9 @@ class StairDetailer {
       StairCheck(
         name: 'Landing top steel over the flight edge',
         passes: _areaFor(base.barMm, spacingLandingTop) + 1e-6 >= asLandingTop,
+        value:
+            '${_areaFor(base.barMm, spacingLandingTop).toStringAsFixed(0)} mm²/m',
+        limit: '${asLandingTop.toStringAsFixed(0)} mm²/m',
         detail:
             '${_areaFor(base.barMm, spacingLandingTop).toStringAsFixed(0)} mm2/m '
             'provided, ${asLandingTop.toStringAsFixed(0)} mm2/m required at the '
@@ -1239,6 +1303,13 @@ class StairDetailer {
         passes:
             availableIntoSupport != null &&
             availableIntoSupport + 1e-6 >= ldHooked,
+        // No support width is no comparison: the row says so as NOT COMPUTED
+        // rather than as a failure the reader would go and "fix" in the stair.
+        unverified: availableIntoSupport == null,
+        value: availableIntoSupport == null
+            ? ''
+            : '${availableIntoSupport.toStringAsFixed(0)} mm',
+        limit: '${ldHooked.toStringAsFixed(0)} mm',
         detail: availableIntoSupport == null
             ? 'the width of the support the landing sits on is not stated. '
                   'L_d runs from the support face: '
@@ -1272,6 +1343,11 @@ class StairDetailer {
         StairCheck(
           name: 'Landing beam carries the flights',
           passes: landingBeamDesign.passes,
+          value:
+              'M ${landingBeamDesign.momentKnm.toStringAsFixed(1)} kN·m، '
+              'V ${landingBeamDesign.shearKn.toStringAsFixed(1)} kN',
+          limit: landingBeamDesign.section,
+          qualitative: true,
           detail: landingBeamDesign.passes
               ? '${landingBeamDesign.section}, moment '
                     '${landingBeamDesign.momentKnm.toStringAsFixed(1)} kN.m and '
@@ -1305,6 +1381,16 @@ class StairDetailer {
         name: 'Beam at the landing level',
         passes:
             support == LandingSupport.beam || support == LandingSupport.wall,
+        // A condition on a stated input, not a number: both cells hold the
+        // thing stated and the thing the reference asks for.
+        value: switch (support) {
+          LandingSupport.notStated => 'مفيش ركيزة معلنة',
+          LandingSupport.beam => 'كمرة',
+          LandingSupport.wall => 'حيطة',
+          LandingSupport.slabOnly => 'البلاطة لوحدها',
+        },
+        limit: 'كمرة أو حيطة',
+        qualitative: true,
         detail: switch (support) {
           LandingSupport.notStated =>
             'no support at the landing level is stated. It has to be a beam or '
@@ -1332,6 +1418,8 @@ class StairDetailer {
       StairCheck(
         name: 'Anchorage into the landing',
         passes: landing + 1e-6 >= ld,
+        value: '${landing.toStringAsFixed(0)} mm',
+        limit: '${ld.toStringAsFixed(0)} mm',
         detail:
             '${landing.toStringAsFixed(0)} mm of landing available, '
             '${ld.toStringAsFixed(0)} mm of L_d needed',
@@ -1345,6 +1433,9 @@ class StairDetailer {
       StairCheck(
         name: 'Crank fits inside the waist',
         passes: crank.fits,
+        value: '${depthNeeded.toStringAsFixed(0)} mm',
+        limit: '${designT.toStringAsFixed(0)} mm',
+        atMost: true,
         detail:
             '${depthNeeded.toStringAsFixed(0)} mm needed with cover, bar and '
             'bend, ${designT.toStringAsFixed(0)} mm '
@@ -1368,6 +1459,9 @@ class StairDetailer {
         StairCheck(
           name: 'Drop at the bottom landing',
           passes: true,
+          // Nothing to compare: the stair starts at floor level. Not a pass -
+          // no comparison was made - so the tab says NOT APPLICABLE.
+          notApplicable: true,
           detail:
               'no drop is entered: the first flight starts at floor level. If '
               'it starts below, enter the depth and this row checks the vertical '
@@ -1397,6 +1491,8 @@ class StairDetailer {
         StairCheck(
           name: 'Anchorage in the drop',
           passes: fits,
+          value: '${verticalMm.toStringAsFixed(0)} mm',
+          limit: '${ldHooked.toStringAsFixed(0)} mm',
           detail: fits
               ? '${verticalMm.toStringAsFixed(0)} mm of vertical anchorage in '
                     'the ${drop.toStringAsFixed(0)} mm drop (less the cover), '

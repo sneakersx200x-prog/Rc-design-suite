@@ -150,14 +150,22 @@ class _ChartsScreenState extends State<ChartsScreen> {
     return out;
   }
 
-  ColumnConvergence _converge() => convergeColumns(
-    widget.model ?? AppState.instance.model,
-    overrides: _overrides,
-    config: ColumnsConfig(
-      fcu: materialsFromAppState().fcu,
-      fy: materialsFromAppState().fy,
-    ),
-  );
+  ColumnConvergence _converge() {
+    // The base this chart is drawn on already comes from the project's config;
+    // the chart itself was converged on the engine's own cover, so the two
+    // could disagree about the same column.
+    final cover = coverInputsFromAppState();
+    return convergeColumns(
+      widget.model ?? AppState.instance.model,
+      overrides: _overrides,
+      config: ColumnsConfig(
+        fcu: materialsFromAppState().fcu,
+        fy: materialsFromAppState().fy,
+        coverMm: cover.columnMm,
+        fireHours: AppState.instance.projectFireHours?.round(),
+      ),
+    );
+  }
 
   int _governingRow() {
     var best = 0;

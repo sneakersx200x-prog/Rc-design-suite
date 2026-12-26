@@ -77,11 +77,7 @@ class _InputsScreenState extends State<InputsScreen> {
       children: [
         AstructSectionLabel(
           text: tr('Concrete cover'),
-          trailing: trf('fire period {0} h', [
-            covers.fireHours.toStringAsFixed(
-              covers.fireHours == covers.fireHours.roundToDouble() ? 0 : 1,
-            ),
-          ]),
+          trailing: trf('fire period {0} h', [covers.periodText]),
         ),
         const SizedBox(height: Space.md),
         _PeriodCard(covers: covers, onChanged: _commit),
@@ -126,11 +122,7 @@ class _InputsScreenState extends State<InputsScreen> {
             'capped at 25 mm for lightweight insulating plaster, which is the note on p 2-41 to 2-42. '
             'The app never raises a cover for you: a check that would only pass at a higher cover is '
             'reported, not repaired.',
-            [
-              covers.fireHours.toStringAsFixed(
-                covers.fireHours == covers.fireHours.roundToDouble() ? 0 : 1,
-              ),
-            ],
+            [covers.periodText],
           ),
           style: Type.caption(p),
         ),
@@ -217,10 +209,12 @@ class _PeriodCard extends StatelessWidget {
                   trailing: tr('hours'),
                 ),
               ),
-              _Choice<double>(
+              _Choice<double?>(
                 value: covers.fireHours,
                 options: periods,
-                label: (h) => h == h.roundToDouble()
+                label: (h) => h == null
+                    ? tr('not set')
+                    : h == h.roundToDouble()
                     ? h.toStringAsFixed(0)
                     : h.toStringAsFixed(1),
                 onChanged: (h) => onChanged(covers.withFireHours(h)),
@@ -423,11 +417,7 @@ class _CoverCard extends StatelessWidget {
             field.fireApplies
                 ? trf('Code requires {0} mm at {1} h  ·  {2}', [
                     field.fireMinimumMm.toStringAsFixed(0),
-                    covers.fireHours.toStringAsFixed(
-                      covers.fireHours == covers.fireHours.roundToDouble()
-                          ? 0
-                          : 1,
-                    ),
+                    covers.periodText,
                     arName(field.table),
                   ])
                 : trf('No fire requirement applies  ·  {0}', [
@@ -598,9 +588,7 @@ class _GeometryCard extends StatelessWidget {
         children: [
           AstructSectionLabel(
             text: tr('What the tables also require'),
-            trailing: sym(
-              '${covers.fireHours.toStringAsFixed(covers.fireHours == covers.fireHours.roundToDouble() ? 0 : 1)} h',
-            ),
+            trailing: sym('${covers.periodText} h'),
           ),
           const SizedBox(height: Space.sm),
           _line(
@@ -701,11 +689,7 @@ class _GeometryCard extends StatelessWidget {
                     ])
                   : trf('{0} mm is the least thickness at {1} h ({2})', [
                       covers.slabMinimumThicknessMm.toStringAsFixed(0),
-                      covers.fireHours.toStringAsFixed(
-                        covers.fireHours == covers.fireHours.roundToDouble()
-                            ? 0
-                            : 1,
-                      ),
+                      covers.periodText,
                       arName('جدول\u00A02-25'),
                     ]),
               style: Type.caption(p).copyWith(

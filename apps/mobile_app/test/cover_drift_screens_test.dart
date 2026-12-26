@@ -52,6 +52,9 @@ void main() {
     // pair, and it is stated here rather than supplied by the app.
     AppState.instance.touch('slab', 'fcu', 30.0);
     AppState.instance.touch('slab', 'fy', 420.0);
+    // The two-hour building these screens are checked in. A project with no
+    // fire period gets no fire verdict now, so the period is stated.
+    AppState.instance.touch('cover', 'fireHours', 2);
   });
 
   tearDown(() async {

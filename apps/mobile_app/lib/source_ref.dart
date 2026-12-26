@@ -278,6 +278,43 @@ class SourceRef {
     }
   }
 
+  /// The same line without the badge: what [SourceLine] prints as its own
+  /// left-to-right run, so a reference cannot be reordered by the Arabic
+  /// paragraph it used to sit in.
+  ///
+  /// The page marker is Latin here even on an Arabic screen, and that is the
+  /// point: «ص.6-38» inside a left-to-right run still reorders the digits,
+  /// because the Arabic prefix carries its own direction. `p.6-38` cannot.
+  String get referenceWithNote {
+    final String ref;
+    switch (kind) {
+      case SourceKind.code:
+        ref = page.isEmpty
+            ? 'ECP 203-2025 $reference'
+            : 'ECP 203-2025 $reference, p.$page';
+      case SourceKind.code201:
+        ref = page.isEmpty
+            ? 'ECP 201-2012 $reference'
+            : 'ECP 201-2012 $reference, p.$page';
+      case SourceKind.codeUnverified:
+        ref = page.isEmpty
+            ? 'ECP 203-2025 $reference'
+            : 'ECP 203-2025 $reference, p.$page';
+      case SourceKind.book:
+        ref = page.isEmpty ? reference : '$reference, p.$page';
+      case SourceKind.workbook:
+        ref = 'Workbook $reference';
+      case SourceKind.entered:
+        ref = reference;
+      case SourceKind.method:
+      case SourceKind.office:
+      case SourceKind.unaccounted:
+        ref = reference;
+    }
+    final extra = [if (part.isNotEmpty) part, if (note.isNotEmpty) note];
+    return extra.isEmpty ? ref : '$ref (${extra.join('; ')})';
+  }
+
   /// The colour the badge prints in. It is never the same colour as a verified
   /// clause, so an office value cannot be mistaken for one at a glance.
   Color colour(SheetPalette p) {
@@ -369,15 +406,33 @@ class SourceLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final size = dense ? 10.0 : 10.5;
-    return Text(
-      source.line,
-      style: TextStyle(
-        fontFamily: 'Manrope',
-        fontFamilyFallback: const ['NotoSansArabic'],
-        fontSize: size,
-        height: 1.3,
-        color: source.colour(p),
-      ),
+    final style = TextStyle(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: const ['NotoSansArabic'],
+      fontSize: size,
+      height: 1.3,
+      color: source.colour(p),
+    );
+    // The badge is Arabic and the reference is not. Set as one paragraph, the
+    // paragraph's direction takes the hyphen between digit groups and 6-38 is
+    // printed 38-6 - the same reversal the frame screen had. The app's own
+    // answer is layout rather than an isolate (an isolate drew a visible mark
+    // on every page), so the reference is its own run, left to right, beside
+    // the Arabic badge.
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(source.badge, style: style),
+        const SizedBox(width: 5),
+        Expanded(
+          child: Text(
+            source.referenceWithNote,
+            textDirection: TextDirection.ltr,
+            textAlign: TextAlign.left,
+            style: style,
+          ),
+        ),
+      ],
     );
   }
 }

@@ -1171,6 +1171,20 @@ CoverReadiness coverReadinessFromAppState() {
     return v;
   }
 
+  /// The fire period the project set, or null when it set none. A missing one
+  /// is named in [unset] like any other value the project has not entered, and
+  /// null travels on: a fire row is read at a period, and the app's own two
+  /// hours is not this project's answer.
+  double? readPeriod() {
+    if (p == null) return CoverInputs.firePeriodHours;
+    final v = p.value<num>('cover', 'fireHours')?.toDouble();
+    if (v == null || v <= 0) {
+      unset.add('fire period');
+      return null;
+    }
+    return v;
+  }
+
   // Exposure and aggregate decide the cover, so a guessed one is a guessed
   // requirement: a project that has not chosen them gets no cover verdict.
   String choice(String key, String fallback, String label) {
@@ -1191,7 +1205,10 @@ CoverReadiness coverReadinessFromAppState() {
     beamMm: read('beam', 25, 'beam cover'),
     columnMm: read('column', 25, 'column cover'),
     footingMm: read('footing', 50, 'footing cover'),
-    fireHours: read('fireHours', 2, 'fire period'),
+    // The period the project set, or null when it set none. A project with
+    // no fire period is not a two-hour building, and every fire row says so
+    // rather than borrowing the app's own two hours.
+    fireHours: readPeriod(),
     slabThicknessMm: read('slabThickness', 140, 'slab thickness'),
     slabPlasterMm: a.number('cover', 'slabPlaster', 0),
     beamPlasterMm: a.number('cover', 'beamPlaster', 0),
@@ -1456,6 +1473,10 @@ ColumnsConfig columnsConfigFromAppState({
     // engine's 25 mm when the project states 30 is a column for another
     // building, and the tie it prints is not the tie the drawing shows.
     coverMm: cover.columnMm,
+    // The fire period the project set, or null when it set none. The column's
+    // fire cover row is read at a period; with no period the row claims
+    // nothing, and the screen says so rather than checking against 2 h.
+    fireHours: AppState.instance.projectFireHours?.round(),
     // The same three states the screen uses: a DXF or a schedule that does not
     // carry this flag draws the ordinary tie spacing on a column the screen
     // detailed as seismic, and the two documents disagree about one column.

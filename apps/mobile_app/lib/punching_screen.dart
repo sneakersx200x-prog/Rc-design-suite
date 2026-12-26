@@ -17,6 +17,8 @@ import 'design/tokens.dart';
 import 'family_verdict.dart';
 import 'design/element_status.dart';
 import 'l10n.dart';
+import 'verification/element_checks.dart';
+import 'verification/verification_tab.dart';
 import 'punching_engine.dart';
 import 'number_input.dart';
 
@@ -192,10 +194,14 @@ class _PunchingScreenState extends State<PunchingScreen> {
       unsetInputs: [if (_noGrade) 'f_cu'],
       stateWord: ElementStatus.fromFamily(family).label(),
       stateColor: ElementStatus.fromFamily(family).colour(context),
-      tabs: [tr('SHEAR'), tr('EXACT')],
+      tabs: [tr('SHEAR'), tr('EXACT'), tr('CHECKS AND TESTS')],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
-      children: _tab == 0 ? _shear(d) : _exact(d),
+      children: _tab == 0
+          ? _shear(d)
+          : (_tab == 1
+                ? _exact(d)
+                : [VerificationTab(sheet: punchingVerification(d))]),
     );
   }
 

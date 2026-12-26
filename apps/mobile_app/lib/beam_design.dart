@@ -220,6 +220,12 @@ class BeamDesign {
     required this.bearingLine,
     this.lateralOk = false,
     this.bearingOk = false,
+    this.lateralUnbracedMm,
+    this.lateralLimitMm,
+    this.bearingCapacityKN,
+    this.bearingDemandKN,
+    this.fireCoverEquivalentMm,
+    this.fireCoverRequiredMm,
     this.review,
     this.seismicStirrups,
     this.serviceMomentKNm = 0,
@@ -303,6 +309,21 @@ class BeamDesign {
   final String bearingLine;
 
   final bool lateralOk, bearingOk;
+
+  /// The two numbers behind the lateral row, when the engine held the unbraced
+  /// length. Null is the length not being held, and the row then says it was
+  /// not checked instead of printing a verdict with nothing behind it.
+  final double? lateralUnbracedMm, lateralLimitMm;
+
+  /// cl 4-2-4-1's two numbers: what the concrete under the support carries, and
+  /// the reaction it carries. Null on the same terms as [lateralUnbracedMm].
+  final double? bearingCapacityKN, bearingDemandKN;
+
+  /// The fire row's two numbers: the cover in place, plaster included at the
+  /// value the note on p.2-41 allows, against the cover the two-hour row of
+  /// جدول ٢-٢٦ asks for. Null when no fire value is transcribed for this beam,
+  /// and then the row claims no verdict.
+  final double? fireCoverEquivalentMm, fireCoverRequiredMm;
 
   /// cl 6-8-2-2-2: the critical-region stirrup limits, or null when the beam's
   /// frame was not stated or a dimension they need was not held. The row prints
@@ -782,6 +803,12 @@ BeamDesign designBeamLine(
     bearingLine: chosen.bearingLine,
     lateralOk: chosen.lateralOk,
     bearingOk: chosen.bearingOk,
+    lateralUnbracedMm: chosen.lateral?.unbracedMm,
+    lateralLimitMm: chosen.lateral?.limitMm,
+    bearingCapacityKN: chosen.bearing?.capacityKN,
+    bearingDemandKN: chosen.bearing?.reactionKN,
+    fireCoverEquivalentMm: _fireCoverPair(inp).$1,
+    fireCoverRequiredMm: _fireCoverPair(inp).$2,
     seismicStirrups: chosen.seismicStirrups,
     assumptions: [
       'The section is the engine\'s: depth, width and stirrup arrangement are chosen here, starting '
@@ -843,6 +870,21 @@ final _dummy = BeamResult(
 /// The period is two hours, which he set, so the beam's own cover field is the
 /// one that decides: plain cover, plaster as equivalent cover, or short of the
 /// requirement with the number printed beside his.
+/// The fire row's pair of numbers, when the two-hour row of جدول ٢-٢٦ applies to this
+/// beam: the cover in place with any plaster the note on p.2-41 allows counted
+/// at its equivalent, and the cover that row asks for. Null when no row applies
+/// to this beam, and then the tab claims no fire verdict rather than a word with
+/// no comparison behind it.
+(double?, double?) _fireCoverPair(BeamDesignInputs inp) {
+  if (inp.firePeriodHours == null ||
+      inp.firePeriodHours != CoverInputs.firePeriodHours) {
+    return (null, null);
+  }
+  final f = inp.covers.beam;
+  if (!f.fireApplies) return (null, null);
+  return (f.effectiveCoverMm, f.fireMinimumMm);
+}
+
 String _fireLine(double? hours, {CoverInputs covers = const CoverInputs()}) {
   final f = covers.beam;
   if (hours == null) {
