@@ -394,11 +394,9 @@ BeamLineDesign? designBeamLineWithLoads(
     if (d.depthMm <= 0) break;
     depthMm = d.depthMm;
     serviceSelf = self;
-    // His AB: concrete weight of the web below the slab.
-    self =
-        25.0 *
-        (model.beamWidthM) *
-        ((depthMm - model.slabThicknessM * 1000) / 1000);
+    // His AB: concrete weight of the web below the slab. The same law the
+    // chain and the frame read - one function, three callers.
+    self = model.beamSelfWeightKnmAtDepth(depthMm);
   }
   return BeamLineDesign(
     design: d,
