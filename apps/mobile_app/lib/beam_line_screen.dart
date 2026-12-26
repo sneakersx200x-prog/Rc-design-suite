@@ -32,6 +32,7 @@ import 'dxf/dxf_document.dart';
 import 'dxf/dxf_export_button.dart';
 import 'report/beam_pdf.dart';
 import 'report/report_action.dart';
+import 'ec_modulus.dart' as ec;
 
 /// The line's verdict, in one vocabulary: the word the list screen shows and
 /// the reason the check gave, side by side.
@@ -1397,9 +1398,9 @@ String beamCrackRow(BeamDesign d, BeamDesignInputs inp) {
     fcu: inp.fcu,
     fy: inp.fy,
     serviceMomentKnm: d.serviceMomentKNm,
-    ecMpa: inp.concreteModulusMpa!,
+    ecMpa: inp.concreteModulusMpa ?? ec.ecMpa(inp.fcu),
   );
   return '${crackLine(r)}  ·  on ${count} T${inp.bottomBarMm.toStringAsFixed(0)} '
       'read back from As ${d.asPosMm2.toStringAsFixed(0)} mm2, at the service '
-      'moment above';
+      'moment above  ·  ${ec.ecSourceLine(overridden: inp.concreteModulusMpa != null)}';
 }

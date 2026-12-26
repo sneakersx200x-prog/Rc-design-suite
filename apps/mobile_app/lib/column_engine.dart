@@ -601,6 +601,7 @@ class ColumnGroupResult {
     required this.mEqXKNm,
     required this.mEqYKNm,
     required this.puKN,
+    this.servicePuKN,
     required this.lambda,
     required this.requiredAreaMm2,
     required this.computedBMm,
@@ -689,6 +690,12 @@ class ColumnGroupResult {
   final double mEqXKNm;
   final double mEqYKNm;
   final double puKN;
+
+  /// The same group's axial with the loads before the factors, from the chain
+  /// that produced [puKN]. Null until the chain carries a service reaction, and
+  /// then the footing's service quantity comes from the project's ratio and
+  /// says so.
+  final double? servicePuKN;
   final double lambda;
   final double requiredAreaMm2;
   final double computedBMm;
@@ -1184,6 +1191,26 @@ class ColumnsDesign {
       }
     }
 
+    // The same stack with the loads before the factors: the service reaction
+    // the line handed this column, the same storey factors, and the weight of
+    // the section actually adopted at 1.0. Nothing here divides the factored
+    // load by a ratio - the two stacks differ in their loads and in nothing
+    // else, and the service axial is what the footing's crack check reads.
+    final servicePu = List<double>.filled(8, 0);
+    final hasService = loc.serviceReactionKN != null;
+    if (hasService) {
+      var runningService = 0.0;
+      for (var i = ng - 1; i >= 0; i--) {
+        final g = i + 1;
+        final j = (g - 1) * c.floorsPerGroup + 1;
+        final storeyService =
+            loc.serviceReactionKN! *
+            (c.firstStoreyFactor + (c.nFloors - j) * c.floorFactor);
+        runningService += storeyService + c.concreteDensity * concrete[i];
+        servicePu[i] = runningService;
+      }
+    }
+
     final rows = <ColumnGroupResult>[];
     final barArea = math.pi * c.barDiaMm * c.barDiaMm / 4;
     final cb = c.blockFactor * c.balancedRatio;
@@ -1448,6 +1475,7 @@ class ColumnsDesign {
           mEqYKNm: mEqY,
           myKNm: my,
           puKN: pu[i],
+          servicePuKN: hasService ? servicePu[i] : null,
           lambda: lambda,
           requiredAreaMm2: zReq[i],
           computedBMm: an[i],
@@ -1880,23 +1908,21 @@ ColumnsDesign modelColumnDesign(
     final fy = yDesign.$2.reactionFactor;
     final ex = reactionEnvelope(xDesign.$1, xDesign.$2.designLoadKNm);
     final ey = reactionEnvelope(yDesign.$1, yDesign.$2.designLoadKNm);
-    // The same envelope on the floor's own weight: the panel share at the
-    // service areal, plus the wall and the beam's own weight, which carry no
-    // factor in either. No ratio between the two reactions is taken - the wall
-    // and the beam are the same in both, so a ratio would not be a constant.
-    final serviceAreal = serviceArealKnm2(model);
-    final exS = serviceAreal == null
-        ? ex
-        : reactionEnvelope(
-            xDesign.$1,
-            serviceLineKnm(model, xDesign.$1, serviceAreal),
-          );
-    final eyS = serviceAreal == null
-        ? ey
-        : reactionEnvelope(
-            yDesign.$1,
-            serviceLineKnm(model, yDesign.$1, serviceAreal),
-          );
+    // The same two envelopes with the loads before the factors, off the same
+    // two beams. This is the service axial the footing's crack check needs; it
+    // is not the factored one over a ratio.
+    final xService = xDesign.$2.serviceSpanLoadsKNm;
+    final yService = yDesign.$2.serviceSpanLoadsKNm;
+    final exService = xService.isEmpty
+        ? const <double>[]
+        : reactionEnvelopeWithLoads(xDesign.$1, xService);
+    final eyService = yService.isEmpty
+        ? const <double>[]
+        : reactionEnvelopeWithLoads(yDesign.$1, yService);
+    final serviceAxial = (exService.length > c.i && eyService.length > c.j)
+        ? exService[c.i] * xDesign.$2.serviceReactionFactor +
+              eyService[c.j] * yDesign.$2.serviceReactionFactor
+        : null;
     if (c.i >= ex.length || c.j >= ey.length) {
       // The column's support index is outside the line it stands under: the
       // model and the line disagree, and a reaction read from the wrong index
@@ -1919,7 +1945,7 @@ ColumnsDesign modelColumnDesign(
         // still come from the frame, which is what tells you how the joint
         // shares.
         reactionKN: ex[c.i] * fx + ey[c.j] * fy,
-        serviceReactionKN: exS[c.i] * fx + eyS[c.j] * fy,
+        serviceReactionKN: serviceAxial,
         mxByStoreyKNm: xByStorey,
         myByStoreyKNm: yByStorey,
         mxBaseKNm: baseAt(xFrame, c.i),
@@ -1954,27 +1980,25 @@ double? serviceArealKnm2(BuildingModel model) {
   return self + sdl + live;
 }
 
-/// One line's load at service, in kN per metre.
-///
-/// His Q on the floor's own weight, plus the wall and the beam's own weight -
-/// the two that carry no factor in either the design or the service case. No
-/// ratio to the design load is taken: those two are the same in both, so the
-/// ratio between the two line loads is not a constant.
-double serviceLineKnm(BuildingModel model, BeamLine line, double arealKnm2) {
-  final share = computeBeamLineLoads(model, line, arealKnm2);
-  final design = designBeamLineWithLoads(model, line);
-  final q = share == null || share.shearKNm.isEmpty
-      ? 0.0
-      : share.shearKNm.first;
-  return q + (design?.wallKNm ?? 0.0) + (design?.selfWeightKNm ?? 0.0);
-}
-
 /// The largest support reaction any load pattern can put on each support of one
 /// beam line, at the line's design load: every combination of loaded and empty
 /// spans is solved and the maximum kept. A column carries the maximum that can
 /// arrive at it, which is why this, and not one all-spans-loaded case, is the
 /// axial envelope.
-List<double> reactionEnvelope(BeamLine line, double wKnm) {
+List<double> reactionEnvelope(BeamLine line, double wKnm) =>
+    reactionEnvelopeWithLoads(
+      line,
+      List<double>.filled(line.beams.length, wKnm),
+    );
+
+/// The same envelope with a load of its own on each span.
+///
+/// The service case is not one uniform load: the panel's own chain gives each
+/// span its value, and a service reaction read off a single mean would be a
+/// number for a line nobody has. The patterns are the same ones the factored
+/// envelope uses - each span loaded or empty - so the two envelopes differ in
+/// the loads and in nothing else.
+List<double> reactionEnvelopeWithLoads(BeamLine line, List<double> wBySpan) {
   final n = line.beams.length;
   if (n == 0) return const [0.0];
   final best = List<double>.filled(n + 1, 0);
@@ -1984,7 +2008,9 @@ List<double> reactionEnvelope(BeamLine line, double wKnm) {
       for (var i = 0; i < n; i++)
         BeamSpan(
           lengthM: line.beams[i].spanM,
-          wKnm: ((c >> (i > 7 ? 7 : i)) & 1) == 1 ? wKnm : 0.0,
+          wKnm: ((c >> (i > 7 ? 7 : i)) & 1) == 1
+              ? (i < wBySpan.length ? wBySpan[i] : 0.0)
+              : 0.0,
         ),
     ];
     final r = ContinuousBeam(spans).solve().reactions;

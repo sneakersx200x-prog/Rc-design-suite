@@ -16,6 +16,7 @@ import 'dart:math' as math;
 
 import 'k_limits.dart';
 import 'crack_width.dart';
+import 'ec_modulus.dart' as ec;
 
 enum FootingType {
   interior(1),
@@ -1276,10 +1277,6 @@ class FootingsDesign {
           'REVIEW | footing ${f.code}: crack width not checked. Exposure '
           'section is not set (Table 4-11 of cl. 4-3-2-2); the mildest section is '
           'not assumed for a footing under ground';
-    } else if (c.ecMpa == null) {
-      crackText =
-          'REVIEW | footing ${f.code}: crack width not checked. Ec '
-          '(N/mm2) has no source in the app yet, and it is not defaulted';
     } else if (f.psKN == null) {
       crackText =
           'REVIEW | footing ${f.code}: crack width not checked. The '
@@ -1311,7 +1308,7 @@ class FootingsDesign {
             fcu: c.fcu!,
             fy: c.fy!,
             serviceMomentKnm: serviceMoment,
-            ecMpa: c.ecMpa!,
+            ecMpa: c.ecMpa ?? ec.ecMpa(c.fcu!),
           );
           crackText = crackLine(r);
         }
@@ -1862,6 +1859,7 @@ FootingsDesign footingsForModel(
         code: 'C${loc.id}-G1',
         type: FootingType.of(loc.type.code),
         puKN: ground.puKN,
+        psKN: ground.servicePuKN,
         columnBMm: ground.bMm,
         columnHMm: ground.hMm,
         mxKNm: ground.mxKNm,
