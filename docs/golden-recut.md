@@ -97,3 +97,29 @@ day. The master was recorded twelve hours before the face the screen draws with
 today. So this frame belongs in the re-cut, and the note has to say that its
 Arabic paragraph changed size because of the fallback, not because the screen
 moved.
+
+### The three hall frame masters, cut with a project behind them
+
+`influence_hall_frame.png` was a picture of a refusal: the tab said *The
+detail needs fcu and fy from the project* and drew nothing else. It is a state
+the app shows an engineer who has not set the grades, not the screen the tab
+is for, so the master was wrong rather than early. All three are cut now, with
+the grades, the loads and the footing inputs entered.
+
+- **`influence_hall_frame.png`** - no soil data, two-hinged, level: the
+  pickers, the span and height, the depth table (51.41 kN/m on the beam,
+  1238 mm column, 1548 mm beam), the connection, and the analysis
+  (-1427.94 kN m connection moment, 237.99 kN thrust, -514.12 kN vertical,
+  total load 1028.24 kN, Sigma V = 1028.24).
+- **`influence_hall_frame_weak.png`** - weak (clay), three-hinged, sloping,
+  apex 3.00 m, sloping span 20.88 m: the depths move to 1670 and 2088 mm and
+  the screen adds its note that the member is designed for M and N together.
+  **The analysis block prints the same six figures as the two-hinged frame**
+  (-1427.94, 237.99, -514.12, 11442.66, 1028.24). Three hinges should not
+  leave the beam moment where two did. Recorded as drawn, and flagged: this
+  wants the engine's owner, not a re-cut.
+- **`influence_hall_frame_monolithic.png`** - a fixed base, ordinary frame,
+  no soil data: the numbers do move (-1498.78 connection moment, 372.18
+  thrust, -743.28 base moment, 1000.82 crown), the screen warns that a fixed
+  base against no soil data goes against the lecture's pick, and the whole
+  connection page follows underneath.

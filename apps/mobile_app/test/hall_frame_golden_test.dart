@@ -9,6 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/design/system/tokens.dart';
 import 'package:astruct/influence/influence_screen.dart';
 import 'package:astruct/app_state.dart';
+
+import 'app_frame.dart';
 import 'package:astruct/l10n.dart';
 
 Future<void> _loadFonts() async {
@@ -72,6 +74,11 @@ void main() {
     final p = AppState.instance.startProjectIfNone('hall frame');
     p.setValue('slab', 'fcu', 30.0);
     p.setValue('slab', 'fy', 400.0);
+    // And the loads, or the analysis block on this tab draws a screenful of
+    // zeros: the tab computes from the beam's load, and a project with no load
+    // is a beam carrying nothing. A refusal would be better than zeros; until
+    // the screen says so, the harness enters what the numbers come from.
+    enterLoads();
   });
 
   testWidgets('hall frame tab: two hinged, no soil data', (tester) async {
