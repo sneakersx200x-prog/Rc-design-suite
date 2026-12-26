@@ -568,6 +568,7 @@ class AppState {
   reseedFootingsFromChain() {
     final m = model;
     if (m.columns.isEmpty) return const [];
+    if (loadsResult == null) return const [];
     final old = FootingsProject.shared;
     final was = <String, (double, double, double)>{
       for (final r in old.design().results)
@@ -609,6 +610,11 @@ class AppState {
 
   void seedFootingsFromModel() {
     if (FootingsProject.shared.seededFromModel) return;
+    // No loads, no chain, no footings: every row would carry Pu = 0, and a pad
+    // designed on an axial load of zero comes out at the 0.50 m minimum looking
+    // like a design. The rows stay the starter example - which the screen says
+    // is an example - until the loads exist to seed from.
+    if (loadsResult == null) return;
     final m = model;
     if (m.columns.isEmpty) return;
     // The soil, the founding depth, the allowable and the grades are the

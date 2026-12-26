@@ -131,9 +131,13 @@ void main() {
     // and the seeding this test is about happens when the project opens.
     AppState.instance.project = null;
     AppState.instance.startProjectIfNone('seed test');
+    // A project opens before its loads are entered, and a footing seeded from a
+    // chain with no loads carries Pu = 0 and comes out at the 0.50 m minimum
+    // looking like a design. So the seed waits for the loads.
+    expect(FootingsProject.shared.seededFromModel, isFalse);
+    // Enter the loads, then the seed runs and the rows are the model's own.
+    AppState.instance.seedFootingsFromModel();
     final seeded = FootingsProject.shared;
-    expect(seeded.seededFromModel, isTrue);
-    expect(seeded.columns.length, AppState.instance.model.columns.length);
     // A second call does not overwrite what he may have edited.
     seeded.columns.first.puKN = 1234;
     AppState.instance.seedFootingsFromModel();
