@@ -189,6 +189,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         y0: run.a.dy,
         x1: run.b.dx,
         y1: run.b.dy,
+        widthMm: run.thicknessM * 1000,
       ),
     );
     final after = projectBeams() ?? const <BeamInput>[];
@@ -201,6 +202,49 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       return;
     }
     if (held == null) _commit(_doc.withStoreId(run.id, name));
+    _adoptBeamWidth();
+  }
+
+  /// The width the frame builds to, taken from the beam he drew.
+  ///
+  /// The model holds one beam width, and the drawing is the specification: a
+  /// member drawn at 300 that the frame builds at 250 is a drawing that lies.
+  /// So a drawn width becomes the model's width, and the sheet says it did. Two
+  /// members at two widths cannot both win, and that is said rather than
+  /// quietly settled by whichever was drawn first.
+  void _adoptBeamWidth() {
+    // The sheet is the specification, so the widths are read off the drawing
+    // and not off the rows it wrote: a row is the last thing saved, the sheet
+    // is what he is looking at.
+    final widths = <double>{
+      for (final r in _doc.beams)
+        if (r.thicknessM > 0.01) (r.thicknessM * 1000).roundToDouble() / 1000,
+    };
+    if (widths.isEmpty) return;
+    if (widths.length > 1) {
+      setState(
+        () => _note = trf(
+          'the frame holds one beam width, and the members you drew are {0} mm '
+          'and {1} mm',
+          [
+            (widths.reduce(math.min) * 1000).round().toString(),
+            (widths.reduce(math.max) * 1000).round().toString(),
+          ],
+        ),
+      );
+      return;
+    }
+    final w = widths.single;
+    final held = AppState.instance.model.beamWidthM;
+    if ((held - w).abs() < 0.0005) return;
+    AppState.instance.touch('model', 'beamWidthM', w);
+    setState(
+      () => _note = trf(
+        'the frame now builds {0} mm beams, from the one you '
+        'drew',
+        [(w * 1000).round().toString()],
+      ),
+    );
   }
 
   /// Writes one column to the project's own list, with the name that list

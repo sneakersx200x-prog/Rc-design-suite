@@ -108,7 +108,17 @@ void main() {
     // A wall on the top edge, a beam on the bottom edge, a column in the
     // corner, and a 2 x 2 m hole in the floor.
     await _twoTaps(tester, 'WALL', const Offset(0, 0), const Offset(6, 0));
-    await _twoTaps(tester, 'BEAM', const Offset(0, 8), const Offset(6, 8));
+    // The beam is drawn 300 wide, not the project's 250: the drawing is the
+    // specification, so the frame has to build what he drew.
+    await tester.tap(find.text('BEAM'));
+    await tester.pump();
+    await tester.tap(find.text('BEAM 250'));
+    await tester.pump();
+    expect(find.text('BEAM 300'), findsOneWidget);
+    await tester.tapAt(_screenOf(tester, const Offset(0, 8)));
+    await tester.pump();
+    await tester.tapAt(_screenOf(tester, const Offset(6, 8)));
+    await tester.pump();
     await tester.tap(find.text('COLUMN'));
     await tester.pump();
     await tester.tapAt(_screenOf(tester, const Offset(6, 8)));
@@ -141,6 +151,7 @@ void main() {
 
     final beam = beams.single;
     expect(beam.lengthM, closeTo(6.0, 1e-9));
+    expect(beam.widthMm, 300, reason: 'the member carries the width he drew');
 
     final column = columns.single;
     expect(column.x, closeTo(6.0, 1e-9));
@@ -151,6 +162,11 @@ void main() {
 
     // ---- what the engine solves -------------------------------------------
     final model = AppState.instance.model;
+    expect(
+      model.beamWidthM,
+      closeTo(0.3, 1e-9),
+      reason: 'and the frame builds the width on the sheet',
+    );
     // The chain the screens read: the model's grid and loads, with the holes
     // the drawing put on the floor. This is the engine's own entry point, not a
     // build the test arranged for itself.
@@ -200,7 +216,8 @@ void main() {
       (
         '  ${beam.id}',
         '(${_mm(beam.x0)}, ${_mm(beam.y0)}) → (${_mm(beam.x1)}, '
-            '${_mm(beam.y1)})  L ${_mm(beam.lengthM)}',
+            '${_mm(beam.y1)})  L ${_mm(beam.lengthM)}  '
+            'b ${beam.widthMm?.round() ?? 0}',
       ),
       ('COLUMNS', '${columns.length}'),
       ('  ${column.id}', 'at (${_mm(column.x)}, ${_mm(column.y)})'),

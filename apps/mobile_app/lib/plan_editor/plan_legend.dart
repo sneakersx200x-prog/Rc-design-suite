@@ -31,7 +31,14 @@ List<PlanLegendEntry> planLegend(PlanDoc doc) => [
   if (doc.columns.isNotEmpty)
     const PlanLegendEntry(PlanLegendSymbol.column, 'COLUMN'),
   if (doc.beams.isNotEmpty)
-    const PlanLegendEntry(PlanLegendSymbol.beam, 'BEAM above slab'),
+    // Two engines design beams, and a sheet that drew both as one dashed line
+    // left him to remember which was which. The line he drew is a member the
+    // Beams screen designs; the frame solves the grid's own beams, which are
+    // not on this sheet.
+    const PlanLegendEntry(
+      PlanLegendSymbol.beam,
+      'BEAM above slab · you drew it: the Beams screen designs it',
+    ),
   if (doc.openings.isNotEmpty)
     const PlanLegendEntry(PlanLegendSymbol.opening, 'OPENING'),
 ];
