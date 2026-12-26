@@ -578,3 +578,4 @@ beam_engine.dart	0.42	3	code:table 4-4 / p.4-8: a row of the singly reinforced l
 beam_engine.dart	0.45	3	code:table 4-4 / p.4-8: a row of the singly reinforced limit.
 beam_engine.dart	0.50	3	code:table 4-4 / p.4-8: a row of the singly reinforced limit.
 beam_engine.dart	400	3	code:table 4-4 / p.4-8: a row of the singly reinforced limit.
+app_state.dart	5	3	code:the ceiling on the settling loop, a count of passes and not an engineering value.
