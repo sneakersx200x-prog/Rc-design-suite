@@ -438,6 +438,15 @@ class SheetPalette {
 /// that inherited widget and is rebuilt in the new palette on the frame the
 /// reader taps. No widget reads the project setting to decide a colour: a
 /// process-wide global did, and its value then depended on when it was read.
+/// Publishes the sheet palette to everything below it.
+///
+/// It has to sit ABOVE the navigator, which means `MaterialApp.builder` (or the
+/// root's own builder), not `MaterialApp.home`. A scope wrapped around `home`
+/// is inside the navigator: the first screen finds it, and every screen pushed
+/// as a route is built by the navigator above it and finds nothing - which is
+/// a sheet with no palette, and now a failed assert. main.dart installs it in
+/// the builder for exactly this reason, and test/app_frame.dart does the same
+/// for a golden.
 class SheetScope extends InheritedWidget {
   const SheetScope({super.key, required this.palette, required super.child});
 

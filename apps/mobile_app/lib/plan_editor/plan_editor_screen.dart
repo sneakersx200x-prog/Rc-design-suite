@@ -1191,11 +1191,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                       'The bays are the project\'s: these columns are not a grid, so the drawing sets the walls and not the bays',
                     ),
               maxLines: 2,
-              style: _manrope(TextStyle(
-                fontSize: 8.5,
+              style: MTypeSheet.forPalette(p).meta.copyWith(
                 height: 1.3,
                 color: isGrid ? p.muted : MColors.review,
-              )),
+              ),
             ),
           ),
         ],
@@ -1329,12 +1328,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 ),
                 child: Text(
                   'L${i + 1}',
-                  style: _manrope(TextStyle(
-                    fontSize: 8.5,
+                  style: MTypeSheet.forPalette(p).eyebrow.copyWith(
                     letterSpacing: planTracking(0.4),
                     fontWeight: FontWeight.w800,
                     color: i == _level ? MColors.surfaceDeep : p.muted,
-                  )),
+                  ),
                 ),
               ),
             ),
@@ -1373,14 +1371,14 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                       if (!_hidden.remove(l)) _hidden.add(l);
                     });
                   },
-                  borderRadius: BorderRadius.circular(5),
+                  borderRadius: BorderRadius.circular(MRadius.sm),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 7,
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(5),
+                      borderRadius: BorderRadius.circular(MRadius.sm),
                       border: Border.all(
                         color: selectedLayer == l
                             ? p.brand
@@ -1923,9 +1921,6 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   hint,
                   maxLines: 2,
                   style: MTypeSheet.of(context).meta.copyWith(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 8.5,
                     letterSpacing: planTracking(0.3),
                     height: 1.35,
                     color: _note == null ? p.mutedDeep : p.review,
@@ -2042,12 +2037,11 @@ class _NoteAction extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: _manrope(TextStyle(
-            fontSize: 8.5,
+          style: MTypeSheet.forPalette(SheetPalette.cad).eyebrow.copyWith(
             letterSpacing: planTracking(0.6),
             fontWeight: FontWeight.w800,
             color: MColors.review,
-          )),
+          ),
         ),
       ),
     );
@@ -2078,15 +2072,14 @@ class _Pill extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: _manrope(TextStyle(
-            fontSize: 8.5,
+          style: MTypeSheet.forPalette(SheetPalette.cad).eyebrow.copyWith(
             letterSpacing: planTracking(1.1),
             fontWeight: FontWeight.w800,
             // The filled state is the app's near-white chip: its words are the
             // screen's deepest ink, because white on white is a control with no
             // label, which is the one state a man has to be able to read.
             color: filled ? MColors.surfaceDeep : SheetPalette.cad.muted,
-          )),
+          ),
         ),
       ),
     );
