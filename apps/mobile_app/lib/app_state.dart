@@ -624,6 +624,12 @@ class AppState {
         }
       }
       FootingsProject.shared = fresh;
+      // The config is synced to this project, not only carried. A carried
+      // config can hold what the project no longer says - no grades, no ratio -
+      // and then the design refuses inside this loop on every pass, which reads
+      // as "nothing to report" for twelve rows. `seedFootingsFromModel` has
+      // always done this; this loop did not.
+      syncFootingsConfig();
       passes = pass + 1;
       final now = <String, (double, double, double)>{
         for (final r in fresh.design().results)
