@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../design/sheet_scaffold.dart';
 import '../design/tokens.dart';
+import '../design/widgets.dart';
 import '../l10n.dart';
 import '../source_ref.dart';
 import 'site_tests.dart';
@@ -72,6 +73,14 @@ class VerificationTab extends StatelessWidget {
     }
   }
 
+  // The type comes from the theme's own body style, not from a TextStyle built
+  // here, and that is a rendering requirement rather than a taste one: a style
+  // constructed from scratch with `fontFamily: 'Manrope'` plus the Arabic
+  // fallback paints every Arabic glyph twice, a sub-pixel apart, so a
+  // paragraph reads as two paragraphs on top of each other. The same family
+  // list carried by the theme's style draws it once. Measured side by side in
+  // `test/zz` experiments on 26 Dec: the theme style is clean, the hand-built
+  // one is doubled at every size, weight and device pixel ratio.
   TextStyle _type(
     BuildContext context, {
     double size = 10.5,
@@ -79,15 +88,16 @@ class VerificationTab extends StatelessWidget {
     FontWeight weight = FontWeight.w400,
     double spacing = 0,
     Color? colour,
-  }) => TextStyle(
-    fontFamily: 'Manrope',
-    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
-    fontSize: size,
-    height: height,
-    fontWeight: weight,
-    letterSpacing: spacing,
-    color: colour ?? context.palette.ink,
-  );
+  }) {
+    final base = Theme.of(context).textTheme.bodyMedium ?? const TextStyle();
+    return base.copyWith(
+      fontSize: size,
+      height: height,
+      fontWeight: weight,
+      letterSpacing: spacing,
+      color: colour ?? context.palette.ink,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -110,8 +120,12 @@ class VerificationTab extends StatelessWidget {
             ),
           )
         else ...[
-          _tableHead(context),
-          for (final c in sheet.checks) _checkRow(context, c),
+          _tableHead(context, actualAgainstBound: sheet.checks.first.atMost),
+          for (var i = 0; i < sheet.checks.length; i++) ...[
+            if (i > 0 && sheet.checks[i].atMost != sheet.checks[i - 1].atMost)
+              _tableHead(context, actualAgainstBound: sheet.checks[i].atMost),
+            _checkRow(context, sheet.checks[i]),
+          ],
           if (sheet.checksNote().isNotEmpty)
             _plain(context, sheet.checksNote()),
         ],
@@ -190,7 +204,7 @@ class VerificationTab extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            _ltrRuns(c.title()),
+            MNumberUnit.inText(c.title()),
             style: _type(context, size: 10.2, height: 1.35),
           ),
           const SizedBox(height: 2),
@@ -203,8 +217,12 @@ class VerificationTab extends StatelessWidget {
   Widget _plain(BuildContext context, String text) => Padding(
     padding: const EdgeInsets.only(top: 2, bottom: 6),
     child: Text(
-      _ltrRuns(text),
-      style: _type(context, colour: context.palette.mutedDeep),
+      MNumberUnit.inText(text),
+      // 1.6, not the 1.4 the rows use: this is a paragraph, and Arabic at 1.4
+      // with its descenders and its diacritics sets its lines against each
+      // other until the block reads as one smudge. A paragraph nobody can read
+      // is the same as a paragraph that is not there.
+      style: _type(context, height: 1.6, colour: context.palette.mutedDeep),
     ),
   );
 
@@ -240,10 +258,18 @@ class VerificationTab extends StatelessWidget {
   static const double _limitW = 66;
   static const double _statusW = 64;
 
-  /// The table's head: CHECK | VALUE | LIMIT | STATUS. One line above the rows,
-  /// so the four columns are named once and every row under them is read the
-  /// same way.
-  Widget _tableHead(BuildContext context) {
+  /// The table's head: CHECK | VALUE | LIMIT | STATUS.
+  ///
+  /// The two middle words are not the same on every row, and a head that names
+  /// them once names them wrongly on half the table. A row that compares a
+  /// capacity with a demand has «المتاح» over the capacity and «المطلوب» over
+  /// the demand; a row that compares what is there with the bound it must stay
+  /// inside - a stirrup spacing, an eccentricity against the kern - has the
+  /// actual in the first cell and the allowance in the second. The percentage
+  /// line under every row already switches its words for the same reason. So
+  /// the head is drawn again whenever the shape of the row changes, and each
+  /// row is read under the words that belong to it.
+  Widget _tableHead(BuildContext context, {required bool actualAgainstBound}) {
     final p = context.palette;
     final style = _type(
       context,
@@ -261,7 +287,9 @@ class VerificationTab extends StatelessWidget {
           SizedBox(
             width: _valueW,
             child: Text(
-              pickText('المتاح', 'PROVIDED'),
+              actualAgainstBound
+                  ? pickText('الواقع', 'ACTUAL')
+                  : pickText('المتاح', 'PROVIDED'),
               textAlign: TextAlign.right,
               style: style,
             ),
@@ -269,7 +297,9 @@ class VerificationTab extends StatelessWidget {
           SizedBox(
             width: _limitW,
             child: Text(
-              pickText('المطلوب', 'REQUIRED'),
+              actualAgainstBound
+                  ? pickText('المسموح', 'ALLOWED')
+                  : pickText('المطلوب', 'REQUIRED'),
               textAlign: TextAlign.right,
               style: style,
             ),
@@ -324,13 +354,19 @@ class VerificationTab extends StatelessWidget {
   /// page's direction is, so the unit cannot be laid out in front of its
   /// digits; the words that stand in for a missing number stay in the page's
   /// direction, because they are Arabic words and not a figure.
-  Widget _cell(BuildContext context, String text, {required bool numeric}) =>
-      Text(
-        numeric ? _ltrRuns(text) : text,
-        textDirection: numeric ? TextDirection.ltr : null,
-        textAlign: TextAlign.right,
-        style: _type(context, size: 10, height: 1.25),
-      );
+  Widget _cell(BuildContext context, String text, {required bool numeric}) {
+    final style = _type(context, size: 10, height: 1.25);
+    final parts = numeric ? MNumberUnit.split(text) : null;
+    if (parts == null) {
+      return Text(text, textAlign: TextAlign.right, style: style);
+    }
+    return MNumberUnit(
+      parts.$1,
+      unit: parts.$2,
+      textAlign: TextAlign.right,
+      style: style,
+    );
+  }
 
   Widget _checkRow(BuildContext context, VerificationCheck c) {
     final p = context.palette;
@@ -373,7 +409,7 @@ class VerificationTab extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              _ltrRuns(c.name()),
+              MNumberUnit.inText(c.name()),
               style: _type(
                 context,
                 size: 11,
@@ -535,7 +571,7 @@ class VerificationTab extends StatelessWidget {
       if (c.note().isNotEmpty) ...[
         const SizedBox(height: 3),
         _Note(
-          _ltrRuns(c.note()),
+          MNumberUnit.inText(c.note()),
           style: _type(context, size: 9.4, height: 1.35, colour: p.mutedDeep),
         ),
       ],
@@ -594,7 +630,7 @@ class VerificationTab extends StatelessWidget {
     final p = context.palette;
     return _card(context, p.brand, [
       Text(
-        _ltrRuns(t.name()),
+        MNumberUnit.inText(t.name()),
         style: _type(
           context,
           size: 11.5,
@@ -604,7 +640,7 @@ class VerificationTab extends StatelessWidget {
       ),
       const SizedBox(height: 3),
       Text(
-        _ltrRuns(t.condition()),
+        MNumberUnit.inText(t.condition()),
         style: _type(context, size: 10.2, height: 1.45),
       ),
       const SizedBox(height: 3),

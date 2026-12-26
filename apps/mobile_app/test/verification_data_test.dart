@@ -107,12 +107,33 @@ void main() {
 
   group('the unread chapter-8 list', () {
     test('every clause is named with its page', () {
-      expect(kChapter8Pending, isNotEmpty);
+      // The list is empty because every chapter-8 clause has been read and now
+      // stands as a row of its own. It stays in the code so the next unread
+      // clause has somewhere to go, and this test keeps that honest: a clause
+      // added back here must name its page, its number and its title in both
+      // languages, and the row it becomes must not be invented from the title.
       for (final c in kChapter8Pending) {
         expect(c.source.reference, isNotEmpty);
         expect(c.source.page, isNotEmpty, reason: c.source.reference);
         expect(c.titleAr.trim(), isNotEmpty);
         expect(c.titleEn.trim(), isNotEmpty);
+      }
+    });
+
+    test('the clauses that were pending are rows now, each with its page', () {
+      // Read off the print and converted one by one. A clause read and then
+      // dropped, or a row whose clause number drifted, shows up here rather
+      // than as a gap on the tab.
+      const read = ['8-11', '8-12', '8-13', '8-14', '8-15', '8-16', '8-17'];
+      final carried = kSiteTests
+          .map((t) => t.source.reference)
+          .where((r) => read.contains(r))
+          .toSet();
+      expect(carried, read.toSet());
+      for (final t in kSiteTests.where((t) => read.contains(t.source.reference))) {
+        expect(t.source.page.trim(), isNotEmpty, reason: t.id);
+        expect(t.conditionAr.trim(), isNotEmpty, reason: t.id);
+        expect(t.conditionEn.trim(), isNotEmpty, reason: t.id);
       }
     });
 

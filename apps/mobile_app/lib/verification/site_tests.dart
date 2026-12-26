@@ -320,6 +320,182 @@ const List<SiteTest> kSiteTests = [
     conditionEn: 'Column, beam and wall axes: plus or minus 5 mm anywhere or per 60.0 m. Overall dimension of the structure (35 m maximum): plus or minus 25 mm. Verticality per table 9-1.',
     source: SourceRef.code('9-9-2', page: '9-18'),
   ),
+  SiteTest(
+    id: 'records-kept-signed-and-indexed',
+    stageAr: _after,
+    stageEn: _afterEn,
+    nameAr: 'التسجيلات: حفظ المستندات والتقارير وفهرستها',
+    nameEn: 'Records - kept, signed and indexed',
+    conditionAr:
+        'نظام ضبط الجودة يحدد طرق حفظ المستندات والتسجيلات وطرق المحافظة عليها '
+        'والمدة اللازمة للحفظ، وعلى المقاول التأكد من توقيع أو موافقة الجهة '
+        'المختصة على كل التسجيلات والتقارير، مع فهارس للمحتويات لتسهيل الرجوع '
+        'إليها. وتشمل: تقارير اختبارات المعامل · إصلاح الأجهزة والمعدات · نماذج '
+        'الفحص والاستلام · المواصفات والكودات المستخدمة · محاضر فحص المواد · '
+        'شهادات المنشأ · حالات عدم المطابقة وطرق التصرف فيها · تدريب ومؤهلات '
+        'فريق ضبط الجودة · تقارير تصميم الخلطات · نتائج التقييم الإحصائي · '
+        'الصور الفوتوغرافية للمراحل الهامة · تقارير معايرة الأجهزة. '
+        'القبول: كل تسجيل محفوظ ومدة حفظه محددة وموقّع من الجهة المختصة ومفهرس.',
+    conditionEn:
+        'The quality system sets how documents and records are kept, for how '
+        'long, and how they are preserved; the contractor makes sure every '
+        'record and report is signed or approved by the competent authority, '
+        'and the contents are indexed so they can be found again. The set '
+        'covers laboratory test reports, equipment repair, inspection and '
+        'handover forms, the standards and codes used, material inspection '
+        'minutes, certificates of origin, non-conformities and how they were '
+        'disposed of, training and qualifications of the quality team, mix '
+        'design reports, statistical evaluation results, photographs of the '
+        'important stages, and equipment calibration reports. Acceptance: every '
+        'record is kept, its retention period is set, it is signed by the '
+        'competent authority, and it is indexed.',
+    source: SourceRef.code('8-11', page: '8-17'),
+  ),
+  SiteTest(
+    id: 'non-destructive-tests-for-guidance-only',
+    stageAr: _after,
+    stageEn: _afterEn,
+    nameAr: 'الاختبارات غير المتلفة — للاسترشاد فقط',
+    nameEn: 'Non-destructive tests - guidance only',
+    conditionAr:
+        'تُستخدم عند عدم استيفاء نتائج الضغط للمقاومة، أو عند الشك في مقاومة '
+        'عنصر لا توجد لخرسانته نتائج اختبارات: مطرقة الارتداد أو الموجات '
+        'الصوتية أو أي جهاز آخر، وذلك للاسترشاد، مع كل احتياطات المواصفات '
+        'والمعايرة ودليل الاختبارات المعملية. ومطرقة الارتداد يُسترشد بنتائجها '
+        'بشرط توافر أحد أمرين: منحنيات تصحيحية تربط قيم المطرقة بالإجهادات '
+        'الفعلية لخرسانة مماثلة المقاومة، أو مقارنة جزء من نتائج المطرقة مع '
+        'نتائج قلوب لنفس العناصر ونفس مكان الاختبار، وألا تقل عينة المقارنة عن '
+        '٢٠٪ من مجموع نتائج المطرقة وبما لا يقل عن ست نتائج.',
+    conditionEn:
+        'Used when compressive results do not meet the required strength, or '
+        'where an element in doubt has no test results: the rebound hammer, '
+        'ultrasonic waves or any other device, for guidance only, with every '
+        'precaution in the device standard, its calibration and the laboratory '
+        'manual. The rebound hammer guides only if one of two things holds: the '
+        'user has correction curves relating hammer readings to actual stresses '
+        'in concrete of comparable strength, or part of the hammer results are '
+        'compared with cores from the same elements at the same test location, '
+        'with the comparison sample at least 20% of the total hammer results and '
+        'at least six results.',
+    source: SourceRef.code('8-12', page: '8-17'),
+  ),
+  SiteTest(
+    id: 'concrete-cores-three-at-least',
+    stageAr: _after,
+    stageEn: _afterEn,
+    nameAr: 'اختبار القلب الخرساني',
+    nameEn: 'Concrete cores',
+    conditionAr:
+        'تُؤخذ القلوب عند عدم استيفاء نتائج الضغط للمقاومة أو الشك في مقاومة عنصر '
+        'لا توجد لخرسانته نتائج أثناء الإنشاء، ولا يؤثر أخذها على أمان المنشأ، '
+        'وتُحدد أماكنها بمعرفة المهندس الاستشاري أو ممثله. القبول: متوسط '
+        'المقاومة الفعلية للمكعبات المحسوبة من نتائج ثلاثة قلوب على الأقل لا يقل '
+        'عن ٧٥٪ من المقاومة المطلوبة، وألا تقل مقاومة أي مكعب من نتائج أي قلب عن '
+        '٦٥٪ منها. وتُملأ الفتحات بمونة غير قابلة للانكماش بسمك ١٠ مم حتى ٣٠٪ من '
+        'العمق، وتُبخ لمدة ٦ ساعات على الأقل.',
+    conditionEn:
+        'Cores are taken when compressive results do not meet the required '
+        'strength, or where an element in doubt has no construction-time '
+        'results. Taking them must not affect the safety of the structure, and '
+        'the consultant or his representative sets their locations. Acceptance: '
+        'the mean strength of the cubes calculated from at least three cores is '
+        'not less than 75% of the required strength, and no cube from any core '
+        'is below 65% of it. The holes are filled with non-shrink mortar to '
+        '10 mm at 30% of the depth and cured by spraying for at least six hours.',
+    source: SourceRef.code('8-13', page: '8-17 · 8-18'),
+  ),
+  SiteTest(
+    id: 'load-test-of-elements-and-structures',
+    stageAr: _after,
+    stageEn: _afterEn,
+    nameAr: 'تجربة تحميل العناصر والمنشآت الخرسانية',
+    nameEn: 'Load test of concrete elements and structures',
+    conditionAr:
+        'تُجرى للكمرات والبلاطات عند الشك في كفاءة المنشأ، ولا يجوز إجراؤها قبل '
+        'مرور ٢٨ يوماً على الأقل من تاريخ صب الخرسانة. تُؤخذ القراءات الأساسية '
+        'لسهم الانحناء قبل التحميل مباشرة، ثم يُعرض الجزء لحمل يعادل ١٫٠٤ من '
+        'الأحمال الدائمة + ١٫٦ من الأحمال الحية على أربع مراحل متساوية تقريباً، '
+        'وتُقلَّل الأحمال المكافئة بمقدار الأحمال الدائمة الموجودة فعلاً وقت '
+        'الاختبار. قراءات السهم الأقصى وعرض الشروخ بعد ٢٤ ساعة من وضع الأعمال '
+        'النهائية، ثم يُرفع الحمل وتُؤخذ القراءة بعد ٢٤ ساعة من رفعه. القبول: '
+        'δmax لا يزيد على L²/(20000·t) — المعادلتان (٨-٧) و(٨-٨) — وألا يقل '
+        'الجزء المسترد من السهم بعد ٢٤ ساعة من رفع الحمل عن ٨٥٪ (و٨٠٪ إذا زاد '
+        'السهم على الحد) وأن تكون الشروخ في الحدود المسموح بها وبدون شروخ جديدة '
+        'في البلاطات سابقة الإجهاد. وإلا يُعاد الاختبار بعد ٧٢ ساعة من رفع '
+        'الأحمال بحمل ٠٫٨٥ [١٫٤ الدائمة + ١٫٦ الحية] ناقص الدائمة وقت الاختبار.',
+    conditionEn:
+        'Carried out on beams and slabs where the adequacy of the structure is '
+        'in doubt, and never before 28 days from the date of casting. Deflection '
+        'readings are taken immediately before loading, then the part is loaded '
+        'to 1.04 dead + 1.6 live in four roughly equal stages, with the '
+        'equivalent load reduced by the dead load actually present at the time '
+        'of the test. Maximum deflection and crack widths are read 24 hours '
+        'after the final load is placed, and again 24 hours after the test load '
+        'is removed. Acceptance: deflection not more than L2/(20000 t) - '
+        'equations (8-7) and (8-8) - recovery 24 hours after removal not less '
+        'than 85% of the maximum deflection (80% where the deflection exceeded '
+        'the limit), cracks within the permitted widths, and no new cracks in '
+        'prestressed slabs. Otherwise the test is repeated after 72 hours at '
+        '0.85 [1.4 dead + 1.6 live] minus the dead load at the time of test.',
+    source: SourceRef.code('8-14', page: '8-18 · 8-20'),
+  ),
+  SiteTest(
+    id: 'ready-mixed-concrete-quality-control',
+    stageAr: _before,
+    stageEn: _beforeEn,
+    nameAr: 'ضبط جودة الخرسانة الجاهزة',
+    nameEn: 'Quality control of ready-mixed concrete',
+    conditionAr:
+        'التأكد من استيفاء كافة المواد ومراحل صناعة الخرسانة لمتطلبات الصب '
+        'للخرسانة الجاهزة، وكذلك متطلبات المشروع طبقاً لما هو وارد في المواصفة '
+        'الفنية للخرسانة الجاهزة عادية الوزن الصادرة عن المركز القومي لبحوث '
+        'الإسكان والبناء والباب الثاني من هذا الكود.',
+    conditionEn:
+        'Every material and every stage of manufacture is checked against the '
+        'placing requirements for ready-mixed concrete and against the project '
+        'requirements, as stated in the technical specification for normal-weight '
+        'ready-mixed concrete issued by the Housing and Building National '
+        'Research Centre, and in chapter 2 of this code.',
+    source: SourceRef.code('8-15', page: '8-20'),
+  ),
+  SiteTest(
+    id: 'hot-weather-concrete-quality-control',
+    stageAr: _during,
+    stageEn: _duringEn,
+    nameAr: 'ضبط جودة خرسانة الأجواء الحارة',
+    nameEn: 'Quality control of concrete in hot weather',
+    conditionAr:
+        'التأكد من استيفاء كافة المواد ومراحل صناعة الخرسانة متطلبات الصب في '
+        'الأجواء الحارة، وكذلك متطلبات المشروع طبقاً لما هو وارد في المواصفة '
+        'الفنية لصناعة الخرسانة في الأجواء الحارة الصادرة عن المركز القومي لبحوث '
+        'الإسكان والبناء والباب الثاني من هذا الكود.',
+    conditionEn:
+        'Every material and every stage of manufacture is checked against the '
+        'placing requirements in hot weather and against the project '
+        'requirements, as stated in the technical specification for concrete in '
+        'hot weather issued by the Housing and Building National Research '
+        'Centre, and in chapter 2 of this code.',
+    source: SourceRef.code('8-16', page: '8-21'),
+  ),
+  SiteTest(
+    id: 'self-compacting-concrete-quality-control',
+    stageAr: _before,
+    stageEn: _beforeEn,
+    nameAr: 'ضبط جودة الخرسانة ذاتية الدمك',
+    nameEn: 'Quality control of self-compacting concrete',
+    conditionAr:
+        'التأكد من استيفاء كافة المواد وعمليات التصميم لمتطلبات الصب للخرسانة '
+        'ذاتية الدمك، وكذلك متطلبات المشروع طبقاً لما هو وارد في المواصفة الفنية '
+        'للخرسانة ذاتية الدمك الصادرة عن المركز القومي لبحوث الإسكان والبناء '
+        'والباب الثاني من هذا الكود.',
+    conditionEn:
+        'Every material and every design operation is checked against the '
+        'placing requirements for self-compacting concrete and against the '
+        'project requirements, as stated in the technical specification for '
+        'self-compacting concrete issued by the Housing and Building National '
+        'Research Centre, and in chapter 2 of this code.',
+    source: SourceRef.code('8-17', page: '8-21'),
+  ),
 ];
 
 /// The note every element carries under its site rows: what the list is, and
@@ -387,73 +563,7 @@ List<SiteTest> siteTestsFor(String elementId) {
 /// A title is not a reading. The moment a clause body is read, its line moves
 /// out of here and its row appears above with the frequency and the acceptance
 /// rule the clause actually prints.
-const List<UnreadClause> kChapter8Pending = [
-  UnreadClause(
-    source: SourceRef.code('8-3-4', page: '8-3'),
-    titleAr: 'القبول على أساس شهادة المنتج',
-    titleEn: 'Acceptance on the basis of a product certificate',
-  ),
-  UnreadClause(
-    source: SourceRef.code('8-4-7', page: '8-6'),
-    titleAr: 'أسياخ صلب التسليح وكابلات سبق الإجهاد',
-    titleEn: 'Reinforcement bars and prestressing cables',
-  ),
-  UnreadClause(
-    source: SourceRef.code('8-4-8', page: '8-6'),
-    titleAr: 'عدم المطابقة ورفض المواد',
-    titleEn: 'Non-conformity and rejection of materials',
-  ),
-  UnreadClause(
-    source: SourceRef.code('8-5', page: '8-6'),
-    titleAr: 'ضبط الجودة قبل صب الخرسانة',
-    titleEn: 'Quality control before casting the concrete',
-  ),
-  UnreadClause(
-    source: SourceRef.code('8-6', page: '8-7'),
-    titleAr: 'ضبط الجودة أثناء صب الخرسانة',
-    titleEn: 'Quality control during casting',
-  ),
-  UnreadClause(
-    source: SourceRef.code('8-9', page: '8-11'),
-    titleAr: 'مستويات التحكم في الجودة',
-    titleEn: 'Levels of quality control',
-  ),
-  UnreadClause(
-    source: SourceRef.code('8-10', page: '8-14'),
-    titleAr: 'التتبع وحالات عدم المطابقة',
-    titleEn: 'Traceability and non-conformity',
-  ),
-  UnreadClause(
-    source: SourceRef.code('8-11', page: '8-17'),
-    titleAr: 'التسجيلات',
-    titleEn: 'Records',
-  ),
-  UnreadClause(
-    source: SourceRef.code('8-12', page: '8-17'),
-    titleAr: 'الاختبارات غير المتلفة',
-    titleEn: 'Non-destructive tests',
-  ),
-  UnreadClause(
-    source: SourceRef.code('8-14', page: '8-18'),
-    titleAr: 'تجربة تحميل العناصر والمنشآت الخرسانية',
-    titleEn: 'Load test of concrete elements and structures',
-  ),
-  UnreadClause(
-    source: SourceRef.code('8-15', page: '8-20'),
-    titleAr: 'ضبط جودة الخرسانة الجاهزة',
-    titleEn: 'Quality control of ready-mixed concrete',
-  ),
-  UnreadClause(
-    source: SourceRef.code('8-16', page: '8-21'),
-    titleAr: 'ضبط جودة خرسانة الأجواء الحارة',
-    titleEn: 'Quality control of concrete in hot weather',
-  ),
-  UnreadClause(
-    source: SourceRef.code('8-17', page: '8-21'),
-    titleAr: 'ضبط جودة الخرسانة ذاتية الدمك',
-    titleEn: 'Quality control of self-compacting concrete',
-  ),
-];
+const List<UnreadClause> kChapter8Pending = <UnreadClause>[];
 
 /// What the unread list above is, and the two rules that keep a number from
 /// turning into a different number.
