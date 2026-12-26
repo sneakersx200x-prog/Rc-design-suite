@@ -12,6 +12,17 @@ quotation is the evidence, and it is checkable against anyone's own copy.
 pages, page images with no text layer, sha256
 `322001330e316b4caf0adf09b9f7bf982b8e13e37f5956961f548957b4a8ec84`.
 
+**A footer read in the wrong direction invents a hole in the book.** The printed
+page number has two groups, the chapter and the page, and Arabic renders them in
+either visual order: «٤٢-٢» is page 42 of chapter 2, and read left to right it
+is 2-24. On 26 Dec 2026 that read turned PDF 70 from p.2-42 into p.2-24 and made
+pp.2-25 to 2-42 look absent from the scan - a hole in the print that was not
+there, reported to the parent and withdrawn the same hour once PDF 67 and 69
+were opened. **Read the footer against the contents of the page, not against the
+neighbouring page's number**: the chapter title at the head of the page says
+which chapter the second group belongs to, and a page that names جدول 2-28 in
+its body is in chapter two whatever the footer looks like.
+
 **An attribution written from memory reads exactly like one read from the
 page.** Three rows in this file carried a clause number nobody had opened, and
 each one read as though it had been checked:
@@ -30,6 +41,36 @@ each one read as though it had been checked:
 
 A wrong clause number still produces a plausible number, which is why none of
 the three failed loudly. Read the page before the row, every time.
+
+**Where the fire-cover numbers come from.** The three tables below were read off this print on
+26 Dec 2026 and are the first pages behind 25 mm slab, 30 mm beam and 40 mm column. Before
+that, those figures were transcribed and cited by page but nobody had opened the pages in this
+copy; the reading confirmed all three.
+
+**The cover tables, read on the page (26 Dec 2026).** PDF 67 prints 2-39 and
+PDF 69 prints 2-41, offset +28 across chapter two's tables; the footer's two
+groups can render in either visual order, which is how a first pass read
+2-42 as 2-24 and made a present range look absent. The three tables:
+
+- **جدول 2-25 (slab, p.2-39)** - cover at 1 / 1.5 / 2 / 3 / 4 h, for a slab not
+  thinner than 100 mm: reinforced siliceous 20/25/**30**/40/50; reinforced
+  carbonate or medium weight 20/20/**25**/30/40; prestressed siliceous
+  30/40/45/60/75; prestressed carbonate or medium weight 25/35/40/50/65.
+- **جدول 2-26 (beam, p.2-39)** - cover by beam width and period. Continuous:
+  120 mm takes 25 at 1 and 1.5 h and a dash at 2 h; 180 takes 25/25/**30**;
+  250 and over takes 25/25/**30**/40/50. Simply supported: 120 takes 25 at 1 h
+  and nothing above; 180 takes 25/25 and a dash at 2 h; 250 and over takes
+  25/25/**30**/45/60.
+- **جدول 2-28 (column, p.2-41)** - least column dimension and cover, by
+  aggregate and period. Cover, all aggregates: 20/25/35/**40**/45/50 at
+  0.5/1/1.5/2/3/4 h. Least dimension at 2 h: carbonate 250, siliceous 300,
+  medium weight 250; at 3 h 300/400/300; at 4 h 400/450/400.
+
+So the app's own figures are the page's: slab 25 at 2 h (30 siliceous), beam 30
+at 2 h with the 120 mm width a dash, column 40 at 2 h, column least dimension
+250 carbonate and 300 siliceous. The medium-weight row is printed too - 250 at
+2 h, the same as carbonate - which the aggregate engine had been calling
+unread.
 
 **How a reading is taken.** Every line quoted in this file is read from a crop of
 that line at 300 dpi or more, and the crop is looked at before the words are

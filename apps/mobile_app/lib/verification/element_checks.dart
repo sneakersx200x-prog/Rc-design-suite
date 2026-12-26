@@ -438,7 +438,8 @@ ElementVerification beamVerification(BeamDesign d) {
   // 6-3-1-9 item 2, read on p.6-39 on 26 Dec 2026: for a T or L beam the top
   // steel in the flange, in the transverse direction, shall not be less than
   // 0.30 % of the section area, shall continue over the full flange width by
-  // the anchorage of 8-1-3-6, and its spacing shall not exceed 200 mm. The
+  // the anchorage the clause refers to, and its spacing shall not exceed 200 mm.
+  // That anchorage clause is not read here, so its number is not written. The
   // engine details no transverse flange steel at all, so the row says the
   // engine does not check it rather than showing a provided value it does not
   // have.
@@ -452,7 +453,7 @@ ElementVerification beamVerification(BeamDesign d) {
       noteAr:
           'البند بيطلب في الكمرات على شكل T أو L تسليحاً علوياً عرضياً في '
           'الشفة لا يقل عن ٠٫٣٪ من مساحة القطاع، يفضل على عرض الشفة كله '
-          'بالمرساة بتاعة 8-1-3-6، وبتباعد ما يزيدش عن ٢٠٠ مم. '
+          'بالمرساة اللي البند بيحيل عليها (ومقراتهاش، فمش مكتوب رقمها)، وبتباعد ما يزيدش عن ٢٠٠ مم. '
           'والمحرك مابيفصّلش تسليح شفة عرضي خالص — بيفصّل التسليح الطولي '
           'والكانات، فالصف بيقول «المحرك مابيفحصه» بدل ما يعرض نسبة '
           'المنفذ. ولما يتفصّل، هيفحص مساحة التسليح العرضي مقابل ٠٫٣٪ من '
@@ -460,7 +461,8 @@ ElementVerification beamVerification(BeamDesign d) {
       noteEn:
           'The clause asks, for a T or L beam, for transverse top steel in the '
           'flange of not less than 0.30 % of the section area, continued over '
-          'the full flange width by the anchorage of 8-1-3-6, at a spacing not '
+          'the full flange width by the anchorage the clause refers to - which is not '
+          'read here, so its number is not written - at a spacing not '
           'over 200 mm. The engine details no transverse flange steel at all - '
           'it details the longitudinal bars and the links - so this row says the '
           'engine does not check it instead of showing a provided percentage it '
@@ -1568,7 +1570,9 @@ ElementVerification wallVerification(WallDesign w) {
   }
 
   // 6-5-1 item 3, read on p.6-58 on 26 Dec 2026: a wall counts as laterally
-  // restrained when the building is laterally restrained per 4-6-2 AND the
+  // restrained when the building is laterally restrained as the clause defines it
+  // (it refers to another clause for that definition, which is not read here, so
+  // its number is not written) AND the
   // walls are designed to carry 2.5 % of the building's total vertical loads as
   // horizontal loads. The app takes the restraint as his own input on the wall
   // and never applies the 2.5 %, so the row says the engine does not check it
@@ -1583,7 +1587,7 @@ ElementVerification wallVerification(WallDesign w) {
       source: const SourceRef.code('6-5-1 item 3', page: '6-58'),
       noteAr:
           'البند بيقول إن الحائط يتحسب مقيّد جانبياً لو المبنى مقيّد طبقاً '
-          'للبند 4-6-2، وتكون الحوائط مصممة لتحمل ٢٫٥٪ من إجمالي الأحمال '
+          'للشرط اللي البند بيحيل عليه (ومقراتش، فمش مكتوب رقمه)، وتكون الحوائط مصممة لتحمل ٢٫٥٪ من إجمالي الأحمال '
           'الرأسية للمبنى كأحمال أفقية. والتطبيق بياخد التقييد من خانة '
           'التدعيم على الحائط، ومابيطبقش الـ٢٫٥٪ خالص — لا كقوة أفقية ولا '
           'كفحص. فالصف بيقول «المحرك مابيفحصه» بدل ما التقييد يبان متحقق. '
@@ -1591,7 +1595,8 @@ ElementVerification wallVerification(WallDesign w) {
           'مقابل مقاومة الحوائط، ويقول إن المبنى مش مقيّد لو الحوائط مش شايلاه.',
       noteEn:
           'The clause says a wall counts as laterally restrained when the '
-          'building is laterally restrained per 4-6-2 and the walls are '
+          'building is laterally restrained on the condition the clause refers to - '
+          'not read here, so its number is not written - and the walls are '
           'designed to carry 2.5 % of the building\'s total vertical loads as '
           'horizontal loads. The app takes the restraint from the bracing field '
           'on the wall and never applies the 2.5 % at all - not as a horizontal '

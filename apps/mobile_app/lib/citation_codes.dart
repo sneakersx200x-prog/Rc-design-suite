@@ -31,6 +31,7 @@ const Map<String, String> kCitationCodes = {
   'lib/combined_footing_engine.dart': '203',
   'lib/combined_footing_screen.dart': '203',
   'lib/cover_inputs.dart': '203',
+  'lib/crack_width.dart': '203',
   'lib/design/element_status.dart': '203',
   'lib/design/home_premium.dart': '203',
   'lib/design/pi_extension_rows.dart': '203',
