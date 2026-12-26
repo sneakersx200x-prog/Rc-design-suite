@@ -72,7 +72,13 @@ const String panelledDepthBasis =
 /// example 3 counts six 9.0 m beams, 54 m on 9.0 x 9.0, and gets 1.43 t/m2.
 /// A length derived from the spacings would be a third convention, so the
 /// engineer enters the one the drawing shows.
-({double slabKnm2, double beamKN, double areaM2, double averageKnm2, String basis})?
+({
+  double slabKnm2,
+  double beamKN,
+  double areaM2,
+  double averageKnm2,
+  String basis,
+})?
 panelledAverageLoad({
   required double shortSpanM,
   required double longSpanM,
@@ -112,7 +118,8 @@ panelledAverageLoad({
   final deadFactor = combined ? 1.50 : 1.40;
   final liveFactor = combined ? 1.50 : 1.60;
   final slab = deadFactor * dead + liveFactor * liveKnm2;
-  final beam = deadFactor *
+  final beam =
+      deadFactor *
       beamWidthMm /
       1000 *
       (beamDepthMm - slabThicknessMm) /
@@ -128,7 +135,8 @@ panelledAverageLoad({
     beamKN: beam,
     areaM2: area,
     averageKnm2: slab + beam / area,
-    basis: 'PRACTICE | lecture 2 slides 9-10: W_av = the slab load plus the '
+    basis:
+        'PRACTICE | lecture 2 slides 9-10: W_av = the slab load plus the '
         'grid own weight over the panel area, with the beam length entered. '
         'The factors are 3-2-1-1 p.3-2: $factors. 6-2-4 p.6-16 prints no '
         'build-up.',
@@ -801,4 +809,136 @@ double? barDiameterFor(
     }
   }
   return (shares: null, refusal: 'r is outside the table');
+}
+
+/// The slab of a panelled grid: its thickness, its own load, and the two
+/// effective depths the lecture gives it.
+///
+/// The lecture (slides 6-8) sizes the thickness as the short span over 35, 40
+/// or 45, and measures the two depths with a 20 mm cover in the short
+/// direction and 30 mm in the long one. Neither is a clause: 6-2-4 p.6-16
+/// describes the grid and stops, so both are the lecture's and the line says
+/// so. The 100 mm floor is not the lecture's: it is **4-3-1-3-2 p.4-66**
+/// (PDF 146), the clause on the minimum thickness of a slab, which the lecture
+/// repeats on slide 2. The cover itself is table (4-13) p.4-72, and that table
+/// is a better answer than a slide when the exposure class is known - so the
+/// two covers are inputs, not constants.
+///
+/// The thickness is the engineer's: the call returns the range the lecture
+/// allows and the load for the thickness entered, and refuses a thickness
+/// under the floor rather than silently raising it.
+({
+  double tsLowMm,
+  double tsHighMm,
+  double wsKnm2,
+  double dShortMm,
+  double dLongMm,
+  String basis,
+})?
+panelledSlabFor({
+  required double shortSpanM,
+  required double slabThicknessMm,
+  required double coveringKnm2,
+  required double liveKnm2,
+  double concreteUnitWeightKnm3 = 25,
+  double shortCoverMm = 20,
+  double longCoverMm = 30,
+  double floorMm = panelledSlabFloorMm,
+}) {
+  if (!shortSpanM.isFinite ||
+      !slabThicknessMm.isFinite ||
+      !coveringKnm2.isFinite ||
+      !liveKnm2.isFinite ||
+      !concreteUnitWeightKnm3.isFinite ||
+      !shortCoverMm.isFinite ||
+      !longCoverMm.isFinite ||
+      !floorMm.isFinite) {
+    return null;
+  }
+  if (shortSpanM <= 0 ||
+      coveringKnm2 < 0 ||
+      liveKnm2 < 0 ||
+      concreteUnitWeightKnm3 <= 0 ||
+      shortCoverMm < 0 ||
+      longCoverMm < 0) {
+    return null;
+  }
+  final tsLow = shortSpanM * 1000 / 45;
+  final tsHigh = shortSpanM * 1000 / 35;
+  if (slabThicknessMm < floorMm) return null;
+  final dShort = slabThicknessMm - shortCoverMm;
+  final dLong = slabThicknessMm - longCoverMm;
+  if (dShort <= 0 || dLong <= 0) return null;
+  final dead = slabThicknessMm / 1000 * concreteUnitWeightKnm3 + coveringKnm2;
+  final combined = liveKnm2 <= 0.75 * dead;
+  final deadFactor = combined ? 1.50 : 1.40;
+  final liveFactor = combined ? 1.50 : 1.60;
+  final ws = deadFactor * dead + liveFactor * liveKnm2;
+  final factors = combined
+      ? 'Eq (3-2) 1.50 (dead + live), the live at 75 % of the dead or less'
+      : 'Eq (3-1) 1.40 dead + 1.60 live';
+  return (
+    tsLowMm: tsLow,
+    tsHighMm: tsHigh,
+    wsKnm2: ws,
+    dShortMm: dShort,
+    dLongMm: dLong,
+    basis:
+        'The thickness ratios are the lecture (slides 6-8): ts = Ls/(35 to '
+        '45), d = ts - $shortCoverMm in the short direction and ts - '
+        '$longCoverMm in the long, none of them a clause. The $floorMm mm '
+        'floor is the code: 4-3-1-3-2 p.4-66. The cover is table (4-13) '
+        'p.4-72. The load factors are 3-2-1-1 p.3-2: $factors.',
+  );
+}
+
+/// The thinnest slab the code allows, in mm: 4-3-1-3-2 p.4-66 (PDF 146), the
+/// clause on the minimum thickness of a slab. The lecture prints the same
+/// 100 mm on slide 2 as a note.
+const double panelledSlabFloorMm = 100;
+
+/// The slab's main steel in the lecture: 5 phi 10 per metre, in both
+/// directions (slide 19, and slides 48-49 on the second example).
+///
+/// 393 mm2/m. The code's own minimum for a slab is a ratio, not a bar count
+/// (6-2-1-2-3 pp.6-6 to 6-7, the rule the app already applies in
+/// slab_engine.dart), and this is heavier than it in ordinary concrete. It is
+/// therefore a detailing practice and is printed as PRACTICE beside the code
+/// minimum, never in place of it.
+const double panelledSlabSteelMm2PerM = 392.7;
+
+/// Where [panelledSlabSteelMm2PerM] comes from, in words for the sheet.
+const String panelledSlabSteelBasis =
+    'PRACTICE | lecture 2 slide 19: 5 phi 10/m in both directions. '
+    'The code minimum is the ratio of 6-2-1-2-3 pp.6-6 to 6-7, which the app '
+    'applies in slab_engine.dart.';
+
+/// Which reference supplies the distribution coefficients, and why.
+///
+/// The lecture's rule (slide 7) is the live load: at 5.0 kN/m2 or less the
+/// C.P. coefficients of Dr Shaker El-Beheiry's table apply, above it the
+/// Grashoff formulas. 6-2-4 p.6-16 prints no such rule - it is qualitative and
+/// sends the panel to a yield-line analysis - so the threshold is the
+/// lecture's and both methods are marked PRACTICE wherever they are used.
+///
+/// The call returns the method, the number it decided on and the threshold it
+/// compared it with, so a screen can say which equation it used and why
+/// instead of showing a switch with no reason beside it.
+({String method, double liveKnm2, double thresholdKnm2, String reason})?
+panelledMethodFor({required double liveKnm2}) {
+  if (!liveKnm2.isFinite || liveKnm2 < 0) return null;
+  const threshold = 5.0;
+  final table = liveKnm2 <= threshold;
+  final live = liveKnm2.toStringAsFixed(1);
+  return (
+    method: table ? 'table' : 'grashoff',
+    liveKnm2: liveKnm2,
+    thresholdKnm2: threshold,
+    reason: table
+        ? 'live $live kN/m2 is at or under the lecture 5.0 (slide 7), so the '
+              'C.P. table of Dr Shaker El-Beheiry p.178 supplies the '
+              'coefficients. 6-2-4 p.6-16 prints no rule.'
+        : 'live $live kN/m2 is above the lecture 5.0 (slide 7), so the '
+              'Grashoff formulas apply. 6-2-4 p.6-16 prints no rule.',
+  );
 }
