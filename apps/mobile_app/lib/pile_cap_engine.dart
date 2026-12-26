@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'l10n.dart';
+import 'crack_width.dart' as cw;
 
 /// Pile cap design, ported from his `كاب خوازيق Pile Cap` sheet, block by
 /// block, against ECP 203-2025. Every figure this engine produces is checked
@@ -54,7 +55,8 @@ class PileCapInput {
     this.bottomBarMm = 20,
     this.topBarMm,
     this.maxAggregateMm,
-    this.exposureWmaxMm = 0.2,
+    this.crackSection,
+    this.ecMpa,
   });
 
   final double lengthMm, widthMm, thicknessMm, coverMm;
@@ -88,7 +90,22 @@ class PileCapInput {
   final double pileDiameterMm, pileCapacityKn;
   final int pileCount;
   final List<(double, double)> pileFractions;
-  final double bottomBarMm, exposureWmaxMm;
+  final double bottomBarMm;
+
+  /// The exposure section of this cap, Table 4-11, cl. 4-3-2-2. Null is "not
+  /// set", and then the crack check refuses instead of taking a limit. The old
+  /// field was a bare w_max of 0.2 mm for every cap, which is the second
+  /// section's limit applied to the fourth: a cap in a severe section passed at
+  /// 0.2 when its limit is 0.15.
+  final ExposureSection? crackSection;
+
+  /// Ec in N/mm2. Null, and the cracked-section stress of [4-85] has no source;
+  /// it is not defaulted to 4400 sqrt(fcu) here any more than in the beam.
+  final double? ecMpa;
+
+  /// The w_max of Table 4-12 for this cap's section, or null when the section
+  /// is not set.
+  double? get exposureWmaxMm => crackSection?.wMaxMm;
 
   /// The nominal maximum aggregate size, mm. It comes from the project's cover
   /// inputs; it has no default here, because a floor computed on an invented
@@ -170,7 +187,8 @@ class PileCapInput {
     bottomBarMm: bottomBarMm ?? this.bottomBarMm,
     topBarMm: topBarMm ?? this.topBarMm,
     maxAggregateMm: maxAggregateMm ?? this.maxAggregateMm,
-    exposureWmaxMm: exposureWmaxMm,
+    crackSection: crackSection,
+    ecMpa: ecMpa,
   );
   List<double> get pileX => [
     for (final f in pileFractions.take(pileCount)) f.$1 * lengthMm,
@@ -420,11 +438,43 @@ class PileCapDesign {
         );
     rhoR = asPerMetre / aCef;
     sRm = 50 + 0.25 * 0.8 * 0.5 * i.bottomBarMm / rhoR;
-    momentService = momentX / 1.4;
+    // The check itself, through the one engine the rest of the app uses, and
+    // only when its three inputs are held. Otherwise it refuses by name: a cap
+    // with no service moment, no exposure section or no Ec has not been
+    // checked, and it must not print a number that looks like one.
+    momentService = i.msXKnm ?? 0;
     fs = momentService * 1e6 / (asProvidedX * 0.9 * flexureDepth);
     epsSm = fs / 200000;
-    wk = 1.7 * sRm * epsSm;
-    crackRatio = wk / i.exposureWmaxMm;
+    if (i.msXKnm == null) {
+      crackLine = 'REVIEW | crack width not checked: the service moment of this '
+          'cap is not entered, and it is not derived from the ultimate one by a '
+          'factor (PileCapInput.msXKnm)';
+    } else if (i.crackSection == null) {
+      crackLine = 'REVIEW | crack width not checked: the exposure section of '
+          'this cap is not set (PileCapInput.crackSection, Table 4-11 of '
+          'cl. 4-3-2-2). Set it; the mildest section is not assumed';
+    } else {
+      try {
+        final r = cw.crackCheckForRectangularSection(
+          exposure: i.crackSection!,
+          bMm: i.widthMm,
+          hMm: i.thicknessMm,
+          coverMm: i.coverMm,
+          barDiaMm: i.bottomBarMm,
+          barCount: barsX,
+          fcu: i.fcu!,
+          fy: i.fy!,
+          serviceMomentKnm: i.msXKnm!,
+          ecMpa: i.ecMpa ?? 0,
+        );
+        wk = r.wkMm;
+        crackRatio = wk / r.wMaxMm;
+        crackLine = cw.crackLine(r);
+      } on StateError catch (e) {
+        crackLine = 'REVIEW | crack width not checked: ${e.message} '
+            '(PileCapInput.ecMpa)';
+      }
+    }
 
     // Strut and tie, his C150 to C156: geometry and statics only.
     strutArmX = math.max(
@@ -586,9 +636,12 @@ class PileCapDesign {
       sRm,
       momentService,
       fs,
-      epsSm,
-      wk,
-      crackRatio;
+      epsSm;
+
+  double wk = 0, crackRatio = 0;
+
+  /// The crack check of cl. 4-3-2-2 for this cap, or the reason it did not run.
+  String crackLine = '';
 
   late final double strutArmX, strutArmY, strutArm, tanTheta, thetaDeg;
   late final double tensionKn, compressionKn;
@@ -654,7 +707,9 @@ class PileCapDesign {
   bool get shearOk => shearRatioX <= 1 && shearRatioY <= 1;
   bool get bearingOk => bearingRatio <= 1;
   bool get anchorageOk => anchorageRatio <= 1;
-  bool get crackOk => crackRatio <= 1;
+  /// The crack check passes only when it ran and passed. A refusal is not a
+  /// pass and not a failure: it is a check nobody has made.
+  bool get crackOk => crackLine.startsWith('PASS');
   bool get clearSpacingOk =>
       spacingX - i.bottomBarMm >=
       math.max(i.bottomBarMm, 1.5 * i.maxAggregateMm!);
@@ -674,10 +729,17 @@ class PileCapDesign {
           (i.thicknessMm - i.coverMm) / 3,
         );
     final a = 1.7 * momentService * 1e6 / (200000 * 0.9 * depth);
-    final disc =
-        2500 * a * a +
-        4 * i.exposureWmaxMm * a * (0.1 * dia * acef * i.lengthMm / 1000);
-    final asCrack = (50 * a + math.sqrt(disc)) / (2 * i.exposureWmaxMm);
+    final wmax = i.exposureWmaxMm;
+    final double asCrack;
+    if (wmax == null || wmax <= 0 || momentService <= 0) {
+      // No section, no service moment: no crack-driven diameter. The option
+      // says so instead of picking a limit.
+      asCrack = 0;
+    } else {
+      final disc =
+          2500 * a * a + 4 * wmax * a * (0.1 * dia * acef * i.lengthMm / 1000);
+      asCrack = (50 * a + math.sqrt(disc)) / (2 * wmax);
+    }
     final asGovern = math.max(asX, asCrack);
     final bars = (asGovern / _barArea(dia)).ceil();
     final spacing = bars <= 1 ? 0.0 : (i.lengthMm - 2 * i.coverMm) / (bars - 1);
@@ -748,9 +810,13 @@ class PileCapDesign {
   }
 
   double _asForCrack(double momentKnm) {
-    final ms = momentKnm / 1.4;
+    // The service moment, not the ultimate one divided by a factor. The factor
+    // was 1.4 here and 1.445 in the footing engine: two answers to one physical
+    // relationship, neither of them printed on any sheet, and both invented.
+    final ms = i.msXKnm;
+    if (ms == null || i.exposureWmaxMm == null) return 0;
     final a = 1.7 * ms * 1e6 / (200000 * 0.9 * flexureDepth);
-    final wmax = i.exposureWmaxMm;
+    final wmax = i.exposureWmaxMm!;
     final acef =
         1000 *
         math.min(
@@ -1022,7 +1088,7 @@ PileCapResult? designPileCap(PileCapInput input) {
     sRm: d.sRm,
     fs: d.fs,
     wk: d.wk,
-    wMax: input.exposureWmaxMm,
+    wMax: input.exposureWmaxMm ?? 0,
     wkFlexureOnly: wkFlexureOnly,
     bearingCapacity: d.bearingCapacityKn,
     ld: d.ldAdopted,
@@ -1176,7 +1242,7 @@ PileCapResult? designPileCap(PileCapInput input) {
         tr('CRACK WIDTH'),
         key: 'crack_width',
         d.wk,
-        input.exposureWmaxMm,
+        input.exposureWmaxMm ?? 0,
         'mm',
         note: tr(
           'The tightest number on this cap, and what decides the bar size. '
