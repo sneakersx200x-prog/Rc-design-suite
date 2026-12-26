@@ -483,6 +483,7 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await pumpHome(tester);
+    await openModules(tester);
     // The tile list grew past the phone viewport, so a tile below the fold has
     // to be scrolled to before it can be tapped.
     await tester.scrollUntilVisible(
