@@ -193,6 +193,7 @@ class ReportShell {
     bool showDrawing = true,
     int sheetNumber = 1,
     int sheetCount = 1,
+    double minDrawingHeight = 90,
   }) => _fixedPage(
     f: f,
     lang: lang,
@@ -233,6 +234,12 @@ class ReportShell {
     bool showDrawing = true,
     int sheetNumber = 1,
     int sheetCount = 1,
+
+    /// The least the drawing may be given. The shell's default is a round 90
+    /// pt; a writer that knows its drawing's geometry hands in the height at
+    /// which it still prints at the smallest scale it claims, so the floor is
+    /// a measurement of that drawing and not a number chosen for every sheet.
+    double minDrawingHeight = 90,
   }) {
     // One sheet is one page, in both languages, always.
     //
@@ -294,7 +301,9 @@ class ReportShell {
               pw.Text(noteText, style: _style(f, lang, 6.4, color: muted)),
             ) +
             footerReserve +
-            (showDrawing ? heightOf(heading(f, lang, 'DRAWING')) + 2 + 90 : 0);
+            (showDrawing
+                ? heightOf(heading(f, lang, 'DRAWING')) + 2 + minDrawingHeight
+                : 0);
         final flowLimit = pageHeight - topMargin - bottomMargin - fixed;
 
         return pw.Stack(
@@ -361,11 +370,13 @@ class ReportShell {
                           // If the tables ever grow until nothing is left for the
                           // drawing, the sheet fails loudly instead of pushing words
                           // off the page the way the footer once was pushed.
-                          if (left < 90) {
+                          if (left < minDrawingHeight) {
                             throw StateError(
                               'page content does not fit: '
                               '${left.toStringAsFixed(0)} pt left for the '
-                              'drawing on the $documentTitle sheet',
+                              'drawing on the $documentTitle sheet, and the '
+                              'drawing needs ${minDrawingHeight.toStringAsFixed(1)} '
+                              'pt at the smallest scale it may print at',
                             );
                           }
                           return drawing(left);
