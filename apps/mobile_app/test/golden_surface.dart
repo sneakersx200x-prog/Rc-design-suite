@@ -1,6 +1,7 @@
 import 'dart:ui' show Size;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The environment a golden is drawn in, in one call, and put back afterwards.
@@ -43,4 +44,36 @@ void goldenSurface(
 
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+}
+
+/// Photographs the whole widget, not the top of it.
+///
+/// A golden that takes its height from the caller photographs whatever fits:
+/// the tie block is 913 pixels tall and its golden is 759, so eleven lines of a
+/// printed note have never been in the picture and no test could say so. The
+/// widget knows its own height once it is laid out, so the surface is set from
+/// that measurement and the tree is pumped again before the picture is taken.
+Future<void> captureWhole(
+  WidgetTester tester,
+  Finder finder,
+  String golden, {
+  double devicePixelRatio = 1.0,
+}) async {
+  final size = tester.getSize(finder);
+  tester.view.physicalSize = Size(
+    size.width * devicePixelRatio,
+    size.height * devicePixelRatio,
+  );
+  tester.view.devicePixelRatio = devicePixelRatio;
+  addTearDown(tester.view.reset);
+  await tester.pumpAndSettle();
+  final measured = tester.getSize(finder);
+  if (measured.height > size.height + 0.5) {
+    tester.view.physicalSize = Size(
+      measured.width * devicePixelRatio,
+      measured.height * devicePixelRatio,
+    );
+    await tester.pumpAndSettle();
+  }
+  await expectLater(finder, matchesGoldenFile(golden));
 }
