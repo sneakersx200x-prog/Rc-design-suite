@@ -675,7 +675,14 @@ class _GeometryCard extends StatelessWidget {
                 value: covers.slabThicknessMm,
                 onChanged: (v) =>
                     onChanged(covers.withGeometry(slabThicknessMm: v)),
-                tone: covers.slabThicknessOk ? p.textPrimary : p.error,
+                // Three states, not two: a period the table has no row for is
+                // not a slab below its minimum, so the number is not painted
+                // as an error for a comparison nobody made.
+                tone: switch (covers.slabThicknessState) {
+                  SlabThicknessState.within => p.textPrimary,
+                  SlabThicknessState.below => p.error,
+                  SlabThicknessState.notComputed => p.textSecondary,
+                },
                 width: 92,
               ),
             ],
@@ -693,7 +700,9 @@ class _GeometryCard extends StatelessWidget {
                       arName('جدول\u00A02-25'),
                     ]),
               style: Type.caption(p).copyWith(
-                color: covers.slabThicknessOk ? p.textSecondary : p.error,
+                color: covers.slabThicknessState == SlabThicknessState.below
+                    ? p.error
+                    : p.textSecondary,
               ),
             ),
           ),

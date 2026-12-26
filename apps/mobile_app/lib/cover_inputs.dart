@@ -169,6 +169,10 @@ class CoverField {
   bool get belowAbsoluteMinimum => mm < absoluteMinimumMm;
 }
 
+/// The three answers a thickness table can give: within, below, or nothing to
+/// compare because the print carries no row for this period.
+enum SlabThicknessState { within, below, notComputed }
+
 class CoverInputs {
   const CoverInputs({
     this.slabMm = 20,
@@ -420,8 +424,26 @@ class CoverInputs {
   bool get beamWidthOk => beamWidthMm >= beamMinimumWidthMm;
   bool get columnDimensionOk =>
       columnLeastDimensionMm >= columnMinimumLeastDimensionMm;
-  bool get slabThicknessOk =>
-      slabMinimumThicknessMm > 0 && slabThicknessMm >= slabMinimumThicknessMm;
+  /// What the thickness table says about the slab, in three states rather
+  /// than two.
+  ///
+  /// `slabMinimumThicknessMm` is zero where the print carries no row for the
+  /// period - not where the slab is thin. Reading that zero as "the slab is
+  /// below its minimum" is a judgement on a number nobody computed: the rule of
+  /// this file is that a condition on a value that was not computed is a
+  /// MISSING CHECK, not a refusal.
+  SlabThicknessState get slabThicknessState {
+    final min = slabMinimumThicknessMm;
+    if (min <= 0) return SlabThicknessState.notComputed;
+    return slabThicknessMm >= min
+        ? SlabThicknessState.within
+        : SlabThicknessState.below;
+  }
+
+  /// True only when the table gives a minimum and the slab meets it. Kept for
+  /// the callers that ask a yes/no question, but a caller that paints a verdict
+  /// reads [slabThicknessState]: a false here can mean "not computed".
+  bool get slabThicknessOk => slabThicknessState == SlabThicknessState.within;
 
   /// The citation, clause and table name together, for the lines that carry
   /// both.
