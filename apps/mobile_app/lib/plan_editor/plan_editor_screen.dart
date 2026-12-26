@@ -1106,7 +1106,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     return Container(
       margin: const EdgeInsets.fromLTRB(8, 4, 8, 4),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(MRadius.sm),
         border: Border.all(color: p.fill.withValues(alpha: 0.22)),
       ),
       clipBehavior: Clip.antiAlias,
@@ -1209,7 +1209,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   Widget _massChip(SheetPalette p) => Container(
     padding: const EdgeInsets.fromLTRB(6, 3, 6, 3),
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(4),
+      borderRadius: BorderRadius.circular(MRadiusDrawing.mark),
       color: p.ground.withValues(alpha: 0.82),
       border: Border.all(color: p.fill.withValues(alpha: 0.14)),
     ),
@@ -1462,11 +1462,15 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 2),
           child: InkWell(
             onTap: () => _chooseTool(t),
-            borderRadius: BorderRadius.circular(9),
+            borderRadius: BorderRadius.circular(
+              MRadius.inside(MRadius.sm, 2),
+            ),
             child: Container(
               height: 42,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(9),
+                borderRadius: BorderRadius.circular(
+                  MRadius.inside(MRadius.sm, 2),
+                ),
                 color: on
                     ? MColors.selection.withValues(alpha: 0.16)
                     : p.fill.withValues(alpha: 0.035),
@@ -1527,11 +1531,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       padding: const EdgeInsets.only(right: 5),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(MRadius.sm),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(MRadius.sm),
             color: on
                 ? MColors.selection.withValues(alpha: 0.14)
                 : Colors.transparent,
@@ -1620,7 +1624,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
           Positioned.fill(
             child: Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(MRadius.md),
                 color: p.fill.withValues(alpha: 0.035),
                 border: Border.all(color: p.fill.withValues(alpha: 0.10)),
               ),
@@ -1679,7 +1683,9 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(10, 8, 10, 9),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(9),
+                    borderRadius: BorderRadius.circular(
+                      MRadius.inside(MRadius.md, 5),
+                    ),
                     color: SheetPalette.cad.ground.withValues(alpha: 0.75),
                     border: Border.all(
                       color: SheetPalette.cad.fill.withValues(alpha: 0.10),
@@ -1777,7 +1783,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(MRadiusDrawing.mark),
                   // A chip that is on says so with a light ground, and its
                   // words are the screen's deepest ink: a near-white label on a
                   // near-white chip is a selected state nobody can read.
@@ -1884,14 +1890,14 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               ] else if (sizeWord.isNotEmpty)
                 InkWell(
                   onTap: cycleSize,
-                  borderRadius: BorderRadius.circular(5),
+                  borderRadius: BorderRadius.circular(MRadius.sm),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 7,
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(5),
+                      borderRadius: BorderRadius.circular(MRadius.sm),
                       border: Border.all(color: p.fill.withValues(alpha: 0.14)),
                     ),
                     child: Text(
@@ -2027,11 +2033,11 @@ class _NoteAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(MRadius.sm),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(MRadius.sm),
           color: MColors.review.withValues(alpha: 0.12),
           border: Border.all(color: MColors.review.withValues(alpha: 0.55)),
         ),
@@ -2058,11 +2064,11 @@ class _Pill extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(MRadius.sm),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(MRadius.sm),
           color: filled ? MColors.selection : Colors.transparent,
           border: Border.all(
             color: filled
@@ -2099,13 +2105,13 @@ class _IconAction extends StatelessWidget {
       message: tooltip,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(7),
+        borderRadius: BorderRadius.circular(MRadius.sm),
         child: Container(
           width: 30,
           height: 30,
           margin: const EdgeInsets.only(right: 4),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(7),
+            borderRadius: BorderRadius.circular(MRadius.sm),
             border: Border.all(
               color: SheetPalette.cad.fill.withValues(alpha: on ? 0.18 : 0.07),
             ),
@@ -2139,12 +2145,12 @@ class _ZoomButton extends StatelessWidget {
       message: tooltip,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(7),
+        borderRadius: BorderRadius.circular(MRadius.sm),
         child: Container(
           width: 30,
           height: 30,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(7),
+            borderRadius: BorderRadius.circular(MRadius.sm),
             color: SheetPalette.cad.ground.withValues(alpha: 0.8),
             border: Border.all(
               color: SheetPalette.cad.fill.withValues(alpha: 0.14),

@@ -515,6 +515,20 @@ class MRadius {
       (parent - padding).clamp(0.0, parent);
 }
 
+/// The corners of shapes drawn ON a drawing.
+///
+/// A chip drawn on the picture is part of the drawing, not part of the
+/// interface: it is sized against the paper it sits on, like the drawing's own
+/// text ([MTypeDrawing]). It keeps its own values for the same reason the
+/// drawing's text does - pulling these onto [MRadius] would make the drawing
+/// change shape the day someone restyles a button.
+abstract final class MRadiusDrawing {
+  const MRadiusDrawing._();
+
+  /// A tag drawn on the picture: what a mass is, what a line in the legend is.
+  static const mark = 4.0;
+}
+
 /// The sizes of text drawn ON a drawing, named instead of typed.
 ///
 /// A drawing is read at arm's length and its labels are set against the paper,
