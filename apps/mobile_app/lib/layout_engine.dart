@@ -310,16 +310,27 @@ const Map<String, double> kDeflectionWaiverRatio = {
 /// The conditions of cl. 4-3-1-3-1 have to hold together: ordinary buildings,
 /// uniform loads that are not heavy, a live load up to 5 kN/m2, spans up to 6 m
 /// and cantilevers up to 2 m. They are read on p. 4-64, under the heading
-/// «الكمرات والبلاطات ذات الاتجاه الواحد والكوابل»: the parent clause
+/// «الكمرات والبلاطات ذات الاتجاه الواحد والكوابيل»: the parent clause
 /// 4-3-1-3 «نسبة البحر الخالص إلى العمق الكلي» is the heading above it on the
 /// same page, so the conditions are the sub-clause's, not the parent's.
 /// Where one fails the table does not apply and the
-/// deflection is calculated: the effective moment of inertia of cl. 4-3-2
+/// deflection is calculated: the effective moment of inertia of cl. 4-3-2-2
 /// (p. 4-66) with the limits of pp. 4-63 and 4-64.
 ///
 /// The clause number here was 4-3-4, taken from the code's own index, which
 /// lists the effective moment of inertia under 4-3-4. The index is wrong: the
-/// clause is 4-3-2, «حالات حدود التشخير», and the page that prints it is 4-66.
+/// clause is 4-3-2-2, «حالات حدود التشرخ», and the page that prints it is 4-66.
+///
+/// Two corrections, both off the page read on 26 Dec: the number is the
+/// sub-clause 4-3-2-2 and not the family 4-3-2, and the heading prints التشرخ,
+/// not التشخير. A citation a reviewer looks up and does not find is worse than
+/// no citation.
+///
+/// The registers still carry the old reading and need the same two lines:
+/// `tool/chapter4-verified.tsv` holds the family at 4-3-2 with التشخير in its
+/// title, and `tool/chapter4-contents-official.tsv` marks the family number
+/// uncertain. One clause, three spellings, is how the next reader gets the
+/// wrong one back.
 ///
 /// At exactly 6.00 m the clause contradicts itself: para (a) says under 6 m,
 /// para (d) says over 6 m, and the table's own title says up to and including

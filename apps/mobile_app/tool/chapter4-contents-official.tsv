@@ -69,7 +69,7 @@ printed_groups	app_number	page	title
 3-1-3-4	4-3-1-3	4-64	نسبة البحر الخالص إلى العمق الكلي ما لم يتم حساب الترخيم
 1-3-1-3-4	4-3-1-3-1	4-64	الكمرات والبلاطات ذات الاتجاه الواحد والكوابيل
 2-3-1-3-4	4-3-1-3-2	4-66	حالة البلاطات ذات الاتجاهين المرتكزة على كمرات حاملة
-4-3-4	4-3-2 (?)	4-66	حالات حدود التشخير [NUMBER UNCERTAIN: the index prints 4-3-4; its seven sub-items are 4-3-2-1..-2-7, so the family reads 4-3-2 - needs a page check]
+4-3-4	4-3-2	4-66	حالات حدود التشرخ [page-checked 26 Dec 2026 on p.4-66: the family is 4-3-2, its seven sub-items 4-3-2-1..-2-7 print on the same run, and the heading says التشرخ; the index's 4-3-4 is the wrong digit RULE 6b warns about]
 1-2-3-4	4-3-2-1	4-66	العوامل التي تؤثر على عرض الشروخ
 2-2-3-4	4-3-2-2	4-66	استيفاء حالة حد التشخير
 3-2-3-4	4-3-2-3	4-66	أسس اختيار العوامل التي تؤثر على التحكم في التشخير

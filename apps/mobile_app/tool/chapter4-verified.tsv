@@ -67,7 +67,7 @@ app_number	index_page	title	verdict	evidence
 4-3-1-3	4-64	نسبة البحر الخالص إلى العمق الكلي ما لم يتم حساب الترخيم	outside 100-115	page not in the mapped range yet
 4-3-1-3-1	4-64	الكمرات والبلاطات ذات الاتجاه الواحد والكوابيل	outside 100-115	page not in the mapped range yet
 4-3-1-3-2	4-66	حالة البلاطات ذات الاتجاهين المرتكزة على كمرات حاملة	verified	PDF 146 p.4-66 top: heading حالة البلاطات ذات الاتجاهين المرتكزة على كمرات حاملة with Eq [4-82]; matches the contents-list title exactly.
-4-3-2	4-66	حالات حدود التشخير	verified	PDF 146 p.4-66: the cracking section prints its English title "Limit States of Cracking"; sub-items on the same page reverse to 4-3-2-1, -2-2, -2-3. Contents list printed 4-3-4: one wrong digit, page governs (RULE 6b).
+4-3-2	4-66	حالات حدود التشرخ	verified	PDF 146 p.4-66: the cracking section prints its English title "Limit States of Cracking"; sub-items on the same page reverse to 4-3-2-1, -2-2, -2-3. Contents list printed 4-3-4: one wrong digit, page governs (RULE 6b). Title corrected from التشخير to التشرخ on 26 Dec 2026, read off the same page: التشرخ is cracking, التشخير is a surface-roughness word the contents list carried in.
 4-3-2-1	4-66	العوامل التي تؤثر على عرض الشروخ	outside 100-115	page not in the mapped range yet
 4-3-2-2	4-66	استيفاء حالة حد التشخير	outside 100-115	page not in the mapped range yet
 4-3-2-3	4-66	أسس اختيار العوامل التي تؤثر على التحكم في التشخير	outside 100-115	page not in the mapped range yet
