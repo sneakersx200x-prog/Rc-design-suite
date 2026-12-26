@@ -862,7 +862,6 @@
 #   below it, p.4-51. The table gives L_d. A tension lap is L_b (item ب,
 #   p.4-57) and 1.3 L_b where item ج of p.4-58 applies; the 1.3 is never in the
 #   table.
-4-9 | جدول (4-9), «طول التماسك للأسياخ المفردة L_d مضاعف من قطر المَسِيخ (η = 1.0)», printed p.4-53 (PDF 133): the table governs development length up to f_y = 500, and the print's own footnote sends a higher grade to Eq [4-66]. A table, not a clause
 6-10 | table 6-10 (6-10-a and 6-10-b), printed p.6-45; clause 6-10 is a different thing, p.6-100
 6-32 | Eq [6-32-a] and Eq [6-32-b], printed p.6-42
 6-36 | Eq [6-36], the additional moment M_add, printed p.6-45
