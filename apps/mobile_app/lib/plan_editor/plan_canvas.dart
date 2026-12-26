@@ -100,6 +100,9 @@ class PlanCanvas extends StatefulWidget {
     this.snap,
     this.slab,
     this.selectedId,
+    this.onDragBegin,
+    this.onDragTo,
+    this.onDragEnd,
     this.showGrid = true,
     this.hidden = const <PlanLayer>{},
   });
@@ -114,6 +117,15 @@ class PlanCanvas extends StatefulWidget {
   final Offset? anchor;
   final Offset? cursor;
   final SnapHit? snap;
+
+  /// A selected member dragged under the finger, in model metres.
+  ///
+  /// The canvas reports the finger; the screen owns the drawing, so it decides
+  /// what moved and by how much. The gesture is reported as a whole - begin,
+  /// move, end - so one drag costs one undo.
+  final void Function(String id, Offset model)? onDragBegin;
+  final void Function(Offset model)? onDragTo;
+  final VoidCallback? onDragEnd;
 
   /// The project's slab outline in model metres, when the project has one: the
   /// area the chain solves, drawn so a hole has an edge to be put in.
@@ -144,6 +156,8 @@ class _PlanCanvasState extends State<PlanCanvas> {
   bool _dragged = false;
   int _downAt = 0;
   PlanViewport? _panFrom;
+  /// The member the finger picked up, while it is still held.
+  String? _dragId;
 
   double _pinchDist = 0;
   Offset _pinchFocal = Offset.zero;
@@ -172,8 +186,24 @@ class _PlanCanvasState extends State<PlanCanvas> {
       _downPos = e.localPosition;
       _dragged = false;
       _panFrom = null;
+      _dragId = null;
       _downAt = DateTime.now().microsecondsSinceEpoch;
+      // In SELECT a finger that lands on a member picks it up: dragging it is
+      // how a drawing is adjusted, and the alternative - four arrow buttons a
+      // quarter metre at a time - is not adjusting, it is retyping.
+      if (widget.tool == PlanTool.select && widget.onDragBegin != null) {
+        final model = widget.viewport.toModel(e.localPosition);
+        final hit = widget.doc.hitTest(
+          model,
+          tolM: 16 / widget.viewport.pxPerM,
+        );
+        if (hit != null) {
+          _dragId = hit.id;
+          widget.onDragBegin!(hit.id, model);
+        }
+      }
     } else if (_pointers.length == 2) {
+      _dragId = null;
       _beginPinch();
     }
     _report(e.localPosition);
@@ -201,6 +231,12 @@ class _PlanCanvasState extends State<PlanCanvas> {
     if (_downPos != null && (e.localPosition - _downPos!).distance > 5)
       _dragged = true;
 
+    if (_dragId != null) {
+      widget.onDragTo?.call(widget.viewport.toModel(e.localPosition));
+      _report(e.localPosition);
+      return;
+    }
+
     if (_drawingCursor) {
       // The finger is the cursor: the rubber band follows it and the next tap
       // lands where it left off. Panning with one finger would make the point
@@ -221,6 +257,15 @@ class _PlanCanvasState extends State<PlanCanvas> {
     _pointers.remove(e.pointer);
 
     if (_pointers.isEmpty) {
+      if (_dragId != null) {
+        _dragId = null;
+        widget.onDragEnd?.call();
+        _downPos = null;
+        _dragged = false;
+        _panFrom = null;
+        _pinchFrom = null;
+        return;
+      }
       final heldMs = (DateTime.now().microsecondsSinceEpoch - _downAt) / 1000;
       if (wasSingle && !_dragged && heldMs < 700) {
         widget.onPlace(widget.viewport.toModel(pos));

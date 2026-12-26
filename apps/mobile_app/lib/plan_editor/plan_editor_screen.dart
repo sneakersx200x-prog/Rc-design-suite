@@ -407,6 +407,59 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     _commit(_doc.withStoreId(id, row.id));
   }
 
+  // ---- dragging a member ---------------------------------------------------
+  /// The drawing as it was when the finger went down, so a drag is one edit
+  /// from one starting point rather than an accumulation of frames that drifts.
+  PlanDoc? _dragBase;
+  Offset _dragFrom = Offset.zero;
+  String? _dragId;
+
+  void _dragBegin(String id, Offset model) {
+    _dragBase = _doc;
+    _dragId = id;
+    _dragFrom = model;
+    _history.liveBegin();
+    setState(() => _selectedId = id);
+  }
+
+  void _dragTo(Offset model) {
+    final base = _dragBase;
+    final id = _dragId;
+    if (base == null || id == null) return;
+    // The move is snapped, not the finger: a member lands on the grid the
+    // drawing is set out on, and an unsnapped drag puts a wall at 4.037 m.
+    final step = _snap.grid ? _snap.gridStepM : 0.05;
+    final raw = model - _dragFrom;
+    final delta = Offset(
+      (raw.dx / step).roundToDouble() * step,
+      (raw.dy / step).roundToDouble() * step,
+    );
+    final next = base.move(id, delta);
+    if (identical(next, _doc)) return;
+    _history.live(next);
+    widget.onChanged?.call(next);
+    setState(() {});
+  }
+
+  void _dragEnd() {
+    final id = _dragId;
+    _history.liveEnd();
+    _dragBase = null;
+    _dragId = null;
+    if (id == null) return;
+    // What the drawing now says is what the project keeps: the same write a
+    // tap makes, so a dragged wall is as saved as a drawn one.
+    if (_doc.columnById(id) != null) {
+      _syncColumn(id);
+    } else if (_doc.openingById(id)?.storeIndex != null) {
+      final o = _doc.openingById(id)!;
+      _moveHole(o.storeIndex!, Offset.zero);
+    } else {
+      _syncRun(id);
+    }
+    setState(() {});
+  }
+
   void _moveSelection(Offset delta) {
     final id = _selectedId;
     if (id == null) return;
@@ -1646,6 +1699,9 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 onCursor: _onCursor,
                 onPlace: _onPlace,
                 onSize: _onSize,
+                onDragBegin: _dragBegin,
+                onDragTo: _dragTo,
+                onDragEnd: _dragEnd,
               ),
             ),
           ),
