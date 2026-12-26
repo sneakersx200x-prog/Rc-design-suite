@@ -10,11 +10,11 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/slab_deflection.dart';
 import 'package:astruct/slab_two_way.dart';
 
-import 'results_project_fixture.dart';
+import 'full_project_fixture.dart';
 
 void main() {
   test('panel S1: the deflection and the limit it is held against', () {
-    villaWithInputs();
+    installFullProject();
     final loads = AppState.instance.loadsResult!;
     final d = designTwoWaySolid(
       shortSpan: 4.725,
@@ -24,7 +24,7 @@ void main() {
       wLiveKnm2: loads.liveFloor,
       fcu: 30,
       fy: 400,
-      coverMm: 20,
+      coverMm: 25,
       barMm: 10,
       shortContinuity: 1,
       longContinuity: 1,
