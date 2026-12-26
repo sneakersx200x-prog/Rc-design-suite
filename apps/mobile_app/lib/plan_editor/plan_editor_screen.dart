@@ -34,6 +34,12 @@ import 'plan_layers.dart';
 import 'plan_members_panel.dart';
 import 'plan_to_model.dart';
 
+/// Tracking in the app's own face. Arabic is a joined script: letter spacing
+/// pulls the joins apart and the word reads as broken letters, so the spacing a
+/// Latin label can carry is zero in Arabic. One function so every label on the
+/// sheet answers the same way.
+double planTracking(double latin) => isArabic ? 0 : latin;
+
 class PlanEditorScreen extends StatefulWidget {
   const PlanEditorScreen({super.key, required this.initial, this.onChanged});
 
@@ -1218,7 +1224,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         fontFamilyFallback: const ['NotoSansArabic'],
         fontSize: 7,
         height: 1.25,
-        letterSpacing: 0.3,
+        letterSpacing: planTracking(0.3),
         color: p.muted,
       ),
     ),
@@ -1336,7 +1342,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontSize: 8.5,
-                    letterSpacing: 0.4,
+                    letterSpacing: planTracking(0.4),
                     fontWeight: FontWeight.w800,
                     color: i == _level ? MColors.surfaceDeep : p.muted,
                   ),
@@ -1408,7 +1414,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                             fontFamily: 'Manrope',
                             fontFamilyFallback: const ['NotoSansArabic'],
                             fontSize: 7.2,
-                            letterSpacing: 0.9,
+                            letterSpacing: planTracking(0.9),
                             fontWeight: FontWeight.w800,
                             color: _hidden.contains(l)
                                 ? p.mutedDeep
@@ -1496,7 +1502,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                       fontFamily: 'Manrope',
                       fontFamilyFallback: const ['NotoSansArabic'],
                       fontSize: 8,
-                      letterSpacing: 0.8,
+                      letterSpacing: planTracking(0.8),
                       fontWeight: FontWeight.w700,
                       color: on ? MColors.selection : p.muted,
                     ),
@@ -1554,7 +1560,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 8,
-              letterSpacing: 0.9,
+              letterSpacing: planTracking(0.9),
               fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
               color: on ? MColors.selection : SheetPalette.cad.mutedDeep,
             ),
@@ -1703,7 +1709,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                       fontFamilyFallback: const ['NotoSansArabic'],
                       fontSize: 9,
                       height: 1.45,
-                      letterSpacing: 0.2,
+                      letterSpacing: planTracking(0.2),
                       color: SheetPalette.cad.inkSoft,
                     ),
                   ),
@@ -1805,7 +1811,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 7.5,
-                    letterSpacing: 1,
+                    letterSpacing: planTracking(1),
                     fontWeight: FontWeight.w800,
                     color: (snap?.isSnap ?? false)
                         ? MColors.surfaceDeep
@@ -1915,7 +1921,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                         fontFamily: 'Manrope',
                         fontFamilyFallback: const ['NotoSansArabic'],
                         fontSize: 8,
-                        letterSpacing: 0.8,
+                        letterSpacing: planTracking(0.8),
                         fontWeight: FontWeight.w700,
                         color: p.inkSoft,
                       ),
@@ -1935,7 +1941,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 8.5,
-                    letterSpacing: 0.3,
+                    letterSpacing: planTracking(0.3),
                     height: 1.35,
                     color: _note == null ? p.mutedDeep : p.review,
                   ),
@@ -1979,7 +1985,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 fontFamily: 'Manrope',
                 fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 7.5,
-                letterSpacing: 0.2,
+                letterSpacing: planTracking(0.2),
                 height: 1.2,
                 color: p.review.withValues(alpha: 0.95),
               ),
@@ -2007,7 +2013,7 @@ class _Readout extends StatelessWidget {
             fontFamily: 'Manrope',
             fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 8,
-            letterSpacing: 1,
+            letterSpacing: planTracking(1),
             fontWeight: FontWeight.w700,
             color: SheetPalette.cad.mutedDeep,
           ),
@@ -2053,11 +2059,11 @@ class _NoteAction extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
+            fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 8.5,
-            letterSpacing: 0.6,
+            letterSpacing: planTracking(0.6),
             fontWeight: FontWeight.w800,
             color: MColors.review,
           ),
@@ -2095,7 +2101,7 @@ class _Pill extends StatelessWidget {
             fontFamily: 'Manrope',
             fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 8.5,
-            letterSpacing: 1.1,
+            letterSpacing: planTracking(1.1),
             fontWeight: FontWeight.w800,
             // The filled state is the app's near-white chip: its words are the
             // screen's deepest ink, because white on white is a control with no

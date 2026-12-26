@@ -14,6 +14,7 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../design/tokens.dart';
+import '../l10n.dart';
 import '../drawing_units.dart';
 import 'plan_doc.dart';
 import 'plan_layers.dart';
@@ -74,6 +75,12 @@ class PlanViewport {
     );
   }
 }
+
+/// Tracking in the app's own face. Arabic is a joined script: letter spacing
+/// pulls the joins apart and the word reads as broken letters, so the spacing a
+/// Latin label can carry is zero in Arabic. One function so every label on the
+/// sheet answers the same way.
+double planTracking(double latin) => isArabic ? 0 : latin;
 
 class PlanCanvas extends StatefulWidget {
   const PlanCanvas({
@@ -734,7 +741,7 @@ class PlanPainter extends CustomPainter {
           fontSize: size,
           fontWeight: weight,
           color: color,
-          letterSpacing: 0.2,
+          letterSpacing: planTracking(0.2),
           fontFeatures: const [FontFeature.tabularFigures()],
         ),
       ),
@@ -944,7 +951,7 @@ class PlanPainter extends CustomPainter {
           fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 8,
           fontWeight: FontWeight.w600,
-          letterSpacing: 0.4,
+          letterSpacing: planTracking(0.4),
           color: palette.mutedDeep,
         ),
       ),
@@ -992,7 +999,7 @@ class PlanPainter extends CustomPainter {
             fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 8,
             fontWeight: FontWeight.w600,
-            letterSpacing: 0.2,
+            letterSpacing: planTracking(0.2),
           ),
         ),
         textDirection: TextDirection.ltr,
@@ -1090,7 +1097,7 @@ class PlanPainter extends CustomPainter {
             fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 7.5,
             fontWeight: FontWeight.w600,
-            letterSpacing: 0.5,
+            letterSpacing: planTracking(0.5),
             color: ink,
           ),
         ),
