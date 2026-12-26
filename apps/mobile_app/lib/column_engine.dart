@@ -1035,7 +1035,14 @@ class ColumnsDesign {
 
     for (var i = 0; i < ng; i++) {
       final factor = c.momentFactor(loc.type);
-      final share = i + 1 == ng ? 1.0 : 0.5;
+      // The moment here is the column's own member moment out of the frame,
+      // already distributed to the joint, so it is used whole. It used to be
+      // halved for every group but the last, and the halving was a second
+      // distribution on top of the frame's: on twelve of twenty-four rows the
+      // column was designed on half its moment. The sheet's half is kept
+      // beside it as [sheetShare] and printed on the comparison line, so a
+      // reader can still see where the sheet's number came from.
+      const share = 1.0;
       final own = groupMoment(i);
       if (own == null) return const [];
       final mx = own.mx;
@@ -1129,7 +1136,14 @@ class ColumnsDesign {
         final t = pu[i];
         if (t <= 0) continue;
         final factor = c.momentFactor(loc.type);
-        final share = i + 1 == ng ? 1.0 : 0.5;
+        // The moment here is the column's own member moment out of the frame,
+      // already distributed to the joint, so it is used whole. It used to be
+      // halved for every group but the last, and the halving was a second
+      // distribution on top of the frame's: on twelve of twenty-four rows the
+      // column was designed on half its moment. The sheet's half is kept
+      // beside it as [sheetShare] and printed on the comparison line, so a
+      // reader can still see where the sheet's number came from.
+      const share = 1.0;
         final lam = c.effectiveLengthFactor * clear[i] * 1000;
         final own = groupMoment(i);
         if (own == null) continue;
@@ -1217,7 +1231,14 @@ class ColumnsDesign {
 
     for (var i = 0; i < ng; i++) {
       final factor = c.momentFactor(loc.type);
-      final share = i + 1 == ng ? 1.0 : 0.5;
+      // The moment here is the column's own member moment out of the frame,
+      // already distributed to the joint, so it is used whole. It used to be
+      // halved for every group but the last, and the halving was a second
+      // distribution on top of the frame's: on twelve of twenty-four rows the
+      // column was designed on half its moment. The sheet's half is kept
+      // beside it as [sheetShare] and printed on the comparison line, so a
+      // reader can still see where the sheet's number came from.
+      const share = 1.0;
       final own = groupMoment(i);
       if (own == null) return const [];
       final mx = own.mx;
