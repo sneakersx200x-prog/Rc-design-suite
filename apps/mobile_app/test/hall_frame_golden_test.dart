@@ -13,9 +13,13 @@ import 'package:astruct/app_state.dart';
 import 'app_frame.dart';
 
 Future<void> _loadFonts() async {
+  // The icon face as well as the two text faces: without it every Icon in the
+  // app bar and the bottom bar draws as an empty square, and a master recorded
+  // that way closes the gap into the picture.
   const files = {
     'Manrope': 'assets/fonts/Manrope.ttf',
     'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
+    'MaterialIcons': 'test/fixtures/fonts/MaterialIcons-Regular.otf',
   };
   for (final entry in files.entries) {
     final file = File(entry.value);
