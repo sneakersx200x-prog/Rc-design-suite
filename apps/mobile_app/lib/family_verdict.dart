@@ -233,7 +233,11 @@ String columnGroupStatus(ColumnGroupResult g, {required bool fireCoverPass}) {
   if (!fireCoverPass) {
     return 'REVIEW: cover below the fire requirement';
   }
-  return 'PASS on the arithmetic; the column model is not verified against a code clause';
+  // A row whose arithmetic passes but whose model is not verified against a
+  // clause is a review, not a pass. The sentence said both things at once and
+  // the reader takes the first word, so the word is the one that is true.
+  return 'REVIEW: the arithmetic passes, and the column model is not verified '
+      'against a code clause';
 }
 
 

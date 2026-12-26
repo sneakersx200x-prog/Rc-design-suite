@@ -264,15 +264,12 @@ class WallPdfReport {
     // The seismic minimum is the third way a wall fails: it can clear both
     // routes and still be under 0.25 % of 6-8-3-3-1, which is the wall this
     // clause exists for. A sheet that says PASS over it says the wrong thing.
-    final failed =
-        w.capacityCheck.startsWith('FAIL') ||
-        w.momentCheck.startsWith('FAIL') ||
-        w.seismicVerticalCheck.startsWith('FAIL');
-    final review =
-        !failed &&
-        (w.capacityCheck.startsWith('REVIEW') ||
-            w.momentCheck.startsWith('REVIEW') ||
-            w.seismicVerticalCheck.startsWith('REVIEW'));
+    // The same reducer the sheet status and the screen use, over every check
+    // the wall carries: three of eight was the subset that let a wall over its
+    // steel maximum print a PASS.
+    final line = wallSheetStatus(w);
+    final failed = line.startsWith('FAIL');
+    final review = line.startsWith('REVIEW');
     final word = failed ? 'FAIL' : (review ? 'REVIEW' : 'PASS');
     final colour = failed
         ? PdfColor.fromInt(0xFF9B1C1C)
