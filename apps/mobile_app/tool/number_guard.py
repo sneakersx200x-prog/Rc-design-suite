@@ -20,7 +20,10 @@ UI = re.compile(
 
 DECISION = re.compile(r'passes|verdict|ratio|status|fail|limit|ok\b|check', re.I)
 COMPARE = re.compile(r'(>=|<=|(?<![<>=!])\s[<>]\s)')
-NUMBER = re.compile(r'(?<![\w.])(\d+(?:\.\d+)?)(?![\w.])')
+# A scientific literal is one number, not a digit and an exponent. The old
+# pattern read `1e-9` as 1 and 9, so a tolerance in a record comparison in
+# app_state.dart came back as three deciding 9s and stopped the tree.
+NUMBER = re.compile(r'(?<![\w.])(\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)(?![\w.])')
 LAYOUT = re.compile(r'SizedBox|EdgeInsets|fontSize|padding|radius|opacity|duration|'
                     r'Duration|letterSpacing|width:|height:|Icon|Color|offset|'
                     r'BorderRadius|Spacer|gap|minHeight|maxWidth|lineHeight|elevation|'
@@ -159,6 +162,8 @@ def literal_rows():
                 literal = m.group(1)
                 if literal in BENIGN:
                     continue
+                if 'e' in literal.lower():
+                    continue  # 1e-9, 1e6: a scale or a tolerance, not a decision
                 # A number inside a clause or equation reference is a citation,
                 # not a decision: "the lesser of [4-46-a] to [4-46-c]" decides
                 # with the phrase, and 46 is the number of the clause it cites.
