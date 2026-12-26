@@ -19,6 +19,18 @@ import '../source_ref.dart';
 import 'site_tests.dart';
 import 'verification_check.dart';
 
+/// A number and its unit are one run, and it reads left to right even inside an
+/// Arabic sentence. Left to the paragraph's own direction the unit is laid out
+/// before the digits it belongs to, and the row prints «kNm 112.5» where it
+/// means 112.5 kNm: the same figure, read as a different one. The isolate is
+/// invisible; it only stops the paragraph reordering the run.
+final RegExp _numberUnitRun = RegExp(
+  r'[-+]?\d[\d,]*(?:\.\d+)?\s?(?:kNm|kN\.m|kN/m²|kN/m2|kN|MPa|mm²|mm2|mm|m³|m3|m|%|°|kg)',
+);
+
+String _ltrRuns(String s) =>
+    s.replaceAllMapped(_numberUnitRun, (m) => '\u2066${m[0]}\u2069');
+
 class VerificationTab extends StatelessWidget {
   const VerificationTab({
     super.key,
@@ -177,7 +189,10 @@ class VerificationTab extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(c.title(), style: _type(context, size: 10.2, height: 1.35)),
+          Text(
+            _ltrRuns(c.title()),
+            style: _type(context, size: 10.2, height: 1.35),
+          ),
           const SizedBox(height: 2),
           SourceLine(c.source, dense: true),
         ],
@@ -187,7 +202,10 @@ class VerificationTab extends StatelessWidget {
 
   Widget _plain(BuildContext context, String text) => Padding(
     padding: const EdgeInsets.only(top: 2, bottom: 6),
-    child: Text(text, style: _type(context, colour: context.palette.mutedDeep)),
+    child: Text(
+      _ltrRuns(text),
+      style: _type(context, colour: context.palette.mutedDeep),
+    ),
   );
 
   /// One card: a coloured spine, the words, and the source line under them.
@@ -302,6 +320,18 @@ class VerificationTab extends StatelessWidget {
           );
   }
 
+  /// A table cell. A number and its unit are set left to right whatever the
+  /// page's direction is, so the unit cannot be laid out in front of its
+  /// digits; the words that stand in for a missing number stay in the page's
+  /// direction, because they are Arabic words and not a figure.
+  Widget _cell(BuildContext context, String text, {required bool numeric}) =>
+      Text(
+        numeric ? _ltrRuns(text) : text,
+        textDirection: numeric ? TextDirection.ltr : null,
+        textAlign: TextAlign.right,
+        style: _type(context, size: 10, height: 1.25),
+      );
+
   Widget _checkRow(BuildContext context, VerificationCheck c) {
     final p = context.palette;
     final colour = _verdictColour(context, c.verdict);
@@ -343,7 +373,7 @@ class VerificationTab extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              c.name(),
+              _ltrRuns(c.name()),
               style: _type(
                 context,
                 size: 11,
@@ -359,20 +389,20 @@ class VerificationTab extends StatelessWidget {
           if (!sentenceOnly) ...[
             SizedBox(
               width: _valueW,
-              child: Text(
+              child: _cell(
+                context,
                 c.value.isEmpty
                     ? pickText('مش محسوب', 'NOT COMPUTED')
                     : c.value,
-                textAlign: TextAlign.right,
-                style: _type(context, size: 10, height: 1.25),
+                numeric: c.value.isNotEmpty,
               ),
             ),
             SizedBox(
               width: _limitW,
-              child: Text(
+              child: _cell(
+                context,
                 c.limit.isEmpty ? pickText('مفيش حد', 'NO LIMIT') : c.limit,
-                textAlign: TextAlign.right,
-                style: _type(context, size: 10, height: 1.25),
+                numeric: c.limit.isNotEmpty,
               ),
             ),
           ] else
@@ -505,7 +535,7 @@ class VerificationTab extends StatelessWidget {
       if (c.note().isNotEmpty) ...[
         const SizedBox(height: 3),
         _Note(
-          c.note(),
+          _ltrRuns(c.note()),
           style: _type(context, size: 9.4, height: 1.35, colour: p.mutedDeep),
         ),
       ],
@@ -564,7 +594,7 @@ class VerificationTab extends StatelessWidget {
     final p = context.palette;
     return _card(context, p.brand, [
       Text(
-        t.name(),
+        _ltrRuns(t.name()),
         style: _type(
           context,
           size: 11.5,
@@ -573,7 +603,10 @@ class VerificationTab extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 3),
-      Text(t.condition(), style: _type(context, size: 10.2, height: 1.45)),
+      Text(
+        _ltrRuns(t.condition()),
+        style: _type(context, size: 10.2, height: 1.45),
+      ),
       const SizedBox(height: 3),
       Row(
         children: [

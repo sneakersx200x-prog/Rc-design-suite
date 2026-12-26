@@ -73,10 +73,15 @@ void main() {
     var rows = 0;
     var short_ = 0;
     for (final entry in cases.entries) {
-      final design = modelColumnDesign(entry.value, c, const {}, const {});
+      // The config says how many floors the building has, and it is the
+      // building's own number: the design reads the storeys the envelope was
+      // solved for, so a config that says five over a three-storey model asks
+      // for two storeys that do not exist and every column is refused by name.
+      final cfg = ColumnsConfig(fcu: 30, fy: 400, nFloors: entry.value.floors);
+      final design = modelColumnDesign(entry.value, cfg, const {}, null);
       for (final g in design.groups) {
         rows++;
-        final share = g.group == c.groupCount ? 1.0 : 0.5;
+        final share = g.group == cfg.groupCount ? 1.0 : 0.5;
         final t = g.puKN;
         final lamMm = g.lambda * g.minDimMm;
         final ex = t > 0 ? share * g.mxKNm * 1000 / t : 0.0;
@@ -102,6 +107,10 @@ void main() {
     print(
       'swept $rows rows over ${cases.length} shapes, $short_ short of their own demand',
     );
+    // 192: six five-storey shapes at two groups of twelve columns (144), the
+    // three-storey one at one group (12), and the eight-storey one at three
+    // groups (36). The count follows each shape's own floors, so it only comes
+    // out when every shape is designed on a config that says how tall it is.
     expect(rows, 192);
   });
 }
