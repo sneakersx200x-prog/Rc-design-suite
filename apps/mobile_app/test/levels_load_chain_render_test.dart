@@ -82,7 +82,15 @@ void main() {
     // The survey tab is longer than one screen now that the flat-site block is
     // on it, so the test scrolls to the figures the way a reader does instead
     // of asserting about a row that was never built.
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -700));
+    // Scrolled to the figure rather than by a fixed number of pixels: the
+    // survey tab grew, and a drag of 700 now stops above the numbers, which is
+    // what the first assertion here was measuring - a scroll position, not a
+    // level.
+    await tester.scrollUntilVisible(
+      find.text(levelText(levels.instrumentHeightM)),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     expect(find.text(levelText(levels.instrumentHeightM)), findsWidgets);
 
