@@ -883,6 +883,7 @@ const Map<String, String> _ar = {
   // Projects
   'the inputs you keep, by name': 'المدخلات التي تحفظها، بالاسم',
   'CREATE A PROJECT': 'أنشئ مشروعا',
+  'none yet': 'لسه مفيش',
   'NEW PROJECT': 'مشروع جديد',
   'OPEN': 'افتح',
   'RENAME': 'إعادة تسمية',
@@ -3111,6 +3112,8 @@ const Map<String, String> _ar = {
   'Pick a member': 'اختر عنصر',
   'Nothing on the sheet yet': 'مفيش حاجة على الشيت لسه',
   'Try again': 'حاول تاني',
+  'Reading the projects folder…': 'بيتقرا مجلد المشاريع…',
+  'We could not read the projects folder.': 'مقدرناش نقرا مجلد المشاريع.',
   'closed outline': 'محيط مقفول',
   'Floor {0}': 'الدور {0}',
   'The storeys': 'الأدوار',

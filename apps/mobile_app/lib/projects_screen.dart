@@ -56,6 +56,11 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   /// Why the last rename did not go through, in words, until the next one does.
   String? _renameNote;
 
+  /// Whether the last read of the list failed. A load that fails is a state of
+  /// the screen with a way out of it, not a note beside a list that is not
+  /// there.
+  bool _loadFailed = false;
+
   @override
   void initState() {
     super.initState();
@@ -70,22 +75,27 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
 
   Future<void> _refresh() async {
     List<Project> list;
-    String? why;
+    var failed = false;
     try {
       list = await _store.list();
     } catch (e) {
       // A load that fails must end in words, not in a spinner. A spinner that
       // never stops is a screen with no answer on it, and the reader has no
       // way to tell a slow disk from a broken app.
+      //
+      // The words are the screen's, not the exception's. `e.toString()` put a
+      // FileSystemException, its class name and its path in the middle of an
+      // Arabic sentence: a reader cannot act on it and it reads as a crash.
+      // The exception goes to the log, where the person who can act on it is.
       list = const [];
-      why = '$e';
+      failed = true;
+      debugPrint('projects: the list could not be read: $e');
     }
     if (!mounted) return;
     setState(() {
       _projects = list;
       _loaded = true;
-      if (why != null)
-        _renameNote = trf('the list could not be read: {0}', [why]);
+      _loadFailed = failed;
     });
   }
 
@@ -312,6 +322,35 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
 
   /// The reason the last rename did not go through, on the page rather than in
   /// a log: a rename that silently does nothing reads as the app ignoring him.
+  /// The list could not be read: one sentence and the way back, and no
+  /// exception in the reader's face.
+  Widget _loadFailedBanner() => Container(
+    margin: const EdgeInsets.only(bottom: 10),
+    padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+    decoration: BoxDecoration(
+      color: context.palette.review.withValues(alpha: 0.10),
+      borderRadius: BorderRadius.circular(10),
+      border: Border.all(color: context.palette.review.withValues(alpha: 0.45)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          tr('We could not read the projects folder.'),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 11.5,
+            height: 1.4,
+            color: context.palette.review,
+          ),
+        ),
+        const SizedBox(height: 8),
+        _button(tr('Try again'), _refresh),
+      ],
+    ),
+  );
+
   Widget _renameBanner() => Container(
     margin: const EdgeInsets.only(bottom: 10),
     padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
@@ -352,17 +391,29 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
 
   List<Widget> _projectList() {
     if (!_loaded) {
-      return const [
-        SizedBox(
+      return [
+        const SizedBox(
           height: 80,
           child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+        ),
+        Center(
+          child: Text(
+            tr('Reading the projects folder…'),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 12,
+              color: Palette.of(Theme.of(context).brightness).textSecondary,
+            ),
+          ),
         ),
       ];
     }
     if (_projects.isEmpty) {
       return [
+        if (_loadFailed) _loadFailedBanner(),
         if (_renameNote != null) _renameBanner(),
-        SectionLabel('PROJECTS', trailing: 'none yet'),
+        SectionLabel(tr('PROJECTS'), trailing: tr('none yet')),
         Container(
           decoration: sheetCard(context.palette),
           padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
@@ -393,7 +444,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              _button('CREATE A PROJECT', _newProject),
+              _button(tr('CREATE A PROJECT'), _newProject),
             ],
           ),
         ),
@@ -405,6 +456,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     // card is light, and white on white hid every project name from him.
     final pal = Palette.of(Theme.of(context).brightness);
     return [
+      if (_loadFailed) _loadFailedBanner(),
       if (_renameNote != null) _renameBanner(),
       // Making a project is the reason to be on this tab, so it is a button on
       // the page and not only the word NEW in the top bar.
