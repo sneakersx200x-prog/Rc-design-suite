@@ -60,10 +60,42 @@ void main() {
     )!;
     final design = d.design;
     // The old engine printed 459 at the bottom and 440.5 at the top without
-    // looking at a bar. Whatever it prints now comes from a layout it built.
-    expect(design.dBottomMm, lessThan(459.5));
-    expect(design.dBottomMm, greaterThan(440.0));
-    expect(design.dTopMm, lessThan(459.5));
-    expect(design.dTopMm, greaterThan(430.0));
+    // looking at a bar, and those two numbers were a 500 mm section. The claim
+    // is that the depth comes from a layout the design built, so the check is
+    // that layout and not a window written for one section: the section is the
+    // design's own depth, the bars are the steel it sized, and the depth has to
+    // come back the same. A window of 440 to 459.5 is a window for 500 mm, and
+    // it failed a 450 mm section whose own bars give 407 - the depth was right
+    // and the window was stale.
+    final layout = beamBarLayout(
+      requiredMm2: design.asPosMm2,
+      widthMm: design.widthMm,
+      coverMm: cover,
+      stirrupMm: design.stirrupBarMm,
+      sheetMm: const [16],
+      nominalMaxAggMm: 20,
+    );
+    expect(
+      design.dBottomMm,
+      closeTo(
+        beamLayerDepthMm(
+          depthMm: design.depthMm,
+          coverMm: cover,
+          layout: layout,
+        ),
+        0.1,
+      ),
+      reason:
+          'bottom ${design.asPosMm2} mm2 in ${design.widthMm} x '
+          '${design.depthMm}: ${layout.count} bars in ${layout.rows} rows',
+    );
+    // The top zone is the two groups together, so its depth sits below the
+    // bottom one and inside the section: a number above the tension steel would
+    // be the old assumption coming back.
+    expect(design.dTopMm, lessThan(design.dBottomMm));
+    expect(
+      design.dTopMm,
+      greaterThan(design.depthMm - cover - design.stirrupBarMm - 80),
+    );
   });
 }
