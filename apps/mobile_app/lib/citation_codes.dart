@@ -10,6 +10,7 @@ const Map<String, String> kCitationCodes = {
   'lib/aggregate_engine.dart': '203',
   'lib/aggregate_screen.dart': '203',
   'lib/app_state.dart': '203',
+  'lib/assistant/assistant_search.dart': '203',
   'lib/bar_schedules.dart': '203',
   'lib/bar_schedules_screen.dart': '203',
   'lib/beam_design.dart': '203',
