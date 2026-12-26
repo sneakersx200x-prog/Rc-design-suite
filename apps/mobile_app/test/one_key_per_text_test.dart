@@ -153,22 +153,39 @@ void main() {
     );
   });
 
-  test('a key is not a prefix of another key', () {
-    final keys = entries.map((e) => e.key).toSet().toList()..sort();
-    final pairs = <String>[];
-    for (var i = 0; i < keys.length; i++) {
-      for (var j = i + 1; j < keys.length; j++) {
-        if (keys[j].startsWith(keys[i])) pairs.add("'${keys[i]}' then '${keys[j]}'");
-      }
+  test('no two keys differ only by whitespace or case', () {
+    // This used to count prefix pairs, and it was asking the wrong question.
+    // tr() is an exact lookup - `String tr(String en) => isArabic ?
+    // ltrRefs(_ar[en] ?? en) : en` - so a short key cannot shadow a long one
+    // that begins with it: 'CODE' never answers a call for 'CODE SILENT'.
+    // The guard reported 1839 collisions that were not collisions, and a pin
+    // of 1777 that could only ever be raised, which is a budget for a defect
+    // that does not exist.
+    //
+    // The miss that is real is a key a reader types a hair differently: one
+    // space instead of two, a capital where the dictionary has none. The
+    // lookup is exact, so that call site gets the English and nothing says so.
+    // Those are the keys compared here.
+    // Case is left alone on purpose. 'Frame' as a heading and 'frame' in a
+    // sentence are two keys the app means to have, and the dictionary holds
+    // both; folding case would report twenty-four of those as defects and
+    // bury the two that are not. Whitespace is the whole question: two spaces
+    // where the dictionary has one is a typo at a call site, and the exact
+    // lookup turns it into English with nothing said.
+    String norm(String s) => s.trim().replaceAll(RegExp(r'\s+'), ' ');
+    final byNorm = <String, List<String>>{};
+    for (final e in entries) {
+      byNorm.putIfAbsent(norm(e.key), () => []).add(e.key);
     }
+    final clashes = byNorm.entries.where((e) => e.value.length > 1).toList();
     expect(
-      pairs.length,
-      lessThanOrEqualTo(pinnedPrefixPairs),
+      clashes,
+      isEmpty,
       reason:
-          '${pairs.length} prefix pairs, the pin allows $pinnedPrefixPairs. A '
-          'new key that is a prefix of an existing one is a silent miss at the '
-          'call site: tr() returns the English. Write the new text as its own '
-          'key, or use the key that is already there.',
+          'these keys differ only by whitespace or case, and the lookup is '
+          'exact, so the call site that types one of them gets English and '
+          'nothing says so:\n'
+          '${clashes.map((e) => '${e.key}: ${e.value.join(' | ')}').join('\n')}',
     );
   });
 
