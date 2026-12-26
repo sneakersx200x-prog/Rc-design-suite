@@ -50,3 +50,21 @@ So: a golden for review, a pair in the data test for correctness.
 `test/shot_*_test.dart` render one drawing at 360 px wide with
 `matchesGoldenFile`. Regenerate with `flutter test <file> --update-goldens`, then
 look at the PNG: a golden that passes can still be an unreadable drawing.
+
+## A golden of a refusal pins no number
+
+A golden records whatever the screen draws, including a screen that has drawn
+nothing. `test/hall_frame_golden_test.dart` pumped the hall frame tab with no
+project open, so all three images showed "The detail needs fcu and fy from the
+project" - and they passed, because a refusal is as reproducible as an answer.
+The frame's numbers were never in the picture.
+
+Open the project first (`setUp(projectWithMaterials)`), then look at the PNG
+and check what it shows against hand arithmetic before recording it. A golden
+worth keeping is one whose numbers you can verify on the image itself;
+`goldens/influence_hall_frame_loaded.png` carries V = wL/2, the beam's H*h and
+the crown's wL^2/8 - H*h, and each one was checked by hand from the picture.
+
+The same trap wears other clothes: a fixture that fills in a plausible default
+(`geotech_sample_360`) and a master image recorded from a tab that was still
+refusing. All three pass, and none of them tests the thing they are named after.
