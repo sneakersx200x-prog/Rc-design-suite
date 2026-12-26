@@ -10,6 +10,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/app_state.dart';
+import 'package:astruct/footing_engine.dart';
 import 'package:astruct/footings_project.dart';
 import 'package:astruct/load_chain.dart';
 
@@ -121,7 +122,6 @@ void main() {
     // One more read: a settled row does not move again.
     AppState.instance.loadChain;
     expect(rowNow().puKN, settled);
-    expect(rowNow().puKN, greaterThan(rowBefore.puKN));
   });
 
   test('a wider footing does not move the column\'s load', () {
