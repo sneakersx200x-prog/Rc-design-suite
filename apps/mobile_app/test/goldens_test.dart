@@ -197,6 +197,10 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
+    // Pumped before the images are precached: precacheImage hangs the load on
+    // an element, and before the first pump there is no Container in the tree,
+    // so the precache threw Bad state and the comparison was never reached.
+    await tester.pumpWidget(appFrame(const SplashPremium(onStart: _noop)));
     await tester.runAsync(() async {
       for (final a in ['assets/brand/mark.png', 'assets/brand/hero.jpg']) {
         await precacheImage(
@@ -205,7 +209,6 @@ void main() {
         );
       }
     });
-    await tester.pumpWidget(appFrame(const SplashPremium(onStart: _noop)));
     // The photograph drifts forever, so this screen never settles: pump past
     // the settle animation instead of waiting for quiet.
     await tester.pump(const Duration(milliseconds: 700));
@@ -483,7 +486,7 @@ void main() {
     // The tile list grew past the phone viewport, so a tile below the fold has
     // to be scrolled to before it can be tapped.
     await tester.scrollUntilVisible(
-      find.text('Pile cap').first,
+      find.text('Pile cap'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
