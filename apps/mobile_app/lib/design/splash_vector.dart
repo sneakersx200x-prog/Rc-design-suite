@@ -16,6 +16,7 @@
 // while the picture is still dissolving.
 
 import 'dart:math' as math;
+import '../design/tokens.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -152,10 +153,10 @@ class _Type extends StatelessWidget {
                 kAppName,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 34,
-                  height: 1,
-                  letterSpacing: 1.2,
+                  height: lineHeight(1),
+                  letterSpacing: track(1.2),
                   fontWeight: FontWeight.w800,
                   fontVariations: const [FontVariation('wght', 800)],
                   color: ink,
@@ -208,10 +209,10 @@ class _StartWord extends StatelessWidget {
             tr('Get started'),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 17,
               fontWeight: FontWeight.w600,
-              letterSpacing: 0.2,
+              letterSpacing: track(0.2),
               color: ink,
             ),
           ),
@@ -248,9 +249,9 @@ class _Credit extends StatelessWidget {
               softWrap: false,
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 10,
-                height: 1.5,
+                height: lineHeight(1.5),
                 color: ink,
               ),
             ),
@@ -266,9 +267,9 @@ class _Credit extends StatelessWidget {
             softWrap: false,
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 9.5,
-              height: 1.35,
+              height: lineHeight(1.35),
               color: ink,
             ),
           ),

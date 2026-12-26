@@ -1,4 +1,5 @@
 import 'package:pdf/pdf.dart';
+import '../l10n.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../slab_engine.dart';
@@ -164,7 +165,7 @@ class SlabPdfReport {
                   f,
                   'Design load w_u',
                   design.wuKnm2.toStringAsFixed(2),
-                  'kN/m²',
+                  unitOf('kN/m²'),
                   'the loads screen',
                   '',
                 ),
@@ -207,7 +208,7 @@ class SlabPdfReport {
                   f,
                   'M+ short, code route',
                   design.mPosShortCode.toStringAsFixed(2),
-                  'kN·m',
+                  unitOf('kN·m'),
                   'Eq 4-82 / Eq 6-8',
                   'CODE-VERIFIED',
                 ),
@@ -215,7 +216,7 @@ class SlabPdfReport {
                   f,
                   'M+ short, table route',
                   design.mPosShortTable.toStringAsFixed(2),
-                  'kN·m',
+                  unitOf('kN·m'),
                   'Table 6-1, cl 6-3-1-2, Eqs 6-7a/b/c and 6-8',
                   'CODE-VERIFIED',
                 ),
@@ -223,7 +224,7 @@ class SlabPdfReport {
                   f,
                   'M+ short, design',
                   design.mPosShort.toStringAsFixed(2),
-                  'kN·m',
+                  unitOf('kN·m'),
                   'the larger of the two routes',
                   '',
                 ),
@@ -231,7 +232,7 @@ class SlabPdfReport {
                   f,
                   'M+ long, design',
                   design.mPosLong.toStringAsFixed(2),
-                  'kN·m',
+                  unitOf('kN·m'),
                   'the larger of the two routes',
                   '',
                 ),
@@ -239,7 +240,7 @@ class SlabPdfReport {
                   f,
                   'M− short / long',
                   '${design.mNegShort.toStringAsFixed(2)} / ${design.mNegLong.toStringAsFixed(2)}',
-                  'kN·m',
+                  unitOf('kN·m'),
                   'the table route alone',
                   '',
                 ),

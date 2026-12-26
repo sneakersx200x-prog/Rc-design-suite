@@ -5,6 +5,7 @@
 // checks that stop a drawing that has no answer from being solved.
 
 import 'line_shapes.dart';
+import '../l10n.dart';
 import 'line_solver.dart';
 
 /// A drawing in progress. Immutable: every edit returns a new draft, so a
@@ -113,7 +114,7 @@ class LineDraft {
             'kind': 'point',
             'member': l.member,
             'at': l.atM,
-            'kN': l.kN,
+            unitOf('kN'): l.kN,
           },
           UniformLoad() => {
             'kind': 'uniform',
@@ -134,7 +135,7 @@ class LineDraft {
             'kind': 'moment',
             'member': l.member,
             'at': l.atM,
-            'kNm': l.kNm,
+            unitOf('kNm'): l.kNm,
           },
         },
     ],
@@ -171,7 +172,7 @@ class LineDraft {
         'point' => PointLoad(
           member: (l['member'] as num).toInt(),
           atM: d(l['at']),
-          kN: d(l['kN']),
+          kN: d(l[unitOf('kN')]),
         ),
         'uniform' => UniformLoad(
           member: (l['member'] as num).toInt(),
@@ -189,7 +190,7 @@ class LineDraft {
         'moment' => PointMoment(
           member: (l['member'] as num).toInt(),
           atM: d(l['at']),
-          kNm: d(l['kNm']),
+          kNm: d(l[unitOf('kNm')]),
         ),
         _ => null,
       };

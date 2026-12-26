@@ -136,7 +136,7 @@ class ResultsBoard extends StatelessWidget {
                       tr('Design checks'),
                       style: TextStyle(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                         color: p.ink,
@@ -175,7 +175,7 @@ class ResultsBoard extends StatelessWidget {
                       '${tr('Coverage')} ·',
                       style: TextStyle(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: p.muted,
@@ -188,7 +188,7 @@ class ResultsBoard extends StatelessWidget {
                           _iso(coverage!),
                           style: TextStyle(
                             fontFamily: 'Manrope',
-                            fontFamilyFallback: const ['NotoSansArabic'],
+                            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                             color: p.ink,
@@ -225,7 +225,7 @@ class _Head extends StatelessWidget {
   Widget build(BuildContext context) {
     TextStyle s = TextStyle(
       fontFamily: 'Manrope',
-      fontFamilyFallback: const ['NotoSansArabic'],
+      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
       fontSize: 10,
       fontWeight: FontWeight.w700,
       letterSpacing: 0.6,
@@ -271,7 +271,7 @@ class _Head extends StatelessWidget {
 
 TextStyle _sub(SheetPalette p) => TextStyle(
   fontFamily: 'Manrope',
-  fontFamilyFallback: const ['NotoSansArabic'],
+  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
   fontSize: 11,
   color: p.muted,
 );
@@ -312,14 +312,14 @@ class _Row extends StatelessWidget {
               '\u2066$rawLimit\u2069';
     final label = TextStyle(
       fontFamily: 'Manrope',
-      fontFamilyFallback: const ['NotoSansArabic'],
+      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
       fontSize: 13,
       color: p.ink,
     );
     final value = label.copyWith(fontWeight: FontWeight.w800);
     final small = TextStyle(
       fontFamily: 'Manrope',
-      fontFamilyFallback: const ['NotoSansArabic'],
+      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
       fontSize: 11,
       color: p.muted,
     );
@@ -503,7 +503,7 @@ class ResultBadge extends StatelessWidget {
             text,
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11,
               fontWeight: FontWeight.w700,
               color: colour,

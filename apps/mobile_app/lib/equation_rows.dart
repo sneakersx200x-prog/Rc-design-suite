@@ -15,6 +15,7 @@
 // file's.
 
 import 'dart:math' as math;
+import 'l10n.dart';
 
 import 'beam_interaction.dart';
 import 'column_biaxial_check.dart';
@@ -205,7 +206,7 @@ List<EquationRow> columnDiagramRows({
       equation: 'n · π · d_b² / 4',
       substitution: '${s.barCount} × π × ${_n(s.barDiaMm, 0)}² / 4',
       result: _n(s.steelAreaMm2, 0),
-      unit: 'mm²',
+      unit: unitOf('mm²'),
       source: EquationSource.office,
     ),
     EquationRow(
@@ -215,7 +216,7 @@ List<EquationRow> columnDiagramRows({
           '0.35 × ${_n(s.fcu, 0)} × (${_n(s.grossAreaMm2, 0)} − ${_n(s.steelAreaMm2, 0)})'
           ' + 0.67 × ${_n(s.fy, 0)} × ${_n(s.steelAreaMm2, 0)}',
       result: _n(s.axialCapacityKN, 1),
-      unit: 'kN',
+      unit: unitOf('kN'),
       source: EquationSource.axialCapacity,
     ),
   ];
@@ -256,7 +257,7 @@ List<EquationRow> columnDiagramRows({
               '(${_n(r.fcd, 2)} × ${_n(r.widthMm, 0)} × ${_n(block, 1)}) / 1000'
               '${_signed(steelN, 1)}',
           result: _n(r.axialAt(c), 1),
-          unit: 'kN',
+          unit: unitOf('kN'),
           source: EquationSource.section,
         ),
       );
@@ -275,7 +276,7 @@ List<EquationRow> columnDiagramRows({
                 '${_n(s.axialCapacityKN, 1)} kN), so there is no moment left to carry'
           : 'the sweep at N = ${_n(nKN, 1)} kN',
       result: _n(capAtN, 1),
-      unit: 'kN·m',
+      unit: unitOf('kN·m'),
       source: EquationSource.section,
     ),
   );
@@ -332,7 +333,7 @@ List<EquationRow> wallDiagramRows({
       equation: 't · l_w',
       substitution: '${_n(t, 0)} × ${_n(lw, 0)}',
       result: _n(area, 0),
-      unit: 'mm²',
+      unit: unitOf('mm²'),
       source: EquationSource.office,
     ),
     EquationRow(
@@ -340,7 +341,7 @@ List<EquationRow> wallDiagramRows({
       equation: 'ρ · A_c',
       substitution: '${_n(wall.rhoPct ?? 0, 2)}% × ${_n(area, 0)}',
       result: _n(steel, 0),
-      unit: 'mm²',
+      unit: unitOf('mm²'),
       source: EquationSource.office,
     ),
     EquationRow(
@@ -360,7 +361,7 @@ List<EquationRow> wallDiagramRows({
           ? 'H or k missing'
           : '0.8 × 0.35 × ${_n(config.fcu, 0)} × ${_n(area, 0)} × ${_n(kFactor, 3)} / 1000',
       result: design.capacityKn == null ? '-' : _n(design.capacityKn!, 1),
-      unit: 'kN',
+      unit: unitOf('kN'),
       source: EquationSource.wallAxial,
     ),
   ];
@@ -403,7 +404,7 @@ List<EquationRow> biaxialRows({
       equation: 'the x section at N (sweep)',
       substitution: 'the section bent about x at N = ${_n(contour.nKN, 1)} kN',
       result: _n(contour.m0xKNm, 1),
-      unit: 'kN·m',
+      unit: unitOf('kN·m'),
       source: EquationSource.section,
     ),
     EquationRow(
@@ -411,7 +412,7 @@ List<EquationRow> biaxialRows({
       equation: 'the y section at N (sweep)',
       substitution: 'the section bent about y at N = ${_n(contour.nKN, 1)} kN',
       result: _n(contour.m0yKNm, 1),
-      unit: 'kN·m',
+      unit: unitOf('kN·m'),
       source: EquationSource.section,
     ),
     EquationRow(
@@ -422,7 +423,7 @@ List<EquationRow> biaxialRows({
                 '${_n(contour.depthXMm, 1)} / ${_n(contour.depthYMm, 1)} × ${_n(contour.myKNm, 1)}'
           : '${_n(contour.mxKNm, 1)} (x is the minor axis)',
       result: _n(contour.mEqXKNm, 1),
-      unit: 'kN·m',
+      unit: unitOf('kN·m'),
       source: EquationSource.office,
     ),
     EquationRow(
@@ -433,7 +434,7 @@ List<EquationRow> biaxialRows({
           : '${_n(contour.myKNm, 1)} + ${_n(contour.beta, 3)} × '
                 '${_n(contour.depthYMm, 1)} / ${_n(contour.depthXMm, 1)} × ${_n(contour.mxKNm, 1)}',
       result: _n(contour.mEqYKNm, 1),
-      unit: 'kN·m',
+      unit: unitOf('kN·m'),
       source: EquationSource.office,
     ),
     EquationRow(
@@ -493,7 +494,7 @@ List<EquationRow> beamFlexureRows({
           '${_n(curve.fcd, 2)} × ${_n(curve.flangeWidthMm, 0)} × ${_n(x, 1)} × '
           '(${_n(curve.depthMm, 1)} − ${_n(x / 2, 1)}) / 10⁶',
       result: _n(mu, 1),
-      unit: 'kN·m',
+      unit: unitOf('kN·m'),
       source: EquationSource.flexure,
     ),
     EquationRow(
@@ -503,7 +504,7 @@ List<EquationRow> beamFlexureRows({
           'max(0.225 × √${_n(curve.fcu, 0)} / ${_n(curve.fy, 0)}, '
           '1.1 / ${_n(curve.fy, 0)}) × ${_n(curve.widthMm, 0)} × ${_n(curve.depthMm, 1)}',
       result: _n(curve.asMinMm2, 0),
-      unit: 'mm²',
+      unit: unitOf('mm²'),
       source: EquationSource.flexure,
     ),
     EquationRow(
@@ -513,7 +514,7 @@ List<EquationRow> beamFlexureRows({
           '${_n(curve.fcd, 2)} × ${_n(curve.flangeWidthMm, 0)} × ${_n(curve.depthMm, 1)} / '
           '${_n(curve.fyd, 1)}',
       result: _n(curve.fullSteelMm2, 0),
-      unit: 'mm²',
+      unit: unitOf('mm²'),
       source: EquationSource.flexure,
     ),
     EquationRow(
@@ -561,7 +562,7 @@ List<EquationRow> beamShearRows({
       substitution:
           '${_n(curve.qcuMPa, 2)} × ${_n(curve.widthMm, 0)} × ${_n(curve.depthMm, 1)} / 1000',
       result: _n(curve.concreteKN, 1),
-      unit: 'kN',
+      unit: unitOf('kN'),
       source: EquationSource.concreteShear,
     ),
     EquationRow(
@@ -578,7 +579,7 @@ List<EquationRow> beamShearRows({
       substitution:
           '${_n(curve.qUmaxMPa, 2)} × ${_n(curve.widthMm, 0)} × ${_n(curve.depthMm, 1)} / 1000',
       result: _n(curve.ceilingKN, 1),
-      unit: 'kN',
+      unit: unitOf('kN'),
       source: EquationSource.shearCeiling,
     ),
     EquationRow(
@@ -587,7 +588,7 @@ List<EquationRow> beamShearRows({
       substitution:
           '${_n(curve.stirrupLegs, 0)} × π × ${_n(curve.stirrupBarMm, 0)}² / 4',
       result: _n(curve.asvMm2, 1),
-      unit: 'mm²',
+      unit: unitOf('mm²'),
       source: EquationSource.office,
     ),
     EquationRow(
@@ -600,7 +601,7 @@ List<EquationRow> beamShearRows({
         capacity - curve.concreteKN < 0 ? 0 : capacity - curve.concreteKN,
         1,
       ),
-      unit: 'kN',
+      unit: unitOf('kN'),
       source: EquationSource.flexure,
     ),
     EquationRow(
@@ -610,7 +611,7 @@ List<EquationRow> beamShearRows({
           'min(${_n(curve.ceilingKN, 1)}, ${_n(curve.concreteKN, 1)} + '
           '${_n(capacity - curve.concreteKN < 0 ? 0 : capacity - curve.concreteKN, 1)})',
       result: _n(capacity, 1),
-      unit: 'kN',
+      unit: unitOf('kN'),
       source: EquationSource.shearCeiling,
     ),
     EquationRow(

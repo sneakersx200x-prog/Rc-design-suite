@@ -360,7 +360,7 @@ class _SectionTitle extends StatelessWidget {
           tr(ar),
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 13,
             fontWeight: FontWeight.w700,
             color: p.ink,
@@ -371,7 +371,7 @@ class _SectionTitle extends StatelessWidget {
           '$count',
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 12,
             fontWeight: FontWeight.w700,
             color: color,
@@ -412,7 +412,7 @@ class GuideGapCard extends StatelessWidget {
                   tr('NOT DONE'),
                   style: const TextStyle(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFF9B3B2E),
@@ -425,7 +425,7 @@ class GuideGapCard extends StatelessWidget {
                   isolateRuns(plain(tr(gap.title))),
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: p.ink,
@@ -439,7 +439,7 @@ class GuideGapCard extends StatelessWidget {
             plain(tr(gap.clause)),
             TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11,
               fontWeight: FontWeight.w600,
               color: p.muted,
@@ -450,9 +450,9 @@ class GuideGapCard extends StatelessWidget {
             plain(tr(gap.why)),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11.5,
-              height: 1.5,
+              height: lineHeight(1.5),
               color: p.ink,
             ),
           ),
@@ -461,9 +461,9 @@ class GuideGapCard extends StatelessWidget {
             '${tr('THE APP NOW')}: ${plain(tr(gap.app))}',
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11,
-              height: 1.5,
+              height: lineHeight(1.5),
               color: p.muted,
             ),
           ),
@@ -503,7 +503,7 @@ class GuideMoveCard extends StatelessWidget {
                   move.ref,
                   const TextStyle(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFF8A6412),
@@ -517,9 +517,9 @@ class GuideMoveCard extends StatelessWidget {
             plain(tr(move.was)),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11,
-              height: 1.5,
+              height: lineHeight(1.5),
               color: p.muted,
               decoration: TextDecoration.lineThrough,
             ),
@@ -529,9 +529,9 @@ class GuideMoveCard extends StatelessWidget {
             plain(tr(move.now)),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 12,
-              height: 1.5,
+              height: lineHeight(1.5),
               fontWeight: FontWeight.w600,
               color: p.ink,
             ),
@@ -588,9 +588,9 @@ class GuideStepsScreen extends StatelessWidget {
                 plain(tr(line)),
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 11.5,
-                  height: 1.5,
+                  height: lineHeight(1.5),
                   color: context.palette.inkSoft,
                 ),
               ),
@@ -640,7 +640,7 @@ class GuideStepCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    const arabic = ['NotoSansArabic'];
+    const arabic = ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'];
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
@@ -716,7 +716,7 @@ class GuideStepCard extends StatelessWidget {
                 fontFamily: 'Manrope',
                 fontFamilyFallback: arabic,
                 fontSize: 11.5,
-                height: 1.45,
+                height: lineHeight(1.45),
                 color: p.inkSoft,
               ),
             ),
@@ -755,7 +755,7 @@ class GuideStepCard extends StatelessWidget {
                 fontFamily: 'Manrope',
                 fontFamilyFallback: arabic,
                 fontSize: 10.5,
-                height: 1.4,
+                height: lineHeight(1.4),
                 color: p.mutedDeep,
               ),
             ),

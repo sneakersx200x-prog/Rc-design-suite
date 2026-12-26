@@ -167,7 +167,7 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
                   Text(
                     heaviest == null
                         ? '—'
-                        : '${heaviest.loadKN.toStringAsFixed(1)} ${tr('kN')}',
+                        : '${heaviest.loadKN.toStringAsFixed(1)} ${tr(unitOf('kN'))}',
                     style: MTypeSheet.of(context).value,
                   ),
                   Text(
@@ -188,7 +188,7 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
                     style: MTypeSheet.of(context).meta,
                   ),
                   Text(
-                    '${result.totalFactoredKnm.toStringAsFixed(1)} ${tr('kN/m')}',
+                    '${result.totalFactoredKnm.toStringAsFixed(1)} ${tr(unitOf('kN/m'))}',
                     style: MTypeSheet.of(context).value,
                   ),
                   Text(
@@ -231,7 +231,7 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
               ),
             ),
             Text(
-              '${result.appliedSlabKN.toStringAsFixed(1)} ${tr('kN')}',
+              '${result.appliedSlabKN.toStringAsFixed(1)} ${tr(unitOf('kN'))}',
               style: MTypeSheet.of(context).value,
             ),
             const SizedBox(width: 8),
@@ -325,14 +325,14 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
 
   Widget _field(BuildingModel model, String key, FrameLoadInputs inputs) {
     final spec = switch (key) {
-      'slabDead' => (tr('Slab self weight'), 'kN/m²', inputs.slabDeadKnm2),
+      'slabDead' => (tr('Slab self weight'), unitOf('kN/m²'), inputs.slabDeadKnm2),
       'finishes' => (
         tr('Finishes and services'),
-        'kN/m²',
+        unitOf('kN/m²'),
         inputs.finishesDeadKnm2,
       ),
-      'live' => (tr('Live load'), 'kN/m²', inputs.liveKnm2),
-      'wall' => (tr('Wall on an exterior line'), 'kN/m', inputs.wallKnm),
+      'live' => (tr('Live load'), unitOf('kN/m²'), inputs.liveKnm2),
+      'wall' => (tr('Wall on an exterior line'), unitOf('kN/m'), inputs.wallKnm),
       _ => (tr('Dead factor'), '-', inputs.deadFactor),
     };
     return Padding(
@@ -374,13 +374,13 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
   /// it comes from, so nothing on the row looks like a box that was skipped.
   Widget _printedRow(String key, FrameLoadInputs inputs) {
     final spec = switch (key) {
-      'slabDead' => (tr('Slab self weight'), 'kN/m²', inputs.slabDeadKnm2),
+      'slabDead' => (tr('Slab self weight'), unitOf('kN/m²'), inputs.slabDeadKnm2),
       'finishes' => (
         tr('Finishes and services'),
-        'kN/m²',
+        unitOf('kN/m²'),
         inputs.finishesDeadKnm2,
       ),
-      'wall' => (tr('Wall on an exterior line'), 'kN/m', inputs.wallKnm),
+      'wall' => (tr('Wall on an exterior line'), unitOf('kN/m'), inputs.wallKnm),
       _ => (tr('Dead factor'), '-', inputs.deadFactor),
     };
     final source = switch (key) {
@@ -655,7 +655,7 @@ class FrameLoadDiagram extends CustomPainter {
             color: soft,
             fontSize: 9,
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           ),
         ),
         textDirection: dir,
@@ -669,7 +669,7 @@ class FrameLoadDiagram extends CustomPainter {
           color: soft,
           fontSize: 9,
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         ),
       ),
       textDirection: dir,
@@ -687,7 +687,7 @@ class FrameLoadDiagram extends CustomPainter {
           fontSize: 10.5,
           fontWeight: FontWeight.w600,
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         ),
       ),
       textDirection: dir,
@@ -701,7 +701,7 @@ class FrameLoadDiagram extends CustomPainter {
           color: accent,
           fontSize: 9,
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         ),
       ),
       textDirection: dir,

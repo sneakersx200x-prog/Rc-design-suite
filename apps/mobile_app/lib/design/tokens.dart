@@ -10,6 +10,7 @@
 // screen invents a verdict, so no screen invents a green.
 
 import 'package:material_ui/material_ui.dart';
+import '../l10n.dart';
 
 import 'system/tokens.dart';
 
@@ -480,21 +481,34 @@ class MTypeOnNavy {
     fontSize: 22,
     fontWeight: FontWeight.w700,
     color: p.ink,
-    height: 1.2,
+    height: lineHeight(1.2),
   );
   TextStyle get body => TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w400,
     color: p.inkSoft,
-    height: 1.35,
+    height: lineHeight(1.35),
   );
   TextStyle get caption => TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w400,
     color: p.muted,
-    height: 1.3,
+    height: lineHeight(1.3),
   );
 }
+
+/// A tracking value, in the reader's language.
+///
+/// Tracking is a Latin device. On Arabic it separates the letters of a joined
+/// word, so an Arabic screen draws at zero.
+double track(double latin) => isArabic ? 0 : latin;
+
+/// A line box, in the reader's language.
+///
+/// Arabic sits on a deeper ascender and a deeper descender than Manrope: the
+/// Latin box plus 0.35, floored at 1.55 and capped at 1.75.
+double lineHeight(double latin) =>
+    isArabic ? (latin + 0.35).clamp(1.55, 1.75).toDouble() : latin;
 
 class MRadius {
   const MRadius._();
@@ -625,37 +639,44 @@ class MType {
 /// own size or weight; it takes one of these, so a section header looks the same
 /// on the beam screen and on the pile cap screen.
 class MTypeSheet {
-  const MTypeSheet._(this.p);
+  const MTypeSheet._(this.p, {this.arabic = false});
 
   /// The scale for the palette in force where [context] is drawn.
-  static MTypeSheet of(BuildContext context) =>
-      MTypeSheet._(SheetPalette.of(context));
+  ///
+  /// The Arabic flag comes from the tree's direction: the app root sets RTL
+  /// only for Arabic. It decides two things a Latin style cannot share:
+  /// Arabic is never letter-spaced, and it takes the taller line box.
+  static MTypeSheet of(BuildContext context) => MTypeSheet._(
+    SheetPalette.of(context),
+    arabic: Directionality.of(context) == TextDirection.rtl,
+  );
 
   /// The scale for a palette the caller already holds.
   ///
   /// For a widget that builds its children from a [SheetPalette] rather than
   /// from a context - a painter's panel, a table cell builder - so it still
   /// reads the one scale instead of writing 9 and 0.3 of its own.
-  const MTypeSheet.forPalette(this.p);
+  const MTypeSheet.forPalette(this.p, {this.arabic = false});
 
   final SheetPalette p;
+  final bool arabic;
 
   /// Level 1: the screen's name.
   TextStyle get screen => TextStyle(
     fontSize: 19,
     fontWeight: FontWeight.w700,
     color: p.ink,
-    height: 1.15,
-    letterSpacing: -0.2,
+    height: lineHeight(1.15),
+    letterSpacing: track(-0.2),
   );
 
   /// Level 2: a section inside the screen.
   TextStyle get section => TextStyle(
-    fontSize: 10.5,
+    fontSize: arabic ? 11.5 : 10.5,
     fontWeight: FontWeight.w700,
     color: p.inkSoft,
-    height: 1.2,
-    letterSpacing: 2.0,
+    height: arabic ? 1.7 : 1.2,
+    letterSpacing: arabic ? 0 : 2.0,
   );
 
   /// Level 3: an item's own name.
@@ -663,7 +684,7 @@ class MTypeSheet {
     fontSize: 12,
     fontWeight: FontWeight.w500,
     color: p.inkSoft,
-    height: 1.25,
+    height: lineHeight(1.25),
   );
 
   /// Level 4: a value. Tabular figures, so digits line up down a column, and the
@@ -672,7 +693,7 @@ class MTypeSheet {
     fontSize: 17,
     fontWeight: FontWeight.w700,
     color: p.ink,
-    height: 1.2,
+    height: lineHeight(1.2),
     fontFeatures: const [FontFeature.tabularFigures()],
   );
 
@@ -681,22 +702,22 @@ class MTypeSheet {
     fontSize: 9.5,
     fontWeight: FontWeight.w500,
     color: p.muted,
-    height: 1.2,
+    height: lineHeight(1.2),
   );
   TextStyle get meta => TextStyle(
-    fontSize: 8.5,
+    fontSize: arabic ? 9.5 : 8.5,
     fontWeight: FontWeight.w500,
     color: p.mutedDeep,
-    height: 1.2,
-    letterSpacing: 0.7,
+    height: arabic ? 1.65 : 1.2,
+    letterSpacing: arabic ? 0 : 0.7,
     fontFeatures: const [FontFeature.tabularFigures()],
   );
   TextStyle get eyebrow => TextStyle(
-    fontSize: 8.5,
+    fontSize: arabic ? 9.5 : 8.5,
     fontWeight: FontWeight.w600,
     color: p.muted,
-    height: 1.2,
-    letterSpacing: 1.4,
+    height: arabic ? 1.65 : 1.2,
+    letterSpacing: arabic ? 0 : 1.4,
   );
 }
 

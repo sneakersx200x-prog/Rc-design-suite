@@ -27,7 +27,7 @@ class UsageGuideScreen extends StatelessWidget {
     // products.
     final p = context.palette;
     final muted = p.muted;
-    const arabic = ['NotoSansArabic'];
+    const arabic = ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'];
     TextStyle style(
       double size,
       Color colour, {

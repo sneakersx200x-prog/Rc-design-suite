@@ -432,7 +432,7 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
       _panel(
         key: 'nfd',
         title: tr('Axial force N'),
-        unit: 'kN',
+        unit: unitOf('kN'),
         points: n,
         color: context.palette.diagramAxial,
         stroke: DiagramStroke.dotted,
@@ -446,7 +446,7 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
       _panel(
         key: 'sfd',
         title: tr('Shear Q'),
-        unit: 'kN',
+        unit: unitOf('kN'),
         points: q,
         color: context.palette.diagramShear,
         stroke: DiagramStroke.dashed,
@@ -460,7 +460,7 @@ class _ForceLineScreenState extends State<ForceLineScreen> {
       _panel(
         key: 'bmd',
         title: tr('Bending moment M'),
-        unit: 'kN·m',
+        unit: unitOf('kN·m'),
         points: mm,
         color: context.palette.diagramMoment,
         band: bandOf((p) => p.maxM, (p) => p.minM),
@@ -1116,7 +1116,7 @@ class _Badge extends StatelessWidget {
           style: MTypeSheet.of(context).unit.copyWith(
             color: context.palette.review,
             fontWeight: FontWeight.w700,
-            letterSpacing: 0.6,
+            letterSpacing: track(0.6),
           ),
         ),
       ),

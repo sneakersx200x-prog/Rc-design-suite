@@ -237,9 +237,9 @@ class _ValueRowState extends State<ValueRow> {
               maxLines: 2,
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 10.5,
-                height: 1.25,
+                height: lineHeight(1.25),
                 color: muted,
               ),
             ),
@@ -291,7 +291,7 @@ class _ValueRowState extends State<ValueRow> {
                   cursorColor: p.brand,
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
                     color: p.ink,
@@ -301,7 +301,7 @@ class _ValueRowState extends State<ValueRow> {
                     hintText: widget.hint,
                     hintStyle: TextStyle(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       fontSize: 9,
                       fontWeight: FontWeight.w500,
                       color: muted,
@@ -332,7 +332,7 @@ class _ValueRowState extends State<ValueRow> {
                 textDirection: TextDirection.ltr,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 9,
                   color: muted,
                 ),

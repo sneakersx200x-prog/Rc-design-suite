@@ -333,7 +333,7 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
           const SizedBox(height: 12),
           _diagram(
             tr('Bending moment M'),
-            'kN·m',
+            unitOf('kN·m'),
             solved.moment,
             p.diagramMoment,
             env,
@@ -342,7 +342,7 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
           const SizedBox(height: 12),
           _diagram(
             tr('Shear Q'),
-            'kN',
+            unitOf('kN'),
             solved.shear,
             p.diagramShear,
             env,
@@ -351,7 +351,7 @@ class _FreeLineScreenState extends State<FreeLineScreen> {
           const SizedBox(height: 12),
           _diagram(
             tr('Axial force N'),
-            'kN',
+            unitOf('kN'),
             solved.axial,
             p.diagramAxial,
             env,

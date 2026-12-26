@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'design/tokens.dart';
 
 import 'theme.dart';
 
@@ -22,7 +23,7 @@ class PortNotice extends StatelessWidget {
         borderRadius: BorderRadius.circular(4),
         border: Border.all(color: const Color(0xFF24405A)),
       ),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
@@ -35,7 +36,7 @@ class PortNotice extends StatelessWidget {
             style: TextStyle(
               color: Color(0xFF7E93A8),
               fontSize: 9,
-              height: 1.5,
+              height: lineHeight(1.5),
             ),
           ),
         ],

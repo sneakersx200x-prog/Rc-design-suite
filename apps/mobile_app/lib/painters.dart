@@ -33,9 +33,9 @@ abstract class _Base extends CustomPainter {
         style: TextStyle(
           color: MColors.dimension,
           fontSize: size,
-          height: 1,
+          height: lineHeight(1),
           fontFamily: 'Roboto',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         ),
       ),
       textDirection: TextDirection.ltr,

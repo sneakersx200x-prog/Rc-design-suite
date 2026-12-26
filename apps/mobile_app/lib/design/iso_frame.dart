@@ -358,7 +358,7 @@ class IsoFramePainter extends CustomPainter {
         text: text,
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: size,
           letterSpacing: size >= 10 ? 1.1 : 0.9,
           fontWeight: FontWeight.w600,

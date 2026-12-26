@@ -13,6 +13,7 @@
 // type the design refuses and says why.
 
 import 'dart:math' as math;
+import 'l10n.dart';
 
 /// Where a number came from. Four kinds, because "I do not know" is useful
 /// information only when it says which kind of not-knowing it is:
@@ -443,7 +444,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
     TorsionQuantity(
       'A_oh',
       aoh,
-      'mm2',
+      unitOf('mm2'),
       const TorsionSource.cell('Beams!DA8'),
       decimals: 0,
       note: 'area enclosed by the stirrup centreline',
@@ -586,7 +587,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
     TorsionQuantity(
       'T_cr',
       crackingKNm,
-      'kN.m',
+      unitOf('kN.m'),
       const TorsionSource.origin(
         'the torsion that reaches the 0.06 sqrt(fcu/gamma_c) limit: the same threshold read as a moment',
       ),
@@ -785,7 +786,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
     TorsionQuantity(
       'A_sl (Eq. 4-63-a)',
       aslA,
-      'mm2',
+      unitOf('mm2'),
       const TorsionSource.clause('Eq. 4-63-a', page: '4-46'),
       note: 'A_str/s x p_h x f_yst / f_y; the workbook computes the same in Inputs!C193',
     ),
@@ -794,7 +795,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
     TorsionQuantity(
       'A_sl (Eq. 4-63-b)',
       aslB,
-      'mm2',
+      unitOf('mm2'),
       const TorsionSource.clause(
         'Eq. 4-63-b',
         page: '4-47',
@@ -807,7 +808,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
     TorsionQuantity(
       'A_sl',
       asl,
-      'mm2',
+      unitOf('mm2'),
       const TorsionSource.clause(
         'Eq. 4-63-a and Eq. 4-63-b, the greater of the two',
       ),
@@ -1081,7 +1082,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
     TorsionQuantity(
       'A_sl provided',
       providedAsl,
-      'mm2',
+      unitOf('mm2'),
       TorsionSource.origin(
         '$count x T${i.longBarMm.toStringAsFixed(0)} placed around the perimeter, one in each corner at least',
       ),

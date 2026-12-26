@@ -8,13 +8,13 @@
 // comes from the engine that designed the cap.
 
 import 'dart:math' as math;
+import '../design/tokens.dart';
 
 import 'package:material_ui/material_ui.dart';
 
 import '../pile_cap_engine.dart';
 import 'bar_layer.dart';
 import 'drawing_ink.dart';
-import 'tokens.dart';
 
 class PileCapSectionDrawing extends StatelessWidget {
   const PileCapSectionDrawing({
@@ -267,9 +267,9 @@ class _SectionPainter extends CustomPainter {
         text: text,
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: small ? DrawingInk.tDim : DrawingInk.tCallout,
-          letterSpacing: 0.6,
+          letterSpacing: track(0.6),
           fontWeight: FontWeight.w600,
           color: color ?? ink.text,
         ),

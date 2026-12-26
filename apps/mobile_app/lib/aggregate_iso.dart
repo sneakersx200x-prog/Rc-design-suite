@@ -187,7 +187,7 @@ class AggregateIsoPainter extends CustomPainter {
           // `حبيبة ▮ مم`, a size rendered as a box on a drawing that prints
           // sizes.
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         ),
       ),
       textDirection: TextDirection.rtl,

@@ -301,7 +301,7 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
         ),
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 11.5,
           fontWeight: FontWeight.w600,
           color: p.error,
@@ -320,7 +320,7 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
         ]),
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 11.5,
           fontWeight: FontWeight.w600,
           color: p.error,
@@ -335,7 +335,7 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
       ]),
       style: TextStyle(
         fontFamily: 'Manrope',
-        fontFamilyFallback: const ['NotoSansArabic'],
+        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         fontSize: 11.5,
         fontWeight: FontWeight.w700,
         color: p.success,
@@ -408,7 +408,7 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
                   ]),
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
                     color: p.textPrimary,
@@ -429,7 +429,7 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
                 ]),
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,
                   color: p.textPrimary,
@@ -445,7 +445,7 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
             _note ?? _wallsLine(),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
               color: p.textSecondary,
@@ -458,7 +458,7 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
               _membersLine()!,
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
                 color:
@@ -477,7 +477,7 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
             _columnsLine(),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
               color: p.textSecondary,
@@ -525,7 +525,7 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
               _note!,
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
                 color: p.textPrimary,
@@ -597,7 +597,7 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
         label,
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 11.5,
           fontWeight: FontWeight.w700,
           color: p.textPrimary.withValues(alpha: enabled ? 1 : 0.35),

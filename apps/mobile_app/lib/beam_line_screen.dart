@@ -59,9 +59,9 @@ class BeamVerdictStrip extends StatelessWidget {
         isArabic ? verdict.verdict.ar : verdict.verdict.en,
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 10,
-          letterSpacing: 1.2,
+          letterSpacing: track(1.2),
           fontWeight: FontWeight.w700,
           color: c,
         ),
@@ -71,9 +71,9 @@ class BeamVerdictStrip extends StatelessWidget {
       verdict.reason,
       style: TextStyle(
         fontFamily: 'Manrope',
-        fontFamilyFallback: const ['NotoSansArabic'],
+        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         fontSize: 11,
-        height: 1.35,
+        height: lineHeight(1.35),
         color: context.palette.muted,
       ),
     );
@@ -505,7 +505,7 @@ class BeamLineScreen extends StatelessWidget {
             line.axis,
             style: const TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11,
               color: Color(0xFF8CA0B8),
             ),
@@ -570,7 +570,7 @@ class BeamLineScreen extends StatelessWidget {
               top: topLayout.counted ? topLayout : null,
             ),
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           Text(
             'Load on this line: ${lineDesign.slabLoadKNm.toStringAsFixed(1)} kN/m from the panels, '
             'plus ${lineDesign.wallKNm.toStringAsFixed(1)} kN/m of wall and '
@@ -579,9 +579,9 @@ class BeamLineScreen extends StatelessWidget {
             '(Beams column P), not a textbook spread',
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11,
-              height: 1.4,
+              height: lineHeight(1.4),
               color: context.palette.muted,
             ),
           ),
@@ -597,7 +597,7 @@ class BeamLineScreen extends StatelessWidget {
               tr('The shear and side-steel checks, as his sheet states them'),
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
                 color: context.palette.muted,
@@ -610,9 +610,9 @@ class BeamLineScreen extends StatelessWidget {
                   kBeamShearNote,
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 11,
-                    height: 1.45,
+                    height: lineHeight(1.45),
                     color: context.palette.muted,
                   ),
                 ),
@@ -623,9 +623,9 @@ class BeamLineScreen extends StatelessWidget {
                   kBeamShearNoteSource,
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 10,
-                    letterSpacing: 0.4,
+                    letterSpacing: track(0.4),
                     color: context.palette.muted,
                   ),
                 ),
@@ -637,7 +637,7 @@ class BeamLineScreen extends StatelessWidget {
             '$spans m, continuous over ${line.beams.length + 1} supports',
             style: const TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11.5,
               color: Color(0xFF9FB2C7),
             ),
@@ -652,11 +652,11 @@ class BeamLineScreen extends StatelessWidget {
           ],
           Text(
             tr('DESIGN'),
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 10,
-              letterSpacing: 2.0,
+              letterSpacing: track(2.0),
               fontWeight: FontWeight.w700,
               color: Color(0xFF8CA0B8),
             ),
@@ -860,7 +860,7 @@ class BeamLineScreen extends StatelessWidget {
                 '* ${clauseFootnote(d.lateralLine + d.bearingLine + flangeWidths.clause)}',
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 9.5,
                   color: context.palette.muted,
                 ),
@@ -916,14 +916,14 @@ class BeamLineScreen extends StatelessWidget {
                 'His sheet marks this row as not yet checked, so this sheet claims no deflection '
                 'number either: the row is stated with its equations and left open',
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           Text(
             tr('BARS'),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 10,
-              letterSpacing: 2.0,
+              letterSpacing: track(2.0),
               fontWeight: FontWeight.w700,
               color: Color(0xFF8CA0B8),
             ),
@@ -945,7 +945,7 @@ class BeamLineScreen extends StatelessWidget {
             'BAR SCHEDULE',
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               color: Color(0xFF8CA0B8),
             ),
           ),
@@ -960,7 +960,7 @@ class BeamLineScreen extends StatelessWidget {
             ScheduleBlock(schedule: schedule),
           const SizedBox(height: 6),
           const BeamBarShapes(),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           Text(
             tr(
               'Bar lengths carry the anchorage of cl. 4-2-5-3-a (p.4-54): Ld + 0.30 d at each end that '
@@ -971,26 +971,26 @@ class BeamLineScreen extends StatelessWidget {
             ),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11,
-              height: 1.4,
+              height: lineHeight(1.4),
               color: context.palette.muted,
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           Text(
             tr(
               'The moments are the elastic solution for this line: three-moment equation over its own spans, end supports pinned. The section is chosen here by the app from those moments, using his workbook\'s own flexure and shear formulas.',
             ),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11.5,
-              height: 1.45,
+              height: lineHeight(1.45),
               color: Color(0xFF9FB2C7),
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           for (final a in d.assumptions)
             Padding(
               padding: const EdgeInsets.only(bottom: 3),
@@ -998,9 +998,9 @@ class BeamLineScreen extends StatelessWidget {
                 '· $a',
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 11,
-                  height: 1.4,
+                  height: lineHeight(1.4),
                   color: context.palette.muted,
                 ),
               ),
@@ -1026,19 +1026,19 @@ class BeamLineScreen extends StatelessWidget {
             r.label,
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11.5,
               color: p.muted,
             ),
           ),
-          const SizedBox(height: 1),
+          SizedBox(height: 1),
           Text(
             r.value,
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 11.5,
-              height: 1.35,
+              height: lineHeight(1.35),
               color: p.ink,
             ),
           ),
@@ -1049,9 +1049,9 @@ class BeamLineScreen extends StatelessWidget {
                 '${r.badge.isEmpty ? '' : '${r.badge}  ·  '}${r.source}',
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 10.5,
-                  height: 1.3,
+                  height: lineHeight(1.3),
                   color: colour,
                 ),
               ),
@@ -1063,9 +1063,9 @@ class BeamLineScreen extends StatelessWidget {
                 r.note,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 10.5,
-                  height: 1.3,
+                  height: lineHeight(1.3),
                   color: p.muted,
                 ),
               ),
@@ -1113,7 +1113,7 @@ class _SheetLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = TextStyle(
       fontFamily: 'Manrope',
-      fontFamilyFallback: const ['NotoSansArabic'],
+      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
       fontSize: 11.5,
     );
     final name = Text(label, style: style.copyWith(color: palette.muted));
@@ -1155,7 +1155,7 @@ class BeamReviewBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    key: const Key('beam-review'),
+    key: Key('beam-review'),
     width: double.infinity,
     padding: const EdgeInsets.fromLTRB(11, 9, 11, 9),
     decoration: BoxDecoration(
@@ -1167,9 +1167,9 @@ class BeamReviewBlock extends StatelessWidget {
       tr(review),
       style: TextStyle(
         fontFamily: 'Manrope',
-        fontFamilyFallback: const ['NotoSansArabic'],
+        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         fontSize: 10.5,
-        height: 1.45,
+        height: lineHeight(1.45),
         fontWeight: FontWeight.w700,
         color: context.palette.review,
       ),
@@ -1280,7 +1280,7 @@ class _SeismicControlState extends State<_SeismicControl> {
                   ),
             style: TextStyle(
               fontSize: 11.5,
-              height: 1.45,
+              height: lineHeight(1.45),
               color: context.palette.inkSoft,
             ),
           ),

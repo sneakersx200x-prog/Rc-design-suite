@@ -12,6 +12,7 @@
 // tell different stories: both come from the same design.
 
 import 'dart:math' as math;
+import '../l10n.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -389,7 +390,7 @@ class _CombinedPainter extends CustomPainter {
     );
     _text(
       canvas,
-      'kN/m²',
+      unitOf('kN/m²'),
       Offset(xOf(lMm / 2), qTop + maxH + 4),
       size: 8,
       color: muted,
@@ -496,7 +497,7 @@ class _CombinedPainter extends CustomPainter {
         text: text,
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: size,
           fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
           color: color,

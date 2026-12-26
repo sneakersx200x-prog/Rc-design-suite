@@ -323,7 +323,7 @@ class _RibbedScreenState extends State<RibbedScreen> {
       SheetValue(
         label: tr('Steel in the rib'),
         value: d.rib!.asRequiredMm2.toStringAsFixed(0),
-        unit: 'mm²',
+        unit: unitOf('mm²'),
         note: d.rib!.governedByMinimum
             ? tr('the minimum governs, not the moment')
             : tr('the moment governs'),
@@ -340,7 +340,7 @@ class _RibbedScreenState extends State<RibbedScreen> {
         value: d.topSteel == null
             ? tr('none')
             : d.topSteel!.asRequiredMm2.toStringAsFixed(0),
-        unit: d.topSteel == null ? '' : 'mm²',
+        unit: d.topSteel == null ? '' : unitOf('mm²'),
         note: d.topSteel == null
             ? tr('a simply supported panel has no support moment')
             : 'M ${d.hoggingKNmPerM!.toStringAsFixed(1)} kNm/m',
@@ -360,7 +360,7 @@ class _RibbedScreenState extends State<RibbedScreen> {
       SheetValue(
         label: tr('Moment on one rib'),
         value: d.rib!.momentPerRibKNm.toStringAsFixed(1),
-        unit: 'kNm',
+        unit: unitOf('kNm'),
         note: tr('the moment per metre over the rib spacing'),
       ),
       const SizedBox(height: 10),
@@ -413,13 +413,13 @@ class _RibbedScreenState extends State<RibbedScreen> {
       SheetValue(
         label: tr('Bottom steel'),
         value: d.transverse!.bottomSteelMm2.toStringAsFixed(0),
-        unit: 'mm²',
+        unit: unitOf('mm²'),
         note: tr('never less than the main rib'),
       ),
       SheetValue(
         label: tr('Top steel'),
         value: d.transverse!.topSteelMm2.toStringAsFixed(0),
-        unit: 'mm²',
+        unit: unitOf('mm²'),
         note: tr('half the bottom, not less'),
       ),
       if (d.limitFailures.isNotEmpty) ...[
@@ -460,9 +460,9 @@ class _RibbedScreenState extends State<RibbedScreen> {
         ),
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 9.5,
-          height: 1.4,
+          height: lineHeight(1.4),
           color: context.palette.muted,
         ),
       ),
@@ -575,9 +575,9 @@ class _RibbedScreenState extends State<RibbedScreen> {
         ),
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 9.5,
-          height: 1.45,
+          height: lineHeight(1.45),
           color: context.palette.muted,
         ),
       ),
@@ -617,9 +617,9 @@ class _RibbedScreenState extends State<RibbedScreen> {
         text,
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 11.5,
-          height: 1.5,
+          height: lineHeight(1.5),
           color: context.palette.ink,
         ),
       ),
@@ -662,9 +662,9 @@ class _RibbedScreenState extends State<RibbedScreen> {
                 '${list.length} caveat${list.length == 1 ? '' : 's'}',
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 10,
-                  letterSpacing: 0.6,
+                  letterSpacing: track(0.6),
                   color: context.palette.muted,
                 ),
               ),
@@ -702,9 +702,9 @@ class _RibbedScreenState extends State<RibbedScreen> {
       text,
       style: TextStyle(
         fontFamily: 'Manrope',
-        fontFamilyFallback: const ['NotoSansArabic'],
+        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         fontSize: 10.5,
-        height: 1.45,
+        height: lineHeight(1.45),
         color: context.palette.ink,
       ),
     ),

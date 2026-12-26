@@ -243,7 +243,7 @@ class _BeamDiagramPainter extends CustomPainter {
         text: s,
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: size,
           color: color,
           fontWeight: weight,

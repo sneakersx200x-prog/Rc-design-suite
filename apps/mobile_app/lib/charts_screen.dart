@@ -510,7 +510,7 @@ class _ColumnPickerState extends State<_ColumnPicker> {
     final edge = DemandBand.of(u).isEdge;
     return TextStyle(
       fontFamily: 'Manrope',
-      fontFamilyFallback: const ['NotoSansArabic'],
+      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
       fontSize: 11,
       fontWeight: on ? FontWeight.w800 : FontWeight.w600,
       color: on ? p.brand : (edge ? (u >= 1.0 ? p.fail : p.review) : p.inkSoft),
@@ -940,9 +940,9 @@ class _MnPanel extends StatelessWidget {
                 tr('THE SECTION THE CURVE IS DRAWN FOR'),
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 10,
-                  letterSpacing: 1.6,
+                  letterSpacing: track(1.6),
                   fontWeight: FontWeight.w700,
                   color: p.muted,
                 ),
@@ -995,7 +995,7 @@ class _MnPanel extends StatelessWidget {
                       '${section.barCount}Φ${section.barDiaMm.round()}',
                       style: TextStyle(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
                         color: p.ink,
@@ -1063,7 +1063,7 @@ class _MnPanel extends StatelessWidget {
                   badge,
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
                     color: p.fail,
@@ -1247,7 +1247,7 @@ class _BiaxialPanel extends StatelessWidget {
                           'N = ${(cap * f).round()} kN',
                           style: TextStyle(
                             fontFamily: 'Manrope',
-                            fontFamilyFallback: const ['NotoSansArabic'],
+                            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                             fontSize: 10,
                             fontWeight: on ? FontWeight.w800 : FontWeight.w600,
                             color: on ? p.brand : p.inkSoft,
@@ -1350,7 +1350,7 @@ class _BeamsPanel extends StatelessWidget {
                     lines[i].name,
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       fontSize: 11,
                       fontWeight: on ? FontWeight.w800 : FontWeight.w600,
                       color: on ? p.brand : p.inkSoft,
@@ -1373,7 +1373,7 @@ class _BeamsPanel extends StatelessWidget {
                 '${tr('at')} d = ${flexure.depthMm.round()} mm',
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 10.5,
                   color: p.muted,
                 ),
@@ -1595,7 +1595,7 @@ class _WallsPanel extends StatelessWidget {
                     '${walls[i].id}  ${(walls[i].t ?? 0).round()}×${(walls[i].length ?? 0).round()}',
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       fontSize: 11,
                       fontWeight: on ? FontWeight.w800 : FontWeight.w600,
                       color: on ? p.brand : p.inkSoft,
@@ -1918,7 +1918,7 @@ class InteractionPainter extends CustomPainter {
         text: text,
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 8.5,
           color: palette.muted,
         ),
@@ -2026,7 +2026,7 @@ class BeamFlexurePainter extends CustomPainter {
           text: t,
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 8.5,
             color: palette.muted,
           ),
@@ -2146,7 +2146,7 @@ class BeamShearPainter extends CustomPainter {
           text: t,
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 8.5,
             color: palette.muted,
           ),
@@ -2276,7 +2276,7 @@ class BiaxialPainter extends CustomPainter {
             text: '${c.label} kN',
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 8.5,
               fontWeight: FontWeight.w700,
               color: palette.brand,
@@ -2314,7 +2314,7 @@ class BiaxialPainter extends CustomPainter {
           text: t,
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 8.5,
             color: palette.muted,
           ),
@@ -2452,9 +2452,9 @@ class _Key extends StatelessWidget {
           label,
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 9.5,
-            letterSpacing: 1.2,
+            letterSpacing: track(1.2),
             fontWeight: FontWeight.w700,
             color: p.muted,
           ),
@@ -2463,7 +2463,7 @@ class _Key extends StatelessWidget {
           value,
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 13,
             fontWeight: FontWeight.w800,
             color: p.ink,
@@ -2526,7 +2526,7 @@ class _Verdict extends StatelessWidget {
         text,
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 11,
           fontWeight: FontWeight.w800,
           color: color,
@@ -2561,9 +2561,9 @@ class _EquationsCard extends StatelessWidget {
             title,
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 10,
-              letterSpacing: 1.6,
+              letterSpacing: track(1.6),
               fontWeight: FontWeight.w700,
               color: p.muted,
             ),
@@ -2574,9 +2574,9 @@ class _EquationsCard extends StatelessWidget {
               note!,
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 10.5,
-                height: 1.45,
+                height: lineHeight(1.45),
                 color: p.inkSoft,
               ),
             ),
@@ -2592,9 +2592,9 @@ class _EquationsCard extends StatelessWidget {
                     '${r.symbol} = ${r.equation}',
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       fontSize: 11,
-                      height: 1.4,
+                      height: lineHeight(1.4),
                       fontWeight: FontWeight.w600,
                       color: p.ink,
                     ),
@@ -2603,9 +2603,9 @@ class _EquationsCard extends StatelessWidget {
                     '= ${r.substitution}',
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       fontSize: 11,
-                      height: 1.4,
+                      height: lineHeight(1.4),
                       color: p.inkSoft,
                     ),
                   ),
@@ -2613,9 +2613,9 @@ class _EquationsCard extends StatelessWidget {
                     '= ${r.result} ${r.unit}',
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       fontSize: 11.5,
-                      height: 1.4,
+                      height: lineHeight(1.4),
                       fontWeight: FontWeight.w800,
                       color: p.brand,
                     ),
@@ -2624,9 +2624,9 @@ class _EquationsCard extends StatelessWidget {
                     r.source,
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       fontSize: 9.5,
-                      height: 1.4,
+                      height: lineHeight(1.4),
                       color: p.muted,
                     ),
                   ),
@@ -2652,9 +2652,9 @@ class _Line extends StatelessWidget {
         text,
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: small ? 10.5 : 11.5,
-          height: 1.45,
+          height: lineHeight(1.45),
           color: context.palette.inkSoft,
         ),
       ),
@@ -2715,7 +2715,7 @@ class _SteelBar extends StatelessWidget {
               '${tr('steel')} ${steel.pct.toStringAsFixed(2)}%',
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
                 color: color,
@@ -2726,7 +2726,7 @@ class _SteelBar extends StatelessWidget {
               '${tr('ceiling')} ${steel.maxPct.toStringAsFixed(0)}%',
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 10,
                 color: p.muted,
               ),
@@ -2762,9 +2762,9 @@ class _Chip extends StatelessWidget {
           label,
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 10,
-            letterSpacing: 1.1,
+            letterSpacing: track(1.1),
             fontWeight: FontWeight.w800,
             color: on ? p.review : p.muted,
           ),
@@ -2800,7 +2800,7 @@ class _Step extends StatelessWidget {
           t,
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 15,
             fontWeight: FontWeight.w800,
             color: on == null ? p.muted : p.ink,
@@ -2836,7 +2836,7 @@ class _ReadOut extends StatelessWidget {
           label,
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 10,
             color: p.muted,
           ),
@@ -2855,7 +2855,7 @@ class _ReadOut extends StatelessWidget {
             value,
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 13,
               fontWeight: FontWeight.w700,
               color: p.inkSoft,
@@ -2924,7 +2924,7 @@ class _EditFieldState extends State<_EditField> {
           widget.label,
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 10,
             color: p.muted,
           ),
@@ -2952,7 +2952,7 @@ class _EditFieldState extends State<_EditField> {
             },
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 13,
               color: p.ink,
             ),

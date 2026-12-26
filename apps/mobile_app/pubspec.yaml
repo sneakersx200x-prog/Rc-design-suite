@@ -109,6 +109,24 @@ flutter:
           weight: 800
     # Arabic coverage, so a citation in Arabic is not a row of boxes. Noto is
     # under the OFL, which permits bundling.
+    # The Arabic face: IBM Plex Sans Arabic, four static instances.
+    #
+    # Manrope has no Arabic glyph, so Arabic was drawn by the device's own
+    # fallback, one weight only, with the bold ones synthesised. Static
+    # instances, not the variable face, for the same reason Manrope is seven
+    # statics: the renderer does not apply fontWeight to a variable font.
+    - family: IBMPlexSansArabic
+      fonts:
+        - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/IBMPlexSansArabic-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/IBMPlexSansArabic-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
+          weight: 700
+    # The fourth face, behind Plex and the math face: a glyph Plex lacks is
+    # drawn by Noto, never by whatever the device happens to have.
     - family: NotoSansArabic
       fonts:
         - asset: assets/fonts/NotoSansArabic-Regular.ttf

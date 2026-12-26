@@ -780,7 +780,7 @@ class PlanEditorPainter extends CustomPainter {
           fontSize: 10,
           fontWeight: FontWeight.w600,
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         ),
       ),
       textDirection: TextDirection.ltr,

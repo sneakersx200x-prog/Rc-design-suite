@@ -8,6 +8,7 @@
 // that is what it is printing.
 
 import 'dart:math' as math;
+import '../l10n.dart';
 
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -182,7 +183,7 @@ class PunchPdfReport {
               lang,
               'Capacity = qcup bo d',
               _f(d.capacityKn, 1),
-              'kN',
+              unitOf('kN'),
               '',
               'ARITHMETIC ONLY',
             ),
@@ -222,7 +223,7 @@ class PunchPdfReport {
             lang,
             'Q max = qcup bo d / beta',
             _f(d.maxQKn, 1),
-            'kN',
+            unitOf('kN'),
             '',
             'ARITHMETIC ONLY',
           ),
@@ -337,8 +338,8 @@ class PunchPdfReport {
     // The page returned already when the design is null, so this is only
     // reached with one.
     final v = design!.verdict;
-    final failed = v.startsWith('⚠');
-    final review = v.startsWith('ℹ');
+    final failed = design!.state == PunchState.fail;
+    final review = design!.state == PunchState.review;
     final word = failed ? 'OVER' : (review ? 'REVIEW' : 'CLEARS');
     final colour = failed
         ? PdfColor.fromInt(0xFF9B1C1C)

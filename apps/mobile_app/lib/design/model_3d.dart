@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../design/tokens.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -119,7 +120,7 @@ class _Model3DState extends State<Model3D> {
                     : '${_azimuth.toStringAsFixed(0)}° / ${_elevation.toStringAsFixed(0)}°  ·  drag to orbit, pinch to zoom',
                 style: const TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 8.5,
                   color: Color(0xFF7E93AA),
                 ),
@@ -183,10 +184,10 @@ class _Model3DState extends State<Model3D> {
         label,
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 8.5,
           fontWeight: FontWeight.w700,
-          letterSpacing: 0.6,
+          letterSpacing: track(0.6),
           color: active ? const Color(0xFFF1D48A) : const Color(0xFF9FB3C8),
         ),
       ),

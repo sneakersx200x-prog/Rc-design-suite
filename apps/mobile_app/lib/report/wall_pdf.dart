@@ -8,6 +8,7 @@
 // but no wall of his has ever been checked through them.
 
 import 'package:pdf/pdf.dart';
+import '../l10n.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../wall_engine.dart';
@@ -128,7 +129,7 @@ class WallPdfReport {
             lang,
             'Areq',
             _f(w.areq, 1),
-            'mm²',
+            unitOf('mm²'),
             'Pu over 0.8 × 0.35 f_cu (1 − (kH/32t)²)',
             'ARITHMETIC ONLY',
           ),
@@ -137,7 +138,7 @@ class WallPdfReport {
             lang,
             'As,min / As,max',
             '${_f(w.asMinTotalMm2, 1)} / ${_f(w.asMax, 1)}',
-            'mm²',
+            unitOf('mm²'),
             '0.50 % of Areq, 4 % of Ac',
             'ARITHMETIC ONLY',
           ),
@@ -146,7 +147,7 @@ class WallPdfReport {
             lang,
             'Capacity',
             _f(w.capacityKn, 1),
-            'kN',
+            unitOf('kN'),
             'the same bracket, on Ac',
             'ARITHMETIC ONLY',
           ),
@@ -155,7 +156,7 @@ class WallPdfReport {
             lang,
             'Pu',
             _f(i.puKn, 1),
-            'kN',
+            unitOf('kN'),
             '',
             'ARITHMETIC ONLY',
           ),
@@ -194,7 +195,7 @@ class WallPdfReport {
             lang,
             'Md',
             _f(w.md, 1),
-            'kN·m',
+            unitOf('kN·m'),
             'the largest of M2, Mi + Madd, M1 + Madd/2 and Pu emin',
             'ARITHMETIC ONLY',
           ),
@@ -212,7 +213,7 @@ class WallPdfReport {
             lang,
             'As,prov / per face',
             '${_f(w.asProvided, 0)} / ${_f(w.asPerFace, 0)}',
-            'mm²',
+            unitOf('mm²'),
             'ρ % of Ac, split between the two faces',
             'ARITHMETIC ONLY',
           ),
@@ -221,7 +222,7 @@ class WallPdfReport {
             lang,
             'Mcap',
             _f(w.mCap, 1),
-            'kN·m',
+            unitOf('kN·m'),
             'Pb ${_f(w.pb, 1)} kN, Mcb ${_f(w.mcb, 1)} kN·m, P0 ${_f(w.p0, 1)} kN',
             'ARITHMETIC ONLY',
           ),

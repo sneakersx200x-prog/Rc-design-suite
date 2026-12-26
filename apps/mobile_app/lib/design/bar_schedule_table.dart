@@ -4,10 +4,10 @@
 // footing and the pile cap now print the same one, so the set reads as one
 // document instead of five screens that each do it their own way.
 import 'package:material_ui/material_ui.dart';
+import '../design/tokens.dart';
 
 import '../bar_schedule.dart';
 import '../l10n.dart';
-import 'tokens.dart';
 
 class BarScheduleTable extends StatelessWidget {
   const BarScheduleTable({
@@ -26,7 +26,7 @@ class BarScheduleTable extends StatelessWidget {
   final List<String> notes;
 
   static const _family = 'Manrope';
-  static const _fallback = ['NotoSansArabic'];
+  static const _fallback = ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'];
 
   // The six columns, wide enough for the longest value each can carry: a mark
   // like C1-G1-M, a call like Ø10@175, and a weight like 124.1 kg. The bar
@@ -111,7 +111,7 @@ class BarScheduleTable extends StatelessWidget {
                 fontFamily: _family,
                 fontFamilyFallback: _fallback,
                 fontSize: 9,
-                height: 1.45,
+                height: lineHeight(1.45),
                 color: context.palette.muted,
               ),
             ),
@@ -209,7 +209,7 @@ class BarScheduleTable extends StatelessWidget {
                   fontFamily: _family,
                   fontFamilyFallback: _fallback,
                   fontSize: 9,
-                  height: 1.4,
+                  height: lineHeight(1.4),
                   color: p.review,
                 ),
               ),
@@ -280,7 +280,7 @@ class ScheduleBlock extends StatelessWidget {
   final bool dense;
 
   static const _family = 'Manrope';
-  static const _fallback = ['NotoSansArabic'];
+  static const _fallback = ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'];
 
   @override
   Widget build(BuildContext context) {

@@ -354,7 +354,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         min: 0,
         max: 80,
         step: 1,
-        unit: 'kN/m',
+        unit: unitOf('kN/m'),
         onChanged: (_) => setState(() {}),
       ),
       ValueRow.field(
@@ -363,7 +363,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         min: 0,
         max: 60,
         step: 1,
-        unit: 'kN/m',
+        unit: unitOf('kN/m'),
         onChanged: (_) => setState(() {}),
       ),
       ValueRow.field(
@@ -833,17 +833,17 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
       _row(
         tr('Beam hogging, at the face'),
         d.analysis.beamEndMomentAtFaceKNm,
-        'kN.m',
+        unitOf('kN.m'),
       ),
       _row(
         tr('Beam sagging, midspan'),
         d.analysis.beamMidspanMomentKNm,
-        'kN.m',
+        unitOf('kN.m'),
       ),
-      _row(tr('Column moment, top'), d.analysis.columnTopMomentKNm, 'kN.m'),
-      _row(tr('Column moment, base'), d.analysis.columnBaseMomentKNm, 'kN.m'),
-      _row(tr('Column shear, Q_uCol'), d.analysis.columnShearKN, 'kN'),
-      _row(tr('Column axial'), d.analysis.columnAxialKN, 'kN'),
+      _row(tr('Column moment, top'), d.analysis.columnTopMomentKNm, unitOf('kN.m')),
+      _row(tr('Column moment, base'), d.analysis.columnBaseMomentKNm, unitOf('kN.m')),
+      _row(tr('Column shear, Q_uCol'), d.analysis.columnShearKN, unitOf('kN')),
+      _row(tr('Column axial'), d.analysis.columnAxialKN, unitOf('kN')),
       _row(tr('Sway'), d.analysis.swayMm, 'mm'),
       _row(tr('Bay widening under the thrust'), d.analysis.spreadMm, 'mm'),
       SectionLabel('THE COLUMN', trailing: 'OWN ENGINE'),
@@ -851,12 +851,12 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
       _row(
         tr('Moment it carries at this axial'),
         d.columnFix.momentCapacityKNm,
-        'kN.m',
+        unitOf('kN.m'),
       ),
       _row(
         tr('Axial it carries at this moment'),
         d.columnFix.axialCapacityAtDemandMomentKN,
-        'kN',
+        unitOf('kN'),
       ),
       _row(
         tr('One more bar a face gives'),
@@ -864,11 +864,11 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         '%',
       ),
       SectionLabel('THE JOINT, EQ [6-58]', trailing: 'CODE, p.6-66'),
-      _row(tr('Q_ujh'), d.joint.qUjhKN, 'kN'),
+      _row(tr('Q_ujh'), d.joint.qUjhKN, unitOf('kN')),
       _row(tr('b_j'), d.joint.bjMm, 'mm'),
-      _row(tr('A_j = b_j c2'), d.joint.ajMm2, 'mm²'),
+      _row(tr('A_j = b_j c2'), d.joint.ajMm2, unitOf('mm²')),
       _row(tr('k_j, table 6-15'), d.joint.kj, ''),
-      _row(tr('Q_ujmax'), d.joint.qUjmaxKN, 'kN'),
+      _row(tr('Q_ujmax'), d.joint.qUjmaxKN, unitOf('kN')),
       _row(tr('Demand over capacity'), d.joint.utilisation * 100, '%'),
       SectionLabel('THE HOOPS IN THE JOINT', trailing: 'OWN ENGINE'),
       _row(tr('Hoop diameter'), d.hoops.diaMm, 'mm'),
@@ -1539,7 +1539,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
 
   static TextStyle _style(double size, Color colour) => TextStyle(
     fontFamily: 'Manrope',
-    fontFamilyFallback: const ['NotoSansArabic'],
+    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
     fontSize: size,
     color: colour,
   );

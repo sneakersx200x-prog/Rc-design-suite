@@ -226,9 +226,13 @@ class _FootingScreenState extends State<FootingScreen> {
                 ),
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const [
+              'IBMPlexSansArabic',
+              'NotoSansMath',
+              'NotoSansArabic',
+            ],
             fontSize: 9,
-            height: 1.4,
+            height: lineHeight(1.4),
             color: context.palette.muted,
           ),
         ),
@@ -242,9 +246,13 @@ class _FootingScreenState extends State<FootingScreen> {
         ),
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: ['NotoSansArabic'],
+          fontFamilyFallback: const [
+            'IBMPlexSansArabic',
+            'NotoSansMath',
+            'NotoSansArabic',
+          ],
           fontSize: 9.5,
-          height: 1.4,
+          height: lineHeight(1.4),
           color: context.palette.muted,
         ),
       ),
@@ -316,9 +324,13 @@ class _FootingScreenState extends State<FootingScreen> {
               ),
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const [
+                  'IBMPlexSansArabic',
+                  'NotoSansMath',
+                  'NotoSansArabic',
+                ],
                 fontSize: 10,
-                height: 1.4,
+                height: lineHeight(1.4),
                 color: context.palette.inkSoft,
               ),
             ),
@@ -350,7 +362,11 @@ class _FootingScreenState extends State<FootingScreen> {
                   tr('Re-design every footing on the chain\'s load'),
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const [
+                      'IBMPlexSansArabic',
+                      'NotoSansMath',
+                      'NotoSansArabic',
+                    ],
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                     color: MColors.blue500,
@@ -414,7 +430,11 @@ class _FootingScreenState extends State<FootingScreen> {
                 maxLines: 1,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontFamilyFallback: const [
+                    'IBMPlexSansArabic',
+                    'NotoSansMath',
+                    'NotoSansArabic',
+                  ],
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   color: context.palette.ink,
@@ -429,7 +449,11 @@ class _FootingScreenState extends State<FootingScreen> {
                     '${sizePair(f.sizeBM.toStringAsFixed(2), f.sizeLM.toStringAsFixed(2))} m   ·   t ${f.thicknessMm.toStringAsFixed(0)} mm',
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: ['NotoSansArabic'],
+                      fontFamilyFallback: const [
+                        'IBMPlexSansArabic',
+                        'NotoSansMath',
+                        'NotoSansArabic',
+                      ],
                       fontSize: 10.5,
                       color: context.palette.inkSoft,
                     ),
@@ -443,9 +467,13 @@ class _FootingScreenState extends State<FootingScreen> {
                     ]),
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: ['NotoSansArabic'],
+                      fontFamilyFallback: const [
+                        'IBMPlexSansArabic',
+                        'NotoSansMath',
+                        'NotoSansArabic',
+                      ],
                       fontSize: 8.5,
-                      letterSpacing: 0.5,
+                      letterSpacing: track(0.5),
                       color: context.palette.mutedDeep,
                     ),
                   ),
@@ -467,7 +495,11 @@ class _FootingScreenState extends State<FootingScreen> {
                     f.utilisation.toStringAsFixed(3),
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: ['NotoSansArabic'],
+                      fontFamilyFallback: const [
+                        'IBMPlexSansArabic',
+                        'NotoSansMath',
+                        'NotoSansArabic',
+                      ],
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: tone,
@@ -482,7 +514,11 @@ class _FootingScreenState extends State<FootingScreen> {
                       '${f.utilisation.toStringAsFixed(3)} @ ${f.puKN.toStringAsFixed(0)}',
                       style: TextStyle(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: ['NotoSansArabic'],
+                        fontFamilyFallback: const [
+                          'IBMPlexSansArabic',
+                          'NotoSansMath',
+                          'NotoSansArabic',
+                        ],
                         fontSize: 10,
                         color: context.palette.mutedDeep,
                       ),
@@ -491,7 +527,11 @@ class _FootingScreenState extends State<FootingScreen> {
                       '${atChain.toStringAsFixed(3)} @ ${chain.toStringAsFixed(0)}',
                       style: TextStyle(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: ['NotoSansArabic'],
+                        fontFamilyFallback: const [
+                          'IBMPlexSansArabic',
+                          'NotoSansMath',
+                          'NotoSansArabic',
+                        ],
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: atChain > 1.0 ? context.palette.fail : tone,
@@ -544,7 +584,11 @@ class _FootingScreenState extends State<FootingScreen> {
               tr(label),
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const [
+                  'IBMPlexSansArabic',
+                  'NotoSansMath',
+                  'NotoSansArabic',
+                ],
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
                 color: _project.config.correctedCover == corrected
@@ -591,7 +635,11 @@ class _FootingScreenState extends State<FootingScreen> {
               tr(label),
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const [
+                  'IBMPlexSansArabic',
+                  'NotoSansMath',
+                  'NotoSansArabic',
+                ],
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
                 color: _project.config.exposureClass == n
@@ -630,7 +678,11 @@ class _FootingScreenState extends State<FootingScreen> {
                   label,
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const [
+                      'IBMPlexSansArabic',
+                      'NotoSansMath',
+                      'NotoSansArabic',
+                    ],
                     fontSize: 11,
                     color: context.palette.ink,
                   ),
@@ -643,9 +695,13 @@ class _FootingScreenState extends State<FootingScreen> {
             '$cell · $drives',
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const [
+                'IBMPlexSansArabic',
+                'NotoSansMath',
+                'NotoSansArabic',
+              ],
               fontSize: 9,
-              height: 1.35,
+              height: lineHeight(1.35),
               color: context.palette.muted,
             ),
           ),
@@ -675,7 +731,11 @@ class _FootingScreenState extends State<FootingScreen> {
               tr('Allowable bearing kN/m2'),
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const [
+                  'IBMPlexSansArabic',
+                  'NotoSansMath',
+                  'NotoSansArabic',
+                ],
                 fontSize: 11,
                 color: context.palette.ink,
               ),
@@ -696,7 +756,11 @@ class _FootingScreenState extends State<FootingScreen> {
             tr('not entered: no footing is designed'),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const [
+                'IBMPlexSansArabic',
+                'NotoSansMath',
+                'NotoSansArabic',
+              ],
               fontSize: 9,
               color: context.palette.fail,
             ),
@@ -714,7 +778,11 @@ class _FootingScreenState extends State<FootingScreen> {
               tr('Founding depth m'),
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const [
+                  'IBMPlexSansArabic',
+                  'NotoSansMath',
+                  'NotoSansArabic',
+                ],
                 fontSize: 11,
                 color: context.palette.ink,
               ),
@@ -735,7 +803,11 @@ class _FootingScreenState extends State<FootingScreen> {
             tr('not entered: no footing is designed'),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const [
+                'IBMPlexSansArabic',
+                'NotoSansMath',
+                'NotoSansArabic',
+              ],
               fontSize: 9,
               color: context.palette.fail,
             ),
@@ -767,9 +839,13 @@ class _FootingScreenState extends State<FootingScreen> {
               ),
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const [
+            'IBMPlexSansArabic',
+            'NotoSansMath',
+            'NotoSansArabic',
+          ],
           fontSize: 9,
-          height: 1.4,
+          height: lineHeight(1.4),
           color: context.palette.muted,
         ),
       ),
@@ -833,9 +909,13 @@ class _FootingScreenState extends State<FootingScreen> {
         ),
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const [
+            'IBMPlexSansArabic',
+            'NotoSansMath',
+            'NotoSansArabic',
+          ],
           fontSize: 9.5,
-          height: 1.45,
+          height: lineHeight(1.45),
           color: context.palette.muted,
         ),
       ),
@@ -897,9 +977,13 @@ class _FootingScreenState extends State<FootingScreen> {
         ),
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const [
+            'IBMPlexSansArabic',
+            'NotoSansMath',
+            'NotoSansArabic',
+          ],
           fontSize: 11.5,
-          height: 1.45,
+          height: lineHeight(1.45),
           color: context.palette.ink,
         ),
       ),
@@ -958,7 +1042,11 @@ class _FootingScreenState extends State<FootingScreen> {
                   trf('suggested {0} mm', ['400']),
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const [
+                      'IBMPlexSansArabic',
+                      'NotoSansMath',
+                      'NotoSansArabic',
+                    ],
                     fontSize: 10,
                     color: context.palette.muted,
                   ),
@@ -980,9 +1068,13 @@ class _FootingScreenState extends State<FootingScreen> {
                 ),
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const [
+              'IBMPlexSansArabic',
+              'NotoSansMath',
+              'NotoSansArabic',
+            ],
             fontSize: 9.5,
-            height: 1.4,
+            height: lineHeight(1.4),
             color: context.palette.muted,
           ),
         ),
@@ -1009,7 +1101,11 @@ class _FootingScreenState extends State<FootingScreen> {
                 c.code,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontFamilyFallback: const [
+                    'IBMPlexSansArabic',
+                    'NotoSansMath',
+                    'NotoSansArabic',
+                  ],
                   fontSize: 11.5,
                   fontWeight: FontWeight.w700,
                   color: context.palette.ink,
@@ -1032,7 +1128,11 @@ class _FootingScreenState extends State<FootingScreen> {
                   't ${r.thicknessMm.toStringAsFixed(0)} mm',
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const [
+                      'IBMPlexSansArabic',
+                      'NotoSansMath',
+                      'NotoSansArabic',
+                    ],
                     fontSize: 10,
                     color: context.palette.inkSoft,
                   ),
@@ -1064,9 +1164,13 @@ class _FootingScreenState extends State<FootingScreen> {
                 ),
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontFamilyFallback: const [
+                    'IBMPlexSansArabic',
+                    'NotoSansMath',
+                    'NotoSansArabic',
+                  ],
                   fontSize: 9.5,
-                  height: 1.35,
+                  height: lineHeight(1.35),
                   fontWeight: FontWeight.w700,
                   color: context.palette.review,
                 ),
@@ -1085,9 +1189,13 @@ class _FootingScreenState extends State<FootingScreen> {
               ),
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const [
+                  'IBMPlexSansArabic',
+                  'NotoSansMath',
+                  'NotoSansArabic',
+                ],
                 fontSize: 9,
-                height: 1.3,
+                height: lineHeight(1.3),
                 color: context.palette.muted,
               ),
             ),
@@ -1145,7 +1253,7 @@ class _FootingScreenState extends State<FootingScreen> {
                     ),
               style: TextStyle(
                 fontSize: 9.5,
-                height: 1.35,
+                height: lineHeight(1.35),
                 fontWeight: FontWeight.w700,
                 color: c.momentBelowFrame
                     ? context.palette.review
@@ -1192,7 +1300,11 @@ class _FootingScreenState extends State<FootingScreen> {
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const [
+            'IBMPlexSansArabic',
+            'NotoSansMath',
+            'NotoSansArabic',
+          ],
           fontSize: size,
           color: context.palette.ink,
         ),
@@ -1243,7 +1355,7 @@ class _FootingScreenState extends State<FootingScreen> {
       SheetValue(
         label: 'Axial  Pu',
         value: f.puKN.toStringAsFixed(1),
-        unit: 'kN',
+        unit: unitOf('kN'),
       ),
       SheetValue(
         label: 'Service load',
@@ -1255,7 +1367,7 @@ class _FootingScreenState extends State<FootingScreen> {
         value: f.serviceFromChain
             ? f.serviceKN.toStringAsFixed(1)
             : '${f.serviceKN.toStringAsFixed(1)} (project ratio, not the chain)',
-        unit: 'kN',
+        unit: unitOf('kN'),
       ),
       SheetValue(
         label: 'Size  B × L',
@@ -1324,12 +1436,12 @@ class _FootingScreenState extends State<FootingScreen> {
       SheetValue(
         label: 'Steel  As,B',
         value: f.asB.toStringAsFixed(0),
-        unit: 'mm²',
+        unit: unitOf('mm²'),
       ),
       SheetValue(
         label: 'Steel  As,L',
         value: f.asL.toStringAsFixed(0),
-        unit: 'mm²',
+        unit: unitOf('mm²'),
       ),
       SheetValue(label: 'Bars  B direction', value: '${f.barsB}'),
       SheetValue(label: 'Bars  L direction', value: '${f.barsL}'),
@@ -1377,9 +1489,13 @@ class _FootingScreenState extends State<FootingScreen> {
         f.anchorageRoute,
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: ['NotoSansArabic'],
+          fontFamilyFallback: const [
+            'IBMPlexSansArabic',
+            'NotoSansMath',
+            'NotoSansArabic',
+          ],
           fontSize: 11,
-          height: 1.45,
+          height: lineHeight(1.45),
           color: f.anchorageMm > f.dowelEmbedAvailableMm
               ? context.palette.review
               : context.palette.muted,
@@ -1489,7 +1605,11 @@ class _Reseeded extends StatelessWidget {
       tr('Re-designed on the chain\'s load'),
       style: TextStyle(
         fontFamily: 'Manrope',
-        fontFamilyFallback: const ['NotoSansArabic'],
+        fontFamilyFallback: const [
+          'IBMPlexSansArabic',
+          'NotoSansMath',
+          'NotoSansArabic',
+        ],
         fontSize: 14,
         fontWeight: FontWeight.w700,
         color: context.palette.ink,
@@ -1511,7 +1631,11 @@ class _Reseeded extends StatelessWidget {
                       c.code,
                       style: TextStyle(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontFamilyFallback: const [
+                          'IBMPlexSansArabic',
+                          'NotoSansMath',
+                          'NotoSansArabic',
+                        ],
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: context.palette.ink,
@@ -1523,7 +1647,11 @@ class _Reseeded extends StatelessWidget {
                       '${_size(c.oldB, c.oldL)} m  \u2192  ${_size(c.newB, c.newL)} m',
                       style: TextStyle(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontFamilyFallback: const [
+                          'IBMPlexSansArabic',
+                          'NotoSansMath',
+                          'NotoSansArabic',
+                        ],
                         fontSize: 11,
                         color: c.newB != c.oldB || c.newL != c.oldL
                             ? MColors.blue500
@@ -1535,7 +1663,11 @@ class _Reseeded extends StatelessWidget {
                     't ${c.oldT.toStringAsFixed(0)} \u2192 ${c.newT.toStringAsFixed(0)}',
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontFamilyFallback: const [
+                        'IBMPlexSansArabic',
+                        'NotoSansMath',
+                        'NotoSansArabic',
+                      ],
                       fontSize: 10,
                       color: c.newT != c.oldT
                           ? MColors.blue500

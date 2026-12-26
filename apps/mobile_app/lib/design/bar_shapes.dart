@@ -176,7 +176,7 @@ class BeamBarShapes extends StatelessWidget {
                 '${s.mark} ${s.description}',
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 8.5,
                   color: ink.dim,
                 ),

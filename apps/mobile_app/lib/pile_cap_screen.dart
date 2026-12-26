@@ -221,7 +221,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
         (
           'Pile load, max',
           r.pileLoadMaxKn.toStringAsFixed(0),
-          'kN',
+          unitOf('kN'),
           'the heaviest pile in the group',
           p.ink,
         ),
@@ -307,22 +307,22 @@ class _PileCapScreenState extends State<PileCapScreen> {
       SheetValue(
         label: 'Maximum pile load  Qmax',
         value: r.pileLoadMaxKn.toStringAsFixed(1),
-        unit: 'kN',
+        unit: unitOf('kN'),
       ),
       SheetValue(
         label: 'Minimum pile load  Qmin',
         value: r.pileLoadMinKn.toStringAsFixed(1),
-        unit: 'kN',
+        unit: unitOf('kN'),
       ),
       SheetValue(
         label: 'Sum of pile loads',
         value: r.sumQ.toStringAsFixed(1),
-        unit: 'kN',
+        unit: unitOf('kN'),
       ),
       SheetValue(
         label: 'Allowable per pile',
         value: input.qAll.toStringAsFixed(1),
-        unit: 'kN',
+        unit: unitOf('kN'),
       ),
       const SizedBox(height: 16),
       const SectionLabel('SIZE', trailing: 'OWN INPUTS'),
@@ -383,12 +383,12 @@ class _PileCapScreenState extends State<PileCapScreen> {
       SheetValue(
         label: 'Moment  Mx',
         value: r.mX.toStringAsFixed(0),
-        unit: 'kN·m',
+        unit: unitOf('kN·m'),
       ),
       SheetValue(
         label: 'Moment  My',
         value: r.mY.toStringAsFixed(0),
-        unit: 'kN·m',
+        unit: unitOf('kN·m'),
       ),
       // The engine sizes the steel for the whole cap, then checks the minimum
       // and the provided steel per metre. Both are shown with their own unit and
@@ -515,7 +515,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
                   tr('The footings in this project stand on these piles'),
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
                     color: AppState.instance.foundationOnPiles
@@ -537,9 +537,9 @@ class _PileCapScreenState extends State<PileCapScreen> {
         ),
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 9,
-          height: 1.4,
+          height: lineHeight(1.4),
           color: context.palette.muted,
         ),
       ),
@@ -651,9 +651,9 @@ class _PileCapScreenState extends State<PileCapScreen> {
         ),
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 9.5,
-          height: 1.45,
+          height: lineHeight(1.45),
           color: context.palette.muted,
         ),
       ),
@@ -678,9 +678,9 @@ class _PileCapScreenState extends State<PileCapScreen> {
             tr('COLUMN POSITION'),
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 9.5,
-              letterSpacing: 0.8,
+              letterSpacing: track(0.8),
               fontWeight: FontWeight.w700,
               color: context.palette.muted,
             ),
@@ -711,7 +711,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
                     tr(word),
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                       fontSize: 10,
                       color: value == current
                           ? MColors.blue500
@@ -741,9 +741,9 @@ class _PileCapScreenState extends State<PileCapScreen> {
           title,
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 9.5,
-            letterSpacing: 0.8,
+            letterSpacing: track(0.8),
             fontWeight: FontWeight.w700,
             color: context.palette.muted,
           ),
@@ -784,9 +784,9 @@ class _PileCapScreenState extends State<PileCapScreen> {
         ),
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 11.5,
-          height: 1.45,
+          height: lineHeight(1.45),
           color: context.palette.ink,
         ),
       ),
@@ -804,7 +804,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 12,
           color: context.palette.ink,
         ),
@@ -867,9 +867,9 @@ class _CapTiles extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: type.meta.copyWith(
                           fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                           fontSize: 9.5,
-                          letterSpacing: 1.1,
+                          letterSpacing: track(1.1),
                           fontWeight: FontWeight.w700,
                           color: p.mutedDeep,
                         ),
@@ -888,7 +888,7 @@ class _CapTiles extends StatelessWidget {
                                 maxLines: 1,
                                 style: type.item.copyWith(
                                   fontFamily: 'Manrope',
-                                  fontFamilyFallback: const ['NotoSansArabic'],
+                                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                                   fontSize: 21,
                                   fontWeight: FontWeight.w700,
                                   fontFeatures: const [
@@ -905,7 +905,7 @@ class _CapTiles extends StatelessWidget {
                               tiles[i].$3,
                               style: type.meta.copyWith(
                                 fontFamily: 'Manrope',
-                                fontFamilyFallback: const ['NotoSansArabic'],
+                                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                                 fontSize: 10,
                                 color: p.mutedDeep,
                               ),
@@ -920,7 +920,7 @@ class _CapTiles extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: type.meta.copyWith(
                           fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                           fontSize: 9.5,
                           height: 1.25,
                           color: p.mutedDeep,
@@ -937,7 +937,7 @@ class _CapTiles extends StatelessWidget {
             footer,
             style: type.meta.copyWith(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               color: p.mutedDeep,
             ),
           ),

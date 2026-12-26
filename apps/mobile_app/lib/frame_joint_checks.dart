@@ -15,6 +15,7 @@
 // over a number nobody computed.
 
 import 'seismic_engine.dart';
+import 'l10n.dart';
 
 /// What became of one comparison.
 enum FrameJointCheckState {
@@ -348,7 +349,7 @@ List<FrameJointCheck> frameJointChecks({
           '0.04 A_g f_cu',
       value: j?.sumColumnKNm ?? sumColumn,
       limit: j?.requiredColumnKNm,
-      unit: 'kN.m',
+      unit: unitOf('kN.m'),
       decimals: 1,
       state: state,
       note: note,

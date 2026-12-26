@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'design/tokens.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -138,12 +139,12 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 ),
                 child: Text(
                   _making ? tr('Making the set…') : tr('MAKE THE FULL SET'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: 0.6,
+                    letterSpacing: track(0.6),
                   ),
                 ),
               ),
@@ -169,9 +170,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                           fontSize: 12.5,
-                          height: 1.5,
+                          height: lineHeight(1.5),
                           color: p.textSecondary,
                         ),
                       ),
@@ -193,7 +194,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                           fontSize: 12.5,
                           color: p.textPrimary,
                         ),
@@ -202,7 +203,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         '${_date(f.modified)}   ·   ${_size(f.bytes)}',
                         style: TextStyle(
                           fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                           fontSize: 11,
                           color: p.textSecondary,
                         ),

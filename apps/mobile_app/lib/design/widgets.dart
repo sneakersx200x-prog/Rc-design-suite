@@ -1,9 +1,9 @@
 // The parts every screen is built from, so a screen cannot invent its own.
 
 import 'package:material_ui/material_ui.dart';
+import '../design/tokens.dart';
 
 import 'system/tokens.dart';
-import 'tokens.dart';
 
 class MCard extends StatelessWidget {
   const MCard({
@@ -174,7 +174,7 @@ class MStatusChip extends StatelessWidget {
                 color: fg,
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                letterSpacing: 0.4,
+                letterSpacing: track(0.4),
               ),
             ),
             const SizedBox(width: 8),

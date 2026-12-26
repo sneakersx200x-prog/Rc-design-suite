@@ -54,7 +54,7 @@ void drawLabel(
         fontFamily: 'Manrope',
         // the canvas does not fall back on its own: without this an Arabic
         // word inside a label comes out as boxes
-        fontFamilyFallback: const ['NotoSansArabic'],
+        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
       ),
     ),
@@ -496,7 +496,7 @@ class BeamSketchPainter extends CustomPainter {
       style: TextStyle(
         fontSize: size,
         fontFamily: 'Manrope',
-        fontFamilyFallback: const ['NotoSansArabic'],
+        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         fontWeight: FontWeight.w700,
       ),
     ),
@@ -517,7 +517,7 @@ class BeamSketchPainter extends CustomPainter {
           color: color,
           fontSize: size,
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -781,7 +781,7 @@ class InfluencePainter extends CustomPainter {
             color: color,
             fontSize: 9.5,
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -1089,7 +1089,7 @@ class TrussPainter extends CustomPainter {
       style: TextStyle(
         fontSize: size,
         fontFamily: 'Manrope',
-        fontFamilyFallback: const ['NotoSansArabic'],
+        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         fontWeight: FontWeight.w700,
       ),
     ),
@@ -1110,7 +1110,7 @@ class TrussPainter extends CustomPainter {
           color: color,
           fontSize: size,
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontWeight: FontWeight.w700,
         ),
       ),

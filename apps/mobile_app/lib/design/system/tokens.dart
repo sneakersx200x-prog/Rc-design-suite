@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import '../../design/tokens.dart';
 
-import '../tokens.dart';
 
 // Astruct's design system: the single source of colour, type, spacing, radius
 // and elevation for every screen.
@@ -136,7 +136,7 @@ class Type {
 
   /// Arabic citations and labels need their own coverage; Manrope has none, and
   /// without a fallback a citation renders as a row of boxes.
-  static const List<String> arabicFallback = ['NotoSansArabic'];
+  static const List<String> arabicFallback = ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'];
 
   static const List<FontFeature> tabular = [FontFeature.tabularFigures()];
 
@@ -144,9 +144,9 @@ class Type {
     fontFamilyFallback: arabicFallback,
     fontFamily: ui,
     fontSize: 30,
-    height: 1.15,
+    height: lineHeight(1.15),
     fontWeight: FontWeight.w700,
-    letterSpacing: -0.4,
+    letterSpacing: track(-0.4),
     color: p.textPrimary,
   );
 
@@ -154,7 +154,7 @@ class Type {
     fontFamilyFallback: arabicFallback,
     fontFamily: ui,
     fontSize: 18,
-    height: 1.25,
+    height: lineHeight(1.25),
     fontWeight: FontWeight.w700,
     color: p.textPrimary,
   );
@@ -163,7 +163,7 @@ class Type {
     fontFamilyFallback: arabicFallback,
     fontFamily: ui,
     fontSize: 13,
-    height: 1.45,
+    height: lineHeight(1.45),
     fontWeight: FontWeight.w500,
     color: p.textPrimary,
   );
@@ -172,7 +172,7 @@ class Type {
     fontFamilyFallback: arabicFallback,
     fontFamily: ui,
     fontSize: 11,
-    height: 1.4,
+    height: lineHeight(1.4),
     fontWeight: FontWeight.w500,
     color: p.textSecondary,
   );
@@ -181,9 +181,9 @@ class Type {
     fontFamilyFallback: arabicFallback,
     fontFamily: ui,
     fontSize: 10,
-    height: 1.2,
+    height: lineHeight(1.2),
     fontWeight: FontWeight.w700,
-    letterSpacing: 1.6,
+    letterSpacing: track(1.6),
     color: p.textSecondary,
   );
 
@@ -192,7 +192,7 @@ class Type {
     fontFamilyFallback: arabicFallback,
     fontFamily: numeric,
     fontSize: 15,
-    height: 1.2,
+    height: lineHeight(1.2),
     fontWeight: FontWeight.w700,
     fontFeatures: tabular,
     color: p.textPrimary,
@@ -203,7 +203,7 @@ class Type {
     fontFamilyFallback: arabicFallback,
     fontFamily: numeric,
     fontSize: 26,
-    height: 1.1,
+    height: lineHeight(1.1),
     fontWeight: FontWeight.w700,
     fontFeatures: tabular,
     color: p.textPrimary,
@@ -215,7 +215,7 @@ class Type {
     fontFamilyFallback: arabicFallback,
     fontFamily: numeric,
     fontSize: 11,
-    height: 1.2,
+    height: lineHeight(1.2),
     fontWeight: FontWeight.w600,
     fontFeatures: tabular,
     color: p.textSecondary,
@@ -245,7 +245,7 @@ ThemeData buildAstructTheme(Brightness brightness) {
     canvasColor: p.surface,
     dividerColor: p.border,
     fontFamily: Type.ui,
-    fontFamilyFallback: const ['NotoSansArabic'],
+    fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
     textTheme: TextTheme(
       displaySmall: Type.display(p),
       titleMedium: Type.title(p),

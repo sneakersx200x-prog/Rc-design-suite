@@ -30,7 +30,7 @@ String _ltr(String s) => '\u202D$s\u202C';
 String _fig(String number, String unit) => _ltr('$number $unit');
 
 /// A unit in parentheses that a narrow column cannot split: the word joiner
-/// keeps 'kN' with both brackets when the label wraps at 1.5x text.
+/// keeps unitOf('kN') with both brackets when the label wraps at 1.5x text.
 String _unit(String u) => '(\u2060$u\u2060)';
 
 /// The percent sign, in the reader's own script.
@@ -58,7 +58,7 @@ String _shareLine(PileLayerShare s) =>
     '${_fig('${s.fromM.toStringAsFixed(1)}–${s.toM.toStringAsFixed(1)}', tr('m'))} · '
     '${_soilName(s.kind)} · '
     '${_fig(s.unitSkinKpa.toStringAsFixed(1), 'kPa')} · '
-    '${_fig(s.capacityKN.toStringAsFixed(1), 'kN')}';
+    '${_fig(s.capacityKN.toStringAsFixed(1), unitOf('kN'))}';
 
 class GeotechScreen extends StatefulWidget {
   const GeotechScreen({super.key});
@@ -784,7 +784,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
         ),
         _NumField(
           key: const ValueKey('load'),
-          label: '${tr('Total service load')} ${_unit('kN')}',
+          label: '${tr('Total service load')} ${_unit(unitOf('kN'))}',
           value: _load,
           source: tr('The sum of the column loads - optional'),
           onChanged: (v) {
@@ -1009,7 +1009,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
           ),
           _NumField(
             key: const ValueKey('pileTotalLoad'),
-            label: '${tr('Total load on the piles')} ${_unit('kN')}',
+            label: '${tr('Total load on the piles')} ${_unit(unitOf('kN'))}',
             value: _totalLoadKN,
             source: tr(
               'From the building analysis - zero means the count is not computed',
@@ -2144,7 +2144,7 @@ class _ReasonFieldState extends State<_ReasonField> {
         style: MTypeSheet.of(context).item.copyWith(
           color: p.ink,
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         ),
         onChanged: widget.onChanged,
         decoration: InputDecoration(

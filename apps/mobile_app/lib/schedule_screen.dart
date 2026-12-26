@@ -95,9 +95,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
           trf('nothing is scheduled: {0}.', [_emptyWhy!]),
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
             fontSize: 11,
-            height: 1.45,
+            height: lineHeight(1.45),
             color: context.palette.ink,
           ),
         ),
@@ -126,7 +126,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                 r.mark,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   color: context.palette.ink,
@@ -138,7 +138,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                 r.member,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                   fontSize: 10.5,
                   color: context.palette.ink,
                 ),
@@ -148,7 +148,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
               r.section,
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 10.5,
                 fontWeight: FontWeight.w600,
                 color: context.palette.ink,
@@ -218,7 +218,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
               label,
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 8,
                 color: context.palette.muted,
               ),
@@ -227,7 +227,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
               value,
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 9.5,
                 fontWeight: FontWeight.w600,
                 color: tone ?? context.palette.ink,
@@ -277,7 +277,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             label,
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
               fontSize: 10,
               color: context.palette.muted,
             ),
@@ -290,7 +290,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
               value,
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: context.palette.ink,
@@ -300,7 +300,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
               sub,
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
                 fontSize: 8.5,
                 color: context.palette.muted,
               ),
@@ -322,9 +322,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       tr(_schedule.note),
       style: TextStyle(
         fontFamily: 'Manrope',
-        fontFamilyFallback: const ['NotoSansArabic'],
+        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         fontSize: 9.5,
-        height: 1.4,
+        height: lineHeight(1.4),
         color: context.palette.review,
       ),
     ),

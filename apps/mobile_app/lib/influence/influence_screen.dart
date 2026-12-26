@@ -469,7 +469,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
               style: TextStyle(
                 color: p.textSecondary,
                 fontSize: 10.5,
-                height: 1.4,
+                height: lineHeight(1.4),
               ),
             ),
           ),
@@ -487,7 +487,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
               style: TextStyle(
                 color: p.textSecondary,
                 fontSize: 10.5,
-                height: 1.4,
+                height: lineHeight(1.4),
               ),
             ),
           ),
@@ -628,7 +628,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           subst:
               '${fmt(cf.reaction)}${cf.shearParts.isEmpty ? '' : ' ${cf.shearParts.join(' ')}'}',
           result: fmt(cf.v),
-          unit: 'kN',
+          unit: unitOf('kN'),
           source: tr(
             'Equilibrium of the left part - the engine gives the same number',
           ),
@@ -644,7 +644,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           subst:
               '${fmt(cf.reaction)}×${fmt(cf.x)}${cf.momentParts.isEmpty ? '' : ' ${cf.momentParts.join(' ')}'}',
           result: fmt(cf.m),
-          unit: 'kNm',
+          unit: unitOf('kNm'),
           source: tr(
             'Equilibrium of the left part - the engine gives the same number',
           ),
@@ -757,7 +757,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         mSubst,
         mClosed,
         mEngine,
-        'kNm',
+        unitOf('kNm'),
         trf('Moment at the section {0} m', [fmt(s)]),
       ),
       Text(
@@ -866,7 +866,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
             style: TextStyle(
               color: p.textSecondary,
               fontSize: 10.5,
-              height: 1.45,
+              height: lineHeight(1.45),
             ),
           ),
           _slider(
@@ -942,7 +942,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
                   ? p.error
                   : p.textSecondary,
               fontSize: 10.5,
-              height: 1.45,
+              height: lineHeight(1.45),
             ),
           ),
           if (free?.error == null) ...[
@@ -1051,7 +1051,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           1,
           40,
           (v) => setState(() => _trussP = v),
-          unit: 'kN',
+          unit: unitOf('kN'),
         ),
         if (!_freeTruss)
           _small(
@@ -1194,7 +1194,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
             style: TextStyle(
               color: p.textSecondary,
               fontSize: 10.5,
-              height: 1.4,
+              height: lineHeight(1.4),
             ),
           ),
         ]),
@@ -1277,9 +1277,9 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
             LoadKind.moment => selected.m,
           };
     final unit = switch (kind) {
-      LoadKind.point => 'kN',
-      LoadKind.distributed => 'kN/m',
-      LoadKind.moment => 'kNm',
+      LoadKind.point => unitOf('kN'),
+      LoadKind.distributed => unitOf('kN/m'),
+      LoadKind.moment => unitOf('kNm'),
     };
     final valueLabel = switch (kind) {
       LoadKind.point => tr('Load value P'),
@@ -1490,7 +1490,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
                   style: TextStyle(
                     color: p.textPrimary,
                     fontSize: 10.5,
-                    height: 1.4,
+                    height: lineHeight(1.4),
                     fontWeight: _selectedLoad == i
                         ? FontWeight.w700
                         : FontWeight.w400,
@@ -1891,7 +1891,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           color: p.textPrimary,
           fontSize: 11,
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
         ),
         items: [
           for (var n = 0; n < _joints.length; n++)
@@ -2167,7 +2167,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  'kN/m',
+                  unitOf('kN/m'),
                   style: TextStyle(color: p.textSecondary, fontSize: 10),
                 ),
               ],
@@ -2484,7 +2484,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
             formula: formula,
             subst: '${fmt(_trussP)}×$xPart/${fmt(span)}',
             result: fmt(closed),
-            unit: 'kN',
+            unit: unitOf('kN'),
             source: tr('Closed solution for a simple beam'),
           ),
           textColor: p.textPrimary,
@@ -2498,7 +2498,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
             formula: 'matrix solve',
             subst: '',
             result: fmt(solver),
-            unit: 'kN',
+            unit: unitOf('kN'),
             source: tr(
               'The matrix solve for the same load - the two numbers have to '
               'match',
@@ -2538,7 +2538,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       formula: 'P·η(x*)',
       subst: parts.join('  /  '),
       result: fmt(dominant),
-      unit: 'kN',
+      unit: unitOf('kN'),
       source: trf(
         'The member influence line - equilibrium at every joint with the load '
         'at {0} m',
@@ -2654,7 +2654,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         10,
         200,
         (v) => setState(() => _axleKN = v),
-        unit: 'kN',
+        unit: unitOf('kN'),
       ),
       _slider(
         p,
@@ -3392,7 +3392,7 @@ class _NumFieldState extends State<_NumField> {
         ),
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'],
           fontSize: 11,
           color: p.ink,
         ),

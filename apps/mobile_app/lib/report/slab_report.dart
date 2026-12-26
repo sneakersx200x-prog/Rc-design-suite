@@ -1,4 +1,5 @@
 import '../slab_engine.dart';
+import '../l10n.dart';
 import '../slab_two_way.dart';
 import 'report_doc.dart';
 
@@ -96,34 +97,34 @@ ReportDoc slabReportDoc({
         ReportRow(
           label: 'M+ short, code route',
           value: d.mPosShortCode.toStringAsFixed(2),
-          unit: 'kN·m',
+          unit: unitOf('kN·m'),
           source: 'Eq 4-82 / Eq 6-8',
           tag: 'CODE-VERIFIED',
         ),
         ReportRow(
           label: 'M+ short, table route',
           value: d.mPosShortTable.toStringAsFixed(2),
-          unit: 'kN·m',
+          unit: unitOf('kN·m'),
           source: 'the plate table his workbook designs from',
           tag: 'ARITHMETIC ONLY',
         ),
         ReportRow(
           label: 'M+ short, design',
           value: d.mPosShort.toStringAsFixed(2),
-          unit: 'kN·m',
+          unit: unitOf('kN·m'),
           source: 'the larger of the two routes',
         ),
         ReportRow(
           label: 'M+ long, design',
           value: d.mPosLong.toStringAsFixed(2),
-          unit: 'kN·m',
+          unit: unitOf('kN·m'),
           source: 'the larger of the two routes',
         ),
         ReportRow(
           label: 'M− short / long',
           value:
               '${d.mNegShort.toStringAsFixed(2)} / ${d.mNegLong.toStringAsFixed(2)}',
-          unit: 'kN·m',
+          unit: unitOf('kN·m'),
           source: 'the table route alone',
         ),
       ]),
