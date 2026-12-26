@@ -66,9 +66,22 @@ void main() {
       expect(r.sizeLM, closeTo(l, 0.001), reason: '$code ($what) L');
     }
 
-    row('C1-G1', 1026.6, 2.25, 2.25, 'corner');
+    // These four moved on 25 December, and the move is 58955eea: the beam
+    // moment overrides were a `double` whose zero meant "not set" and were read
+    // with a `> 0` guard, so the redistributed hogging - negative on every
+    // member - was silently dropped and the top steel was sized on the elastic
+    // one. With the overrides nullable, X1 designs at 250 x 450 at d 397 where
+    // it was 250 x 500 at d 447, the beams are lighter, the column base load
+    // falls with them, and the pads follow: C4 goes 2.60 to 2.55 m. C2 and C5
+    // did not move at all, which is what a cause inside one line's section looks
+    // like rather than a change to the engine.
+    //
+    // Bisected, not guessed: the values are the old ones at 439732f1 and these
+    // at 58955eea, and 58955eea is the only commit between them that touches the
+    // beam design.
+    row('C1-G1', 1021.796, 2.25, 2.25, 'corner');
     row('C2-G1', 2009.9, 2.65, 2.70, 'edge');
-    row('C4-G1', 1749.3, 2.60, 2.60, 'edge');
+    row('C4-G1', 1736.396, 2.55, 2.55, 'edge');
     row('C5-G1', 2919.6, 3.10, 3.10, 'interior');
 
     // And the one that matters: no pad may be smaller than its own service

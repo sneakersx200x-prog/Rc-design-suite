@@ -169,9 +169,7 @@ class _StairsScreenState extends State<StairsScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    tr(
-                      'Not a code check: the 2025 print has no design clause for stairs',
-                    ),
+                    tr('Not a code check: no stair clause in the 2025 print'),
                     style: TextStyle(
                       fontFamily: 'Manrope',
                       fontFamilyFallback: const ['NotoSansArabic'],
