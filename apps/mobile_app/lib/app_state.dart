@@ -39,6 +39,11 @@ import 'project_store.dart';
 // written anywhere.
 // ---------------------------------------------------------------------------
 
+/// How close two axial loads have to be before they are the same load, in kN.
+/// Half a kilogram: a settled row differs from its chain by rounding, not by
+/// design, and a row rewritten on that difference never settles.
+const double kLoadMatchKN = 0.005;
+
 class AppState {
   AppState._();
   static final AppState instance = AppState._();
@@ -797,7 +802,7 @@ class AppState {
       if (!row.loadFromChain) continue;
       final base = chain.baseLoadOf(row.code);
       if (base <= 0) continue;
-      if ((base - row.puKN).abs() <= 0.005) continue;
+      if ((base - row.puKN).abs() <= kLoadMatchKN) continue;
       row.puKN = base;
       moved = true;
     }
@@ -886,7 +891,7 @@ class AppState {
       if (!row.loadFromChain) continue;
       final base = chain.baseLoadOf(row.code);
       if (base <= 0) continue;
-      if ((base - row.puKN).abs() <= 0.005) continue;
+      if ((base - row.puKN).abs() <= kLoadMatchKN) continue;
       row.puKN = base;
       moved = true;
     }
