@@ -114,6 +114,34 @@ String levelText(double? v, {int places = 3}) {
 /// that was not taken prints as a dash, never as 0.000.
 String readingText(double? v) => v == null ? '\u2014' : v.toStringAsFixed(3);
 
+/// A level as a section or a sheet prints it: the number, signed, with the
+/// bench mark it is measured from.
+///
+/// A drawing that carries only dimensions leaves the site to work out where the
+/// member sits, and a drawing that carries a level with no mark leaves it to
+/// guess what the level is against. So the mark goes on the line with the
+/// number: "TOP OF FOOTING +11.834 m (BM1 +12.500 m)". A level the survey has
+/// not given prints as missing, never as zero and never as a depth.
+/// The datum line every drawing carries: what the mark is, and that every level
+/// on the drawing is measured from it. One string, so two drawings on one card
+/// cannot word it two ways.
+String datumLineText(Levels? levels) {
+  final markLabel = levels?.input.benchmarkLabel ?? 'BM';
+  final markLevel = levels?.input.benchmarkLevelM;
+  if (markLevel == null) return 'LEVEL NOT SET: no survey datum in the project';
+  return '$markLabel = ${levelText(markLevel)} m \u00b7 ALL LEVELS FROM $markLabel';
+}
+
+String sectionLevelText(String what, double? levelM, Levels? levels) {
+  final mark = levels?.input.benchmarkLabel ?? 'BM';
+  final markLevel = levels?.input.benchmarkLevelM;
+  if (levelM == null) {
+    return '$what LEVEL NOT SET: no survey datum in the project';
+  }
+  final against = markLevel == null ? '' : ' ($mark ${levelText(markLevel)} m)';
+  return '$what ${levelText(levelM)} m$against';
+}
+
 class Levels {
   const Levels({
     required this.input,
@@ -270,6 +298,21 @@ class Levels {
     return top == null ? null : top - slabThicknessM;
   }
 
+  /// The soffit of a beam on [storey].
+  ///
+  /// The convention, stated once here because it is the kind of thing that is
+  /// right on one drawing and wrong on the next: a beam's top is flush with the
+  /// slab's top unless the project says otherwise. So the beam's soffit is the
+  /// storey level less the beam's own depth, and the slab's soffit is the same
+  /// level less the slab's thickness - two different numbers on one floor,
+  /// which is what a floor looks like in section. Handing a beam the slab's
+  /// soffit drops it by (depth - thickness) and floats it above the floor.
+  double? beamSoffitOfM(int storey, {required double beamDepthM}) {
+    final top = storeyLevelM(storey);
+    if (top == null || beamDepthM <= 0) return null;
+    return top - beamDepthM;
+  }
+
   /// The top of the highest storey.
   double? get roofLevelM => storeyLevelM(floors);
 
@@ -387,9 +430,15 @@ class Levels {
     out.add(
       LevelCheck(
         name: 'Top of footing below the ground floor',
-        ok: ffl == null ? null : (topOfFootingM ?? 0) < ffl,
+        // A missing top of footing is not a pass: the old form compared
+        // (topOfFootingM ?? 0) and every project without a footing thickness
+        // came out below the ground floor, so the check printed PASS on a
+        // number nobody had. No thickness is a check that cannot be made.
+        ok: ffl == null || topOfFootingM == null ? null : topOfFootingM! < ffl,
         detail: ffl == null
             ? 'no ground floor level'
+            : topOfFootingM == null
+            ? 'no top of footing: the footings design has given no thickness'
             : 'top of footing ${levelText(topOfFootingM)} against the ground '
                   'floor ${levelText(ffl)}',
       ),
@@ -411,9 +460,13 @@ class Levels {
         ok: closes,
         detail: ffl == null || roof == null
             ? 'no ground floor level'
-            : '${levelText(roof)} \u2212 ${levelText(ffl)} = '
-                  '${readingText(roof - ffl)} m against the sum of the heights, '
-                  '${readingText(sum)} m'
+            // The working is one equation, and on an Arabic screen the runs
+            // of digits and signs around it reorder: it printed as
+            // "15.500 = 13.334 + 28.834". Each run is isolated left to right
+            // so the line reads roof, minus, floor, equals, difference.
+            : '\u2066${levelText(roof)} \u2212 ${levelText(ffl)} = '
+                  '${readingText(roof - ffl)} m\u2069 against the sum of the '
+                  'heights, \u2066${readingText(sum)} m\u2069'
                   '${closes == true ? '' : ': the two do not agree'}',
       ),
     );

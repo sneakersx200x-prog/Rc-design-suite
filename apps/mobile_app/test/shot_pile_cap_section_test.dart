@@ -4,6 +4,9 @@ library;
 // The cap in section, rendered for review: the block in elevation, the piles it
 // sits on, the column it carries, the bottom steel on its cover, and the depth.
 
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'golden_surface.dart';
@@ -21,7 +24,36 @@ import 'package:astruct/pile_cap_engine.dart';
 /// distance is checked against here; the engine refuses to design without it.
 const double _nominalMaxAggregateMm = 20.0;
 
+
+/// The fonts the repository actually ships. The family is declared once and
+/// every weight the drawing can ask for is loaded from the file beside it: a
+/// golden that renders in the test binding's default font measures the SDK,
+/// not the drawing, and goes red the day the SDK changes its default.
+Future<void> loadSheetFonts() async {
+  final loader = FontLoader('Manrope');
+  for (final w in ['w400', 'w500', 'w600', 'w700']) {
+    final f = File('assets/fonts/Manrope-$w.ttf');
+    if (f.existsSync()) {
+      loader.addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
+    }
+  }
+  await loader.load();
+  for (final e in {
+    'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
+    'NotoNaskhArabic': 'test/fixtures/fonts/NotoNaskhArabic-Regular.ttf',
+    'MaterialIcons': 'test/fixtures/fonts/MaterialIcons-Regular.otf',
+  }.entries) {
+    final f = File(e.value);
+    if (!f.existsSync()) continue;
+    final l = FontLoader(e.key);
+    l.addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
+    await l.load();
+  }
+}
+
 void main() {
+  setUp(loadSheetFonts);
+
   testWidgets('the pile cap in section, from the engine numbers', (
     tester,
   ) async {

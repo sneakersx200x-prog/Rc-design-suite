@@ -530,7 +530,9 @@ class InputsPdfReport {
             'Slab self weight',
             _fn(loads.slabSelfKnm2, 3),
             unitOf('kN/m²'),
-            'his Loads C27: 140 mm of concrete at 25',
+            // A pointer, not a copy: the sheet's cell is the source, and a
+            // number restated here goes stale the moment he edits it.
+            'his Loads C27',
             'ARITHMETIC',
           ),
           ReportShell.row(

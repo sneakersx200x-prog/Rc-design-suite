@@ -299,6 +299,10 @@ class _PileCapScreenState extends State<PileCapScreen> {
             diaMm: capDesign == null ? null : input.bottomBarMm,
           ),
           spacingMm: capDesign?.spacingY,
+          // The cap is founded at the footings' own depth, so its levels are
+          // the survey's: the underside is the bottom of footing and the top
+          // is that plus the thickness drawn above it.
+          levels: AppState.instance.levels,
         ),
       ),
       const SizedBox(height: 16),

@@ -1139,6 +1139,10 @@ class _FootingScreenState extends State<FootingScreen> {
 
   List<Widget> _detail() {
     final f = _row;
+    // The levels the section sits at: the pad's top from its own thickness and
+    // the survey's datum, its bottom from the founding depth. A section that
+    // carries only dimensions leaves the site to work out where the pad is.
+    final levels = AppState.instance.levels;
     return [
       SectionLabel('SECTION', trailing: f.code),
       const SizedBox(height: 10),
@@ -1158,6 +1162,10 @@ class _FootingScreenState extends State<FootingScreen> {
           spacingBMm: f.spacingB,
           spacingLMm: f.spacingL,
           coverMm: design.config.coverMm,
+          // The section reads the levels itself, from the survey and from the
+          // thickness it draws: it cannot be handed a pair that disagrees with
+          // the t dimension beside them.
+          levels: levels,
         ),
       ),
       const SizedBox(height: 18),

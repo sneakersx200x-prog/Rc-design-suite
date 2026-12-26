@@ -15,6 +15,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../pile_cap_engine.dart';
 import 'bar_layer.dart';
+import '../levels.dart';
 import 'drawing_ink.dart';
 
 class PileCapSectionDrawing extends StatelessWidget {
@@ -23,6 +24,7 @@ class PileCapSectionDrawing extends StatelessWidget {
     required this.input,
     required this.bottomBar,
     required this.spacingMm,
+    this.levels,
   });
 
   final PileCapInput input;
@@ -33,6 +35,11 @@ class PileCapSectionDrawing extends StatelessWidget {
   final BarLayer bottomBar;
   final double? spacingMm;
 
+  /// The project's levels. The cap is founded at the same depth as the
+  /// footings, so its underside is the survey's bottom of footing and its top
+  /// is that plus the thickness drawn here.
+  final Levels? levels;
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
@@ -42,6 +49,7 @@ class PileCapSectionDrawing extends StatelessWidget {
         bottomBar: bottomBar,
         spacing: spacingMm,
         fail: context.palette.fail,
+        levels: levels,
       ),
       child: const SizedBox.expand(),
     );
@@ -55,6 +63,7 @@ class _SectionPainter extends CustomPainter {
     required this.bottomBar,
     required this.spacing,
     required this.fail,
+    this.levels,
   });
 
   final PileCapInput i;
@@ -62,13 +71,23 @@ class _SectionPainter extends CustomPainter {
   final BarLayer bottomBar;
   final double? spacing;
   final Color fail;
+  final Levels? levels;
 
   String _n(double v) =>
       v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
 
   @override
   void paint(Canvas canvas, Size size) {
-    const left = 26.0, right = 58.0, top = 46.0, bottom = 44.0;
+    final bottomLevelM = levels?.bottomOfFootingM;
+    final topLevelM = bottomLevelM == null
+        ? null
+        : bottomLevelM + i.thicknessMm / 1000.0;
+    final hasLevels = bottomLevelM != null;
+    // The level marks sit outside the cover dimension: the two shared a line
+    // once, and a level printed through the «c» text is a number nobody reads.
+    final left = hasLevels ? 128.0 : 26.0;
+    final top = levels == null ? 46.0 : 58.0;
+    const right = 58.0, bottom = 44.0;
     // The cut runs along the cap's length, which is where the engine puts its
     // pileX (pile_cap_engine.dart:175-178: pileX spans lengthMm, pileY spans
     // widthMm). Taking `i.b` here drew the width as the length and put the
@@ -102,6 +121,29 @@ class _SectionPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = DrawingInk.wDim
       ..color = ink.dim;
+    // The datum and the cap's two levels, before anything is drawn over them.
+    // Top right: the top left is the bar call-out's, and a datum line printed
+    // over it is a line nobody can read.
+    if (levels != null) {
+      paintDatumLine(canvas, ink, levels, alignRightTo: size.width - 4);
+    }
+    paintLevelMark(
+      canvas,
+      ink,
+      x: pad.left - 26,
+      y: pad.top,
+      levelM: topLevelM,
+      gap: 30,
+    );
+    paintLevelMark(
+      canvas,
+      ink,
+      x: pad.left - 26,
+      y: pad.bottom,
+      levelM: bottomLevelM,
+      gap: 30,
+    );
+
     final barInk = Paint()..color = ink.mainBar;
     final coverInk = Paint()
       ..style = PaintingStyle.stroke

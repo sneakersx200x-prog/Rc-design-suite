@@ -8,6 +8,7 @@
 // The starter numbers are two 1500 kN columns five metres apart on 200 kN/m²
 // soil - an ordinary pair, not a design. They are a starting point an engineer
 // edits.
+import 'bar_schedules.dart';
 import 'combined_footing_engine.dart';
 
 class CombinedFootingProject {
@@ -33,7 +34,16 @@ class CombinedFootingProject {
 
   /// The design, or null when the project has not given the soil report's
   /// pressure or the two grades.
-  CombinedFootingDesign? design() => CombinedFootingDesign.tryFrom(input);
+  CombinedFootingDesign? design() {
+    // The aggregate is the project's, not the footing's: one nominal size
+    // governs every clear spacing in the building, and a footing carrying its
+    // own copy is a footing that can disagree with the cap beside it.
+    final agg = input.maxAggregateMm ?? projectAggregateMm();
+    final withAgg = agg == null || agg == input.maxAggregateMm
+        ? input
+        : input.copyWith(maxAggregateMm: agg);
+    return CombinedFootingDesign.tryFrom(withAgg);
+  }
 
   void update(CombinedFootingInput next) {
     input = next;

@@ -61,6 +61,14 @@ class ColumnScreen extends StatefulWidget {
 }
 
 class _ColumnScreenState extends State<ColumnScreen> {
+  /// The critical region floor, as the project holds it. A field the app wrote
+  /// and nobody can edit is a constant with a comment, so it is here.
+  late final TextEditingController _confineField = TextEditingController(
+    text: AppState.instance
+        .number('columns', 'confineMin', 450)
+        .toStringAsFixed(0),
+  );
+
   /// The app's own design, from its own model: the axial load is the two plane
   /// frames' support reactions at that column, each carrying the beam's own
   /// reaction correction factor computed from this model's loads, and the
@@ -1128,6 +1136,23 @@ class _ColumnScreenState extends State<ColumnScreen> {
       ],
       SectionLabel(tr('WHAT IT DECIDED'), trailing: 'OWN ENGINE'),
       const SizedBox(height: 4),
+      // The critical region's floor, for a column the seismic clause does not
+      // govern. cl 6-8-2 gives 500 mm for a seismic column and no number for an
+      // ordinary one, so this is the engineer's: 450 is where the app opens, and
+      // the field writes the project so a building can say something else.
+      SheetField(
+        label: tr('Critical region floor (l_conf)'),
+        unit: 'mm',
+        controller: _confineField,
+        onChanged: (raw) {
+          final v = double.tryParse(raw.replaceAll(',', '.'));
+          if (v == null || v <= 0) return;
+          AppState.instance.touch('columns', 'confineMin', v);
+          setState(() {});
+        },
+        source: tr('the seismic clause fixes 500; an ordinary column is yours'),
+      ),
+      const SizedBox(height: 6),
       // The check the size carries: the size, the demand at that size and the
       // capacity at that size, so the division is on the page and the row can
       // be caught out if it is wrong.

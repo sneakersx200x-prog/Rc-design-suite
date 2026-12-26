@@ -840,6 +840,11 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
   /// into a sheet is a number with no source, and `-1.500 m` is a depth, not a
   /// level.
   Levels? levels,
+
+  /// The storey the beam and slab plates are drawn for. A beam and a slab
+  /// repeat on every floor, and the level on the plate has to name the floor it
+  /// belongs to; the caller passes the storey the engineer is looking at.
+  int storey = 1,
   SlabSettings slabSettings = const SlabSettings(),
   List<WallDesign> walls = const [],
   DxfDocument? stairSheet,
@@ -857,10 +862,35 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
       ? 25.0
       : StairCover.forMember(covers, 'column').mm;
 
-  /// One level line, computed from the survey.
+  /// One level line, computed from the survey, and the mark it is measured
+  /// from. A level on a sheet that does not say what it is against is a level
+  /// the site has to guess the datum of.
+  final markLabel = levels?.input.benchmarkLabel;
+  final markLevel = levels?.input.benchmarkLevelM;
+  /// Two levels on one line, for a plate that draws a member with a top and a
+  /// soffit: the beam's top and its soffit, the slab's top and its soffit, both
+  /// against the same mark. The convention is the sections': the top is at the
+  /// storey level and the soffit follows from the member's own depth, so a
+  /// plate and a section of the same floor cannot disagree.
+  String pairLevels(String a, double? aM, String b, double? bM) {
+    if (aM == null || bM == null) return levelNote;
+    final against = markLabel == null || markLevel == null
+        ? ''
+        : ' (from $markLabel ${levelText(markLevel)} m)';
+    return '$a ${levelText(aM)} m, $b ${levelText(bM)} m$against';
+  }
+
+  final storeyTop = levels?.storeyLevelM(storey);
+  final slabSoffitOnStorey = levels?.soffitOfM(storey);
+  final beamSoffitOnStorey = levels?.beamSoffitOfM(
+    storey,
+    beamDepthM: model.beamDepthM,
+  );
+
   String levelFor(String what, double? metres) => metres == null
       ? levelNote
-      : '$what ${metres >= 0 ? '+' : ''}${metres.toStringAsFixed(3)} m';
+      : '$what ${metres >= 0 ? '+' : ''}${metres.toStringAsFixed(3)} m'
+            '${markLabel == null || markLevel == null ? '' : ' (from $markLabel ${levelText(markLevel)} m)'}';
   final bottomOfFooting = levelFor(
     'bottom of footing',
     levels?.bottomOfFootingM,
@@ -877,7 +907,10 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
       title: 'GENERAL NOTES',
       sheet: generalNotesSheet(
         projectName: projectName,
-        levelNote: levelNote,
+        // The notes sheet is where the datum belongs: what the mark is, and
+        // that every level on every plate is measured from it. A bare
+        // "LEVEL: -1.500 m" here names no datum at all.
+        levelNote: levels == null ? levelNote : datumLineText(levels),
         coverNote: coverNote,
         concreteNote: concreteNote,
         revision: revision,
@@ -966,8 +999,13 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
             coverMm: columnCoverMm,
           ),
           projectName: projectName,
+          // The number is the top of that storey, not the floor level of the
+          // floor: FFL floor 1 is the ground floor, and the columns there rise
+          // to the top of storey 1. The old label said FFL and printed the top,
+          // which is a level a reader would set out from the wrong datum.
           levelNote: levelFor(
-            'FFL floor ${(group - 1) * _floorsPerGroup(columns.config) + 1}',
+            'column top, storey '
+            '${(group - 1) * _floorsPerGroup(columns.config) + 1}',
             levels?.storeyLevelM(
               (group - 1) * _floorsPerGroup(columns.config) + 1,
             ),
@@ -986,7 +1024,12 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
       sheet: beamFramePlanSheet(
         model: model,
         projectName: projectName,
-        levelNote: topSoffit,
+        levelNote: pairLevels(
+          'beam top',
+          storeyTop,
+          'soffit',
+          beamSoffitOnStorey,
+        ),
         coverNote: coverFor('beam'),
         revision: revision,
         date: date,
@@ -999,7 +1042,12 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
       sheet: beamDetailsSheet(
         model: model,
         projectName: projectName,
-        levelNote: '3.100 m',
+        levelNote: pairLevels(
+          'beam top',
+          storeyTop,
+          'soffit',
+          beamSoffitOnStorey,
+        ),
         coverNote: coverFor('beam'),
         revision: revision,
         date: date,
@@ -1013,7 +1061,12 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
         model: model,
         slab: slabSettings,
         projectName: projectName,
-        levelNote: topSoffit,
+        levelNote: pairLevels(
+          'slab top',
+          storeyTop,
+          'soffit',
+          slabSoffitOnStorey,
+        ),
         coverNote: coverFor('slab'),
         revision: revision,
         date: date,
@@ -1028,7 +1081,13 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
       sheet: wallsSheet(
         walls: walls,
         projectName: projectName,
-        levelNote: topSoffit,
+        // A wall of storey N stands on the floor below it, which is the top of
+        // storey N-1. The plate used to carry the top storey's slab soffit - a
+        // slab number on a walls plate, for a floor the walls are not on.
+        levelNote: levelFor(
+          'wall base, storey $storey',
+          levels?.storeyLevelM(storey - 1),
+        ),
         coverNote: coverFor('slab'),
         revision: revision,
         date: date,
@@ -1062,7 +1121,7 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
     sheet: coverSheet(
       projectName: projectName,
       scaleNote: 'SCALE 1:100 unless a sheet says otherwise',
-      levelNote: levelNote,
+      levelNote: levels == null ? levelNote : datumLineText(levels),
       coverNote: coverNote,
       sheets: index,
       revision: revision,

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'design/storey_selector.dart';
 import 'design/element_status.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/slab_drawings.dart';
@@ -226,7 +227,9 @@ class _SlabScreenState extends State<SlabScreen> {
     final i = _inputs;
     return [
       SectionLabel(tr('SECTION'), trailing: 'Slabs!I17'),
-      const SizedBox(height: 10),
+      const SizedBox(height: 8),
+      const StoreySelector(),
+      const SizedBox(height: 8),
       // A drawing needs dimensions, and the honest dimensions of an invalid
       // input do not exist. The sketch used to be drawn at a substitute 140 mm
       // whatever was typed, so a floor with no thickness in it still had a
@@ -237,11 +240,23 @@ class _SlabScreenState extends State<SlabScreen> {
           height: 190,
           decoration: sheetCard(context.palette),
           padding: const EdgeInsets.all(6),
-          child: SlabSectionDrawing(
-            thicknessMm: i.thickness,
-            coverMm: i.cover,
-            barDiaMm: i.barDiameter,
-            spacingMm: null,
+          child: ValueListenableBuilder<int>(
+            valueListenable: AppState.instance.storey,
+            builder: (context, storey, _) {
+              // The slab is poured on the storey the engineer picked, so the
+              // section prints that storey's soffit on the survey's datum.
+              final levels = AppState.instance.levels;
+              return SlabSectionDrawing(
+                thicknessMm: i.thickness,
+                coverMm: i.cover,
+                barDiaMm: i.barDiameter,
+                spacingMm: null,
+                levels: levels,
+                // The slab's top is poured at the storey level; its soffit is
+                // that level less the thickness the drawing shows.
+                storeyLevelM: levels.storeyLevelM(storey),
+              );
+            },
           ),
         )
       else

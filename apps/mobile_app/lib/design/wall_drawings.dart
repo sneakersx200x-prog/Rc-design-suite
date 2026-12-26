@@ -16,6 +16,7 @@ import '../design/tokens.dart';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../levels.dart';
 import 'drawing_ink.dart';
 
 /// The two views of one wall, side by side: the elevation and the cut.
@@ -30,6 +31,8 @@ class WallDrawing extends StatelessWidget {
     this.barDiaMm,
     this.barSpacingMm,
     this.slendernessCheck,
+    this.levels,
+    this.storeyLevelM,
   });
 
   final double? thicknessMm, lengthMm, heightMm;
@@ -50,13 +53,21 @@ class WallDrawing extends StatelessWidget {
   /// against.
   final String? slendernessCheck;
 
+  /// The project's levels and the storey's own level: the wall's base is the
+  /// floor it stands on. A wall repeats on every floor, so the level names the
+  /// floor. The datum line runs across the card above both drawings, because
+  /// each half is too narrow to carry it and a line squeezed into one half
+  /// reads as belonging to that half.
+  final Levels? levels;
+  final double? storeyLevelM;
+
   @override
   Widget build(BuildContext context) {
     final ink = DrawingInk.of(context);
     return LayoutBuilder(
       builder: (context, box) {
         final half = (box.maxWidth - 8) / 2;
-        return Row(
+        final body = Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SizedBox(
@@ -70,6 +81,7 @@ class WallDrawing extends StatelessWidget {
                   asPerFaceMm2: asPerFaceMm2,
                   barDiaMm: barDiaMm,
                   barSpacingMm: barSpacingMm,
+                  storeyLevelM: storeyLevelM,
                 ),
               ),
             ),
@@ -90,6 +102,25 @@ class WallDrawing extends StatelessWidget {
             ),
           ],
         );
+        if (levels == null) return body;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              datumLineText(levels),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: DrawingInk.tDim,
+                letterSpacing: 0.4,
+                fontWeight: FontWeight.w600,
+                color: ink.text,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Expanded(child: body),
+          ],
+        );
       },
     );
   }
@@ -104,15 +135,19 @@ class _WallElevationPainter extends CustomPainter {
     required this.asPerFaceMm2,
     required this.barDiaMm,
     required this.barSpacingMm,
+    this.storeyLevelM,
   });
 
   final DrawingInk ink;
   final double? lengthMm, heightMm, thicknessMm, asPerFaceMm2;
   final double? barDiaMm, barSpacingMm;
+  final double? storeyLevelM;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const left = 26.0, right = 18.0, top = 26.0, bottom = 40.0;
+    // Room on the left for the wall's base level.
+    final left = storeyLevelM == null ? 26.0 : 76.0;
+    const right = 18.0, top = 26.0, bottom = 40.0;
     final l = lengthMm, h = heightMm;
     if (l == null || h == null || l <= 0 || h <= 0) {
       _dash(canvas, size, 'L —', 'H —');
@@ -130,6 +165,9 @@ class _WallElevationPainter extends CustomPainter {
     );
 
     final face = _stroke(ink.face, DrawingInk.wFace);
+    // The wall's base, on the storey's level.
+    paintLevelMark(canvas, ink, x: r.left - 6, y: r.bottom, levelM: storeyLevelM);
+
     final hatch = _stroke(ink.hatch, DrawingInk.wHatch);
     final dim = _stroke(ink.dim, DrawingInk.wDim);
 
@@ -191,11 +229,22 @@ class _WallElevationPainter extends CustomPainter {
       dim,
     );
 
+    // The elevation is at the wall's own proportions (4000 x 3000 draws as
+    // 4:3), but the cut beside it is drawn larger: the two views of one wall do
+    // not share a scale, and a card that says nothing lets a reader take the
+    // lengths as comparable. The line says which is which.
     _text(
       canvas,
       ink.text,
       'elevation',
-      Offset(r.center.dx, size.height - 8),
+      Offset(r.center.dx, size.height - 17),
+      small: true,
+    );
+    _text(
+      canvas,
+      ink.text,
+      'both ways to scale',
+      Offset(r.center.dx, size.height - 7),
       small: true,
     );
   }
@@ -311,8 +360,15 @@ class _WallSectionPainter extends CustomPainter {
     _text(
       canvas,
       ink.text,
-      'cut (thickness drawn out of scale)',
-      Offset(r.center.dx, size.height - 8),
+      'cut \u2014 length \u00d72',
+      Offset(r.center.dx, size.height - 17),
+      small: true,
+    );
+    _text(
+      canvas,
+      ink.text,
+      'thickness not to scale',
+      Offset(r.center.dx, size.height - 7),
       small: true,
     );
   }

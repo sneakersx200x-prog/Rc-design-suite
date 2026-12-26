@@ -17,6 +17,7 @@ import '../design/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../bar_schedule.dart';
+import '../levels.dart';
 import 'drawing_ink.dart';
 
 class BeamSectionDrawing extends StatelessWidget {
@@ -30,6 +31,8 @@ class BeamSectionDrawing extends StatelessWidget {
     required this.bottom,
     required this.top,
     this.effectiveDepthMm,
+    this.levels,
+    this.storeyLevelM,
   });
 
   final double widthMm, depthMm, coverMm, stirrupDiaMm, stirrupSpacingMm;
@@ -52,6 +55,17 @@ class BeamSectionDrawing extends StatelessWidget {
   /// The top layer, the same way.
   final BeamBarLayout? top;
 
+  /// The project's levels, and the soffit of the storey this section is of. A
+  /// beam repeats on every floor: without the storey the level would be a claim
+  /// about a floor nobody named.
+  final Levels? levels;
+
+  /// The storey's own level. The section derives its two faces from this and
+  /// the depth it draws: the top is flush with the slab's top at the storey
+  /// level, the soffit is that level less the depth. Both numbers come from
+  /// one datum and one thickness, so they cannot disagree with the drawing.
+  final double? storeyLevelM;
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
@@ -65,6 +79,8 @@ class BeamSectionDrawing extends StatelessWidget {
         bottom: bottom,
         top: top,
         dMm: effectiveDepthMm,
+        levels: levels,
+        storeyLevelM: storeyLevelM,
       ),
       child: const SizedBox.expand(),
     );
@@ -82,16 +98,31 @@ class _SectionPainter extends CustomPainter {
     required this.bottom,
     required this.top,
     this.dMm,
+    this.levels,
+    this.storeyLevelM,
   });
 
   final DrawingInk ink;
   final double b, h, cover, stirrupDia, stirrupSpacing;
   final BeamBarLayout? bottom, top;
+
+  /// The storey the section is of, and the project's levels: the beam's soffit
+  /// on that storey's datum and its top one depth above it. A beam repeats on
+  /// every floor, so the level has to name the floor it belongs to.
+  final Levels? levels;
+  final double? storeyLevelM;
   final double? dMm;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const left = 46.0, right = 64.0, top0 = 40.0, bottom0 = 62.0;
+    final topLevelM = storeyLevelM;
+    final bottomLevelM = topLevelM == null ? null : topLevelM - h / 1000.0;
+    final hasLevels = bottomLevelM != null;
+    const left = 46.0;
+    // The level marks go outside the cover and depth labels on the right, so
+    // nothing is printed through anything else.
+    final right = hasLevels ? 150.0 : 64.0;
+    const top0 = 40.0, bottom0 = 62.0;
     final s = math.min(
       (size.width - left - right) / b,
       (size.height - top0 - bottom0) / h,
@@ -178,6 +209,28 @@ class _SectionPainter extends CustomPainter {
       canvas.drawLine(Offset(x, r.bottom + 2), Offset(x, by + 3), dim);
     }
     _text(canvas, 'b = ${_n(b)}', Offset(r.center.dx, by + 10));
+
+    if (levels != null) {
+      // At the foot of the card: the top edge carries the bar call-outs and
+      // the level marks, and a datum line printed over either is unreadable.
+      paintDatumLine(canvas, ink, levels, y: size.height - 14);
+    }
+    paintLevelMark(
+      canvas,
+      ink,
+      x: r.right + 56,
+      y: r.top,
+      levelM: topLevelM,
+      textOnRight: true,
+    );
+    paintLevelMark(
+      canvas,
+      ink,
+      x: r.right + 56,
+      y: r.bottom,
+      levelM: bottomLevelM,
+      textOnRight: true,
+    );
 
     final hx = r.left - 18;
     canvas.drawLine(Offset(hx, r.top), Offset(hx, r.bottom), dim);

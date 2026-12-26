@@ -234,9 +234,15 @@ List<({String number, String title, DxfDocument sheet})> appShopSheets({
   final coverNote = covers.durabilityCoverMm > 0
       ? '${covers.durabilityCoverMm.toStringAsFixed(0)} mm'
       : 'not set in the project';
-  final levelNote = footings.config.foundingDepth == null
-      ? 'founding depth not entered in the project'
-      : '-${footings.config.foundingDepth!.toStringAsFixed(2)} m (founding depth)';
+  // The fallback line for a sheet whose level the survey has not given. It
+  // used to print the founding depth as a level ("-1.800 m (founding depth)"),
+  // which reads on paper as a level and is a depth: the one number this set
+  // must not invent. A missing datum says so instead.
+  final levelNote =
+      'level not entered: no survey datum in the project'
+      '${footings.config.foundingDepth == null ? '' : ' (founding depth '
+                '${footings.config.foundingDepth!.toStringAsFixed(2)} m is a '
+                'depth, not a level)'}';
   final concreteNote = footings.config.fcu == null
       ? 'fcu not entered in the project'
       : 'fcu ${footings.config.fcu!.toStringAsFixed(0)} N/mm2';
@@ -251,6 +257,18 @@ List<({String number, String title, DxfDocument sheet})> appShopSheets({
               detail: StairsProject.shared.detail,
               model: model,
               projectName: name,
+              // The stair of storey N rises from the floor below it to the
+              // floor of that storey, so its base is the top of storey N-1.
+              // The plate used to say "typical floor" and carry no level at
+              // all; now it carries the floor it starts from, with the mark.
+              // "typical floor", not a level: the stair sheet holds its own
+              // rise (totalRisers x riser) against this note and prints a
+              // warning when the two do not meet, so the note is a storey
+              // height, not a datum. Handing it an absolute level printed
+              // "DOES NOT REACH LEVEL 19334 mm - 16333 mm SHORT" on a stair
+              // that arrives. Carrying a level here needs the sheet's check and
+              // its datum separated first; until then the plate says it does
+              // not know the level rather than printing a false alarm.
               levelNote: 'typical floor',
               cover: StairsProject.shared.cover,
               date: stamp,
@@ -272,6 +290,7 @@ List<({String number, String title, DxfDocument sheet})> appShopSheets({
     concreteNote: concreteNote,
     covers: covers,
     levels: AppState.instance.levels,
+    storey: AppState.instance.storey.value,
     stairSheet: stair,
     slabSettings: slabSettingsFromAppState(),
     walls: designWalls(

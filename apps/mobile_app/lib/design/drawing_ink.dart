@@ -13,6 +13,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../levels.dart';
 import 'tokens.dart';
 
 class DrawingInk {
@@ -128,3 +129,74 @@ class DrawingInk {
     );
   }
 }
+
+/// The datum line every section carries: what the bench mark is, and that every
+/// level on the drawing is measured from it.
+///
+/// It is one function so the sections cannot drift apart in wording or in
+/// behaviour: a drawing that prints its levels against a different datum from
+/// the one beside it is two drawings, not one set. A project with no survey
+/// prints the not-set line rather than a number, because a level nobody set is
+/// not a level.
+double paintDatumLine(
+  Canvas canvas,
+  DrawingInk ink,
+  Levels? levels, {
+  double x = 4,
+  double y = 6,
+  double? alignRightTo,
+}) {
+  final tp = levelPainter(ink, datumLineText(levels))..layout();
+  final at = alignRightTo == null ? x : alignRightTo - tp.width;
+  tp.paint(canvas, Offset(at, y));
+  return y + tp.height;
+}
+
+/// One level, at the height it belongs to: a mark on the member's edge and the
+/// number to its left. A level that is not known draws nothing.
+void paintLevelMark(
+  Canvas canvas,
+  DrawingInk ink, {
+  required double x,
+  required double y,
+  required double? levelM,
+  double gap = 30,
+  bool textOnRight = false,
+}) {
+  if (levelM == null) return;
+  final p = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = DrawingInk.wDim
+    ..color = ink.dim;
+  canvas.drawLine(Offset(x - gap, y), Offset(x, y), p);
+  final mark = Path()
+    ..moveTo(x - gap + 6, y)
+    ..lineTo(x - gap, y - 4)
+    ..lineTo(x - gap, y + 4)
+    ..close();
+  canvas.drawPath(mark, Paint()..color = ink.dim);
+  final tp = levelPainter(ink, levelText(levelM))..layout();
+  tp.paint(
+    canvas,
+    Offset(
+      textOnRight ? x + 4 : x - gap - 4 - tp.width,
+      y - tp.height / 2,
+    ),
+  );
+}
+
+/// The type a level is set in: the dimensions' size, in the drawing's own ink.
+TextPainter levelPainter(DrawingInk ink, String text) => TextPainter(
+  text: TextSpan(
+    text: text,
+    style: TextStyle(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: const ['NotoSansArabic'],
+      fontSize: DrawingInk.tDim,
+      letterSpacing: 0.4,
+      fontWeight: FontWeight.w600,
+      color: ink.text,
+    ),
+  ),
+  textDirection: TextDirection.ltr,
+);

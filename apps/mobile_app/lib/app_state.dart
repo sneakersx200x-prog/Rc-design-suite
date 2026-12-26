@@ -61,6 +61,19 @@ class AppState {
   /// changed from elsewhere listens to this, so it shows the stored number
   /// rather than rebuilding the whole app on every keystroke.
   final ValueNotifier<int> valueRevision = ValueNotifier<int>(0);
+
+  /// The storey the drawings are of, 1-based.
+  ///
+  /// A beam, a slab and a wall repeat on every floor, so a level on their
+  /// section has to name the floor it belongs to; this is the floor the
+  /// engineer is looking at. It is a view setting, not project data: it changes
+  /// nothing that is computed, only which storey's numbers are printed.
+  final ValueNotifier<int> storey = ValueNotifier<int>(1);
+
+  void setStorey(int s) {
+    final n = model.floors;
+    storey.value = s < 1 ? 1 : (s > n ? n : s);
+  }
   void _bump() => revision.value++;
 
   /// False when there is nowhere to write: a browser, or a device whose
@@ -1984,6 +1997,11 @@ ColumnsConfig columnsConfigFromAppState({
     // engine's 25 mm when the project states 30 is a column for another
     // building, and the tie it prints is not the tie the drawing shows.
     coverMm: cover.columnMm,
+    // The floor on the critical region for a column the seismic clause does not
+    // govern. cl 6-8-2 gives a number only for a seismic column (500 mm), so
+    // this one is the engineer's: 450 is where the app opens, and it is an
+    // input now, not a constant nobody could reach.
+    confineMinMm: AppState.instance.number('columns', 'confineMin', 450),
     // The fire period the project set, or null when it set none. The column's
     // fire cover row is read at a period; with no period the row claims
     // nothing, and the screen says so rather than checking against 2 h. The

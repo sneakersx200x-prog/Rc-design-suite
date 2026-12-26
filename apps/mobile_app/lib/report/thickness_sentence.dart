@@ -32,6 +32,10 @@ String thicknessSentence({
   required double shearMm,
   required double flexureMm,
   required double anchorageMm,
+  /// The project's bottom cover, mm. Null when the caller does not hold it: the
+  /// sentence then leaves the cover out rather than printing a number that
+  /// belongs to another project.
+  double? coverMm,
 }) {
   final adopted = adoptedMm.toStringAsFixed(0);
   final demands =
@@ -52,9 +56,10 @@ String thicknessSentence({
           'compression is not to be anchored in less than 40 phi or 300 mm, '
           'whichever is greater, and nothing shortens it - a hook takes no '
           'reduction in compression and the 4-66 route comes out shorter, so '
-          'the floor governs. The 50 mm bottom cover and the 1.5 phi bar-layer '
-          'allowance added to it are the engine\'s own assumptions, not the '
-          'clause\'s.';
+          'the floor governs.'
+          '${coverMm == null ? '' : ' The ${coverMm.toStringAsFixed(0)} mm bottom '
+                    'cover and the 1.5 phi bar-layer allowance added to it are '
+                    'the engine\'s own assumptions, not the clause\'s.'}';
     case 'minimum':
       return 'The adopted $adopted mm is the floor the engine will not go under '
           '(the 300 mm minimum, the column section or the configured minimum '

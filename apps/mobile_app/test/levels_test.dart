@@ -453,4 +453,42 @@ void _benchmarkEnteredTests() {
     expect(AppState.instance.levels.bottomOfFootingM, isNull);
     expect(AppState.instance.levels.columnLengthAt(0, 0), isNull);
   });
+
+  test('a missing footing thickness is REVIEW, not a pass', () {
+    // The survey is entered but the footings design has given no thickness, so
+    // the top of footing has no level. The check that compares it to the ground
+    // floor used to answer PASS on (null ?? 0): a check that cannot be made is
+    // neither a pass nor a failure.
+    final l = Levels(
+      input: const LevelsInput(
+        benchmarkLevelM: 12.5,
+        backsightM: 1.234,
+        points: [
+          SurveyPoint(
+            label: 'Natural ground',
+            readingM: 1.9,
+            role: SurveyRole.naturalGround,
+          ),
+          SurveyPoint(
+            label: 'Ground floor slab',
+            readingM: 0.4,
+            role: SurveyRole.groundFloor,
+          ),
+        ],
+        foundingDepthM: 1.8,
+      ),
+      floors: 2,
+      heightsM: const [3.0, 3.0],
+      slabThicknessM: 0.14,
+      footingThicknessM: null,
+    );
+    expect(l.groundFloorM, closeTo(13.334, 1e-9));
+    expect(l.bottomOfFootingM, closeTo(11.534, 1e-9));
+    expect(l.topOfFootingM, isNull);
+    final check = l.checks.firstWhere(
+      (c) => c.name == 'Top of footing below the ground floor',
+    );
+    expect(check.ok, isNull);
+    expect(check.state, 'REVIEW');
+  });
 }

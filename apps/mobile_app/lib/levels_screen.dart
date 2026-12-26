@@ -295,7 +295,12 @@ class _LevelsScreenState extends State<LevelsScreen> {
                   : c.ok == null
                   ? context.palette.review
                   : context.palette.pass,
-              source: c.detail,
+              // The detail is one English sentence with an equation in it.
+              // In the screen's right-to-left paragraph the runs reorder and
+              // the working reads backwards, so the line is isolated left to
+              // right: the words and the numbers stay in the order they were
+              // written.
+              source: '\u2066${c.detail}\u2069',
             ),
         ],
         if (_tab == 1) ...[

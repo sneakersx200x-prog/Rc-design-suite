@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'bar_schedule.dart';
 import 'influence/development_length.dart';
 import 'bar_schedules.dart';
+import 'design/storey_selector.dart';
 import 'design/bar_schedule_table.dart';
 import 'beam_loads.dart';
 import 'flange_width.dart';
@@ -545,6 +546,8 @@ class BeamLineScreen extends StatelessWidget {
           // The section and the cage, from the rows this line's own schedule
           // chose: the same BarChoice list the bar table prints, so the picture
           // and the table cannot carry different bars.
+          const StoreySelector(),
+          const SizedBox(height: 8),
           Container(
             height: 300,
             decoration: BoxDecoration(
@@ -553,14 +556,28 @@ class BeamLineScreen extends StatelessWidget {
               border: Border.all(color: context.palette.hairline),
             ),
             padding: const EdgeInsets.all(6),
-            child: BeamSectionDrawing(
-              widthMm: d.widthMm,
-              depthMm: d.depthMm,
-              coverMm: lineDesign.inputs.coverMm,
-              stirrupDiaMm: d.stirrupBarMm,
-              stirrupSpacingMm: d.stirrupSpacingMm,
-              bottom: bottomLayout.counted ? bottomLayout : null,
-              top: topLayout.counted ? topLayout : null,
+            child: ValueListenableBuilder<int>(
+              valueListenable: AppState.instance.storey,
+              builder: (context, storey, _) {
+                // The beam is the same on every floor, so the section is drawn
+                // for the storey the engineer picked and carries that storey's
+                // soffit on the survey's datum.
+                final levels = AppState.instance.levels;
+                return BeamSectionDrawing(
+                  widthMm: d.widthMm,
+                  depthMm: d.depthMm,
+                  coverMm: lineDesign.inputs.coverMm,
+                  stirrupDiaMm: d.stirrupBarMm,
+                  stirrupSpacingMm: d.stirrupSpacingMm,
+                  bottom: bottomLayout.counted ? bottomLayout : null,
+                  top: topLayout.counted ? topLayout : null,
+                  levels: levels,
+                  // The storey's level, not the slab's soffit: the beam's top
+                  // is flush with the slab's top, and the section takes its
+                  // soffit from that level and its own depth.
+                  storeyLevelM: levels.storeyLevelM(storey),
+                );
+              },
             ),
           ),
           const SizedBox(height: 10),

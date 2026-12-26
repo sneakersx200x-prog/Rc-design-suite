@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_state.dart';
 import 'project_reads.dart';
 import 'app_route.dart';
+import 'design/storey_selector.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'dxf/dxf_document.dart';
@@ -826,19 +827,34 @@ class _WallsScreenState extends State<WallsScreen> {
       // own thickness, length and height and the project's cover. A wall screen
       // that printed rows of numbers and no drawing asked the reader to build
       // the picture himself.
+      const StoreySelector(),
+      const SizedBox(height: 8),
       Container(
         height: 190,
         decoration: sheetCard(context.palette),
         padding: const EdgeInsets.all(6),
-        child: WallDrawing(
-          thicknessMm: i.t,
-          lengthMm: i.length,
-          heightMm: i.height,
-          coverMm: config.cover,
-          asPerFaceMm2: w.asPerFace,
-          barDiaMm: w.barDiaMm,
-          barSpacingMm: w.barSpacingMm,
-          slendernessCheck: w.slendernessCheck,
+        child: ValueListenableBuilder<int>(
+          valueListenable: AppState.instance.storey,
+          builder: (context, storey, _) {
+            // The wall stands on the storey the engineer picked, so the
+            // elevation carries that storey's level on the survey's datum.
+            final levels = AppState.instance.levels;
+            return WallDrawing(
+              thicknessMm: i.t,
+              lengthMm: i.length,
+              heightMm: i.height,
+              coverMm: config.cover,
+              asPerFaceMm2: w.asPerFace,
+              barDiaMm: w.barDiaMm,
+              barSpacingMm: w.barSpacingMm,
+              slendernessCheck: w.slendernessCheck,
+              levels: levels,
+              // A wall of storey N stands on the floor below it: its base is
+              // the top of storey N-1, and storey 1's walls stand on the ground
+              // floor.
+              storeyLevelM: levels.storeyLevelM(storey - 1),
+            );
+          },
         ),
       ),
       const SizedBox(height: 10),

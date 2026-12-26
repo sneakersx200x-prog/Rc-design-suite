@@ -45,6 +45,10 @@ class CombinedFootingInput {
     this.concreteDensity = 25,
     this.ecKnm2 = 24100,
     this.a1MaxMm = 9000,
+    // The nominal maximum aggregate, from the project. No default: the
+    // clear-spacing floor is 1.5 times this number, and a footing detailed at
+    // an assumed aggregate is a mat of bars nobody can place.
+    this.maxAggregateMm,
   });
 
   final double p1Kn, p2Kn, spacingMm;
@@ -58,11 +62,20 @@ class CombinedFootingInput {
   final double? fcu;
   final double? fy;
 
+  /// The project's nominal maximum aggregate, mm. Null when the project has not
+  /// entered one, and then the clear-spacing check cannot be made.
+  final double? maxAggregateMm;
+
   /// What this input is missing, named one at a time.
   List<String> get missing => [
     if (qAllKnm2 == null) 'the allowable bearing pressure from the soil report',
     if (fcu == null) 'the concrete grade f_cu',
     if (fy == null) 'the steel grade f_y',
+    // The aggregate is NOT in this list on purpose: a footing can be designed
+    // without it, and only the clear-spacing verdict needs it. Refusing the
+    // whole design would stop a project that has entered its soil and grades
+    // from designing a footing at all; the check reports REVIEW instead, which
+    // is the truth.
   ];
 
   /// The concrete partial factor, gamma_c of the resistance equations. It was
@@ -101,6 +114,7 @@ class CombinedFootingInput {
     bool? strap,
     double? strapWidthMm,
     double? strapDepthMm,
+    double? maxAggregateMm,
   }) => CombinedFootingInput(
     p1Kn: p1Kn ?? this.p1Kn,
     p2Kn: p2Kn ?? this.p2Kn,
@@ -129,6 +143,7 @@ class CombinedFootingInput {
     concreteDensity: concreteDensity,
     ecKnm2: ecKnm2,
     a1MaxMm: a1MaxMm,
+    maxAggregateMm: maxAggregateMm ?? this.maxAggregateMm,
   );
 }
 
@@ -252,6 +267,26 @@ class CombinedFootingDesign {
   late final double asTopRequiredMm2;
   late final int barsTop;
   late final double barSpacingTopMm;
+
+  /// The clear distance between the top bars, mm. The cl 7-3-3-1 check the cap
+  /// has carried and this engine never did: a combined footing is detailed at
+  /// the same aggregate, and a mat whose bars cannot be placed is a drawing the
+  /// site returns.
+  double get clearSpacingTopMm =>
+      barSpacingTopMm <= 0 ? 0 : barSpacingTopMm - i.topBarMm;
+
+  /// The cl 7-3-3-1 floor: the greater of 25 mm, the bar and 1.5 times the
+  /// largest aggregate. Null when the project has not named its aggregate.
+  double? get clearSpacingFloorMm => i.maxAggregateMm == null
+      ? null
+      : math.max(25.0, math.max(i.topBarMm, 1.5 * i.maxAggregateMm!));
+
+  /// Whether the top bars clear that floor. Null is a check that cannot be
+  /// made, which is neither a pass nor a failure.
+  bool? get clearSpacingOk {
+    final floor = clearSpacingFloorMm;
+    return floor == null ? null : clearSpacingTopMm >= floor;
+  }
 
   // Block 12, the strap beam.
   late final double strapMomentKnm;

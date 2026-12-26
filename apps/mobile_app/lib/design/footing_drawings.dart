@@ -14,6 +14,7 @@ import '../design/tokens.dart';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../levels.dart';
 import 'drawing_ink.dart';
 
 /// One bar of a footing's bottom mesh, where the section cuts it: its distance
@@ -61,10 +62,16 @@ class FootingDrawing extends StatelessWidget {
     required this.spacingBMm,
     required this.spacingLMm,
     required this.coverMm,
+    this.levels,
   });
 
   final double sizeBM, sizeLM, thicknessMm, columnBMm, columnHMm;
   final double? barDiaMm, spacingBMm, spacingLMm, coverMm;
+
+  /// The project's levels. The section takes its top and bottom from this and
+  /// from the thickness it draws, so the two numbers on the drawing cannot
+  /// disagree with the t dimension beside them.
+  final Levels? levels;
 
   @override
   Widget build(BuildContext context) {
@@ -94,6 +101,7 @@ class FootingDrawing extends StatelessWidget {
             barDiaMm: barDiaMm,
             spacingBMm: spacingBMm,
             coverMm: coverMm,
+            levels: levels,
           ),
         ),
       ],
@@ -335,10 +343,16 @@ class FootingSectionDrawing extends StatelessWidget {
     required this.barDiaMm,
     required this.spacingBMm,
     required this.coverMm,
+    this.levels,
   });
 
   final double sizeBM, sizeLM, thicknessMm, columnBMm, columnHMm;
   final double? barDiaMm, spacingBMm, coverMm;
+
+  /// The project's levels: the pad's bottom comes from the survey, its top is
+  /// that bottom plus the thickness drawn here, so the levels on the section
+  /// and the t dimension are the same number.
+  final Levels? levels;
 
   @override
   Widget build(BuildContext context) {
@@ -353,6 +367,7 @@ class FootingSectionDrawing extends StatelessWidget {
         barDia: barDiaMm,
         spacingB: spacingBMm,
         cover: coverMm,
+        levels: levels,
       ),
       child: const SizedBox.expand(),
     );
@@ -370,18 +385,34 @@ class _SectionPainter extends CustomPainter {
     required this.barDia,
     required this.spacingB,
     required this.cover,
+    this.levels,
   });
 
   final DrawingInk ink;
   final double sizeB, sizeL, thickness, columnB, columnH;
   final double? barDia, spacingB, cover;
+  final Levels? levels;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const left = 40.0, right = 54.0, top = 20.0, bottom = 44.0;
     final bM = sizeB <= 0 ? 2.0 : sizeB;
     final tM = thickness / 1000.0;
     if (tM <= 0) return;
+    // The two levels, from the survey and from the thickness this section
+    // draws: the bottom is the survey's, the top is that bottom plus t. Reading
+    // them off one another is what stops a drawing carrying a 600 pad and two
+    // levels 300 apart - a pair of numbers a reviewer finds in ten seconds.
+    final bottomLevelM = levels?.bottomOfFootingM;
+    final topLevelM = bottomLevelM == null ? null : bottomLevelM + tM;
+    // A section that carries its levels needs a margin for them: the number is
+    // read on the left, at the height it belongs to.
+    final hasLevels = bottomLevelM != null;
+    final showsMark = hasLevels || levels != null;
+    final left = hasLevels ? 96.0 : 40.0;
+    // Room for the datum line above the stub's own dimension, so the two
+    // never print over one another.
+    final top = showsMark ? 48.0 : 20.0;
+    const right = 54.0, bottom = 44.0;
     final stubH = math.min(columnH / 1000.0, bM * 0.45);
     final totalH = stubH + tM + 0.25;
     final s = math.min(
@@ -404,6 +435,25 @@ class _SectionPainter extends CustomPainter {
     final hatch = _stroke(ink.hatch, DrawingInk.wHatch);
     final barP = Paint()..color = ink.mainBar;
     final dim = _stroke(ink.dim, DrawingInk.wDim);
+
+    // The levels, and the mark they are measured from.
+    //
+    // The section used to carry dimensions only, so the site had to work out
+    // where the pad sat from somewhere else on the job. Each edge now reads
+    // its own level against the bench mark the survey was taken from, and a
+    // project with no survey says the level is not set instead of printing a
+    // zero that reads as a level.
+    if (showsMark) {
+      paintDatumLine(canvas, ink, levels);
+    }
+    paintLevelMark(canvas, ink, x: pad.left, y: pad.top, levelM: topLevelM);
+    paintLevelMark(
+      canvas,
+      ink,
+      x: pad.left,
+      y: pad.bottom,
+      levelM: bottomLevelM,
+    );
 
     // The ground, and the pad on it cut and hatched.
     canvas.drawLine(

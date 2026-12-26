@@ -525,7 +525,7 @@ class FootingPdfReport {
       drawing: (height) => pw.SizedBox(height: height),
       note:
           'The governing footing is the one whose utilisation is highest. '
-          '${thicknessSentence(adoptedMm: g.thicknessMm, governing: g.thicknessGoverns, punchMm: g.depthPunchMm, shearMm: g.depthShearMm, flexureMm: g.depthFlexureMm, anchorageMm: g.anchorageMm)} '
+          '${thicknessSentence(adoptedMm: g.thicknessMm, governing: g.thicknessGoverns, punchMm: g.depthPunchMm, shearMm: g.depthShearMm, flexureMm: g.depthFlexureMm, anchorageMm: g.anchorageMm, coverMm: design.config.coverMm)} '
           'The dowel count and its compression length are what the column detail '
           'needs and were never on this page before. The summary below is '
           'recomputed from the rows on page one and not copied from anywhere.',
