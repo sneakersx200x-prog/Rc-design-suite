@@ -1,5 +1,4 @@
 # Files that still build a TextStyle from scratch with its own fontFamily.
 # The count only goes down: a line whose file no longer builds one is removed.
 lib/design/bar_schedule_table.dart	5
-lib/design/system/tokens.dart	8
 lib/slab_drawing.dart	6
