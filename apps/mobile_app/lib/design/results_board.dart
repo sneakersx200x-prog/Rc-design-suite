@@ -81,10 +81,15 @@ class BoardCheck {
     if (state != null) return state!;
     if (!computed) return BoardState.notComputed;
     final u = bar;
-    if (u != null) return u > 1.0 ? BoardState.fail : BoardState.ok;
+    if (u != null) return u > kAtCapacity ? BoardState.fail : BoardState.ok;
     return BoardState.ok;
   }
 }
+
+/// The utilisation a bar is full at: demand over capacity, so 1.0 is exactly
+/// at the limit and anything above it is a fail. Not a tolerance - the ratio
+/// is dimensionless and the limit is the definition.
+const double kAtCapacity = 1.0;
 
 /// The results board: the deck's Design checks card and its Quantity
 /// indicators, drawn with the app's own tokens.
@@ -146,7 +151,8 @@ class ResultsBoard extends StatelessWidget {
                   ),
                   const SizedBox(width: 6),
                   ResultBadge(
-                    text: '${verdict.fail} '
+                    text:
+                        '${verdict.fail} '
                         '${tr(verdict.fail == 1 ? 'failure' : 'failures')}',
                     colour: verdict.fail == 0 ? p.pass : p.fail,
                     icon: verdict.fail == 0
@@ -157,7 +163,10 @@ class ResultsBoard extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(tr('ECP 203 / 2025'), style: _sub(p)),
-              Text(tr('preliminary, not an execution approval'), style: _sub(p)),
+              Text(
+                tr('preliminary, not an execution approval'),
+                style: _sub(p),
+              ),
               if (coverage != null) ...[
                 const SizedBox(height: 8),
                 Row(
@@ -228,19 +237,31 @@ class _Head extends StatelessWidget {
         children: [
           Expanded(
             flex: 6,
-            child: _fit(Text(tr('CHECK'), style: s), AlignmentDirectional.centerStart),
+            child: _fit(
+              Text(tr('CHECK'), style: s),
+              AlignmentDirectional.centerStart,
+            ),
           ),
           Expanded(
             flex: 4,
-            child: _fit(Text(tr('VALUE'), style: s), AlignmentDirectional.centerEnd),
+            child: _fit(
+              Text(tr('VALUE'), style: s),
+              AlignmentDirectional.centerEnd,
+            ),
           ),
           Expanded(
             flex: 3,
-            child: _fit(Text(tr('LIMIT'), style: s), AlignmentDirectional.centerEnd),
+            child: _fit(
+              Text(tr('LIMIT'), style: s),
+              AlignmentDirectional.centerEnd,
+            ),
           ),
           Expanded(
             flex: 3,
-            child: _fit(Text(tr('STATUS'), style: s), AlignmentDirectional.centerEnd),
+            child: _fit(
+              Text(tr('STATUS'), style: s),
+              AlignmentDirectional.centerEnd,
+            ),
           ),
         ],
       ),
@@ -249,11 +270,11 @@ class _Head extends StatelessWidget {
 }
 
 TextStyle _sub(SheetPalette p) => TextStyle(
-      fontFamily: 'Manrope',
-      fontFamilyFallback: const ['NotoSansArabic'],
-      fontSize: 11,
-      color: p.muted,
-    );
+  fontFamily: 'Manrope',
+  fontFamilyFallback: const ['NotoSansArabic'],
+  fontSize: 11,
+  color: p.muted,
+);
 
 /// Wraps a cell's text in a first-strong isolate: the cell's own direction
 /// follows its content, so a mixed value like «0 من 12» keeps the reading
@@ -262,11 +283,8 @@ String _iso(String text) => '\u2068$text\u2069';
 
 /// Shrinks a cell's text to fit its column instead of cutting it off: a
 /// column that ends in an ellipsis reads as work that stopped halfway.
-Widget _fit(Widget child, AlignmentGeometry align) => FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: align,
-      child: child,
-    );
+Widget _fit(Widget child, AlignmentGeometry align) =>
+    FittedBox(fit: BoxFit.scaleDown, alignment: align, child: child);
 
 class _Row extends StatelessWidget {
   const _Row({required this.check, required this.p});
@@ -287,11 +305,11 @@ class _Row extends StatelessWidget {
     final limitWord = rawLimit == null
         ? null
         : check.rule == null
-            ? rawLimit
-            // The figure and its unit are one left-to-right run inside the
-            // Arabic word, so a limit never reads "kN·m 112.5".
-            : '${tr(check.rule == BoardRule.floor ? 'min' : 'max')} '
-                '\u2066$rawLimit\u2069';
+        ? rawLimit
+        // The figure and its unit are one left-to-right run inside the
+        // Arabic word, so a limit never reads "kN·m 112.5".
+        : '${tr(check.rule == BoardRule.floor ? 'min' : 'max')} '
+              '\u2066$rawLimit\u2069';
     final label = TextStyle(
       fontFamily: 'Manrope',
       fontFamilyFallback: const ['NotoSansArabic'],
@@ -315,10 +333,7 @@ class _Row extends StatelessWidget {
               // The label wraps to as many lines as it needs. A check names
               // its own comparison, and a name shrunk to fit a column is a row
               // the reader cannot identify - which is worse than a taller row.
-              Expanded(
-                flex: 6,
-                child: Text(tr(check.label), style: label),
-              ),
+              Expanded(flex: 6, child: Text(tr(check.label), style: label)),
               const SizedBox(width: 6),
               Expanded(
                 flex: 4,
@@ -342,7 +357,11 @@ class _Row extends StatelessWidget {
                 child: Directionality(
                   textDirection: TextDirection.ltr,
                   child: _fit(
-                    Text(_iso(limitWord ?? tr('no limit')), style: small, maxLines: 1),
+                    Text(
+                      _iso(limitWord ?? tr('no limit')),
+                      style: small,
+                      maxLines: 1,
+                    ),
                     AlignmentDirectional.centerEnd,
                   ),
                 ),
@@ -399,45 +418,45 @@ class _Row extends StatelessWidget {
           else
             Row(
               children: [
-              // The bar takes the width the note used to share, and the note
-              // moves to its own line under it: a source that does not fit
-              // beside the bar paints over it, and a citation printed across a
-              // progress bar is unreadable twice over.
-              const SizedBox(width: 4),
-              Expanded(
-                flex: 5,
-                child: u == null
-                    ? const SizedBox.shrink()
-                    : ClipRRect(
-                        borderRadius: BorderRadius.circular(3),
-                        child: LinearProgressIndicator(
-                          value: u.clamp(0.0, 1.0),
-                          minHeight: 6,
-                          backgroundColor: p.hairline,
-                          valueColor: AlwaysStoppedAnimation<Color>(colour),
+                // The bar takes the width the note used to share, and the note
+                // moves to its own line under it: a source that does not fit
+                // beside the bar paints over it, and a citation printed across a
+                // progress bar is unreadable twice over.
+                const SizedBox(width: 4),
+                Expanded(
+                  flex: 5,
+                  child: u == null
+                      ? const SizedBox.shrink()
+                      : ClipRRect(
+                          borderRadius: BorderRadius.circular(3),
+                          child: LinearProgressIndicator(
+                            value: u.clamp(0.0, 1.0),
+                            minHeight: 6,
+                            backgroundColor: p.hairline,
+                            valueColor: AlwaysStoppedAnimation<Color>(colour),
+                          ),
                         ),
-                      ),
-              ),
-              const SizedBox(width: 6),
-              // What the bar is a share of, in the row's own words: a bare
-              // percentage over a floor row reads as capacity used, which is
-              // not what it is.
-              //
-              // The two rules do not share a denominator, so they cannot share
-              // a label. A floor bar is the required value over the provided
-              // one, so it is a share of what is provided: 60% under a floor
-              // row means the demand takes 60% of the capacity, not that the
-              // capacity is 60% of the demand. The ceiling bar is the provided
-              // value over its limit, which is a share of what is allowed.
-              Text(
-                u == null
-                    ? ''
-                    : '${(u * 100).round()}%'
-                        '${check.rule == null ? '' : ' ${tr(check.rule == BoardRule.ceiling ? 'of allowed' : 'of available')}'}',
-                style: small,
-              ),
-            ],
-          ),
+                ),
+                const SizedBox(width: 6),
+                // What the bar is a share of, in the row's own words: a bare
+                // percentage over a floor row reads as capacity used, which is
+                // not what it is.
+                //
+                // The two rules do not share a denominator, so they cannot share
+                // a label. A floor bar is the required value over the provided
+                // one, so it is a share of what is provided: 60% under a floor
+                // row means the demand takes 60% of the capacity, not that the
+                // capacity is 60% of the demand. The ceiling bar is the provided
+                // value over its limit, which is a share of what is allowed.
+                Text(
+                  u == null
+                      ? ''
+                      : '${(u * 100).round()}%'
+                            '${check.rule == null ? '' : ' ${tr(check.rule == BoardRule.ceiling ? 'of allowed' : 'of available')}'}',
+                  style: small,
+                ),
+              ],
+            ),
           // Where the number comes from, on its own line: the clause and page,
           // or the sentence that says the engine carries none. It wraps to two
           // lines and is never squeezed beside the bar.
@@ -457,7 +476,11 @@ class _Row extends StatelessWidget {
 }
 
 class ResultBadge extends StatelessWidget {
-  const ResultBadge({required this.text, required this.colour, required this.icon});
+  const ResultBadge({
+    required this.text,
+    required this.colour,
+    required this.icon,
+  });
   final String text;
   final Color colour;
   final IconData icon;
