@@ -16,12 +16,16 @@ import 'frame_solver.dart' show gaussSolve;
 // axial, bending about the member's two local axes, and torsion. Fixed supports
 // are per degree of freedom. Loads are nodal, in global axes.
 //
-// What it is not yet: the slab is not modelled. A real building's floor
-// diaphragm ties the tops of the columns together in plan, and this solver has
-// no diaphragm, so a lateral load is carried only by the members that are
-// actually connected to it. Wiring the diaphragm and the model's own geometry
-// into this is a separate step, and until it is done the plane frames remain
-// the analysis the column design reads.
+// The slab is modelled as a rigid floor, [Frame3Diaphragm]: the nodes at one
+// level move together in plan, which is what ties the tops of the columns to
+// each other and gives a lateral force the path it takes through the building.
+// A frame built without diaphragms carries a lateral load only through the
+// members actually connected to it, so a caller that wants the building's
+// answer must pass them.
+//
+// This file used to say it had no diaphragm, long after one was added, and the
+// comment sent the next reader to build what was already here. If the solver
+// grows or loses a capability, this paragraph changes with it.
 
 /// A node of the space frame, with the six degrees of freedom it holds.
 class Frame3Node {
