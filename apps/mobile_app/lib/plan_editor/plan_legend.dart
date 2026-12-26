@@ -15,12 +15,19 @@ import 'plan_doc.dart';
 enum PlanLegendSymbol { slab, wall, column, beam, opening }
 
 class PlanLegendEntry {
-  const PlanLegendEntry(this.symbol, this.label);
+  const PlanLegendEntry(this.symbol, this.label, {this.detail});
   final PlanLegendSymbol symbol;
 
   /// The word printed beside the symbol. It is a drawing word, not a sentence:
   /// a key is read at a glance.
   final String label;
+
+  /// A second line under the word, for the one entry that needs a sentence.
+  ///
+  /// It is a separate field rather than one long string because the two lines
+  /// are read differently: the word is scanned, the sentence is read. Set as
+  /// one line, a key read at a glance became a paragraph the eye skipped.
+  final String? detail;
 }
 
 /// The key for this drawing, in the order the elements were built: the walls,
@@ -44,7 +51,8 @@ List<PlanLegendEntry> planLegend(PlanDoc doc, {bool hasSlab = false}) => [
     // not on this sheet.
     const PlanLegendEntry(
       PlanLegendSymbol.beam,
-      'BEAM above slab · you drew it: the Beams screen designs it',
+      'BEAM above slab',
+      detail: 'you drew it · the Beams screen designs it',
     ),
   if (doc.openings.isNotEmpty)
     const PlanLegendEntry(PlanLegendSymbol.opening, 'OPENING'),

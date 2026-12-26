@@ -982,35 +982,55 @@ class PlanPainter extends CustomPainter {
   void _legend(Canvas canvas, Size size) {
     final entries = planLegend(doc, hasSlab: slab != null);
     if (entries.isEmpty) return;
-    const rowH = 13.0;
-    final x0 = 12.0;
-    var y = size.height - 30 - rowH * entries.length;
-    // The key is read while drawing, so it cannot share a surface with the
-    // grid: lines ran straight through the words and the key stopped being a
-    // key. It sits on its own patch of the sheet, the way a key is printed on
-    // a drawing.
+    // A key is read, not measured: its words are the sheet's reading size
+    // (9.5), not the drawing's 7.5. Arabic at 7.5 on a 360 px screen is not
+    // small text, it is unreadable text, and a key nobody reads is a key that
+    // is not there.
+    //
+    // The family and its Arabic fallback are written here, not taken from the
+    // theme: a painter draws with the style it is handed and inherits nothing,
+    // and the first version of this change dropped them - every word in the key
+    // came out as an empty box, which is exactly the defect a render finds and
+    // a passing test does not.
+    final scale = MTypeSheet.forPalette(palette);
+    TextStyle line(bool lead) => scale.unit.copyWith(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: const ['NotoSansArabic'],
+      fontWeight: lead ? FontWeight.w600 : FontWeight.w500,
+      color: lead ? palette.mutedDeep.withValues(alpha: 0.9) : palette.muted,
+    );
+    const x0 = 12.0;
+    const gutter = 6.0;
+    const symbolW = 18.0;
+    final textLeft = x0 + symbolW + gutter;
+    // The key never runs off the sheet: the sentence wraps inside the panel it
+    // is drawn in, and the panel is never wider than the sheet.
+    final textMax = math.max(40.0, size.width - textLeft - 10);
+    final rows = <({PlanLegendEntry e, TextPainter lead, TextPainter? detail})>[];
+    var totalH = 6.0;
     var widest = 0.0;
     for (final e in entries) {
-      final tp = TextPainter(
-        text: TextSpan(
-          text: tr(e.label),
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
-            fontSize: 8,
-            fontWeight: FontWeight.w600,
-            letterSpacing: planTracking(0.2),
-          ),
-        ),
+      final lead = TextPainter(
+        text: TextSpan(text: tr(e.label), style: line(true)),
         textDirection: TextDirection.ltr,
-      )..layout();
-      if (tp.width > widest) widest = tp.width;
+      )..layout(maxWidth: textMax);
+      TextPainter? detail;
+      if (e.detail != null) {
+        detail = TextPainter(
+          text: TextSpan(text: tr(e.detail!), style: line(false)),
+          textDirection: TextDirection.ltr,
+        )..layout(maxWidth: textMax);
+      }
+      widest = math.max(widest, math.max(lead.width, detail?.width ?? 0));
+      totalH += lead.height + (detail == null ? 0 : detail.height) + 4;
+      rows.add((e: e, lead: lead, detail: detail));
     }
+    final panelW = math.min(symbolW + gutter + widest + 12, size.width - x0 - 2);
     final panel = Rect.fromLTWH(
       x0 - 6,
-      y - 5,
-      math.min(18 + 8 + widest + 14, size.width - x0 - 2),
-      rowH * entries.length + 8,
+      size.height - 30 - totalH,
+      panelW,
+      totalH,
     );
     canvas.drawRRect(
       RRect.fromRectAndRadius(panel, const Radius.circular(4)),
@@ -1023,27 +1043,21 @@ class PlanPainter extends CustomPainter {
         ..strokeWidth = 1
         ..color = palette.fill.withValues(alpha: 0.10),
     );
-    for (final e in entries) {
+    var y = panel.top + 4;
+    for (final row in rows) {
+      final e = row.e;
+      final mid = y + row.lead.height / 2;
       final ink = palette.mutedDeep.withValues(alpha: 0.9);
       final paint = Paint()
         ..color = ink
         ..strokeWidth = 1.1
         ..style = PaintingStyle.stroke;
       final left = x0;
-      final right = x0 + 18;
-      final mid = y + rowH / 2;
+      final right = x0 + symbolW;
       switch (e.symbol) {
         case PlanLegendSymbol.wall:
-          canvas.drawLine(
-            Offset(left, mid - 2.5),
-            Offset(right, mid - 2.5),
-            paint,
-          );
-          canvas.drawLine(
-            Offset(left, mid + 2.5),
-            Offset(right, mid + 2.5),
-            paint,
-          );
+          canvas.drawLine(Offset(left, mid - 2.5), Offset(right, mid - 2.5), paint);
+          canvas.drawLine(Offset(left, mid + 2.5), Offset(right, mid + 2.5), paint);
         case PlanLegendSymbol.column:
           canvas.drawRect(
             Rect.fromCenter(
@@ -1054,31 +1068,10 @@ class PlanPainter extends CustomPainter {
             paint,
           );
         case PlanLegendSymbol.beam:
-          _dashed(
-            canvas,
-            Offset(left, mid),
-            Offset(right, mid),
-            paint,
-            dash: 4,
-            gap: 2.5,
-          );
+          _dashed(canvas, Offset(left, mid), Offset(right, mid), paint, dash: 4, gap: 2.5);
         case PlanLegendSymbol.slab:
-          _dashed(
-            canvas,
-            Offset(left, mid - 3),
-            Offset(right, mid - 3),
-            paint,
-            dash: 4,
-            gap: 2.5,
-          );
-          _dashed(
-            canvas,
-            Offset(left, mid + 3),
-            Offset(right, mid + 3),
-            paint,
-            dash: 4,
-            gap: 2.5,
-          );
+          _dashed(canvas, Offset(left, mid - 3), Offset(right, mid - 3), paint, dash: 4, gap: 2.5);
+          _dashed(canvas, Offset(left, mid + 3), Offset(right, mid + 3), paint, dash: 4, gap: 2.5);
         case PlanLegendSymbol.opening:
           final r = Rect.fromCenter(
             center: Offset((left + right) / 2, mid),
@@ -1089,22 +1082,16 @@ class PlanPainter extends CustomPainter {
           canvas.drawLine(r.topLeft, r.bottomRight, paint);
           canvas.drawLine(r.topRight, r.bottomLeft, paint);
       }
-      final tp = TextPainter(
-        text: TextSpan(
-          text: tr(e.label),
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
-            fontSize: 7.5,
-            fontWeight: FontWeight.w600,
-            letterSpacing: planTracking(0.5),
-            color: ink,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      tp.paint(canvas, Offset(right + 6, mid - tp.height / 2));
-      y += rowH;
+      row.lead.paint(canvas, Offset(textLeft, y));
+      var next = y + row.lead.height;
+      if (row.detail != null) {
+        // The sentence under the word: the same reading size, a quieter ink.
+        // Hierarchy by ink, not by size - a sentence in Arabic under 9.5 is the
+        // thing this key just stopped doing.
+        row.detail!.paint(canvas, Offset(textLeft, next));
+        next += row.detail!.height;
+      }
+      y = next + 4;
     }
   }
 

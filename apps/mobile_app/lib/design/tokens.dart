@@ -529,6 +529,18 @@ abstract final class MRadiusDrawing {
   static const mark = 4.0;
 }
 
+/// Arabic needs more room than Latin at the same size.
+///
+/// Measured on a 360 px screen: 9.5 Arabic is read without effort, 8.5 is read
+/// with difficulty, 7.5 is not read at all - the words are there and the eye
+/// cannot separate them, which reads as a garbled sentence rather than as small
+/// text. So a sentence in Arabic is never set below [MTypeSheet.unit] (9.5).
+/// Anything smaller is a dimension on a drawing ([MTypeDrawing]): a number and
+/// a unit, read against the paper, not a sentence read for meaning.
+///
+/// This is why the drawing's key and its caption are 9.5 while its dimensions
+/// are 7.5, even though both sit on the same sheet.
+///
 /// The sizes of text drawn ON a drawing, named instead of typed.
 ///
 /// A drawing is read at arm's length and its labels are set against the paper,

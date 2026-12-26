@@ -17,6 +17,13 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (ب), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  // The key's beam line, in two parts: the word, and the sentence under it.
+  'you drew it · the Beams screen designs it':
+      'إنت رسمتها · شاشة الكمرات هي اللي بتصممها',
+  // Two strings the plan screen asked for and the dictionary did not have, so
+  // they printed in English on an Arabic screen.
+  'the project could not be created: the drawing is still only here':
+      'المشروع ما اتعملش: الرسمة لسه هنا بس',
   'Bar lengths carry the anchorage of cl. 4-2-5-3-a (p.4-54): Ld + 0.30 d at each end that terminates, with Ld from eqs [4-66] and [4-67] (p.4-50, p.4-51) and the As(required)/As(provided) reduction of p.4-51 item z. No lap is added: this beam is carried in one length, and a lap in a member in axial tension is not offered at all, because p.4-58 item e forbids it.': 'أطوال الأسياخ بتحمل تماسك البند ٤-٢-٥-٣-أ (ص.٤-٥٤): Ld + ٠٫٣٠d عند كل طرف بيتوقف، وLd من المعادلتين [٤-٦٦] و[٤-٦٧] (ص.٤-٥٠، ص.٤-٥١) مع تخفيض نسبة As المطلوبة إلى As المقدمة في ص.٤-٥١ بند ز. مفيش تراكب مضاف: الكمرة دي متحمّلة في طول واحد، والتراكب في عنصر معرض لشد محوري مش مطروح خالص، لأن ص.٤-٥٨ بند هـ بيمنعه.',
   'Table (8-2-b) p.119 prints more than one zone for this governorate, and the choice inside it is the site\'s. The calculation here is on the a_g typed from the map (figure 8-1 p.118).': 'الجدول (8-2-b) ص.119 بيطبع أكتر من منطقة للمحافظة دي، والاختيار جواها للموقع نفسه. والحساب هنا على a_g المكتوبة من الخريطة (شكل 8-1 ص.118).',
   'The a_g typed in governs, and table (8-2-a) p.116 prints a different value for this governorate. Both are shown because the difference is the engineer\'s decision: the typed number is the site reading, the table is the governorate value.': 'a_g المكتوبة هي اللي بتحكم، والجدول (8-2-a) ص.116 بيطبع قيمة تانية للمحافظة دي. والاتنين معروضين لأن الفرق قرار المهندس: الرقم المكتوب قراءة الموقع، والجدول قيمة المحافظة.',
@@ -3162,9 +3169,9 @@ const Map<String, String> _ar = {
   'the only line that leaves the last stage short': 'السطر الوحيد اللي بيخلّي المرحلة الأخيرة ناقصة',
   'the sum of the edges, not a copy of the line above': 'مجموع الوصلات، مش نسخة من السطر اللي فوقه',
   'BEAM above slab · you drew it: the Beams screen designs it': 'كمرة فوق البلاطة · إنت رسمتها: شاشة الكمرات هي اللي بتصممها',
-  'The drawing, as it stands: the floor is the shape your walls close, and every column, beam and hole on this sheet is in it': 'الرسمة زي ما هي: الأرضية هي الشكل اللي حيطانك بتقفله، وكل عمود وكمرة وفتحة على الشيت دي جواها',
+  'The drawing, as it stands: the floor is the shape your walls close, and every column, beam and hole on this sheet is in it': 'الرسمة زي ما هي: الأرضية هي المساحة اللي حيطانك بتحيطها، وكل عمود وكمرة وفتحة على الشيت جواها.',
   'The drawing, as it stands: every wall, column, beam and hole on this sheet': 'الرسمة زي ما هي: كل حيطة وعمود وكمرة وفتحة على الشيت دي',
-  'SLAB · the project\'s grid outline': 'البلاطة · محيط شبكة المشروع',
+  'SLAB · the project\'s grid outline': 'البلاطة · حدود شبكة المشروع',
   'The bays are the project\'s: these columns are not a grid, so the drawing sets the walls and not the bays': 'البحور بتاعة المشروع: الأعمدة دي مش شبكة، فالرسمة هي اللي بتحدد الحيطان مش البحور',
   'ALL DIMENSIONS IN mm · tap for what this screen does not do yet': 'كل الأبعاد بالمليمتر · اضغط تشوف اللي الشاشة دي لسه مش بتعمله',
   'ALL DIMENSIONS IN mm · NOT IN THIS BUILD: slabs · stairs · chained dimensions · properties · DXF and PDF out of this drawing': 'كل الأبعاد بالمليمتر · مش في البيلد ده: بلاطات · سلالم · أبعاد متسلسلة · خصائص · DXF و PDF من الرسمة دي',
@@ -3174,8 +3181,7 @@ const Map<String, String> _ar = {
       'مفيش مشروع مفتوح: العمود مش محفوظ',
   'no project open: the member is not saved yet':
       'مفيش مشروع مفتوح: العنصر مش محفوظ',
-  "THE BUILDING'S WALLS · project and sheet":
-      'حيطان المبنى · من المشروع والشيت',
+  "THE BUILDING'S WALLS · project and sheet": 'حوائط المبنى · المشروع والشيت',
   'walls': 'حيطة',
   'columns': 'عمود',
   'USE THE DRAWN COLUMNS': 'استخدم أعمدة الرسم',

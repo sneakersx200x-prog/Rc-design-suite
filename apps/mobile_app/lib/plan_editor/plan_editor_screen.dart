@@ -1191,8 +1191,9 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                       'The bays are the project\'s: these columns are not a grid, so the drawing sets the walls and not the bays',
                     ),
               maxLines: 2,
-              style: MTypeSheet.forPalette(p).meta.copyWith(
-                height: 1.3,
+              // A caption under the picture is read, not measured: the sheet's
+              // reading size, not the drawing's.
+              style: MTypeSheet.forPalette(p).unit.copyWith(
                 color: isGrid ? p.muted : MColors.review,
               ),
             ),
