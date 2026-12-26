@@ -47,20 +47,22 @@ double? columnSpliceMm(
   required double? fy,
 }) {
   if (fcu == null || fy == null) return null;
-  // STILL ON THE EQUATION PATH, AND THAT IS A KNOWN GAP. While fy <= 500 the
-  // printed table (4-9) on p.4-53 governs L_d - its footnote sends Eq [4-66] to
-  // fy above 500 - and this row keeps the equation until the gamma_c the
-  // equation stands on is read (recorded as unconfirmed in
-  // development_length.dart). `lapLengthTable9Mm` is ready and tested; switching
-  // this row to it changes a printed length, and a number does not move before
-  // the reading it rests on exists.
-  return 1.3 *
-      developmentLengthMm(
-        phiMm: barMm,
-        fy: fy,
-        fcu: fcu,
-        surface: BarSurface.deformed,
-      );
+  // L_d is the printed table (4-9) on p.4-53 while fy <= 500: its footnote
+  // sends Eq [4-66] to fy above 500, and γ_c is now read (1.50, Eq [3-15-a],
+  // printed p.3-5), so the two agree - 55.9φ from the equation against 55φ in
+  // the table at fcu 25. The 1.3 is not part of L_d: it is the code's factor on
+  // the SPLICE where the section holds under twice what is required, item ج on
+  // printed 4-58, and a column joint splices every bar at one section.
+  final double? ld = lapTableGoverns(fy)
+      ? lapLengthTable9Mm(fcu: fcu, fy: fy, diaMm: barMm)
+      : developmentLengthMm(
+          phiMm: barMm,
+          fy: fy,
+          fcu: fcu,
+          surface: BarSurface.deformed,
+        );
+  if (ld == null) return null;
+  return 1.3 * ld;
 }
 
 /// The bend diameter the hook table gives, printed 4-52: 4 phi for steel 240,

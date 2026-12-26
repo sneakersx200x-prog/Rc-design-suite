@@ -461,10 +461,10 @@ class SheetTopBar extends StatelessWidget {
               // The chip keeps its own slot in the bar, and the name keeps
               // its whole word: the name is bounded and the chip takes the
               // width it needs, so neither paints over the other.
-              if (stateWord != null && stateColor != null) ...[
-                const SizedBox(width: 6),
-                _chip(context),
-              ],
+              // Always in the bar: see _chip. A screen that has not computed
+              // its state says so rather than leaving the slot empty.
+              const SizedBox(width: 6),
+              _chip(context),
             ],
           ),
         ],
@@ -480,7 +480,13 @@ class SheetTopBar extends StatelessWidget {
   /// text size the bar ran off its edge. A status is read after the name, not
   /// instead of it, so it gets its own line.
   Widget _chip(BuildContext context) {
-    if (stateWord == null || stateColor == null) return const SizedBox.shrink();
+    // A screen with no word still has a state, and the state it has is "not
+    // known". Hiding the chip left the page showing a design with no verdict on
+    // it at all, which is the one thing a status chip exists to prevent: a
+    // reader cannot tell "not checked" from "checked and fine" when neither is
+    // printed. So the chip is always there; a missing word reads as such.
+    final word = stateWord ?? tr('not computed');
+    final colour = stateColor ?? context.palette.muted;
     return ConstrainedBox(
       constraints: BoxConstraints(
         maxWidth: onMenu == null
@@ -489,7 +495,7 @@ class SheetTopBar extends StatelessWidget {
       ),
       child: Tooltip(
         message: stateHint == null ? '' : tr(stateHint!),
-        child: StateChip(word: stateWord!, color: stateColor!),
+        child: StateChip(word: word, color: colour),
       ),
     );
   }

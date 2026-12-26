@@ -11,9 +11,13 @@
 //   The laps are items ج, د and ه on 4-58; the spacing between spliced bars is
 //   item أ on 4-57.
 //
-// γ_s = 1.15 and γ_c = 1.5 match the workbook's arithmetic. The printed clause
-// that states them has not been read, so they are marked unconfirmed here rather
-// than presented as read.
+// γ_s = 1.15 and γ_c = 1.50 are the printed values, read on p.3-5 (PDF 79),
+// clause 3-2-1-2-3 «معامل خفض المقاومة γ», Eq [3-15-a] for γ_c and Eq [3-15-b]
+// for γ_s. The clause names «التماسك» - bond - in its list of the effects the
+// two factors apply to, which is what puts them on L_d. They used to be marked
+// unconfirmed here; the page has now been read, and with γ_c = 1.50 Eq [4-66]
+// gives 55.9φ where table (4-9) prints 55φ, so the two agree to within a
+// rounding and the lap does not depend on which of them is used.
 
 import 'dart:math' as math;
 
