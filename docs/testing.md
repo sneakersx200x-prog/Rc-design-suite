@@ -74,3 +74,34 @@ answer it in a minute; rewriting the string answers nothing.
 The same rule covers goldens: a frame drawn without the language, the theme,
 the sheet scope or the project is a picture of a screen the app never shows,
 and re-cutting it makes that picture permanent.
+
+## A master cut by a harness that never set the language is a picture the app does not show
+
+`zz_all_screens_shot_test.dart` builds its own `MaterialApp` with the theme and
+the sheet scope and no language, so `AppState.language` fell back to `'en'`
+(the project it makes carries no `app.language`) and every screen's chrome was
+drawn in English. The masters were cut that way.
+
+Measured, by adding `setLanguage('ar')` to that harness and running it:
+
+| frame | English chrome (masters) | Arabic chrome |
+| --- | --- | --- |
+| `all_dark_beam_line.png` | **0.12%** | **11.38%** |
+| `all_dark_bar_schedules.png` | **1.46%** | **18.56%** |
+| `all_dark_aggregate.png` | 23.20% | 23.33% |
+
+The frames that were nearly matching exploded when the language came in. That
+is the proof: the masters were cut by the same English harness, so what was
+being measured was not the screen, it was the harness's default.
+
+Two consequences:
+
+- **The central re-cut is cut in Arabic**, because that is the language the
+  engineer reads, and a golden in the other one makes every future red be
+  judged against a screen the app does not show.
+- **The default belongs in `flutter_test_config.dart`, not in each test.** It is
+  a `setUp` on the app's state, not a foundation debug variable, so it does not
+  trip `debugAssertAllFoundationVarsUnset`. It cannot land before the English
+  finders are converted: measured, it turns `beam_page_render_test` from green
+  to red, because that test searches for an English string the app no longer
+  prints. Same commit as the finders, or after them.
