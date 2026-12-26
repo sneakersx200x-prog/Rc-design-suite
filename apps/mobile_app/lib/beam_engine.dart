@@ -5,6 +5,17 @@ import 'stirrup_detail.dart';
 import 'seismic_engine.dart';
 import 'torsion_engine.dart';
 
+/// The grades item 1 of p.4-9 steps its waiver at, in MPa: 240 is the mild
+/// steel the 0.20 applies to, and 350 and 420 are the two steps the printed
+/// table names. Above 420 the item prints no waiver.
+const double kFyMildMpa = 240;
+const double kFyStep350Mpa = 350;
+const double kFyStep420Mpa = 420;
+
+/// Item 5 of p.4-9: the steel a section may hold, as a fraction of `b h`, on
+/// the sum of the two faces.
+const double kSteelCeiling = 0.04;
+
 // ---- beam flexure and shear, rectangular section (Beams rows 8..93) --------
 // Transcribed: AN8 d = t - cov_b - d_bs - d_bb/2;
 // AS8 As,min = MAX(bm_k1*sqrt(fcu)/fy, bm_k2/fy)*b*d  (bm_k1 0.225, bm_k2 1.1,
