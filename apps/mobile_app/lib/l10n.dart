@@ -3182,6 +3182,11 @@ const Map<String, String> _ar = {
   'ALL DIMENSIONS IN mm · tap for what this screen does not do yet':
       'كل الأبعاد بالمليمتر · اضغط تشوف اللي الشاشة دي لسه مش بتعمله',
   'ALL DIMENSIONS IN mm · NOT IN THIS BUILD: slabs · stairs · chained dimensions · properties · DXF and PDF out of this drawing': 'كل الأبعاد بالمليمتر · مش في البيلد ده: بلاطات · سلالم · أبعاد متسلسلة · خصائص · PDF من الرسمة دي',
+  'ALL DIMENSIONS IN mm · NOT IN THIS BUILD: slabs · stairs · chained dimensions · properties · PDF out of this drawing': 'كل الأبعاد بالمليمتر · مش في البيلد ده: بلاطات · سلالم · أبعاد متسلسلة · خصائص · PDF من الرسمة دي',
+  'the frame holds one beam width, and the members you drew are {0} mm and {1} mm': 'الإطار شايل عرض كمرة واحد، واللي رسمته {0} مم و{1} مم',
+  'the frame now builds {0} mm beams, from the one you drew': 'الإطار بقى بيبني كمرات {0} مم، من اللي رسمته',
+  'saved: the drawing is now in the project {0}': 'اتحفظ: الرسمة بقت في المشروع {0}',
+  '{0} mm square': 'مربع {0} مم',
   'no project open: the wall is not saved yet':
       'مفيش مشروع مفتوح: الحيطة مش محفوظة',
   'no project open: the column is not saved yet':
