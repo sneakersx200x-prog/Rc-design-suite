@@ -21,7 +21,7 @@ concurrency:
   # cancelled runs and no result at all, so a push now waits its turn instead of
   # killing the run in front of it: the running job finishes and reports, and
   # the newest push follows it.
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   analyze:
