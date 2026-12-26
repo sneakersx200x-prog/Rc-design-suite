@@ -192,6 +192,22 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     return out;
   }
 
+  /// The horizontal force this frame takes from the project's seismic case.
+  ///
+  /// The case is the building's, and the storey force it carries is the whole
+  /// storey's; a one-bay frame in a building of several takes its share, which
+  /// this screen does not know. So the force is applied whole and the screen
+  /// says so in words: a frame designed on a share nobody computed is a frame
+  /// whose seismic column was never checked.
+  double get _seismicKN {
+    final cases = AppState.instance.lateralCasesForFrame;
+    if (cases.isEmpty) return 0;
+    final forces = cases.first.storeyForcesKN;
+    return forces.isEmpty ? 0 : forces.first;
+  }
+
+  bool get _seismicApplied => _seismicKN != 0;
+
   PortalFrameInput get _input => PortalFrameInput(
     spanM: _n(_span.text, 6.0),
     heightM: _n(_height.text, 4.0),
@@ -201,6 +217,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     columnDepthMm: _n(_columnC.text, 500),
     deadKNm: _n(_dead.text, 20),
     liveKNm: _n(_live.text, 10),
+    lateralKN: _seismicKN,
     fcu: _n(_fcu.text, 0),
     fy: _n(_fy.text, 0),
     coverMm: _n(_cover.text, 50),
@@ -966,9 +983,25 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
       ),
       const SizedBox(height: 8),
       // The same sentence, from the same constant, that the footing and pile
-      // cap screens carry: this frame is computed from gravity alone, and a
-      // caveat written twice in two wordings is two caveats.
-      const SeismicNote(),
+      // cap screens carry - and only while it is true. Once the seismic force
+      // is in the solve, a line saying the seismic case is not checked is a lie
+      // of the kind this file spent the night correcting.
+      if (!_seismicApplied) const SeismicNote(),
+      if (_seismicApplied)
+        _note(
+          trf(
+            'Seismic case: {0} kN horizontal at the beam, base shear {1} kN, '
+            'column utilisation {2}. The force is the storey force of the '
+            'building seismic case, applied to this frame whole: the share a '
+            'frame of a multi-frame building would take is not computed here.',
+            [
+              _seismicKN.toStringAsFixed(1),
+              d.analysis.baseShearKN.toStringAsFixed(2),
+              d.columnUtilisation.toStringAsFixed(3),
+            ],
+          ),
+          p.muted,
+        ),
       _note(_verdictAr(d), stateColour),
       _note(
         tr(
