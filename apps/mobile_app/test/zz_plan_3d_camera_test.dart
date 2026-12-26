@@ -49,11 +49,7 @@ void main() {
         .addWall(const Offset(0, 4), const Offset(0, 0), thicknessM: 0.25);
 
     Future<void> open(Key key) async {
-      await tester.pumpWidget(
-        _scope(
-          PlanEditorScreen(key: key, initial: doc),
-        ),
-      );
+      await tester.pumpWidget(_scope(PlanEditorScreen(key: key, initial: doc)));
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.view_in_ar_outlined));
       await tester.pumpAndSettle();
@@ -91,9 +87,13 @@ void main() {
     // the same total spread has to give the same zoom however many frames it
     // arrives in. Multiplying by it every frame made three small moves zoom far
     // more than one big one.
-    expect(inThree, closeTo(inOne, 0.02),
-        reason: 'the zoom depends on how many frames the pinch took: '
-            'one move gave $inOne, three gave $inThree');
+    expect(
+      inThree,
+      closeTo(inOne, 0.02),
+      reason:
+          'the zoom depends on how many frames the pinch took: '
+          'one move gave $inOne, three gave $inThree',
+    );
   });
 
   testWidgets('two fingers move the building, and the move survives a rebuild', (
@@ -107,9 +107,7 @@ void main() {
         .addWall(const Offset(0, 0), const Offset(6, 0), thicknessM: 0.25)
         .addWall(const Offset(6, 0), const Offset(6, 4), thicknessM: 0.25);
 
-    await tester.pumpWidget(
-      _scope(PlanEditorScreen(initial: doc)),
-    );
+    await tester.pumpWidget(_scope(PlanEditorScreen(initial: doc)));
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.view_in_ar_outlined));
     await tester.pumpAndSettle();
@@ -129,15 +127,21 @@ void main() {
     await tester.pumpAndSettle();
 
     final panned = _painter(tester).pan;
-    expect(panned.distance, greaterThan(10),
-        reason: 'two fingers did not move the building');
+    expect(
+      panned.distance,
+      greaterThan(10),
+      reason: 'two fingers did not move the building',
+    );
 
     // A rebuild - a tap on the sheet, a tool change - must not throw the camera
     // back. The rule: gesture state lives in the State, not in build.
     await tester.tap(find.text('SELECT'));
     await tester.pumpAndSettle();
-    expect(_painter(tester).pan.distance, closeTo(panned.distance, 0.001),
-        reason: 'the camera lost its pan when the screen rebuilt');
+    expect(
+      _painter(tester).pan.distance,
+      closeTo(panned.distance, 0.001),
+      reason: 'the camera lost its pan when the screen rebuilt',
+    );
 
     // The picture, so the move is seen and not only measured.
     await expectLater(
@@ -149,10 +153,12 @@ void main() {
     // late by the double-tap timeout.
     await tester.tap(find.byTooltip('Reset the view'));
     await tester.pumpAndSettle();
-    expect(_painter(tester).pan, Offset.zero,
-        reason: 'the reset did not bring the camera home');
+    expect(
+      _painter(tester).pan,
+      Offset.zero,
+      reason: 'the reset did not bring the camera home',
+    );
     expect(_painter(tester).zoom, 1.0);
-
   });
 
   testWidgets('a member dragged in the 3D moves in the plan', (tester) async {
@@ -192,9 +198,13 @@ void main() {
       expect(onScreen, isNotNull);
       final back = painter.planAt(onScreen!, preview.size);
       expect(back, isNotNull, reason: 'the projection could not be inverted');
-      expect((back! - q).distance, lessThan(0.01),
-          reason: 'a plan point projected and inverted came back as $back, '
-              'not $q');
+      expect(
+        (back! - q).distance,
+        lessThan(0.01),
+        reason:
+            'a plan point projected and inverted came back as $back, '
+            'not $q',
+      );
     }
 
     // Drag the building's middle: the finger lands on a wall, and the wall
@@ -204,10 +214,14 @@ void main() {
     // frame is the middle of the floor, which is not a member.
     final onWall = painter.projectAt(3, 0, 0, preview.size)!;
     // ignore: avoid_print
-    print('onWall=$onWall back=${painter.planAt(onWall, preview.size)} '
-        'preview=$preview ');
-    print('pick at wall=${painter.pick(onWall, preview.size)} '
-        'atCentre=${painter.pick(preview.center - preview.topLeft, preview.size)}');
+    print(
+      'onWall=$onWall back=${painter.planAt(onWall, preview.size)} '
+      'preview=$preview ',
+    );
+    print(
+      'pick at wall=${painter.pick(onWall, preview.size)} '
+      'atCentre=${painter.pick(preview.center - preview.topLeft, preview.size)}',
+    );
     final g = await tester.startGesture(preview.topLeft + onWall);
     await tester.pump();
     await g.moveBy(const Offset(30, 10));
@@ -219,8 +233,11 @@ void main() {
 
     final after = kept;
     expect(after, isNotNull, reason: 'the drag wrote nothing to the project');
-    expect(after!.runs.length, before,
-        reason: 'a drag in the 3D drew a member instead of moving one');
+    expect(
+      after!.runs.length,
+      before,
+      reason: 'a drag in the 3D drew a member instead of moving one',
+    );
     final moved = after.runs.any(
       (r) => doc.runs.every((o) => (o.a - r.a).distance > 1e-9),
     );

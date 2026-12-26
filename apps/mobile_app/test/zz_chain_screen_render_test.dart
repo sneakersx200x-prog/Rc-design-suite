@@ -23,7 +23,6 @@ Widget _scope(Widget home) => MaterialApp(
   home: home,
 );
 
-
 Future<void> _loadFonts() async {
   for (final e in {
     'Manrope': 'assets/fonts/Manrope.ttf',
@@ -73,9 +72,7 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      _scope(const LoadChainScreen()),
-    );
+    await tester.pumpWidget(_scope(const LoadChainScreen()));
     await tester.pump(const Duration(milliseconds: 200));
     await expectLater(
       find.byType(LoadChainScreen),

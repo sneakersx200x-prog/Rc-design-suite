@@ -31,10 +31,7 @@ void main() {
     PlanDoc? kept;
     await tester.pumpWidget(
       _scope(
-        PlanEditorScreen(
-          initial: PlanDoc.empty,
-          onChanged: (d) => kept = d,
-        ),
+        PlanEditorScreen(initial: PlanDoc.empty, onChanged: (d) => kept = d),
       ),
     );
     await tester.pumpAndSettle();
@@ -79,31 +76,47 @@ void main() {
 
     final after = kept!;
     // ignore: avoid_print
-    print('wallsBefore=$wallsBefore after=${after.walls.length} '
-        'runsBefore=${drawn.runs.length} runsAfter=${after.runs.length} '
-        'ids=${after.walls.map((w) => w.id).toList()} '
-        'delta=${after.runs.isEmpty ? null : after.runs.first.a - before.a}');
-    expect(after.walls.length, wallsBefore,
-        reason: 'a drag must move the wall, not draw another one');
+    print(
+      'wallsBefore=$wallsBefore after=${after.walls.length} '
+      'runsBefore=${drawn.runs.length} runsAfter=${after.runs.length} '
+      'ids=${after.walls.map((w) => w.id).toList()} '
+      'delta=${after.runs.isEmpty ? null : after.runs.first.a - before.a}',
+    );
+    expect(
+      after.walls.length,
+      wallsBefore,
+      reason: 'a drag must move the wall, not draw another one',
+    );
     // The wall moved, and what moved is a multiple of the grid step.
     final moved = after.runs.first;
     final delta = moved.a - before.a;
-    expect(delta.distance, greaterThan(0.1),
-        reason: 'the wall did not move: mid=$mid');
-    expect((delta.dx / 0.25 - (delta.dx / 0.25).roundToDouble()).abs(),
-        lessThan(0.001),
-        reason: 'the drag did not snap to the 0.25 m grid: $delta');
+    expect(
+      delta.distance,
+      greaterThan(0.1),
+      reason: 'the wall did not move: mid=$mid',
+    );
+    expect(
+      (delta.dx / 0.25 - (delta.dx / 0.25).roundToDouble()).abs(),
+      lessThan(0.001),
+      reason: 'the drag did not snap to the 0.25 m grid: $delta',
+    );
 
     // One drag is one edit: a single undo puts the wall back where it was.
     await tester.tap(find.byTooltip('Undo'));
     await tester.pumpAndSettle();
     final undone = kept!;
-    expect((undone.runs.first.a - before.a).distance, lessThan(0.001),
-        reason: 'one undo did not take the whole drag back');
+    expect(
+      (undone.runs.first.a - before.a).distance,
+      lessThan(0.001),
+      reason: 'one undo did not take the whole drag back',
+    );
     // And redo brings it forward again, so the drag was recorded, not lost.
     await tester.tap(find.byTooltip('Redo'));
     await tester.pumpAndSettle();
-    expect((kept!.runs.first.a - moved.a).distance, lessThan(0.001),
-        reason: 'the drag was not on the history stack');
+    expect(
+      (kept!.runs.first.a - moved.a).distance,
+      lessThan(0.001),
+      reason: 'the drag was not on the history stack',
+    );
   });
 }

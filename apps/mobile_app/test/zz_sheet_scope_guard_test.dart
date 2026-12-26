@@ -33,7 +33,8 @@ void main() {
     expect(
       error,
       isNotNull,
-      reason: 'a sheet with no SheetScope drew silently; the palette came from '
+      reason:
+          'a sheet with no SheetScope drew silently; the palette came from '
           'the dark fallback and the page said nothing',
     );
     expect(error.toString(), contains('SheetScope'));

@@ -39,7 +39,6 @@ Widget _scope(Widget home) => MaterialApp(
   home: home,
 );
 
-
 Future<void> _loadFonts() async {
   const fonts = {
     'Manrope': 'Manrope.ttf',
@@ -164,9 +163,10 @@ void main() {
     final walls = building.model.walls ?? const <WallNode>[];
     expect({for (final w in walls) w.id: w.floor}, {'W1': 0, 'W2': 1});
     expect(
-      buildBuildingBoxes(building.model, onlyFloor: 1)
-          .where((b) => b.kind == 'wall')
-          .length,
+      buildBuildingBoxes(
+        building.model,
+        onlyFloor: 1,
+      ).where((b) => b.kind == 'wall').length,
       1,
       reason: 'the storey above shows its own wall and not the one below',
     );

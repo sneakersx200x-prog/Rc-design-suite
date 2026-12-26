@@ -42,27 +42,30 @@ Widget _page(Brightness b) => MaterialApp(
   home: SheetScope(
     palette: b == Brightness.dark ? SheetPalette.dark : SheetPalette.light,
     child: Builder(
-    builder: (context) => Scaffold(
-      body: Center(
-        child: SizedBox(
-          width: 240,
-          child: MCard(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('BASE LOAD', style: MTypeSheet.of(context).eyebrow),
-                const SizedBox(height: MSpace.sm),
-                Text('1 240 kN', style: MTypeSheet.of(context).value),
-                const SizedBox(height: MSpace.xs),
-                Text('column C5 · ground', style: MTypeSheet.of(context).unit),
-              ],
+      builder: (context) => Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: 240,
+            child: MCard(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('BASE LOAD', style: MTypeSheet.of(context).eyebrow),
+                  const SizedBox(height: MSpace.sm),
+                  Text('1 240 kN', style: MTypeSheet.of(context).value),
+                  const SizedBox(height: MSpace.xs),
+                  Text(
+                    'column C5 · ground',
+                    style: MTypeSheet.of(context).unit,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       ),
     ),
-  ),
   ),
 );
 

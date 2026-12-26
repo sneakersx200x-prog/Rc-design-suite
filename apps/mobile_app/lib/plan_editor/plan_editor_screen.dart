@@ -33,6 +33,9 @@ import 'plan_outline.dart';
 import 'plan_layers.dart';
 import 'plan_members_panel.dart';
 import 'plan_to_model.dart';
+import '../dxf/dxf_document.dart' show dxfBytes;
+import '../dxf/dxf_export_button.dart';
+import '../dxf/plan_dxf.dart';
 
 /// Tracking in the app's own face. Arabic is a joined script: letter spacing
 /// pulls the joins apart and the word reads as broken letters, so the spacing a
@@ -130,6 +133,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   double _camPitch = Building3DPainter.defaultPitch;
   double _camZoom = 1;
   Offset _camPan = Offset.zero;
+
   /// The zoom when the two fingers went down. A pinch reports its scale from
   /// the start of the gesture, so multiplying by it every frame compounds:
   /// two small pinches zoomed far more than one big one of the same size.
@@ -889,7 +893,8 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     // The box under the finger is often the floor plate, which is not a member.
     // When it is, the plan's own hit test answers: the point on the ground under
     // the finger, with the tolerance a tap already uses.
-    final id = (hit == null ? null : _planIdOf(hit)) ??
+    final id =
+        (hit == null ? null : _planIdOf(hit)) ??
         _doc.hitTest(at, tolM: 0.5)?.id;
     if (id == null) return;
     _moving3d = true;
@@ -1168,7 +1173,6 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     );
   }
 
-
   /// Turns the camera to the side the walls are on.
   ///
   /// The preview opens on the building, and at the isometric default a wall on
@@ -1238,94 +1242,100 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 child: Listener(
                   onPointerDown: (e) => _press3d = e.localPosition,
                   child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  // No double tap here: a tap already picks a member, and a
-                  // detector that waits to see whether a tap is the first half
-                  // of a double makes every pick late by the double-tap
-                  // timeout. The way home is a button, below.
-                  onTapUp: (d) => _pick3d(d.globalPosition),
-                  onScaleStart: _scaleStart3d,
-                  onScaleEnd: _scaleEnd3d,
-                  onScaleUpdate: (d) => setState(() {
-                    if (_moving3d) {
-                      // The finger is on a member: it moves the member, by the
-                      // plan distance under it, snapped like every other move.
-                      final at = _planUnder(d.focalPoint);
-                      if (at != null) _dragTo(at);
-                      return;
-                    }
-                    // One finger turns the building; two fingers zoom it and
-                    // move it under them. The drawing is not touched: turning
-                    // the camera is not editing the plan.
-                    if (d.pointerCount >= 2) {
-                      _camZoom = (_camZoomAtStart * d.scale).clamp(0.4, 3.0);
-                      // The pan is clamped to the frame: a building dragged
-                      // off its own preview is a picture of nothing, and the
-                      // way back is not obvious.
-                      _camPan = Offset(
-                        (_camPan.dx + d.focalPointDelta.dx).clamp(-400.0, 400.0),
-                        (_camPan.dy + d.focalPointDelta.dy).clamp(-400.0, 400.0),
-                      );
-                      return;
-                    }
-                    final step = d.focalPointDelta;
-                    _camYaw += step.dx * 0.008;
-                    _camPitch = (_camPitch + step.dy * 0.10).clamp(4.0, 88.0);
-                  }),
-                  child: Stack(
-                    children: [
-                      Listener(
-                        onPointerSignal: (e) {
-                          if (e is PointerScrollEvent) {
-                            setState(() {
-                              _camZoom =
-                                  (_camZoom * (1 - e.scrollDelta.dy / 600))
-                                      .clamp(0.4, 3.0);
-                            });
-                          }
-                        },
-                        child: Building3D(
-                          key: _preview3dKey,
-                          model: _previewModel(),
-                          onlyFloor: AppState.instance.model.floors > 1
-                              ? _level
-                              : null,
-                          yaw: _camYaw,
-                          pitch: _camPitch,
-                          zoom: _camZoom,
-                          pan: _camPan,
-                          selected: _selectedBox(),
-                          ground: p.ground,
-                          soft: p.muted,
-                          ink: p.ink,
-                          labelStyle: _manrope(const TextStyle()),
+                    behavior: HitTestBehavior.opaque,
+                    // No double tap here: a tap already picks a member, and a
+                    // detector that waits to see whether a tap is the first half
+                    // of a double makes every pick late by the double-tap
+                    // timeout. The way home is a button, below.
+                    onTapUp: (d) => _pick3d(d.globalPosition),
+                    onScaleStart: _scaleStart3d,
+                    onScaleEnd: _scaleEnd3d,
+                    onScaleUpdate: (d) => setState(() {
+                      if (_moving3d) {
+                        // The finger is on a member: it moves the member, by the
+                        // plan distance under it, snapped like every other move.
+                        final at = _planUnder(d.focalPoint);
+                        if (at != null) _dragTo(at);
+                        return;
+                      }
+                      // One finger turns the building; two fingers zoom it and
+                      // move it under them. The drawing is not touched: turning
+                      // the camera is not editing the plan.
+                      if (d.pointerCount >= 2) {
+                        _camZoom = (_camZoomAtStart * d.scale).clamp(0.4, 3.0);
+                        // The pan is clamped to the frame: a building dragged
+                        // off its own preview is a picture of nothing, and the
+                        // way back is not obvious.
+                        _camPan = Offset(
+                          (_camPan.dx + d.focalPointDelta.dx).clamp(
+                            -400.0,
+                            400.0,
+                          ),
+                          (_camPan.dy + d.focalPointDelta.dy).clamp(
+                            -400.0,
+                            400.0,
+                          ),
+                        );
+                        return;
+                      }
+                      final step = d.focalPointDelta;
+                      _camYaw += step.dx * 0.008;
+                      _camPitch = (_camPitch + step.dy * 0.10).clamp(4.0, 88.0);
+                    }),
+                    child: Stack(
+                      children: [
+                        Listener(
+                          onPointerSignal: (e) {
+                            if (e is PointerScrollEvent) {
+                              setState(() {
+                                _camZoom =
+                                    (_camZoom * (1 - e.scrollDelta.dy / 600))
+                                        .clamp(0.4, 3.0);
+                              });
+                            }
+                          },
+                          child: Building3D(
+                            key: _preview3dKey,
+                            model: _previewModel(),
+                            onlyFloor: AppState.instance.model.floors > 1
+                                ? _level
+                                : null,
+                            yaw: _camYaw,
+                            pitch: _camPitch,
+                            zoom: _camZoom,
+                            pan: _camPan,
+                            selected: _selectedBox(),
+                            ground: p.ground,
+                            soft: p.muted,
+                            ink: p.ink,
+                            labelStyle: _manrope(const TextStyle()),
+                          ),
                         ),
-                      ),
-                      Positioned(
-                        left: 8,
-                        right: 8,
-                        top: 6,
-                        child: IgnorePointer(child: _massChip(p)),
-                      ),
-                      // A camera that can be moved needs a way home: one tap
-                      // puts the building back in the frame, facing the walls,
-                      // at the zoom it opened with.
-                      Positioned(
-                        right: 6,
-                        bottom: 6,
-                        child: _IconAction(
-                          icon: Icons.center_focus_strong_outlined,
-                          tooltip: tr('Reset the view'),
-                          onTap: () => setState(() {
-                            _camPan = Offset.zero;
-                            _camZoom = 1;
-                            _aimAtTheWalls();
-                          }),
+                        Positioned(
+                          left: 8,
+                          right: 8,
+                          top: 6,
+                          child: IgnorePointer(child: _massChip(p)),
                         ),
-                      ),
-                    ],
+                        // A camera that can be moved needs a way home: one tap
+                        // puts the building back in the frame, facing the walls,
+                        // at the zoom it opened with.
+                        Positioned(
+                          right: 6,
+                          bottom: 6,
+                          child: _IconAction(
+                            icon: Icons.center_focus_strong_outlined,
+                            tooltip: tr('Reset the view'),
+                            onTap: () => setState(() {
+                              _camPan = Offset.zero;
+                              _camZoom = 1;
+                              _aimAtTheWalls();
+                            }),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
                 ),
               ),
             ),
@@ -1347,9 +1357,8 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               maxLines: 2,
               // A caption under the picture is read, not measured: the sheet's
               // reading size, not the drawing's.
-              style: MTypeSheet.forPalette(p).unit.copyWith(
-                color: isGrid ? p.muted : MColors.review,
-              ),
+              style: MTypeSheet.forPalette(p).unit
+                  .copyWith(color: isGrid ? p.muted : MColors.review),
             ),
           ),
         ],
@@ -1434,6 +1443,38 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             tooltip: tr('Members'),
             onTap: () => setState(() => _showMembers = !_showMembers),
           ),
+          // The sheet goes out as a drawing: the plan itself, in millimetres,
+          // with the walls at their thickness and the dimensions on it. It is
+          // the same button the member screens carry, so a drawing leaves the
+          // app the same way from every screen.
+          // The button is the app's own, so a drawing leaves from every screen
+          // the same way; the frame around it is this bar's, because a bare
+          // icon beside three framed ones reads as a disabled control.
+          Container(
+            width: 30,
+            height: 30,
+            margin: const EdgeInsets.only(right: 4),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(MRadius.sm),
+              border: Border.all(
+                color: SheetPalette.cad.fill.withValues(alpha: 0.18),
+              ),
+            ),
+            child: ExportDxfButton(
+              member: 'Plan',
+              project: AppState.instance.projectName,
+              build: (name, isDemo) async => dxfBytes(
+                PlanDxf(
+                  doc: _doc,
+                  projectName: name,
+                  level: _level,
+                  revision: 'A',
+                  date: DateTime.now(),
+                  isDemo: isDemo,
+                ).build(),
+              ),
+            ),
+          ),
           _IconAction(
             icon: Icons.view_in_ar_outlined,
             tooltip: tr('3D'),
@@ -1442,8 +1483,6 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               _show3d = !_show3d;
             }),
           ),
-          const SizedBox(width: 4),
-          _levelStrip(p),
         ],
       ),
     );
@@ -1452,14 +1491,19 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// The storeys: one chip per floor of the project, and the sheet shows the
   /// one that is lit. A drawing of a building is a drawing of one storey at a
   /// time; without this strip the sheet was a plan of no floor in particular.
+  int get _floors => AppState.instance.model.floors.clamp(1, 60);
+
   Widget _levelStrip(SheetPalette p) {
-    final floors = AppState.instance.model.floors.clamp(1, 60);
+    final floors = _floors;
+    // One storey is not a choice: the strip would offer the only floor there
+    // is.
+    if (floors <= 1) return const SizedBox.shrink();
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         for (var i = 0; i < floors; i++)
           Padding(
-            padding: const EdgeInsets.only(left: 3),
+            padding: const EdgeInsets.only(right: 3),
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => setState(() {
@@ -1508,6 +1552,20 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
+          // The storeys come first, in the row that has room: the sheet is a
+          // drawing of one floor, and the header had no width left for them on
+          // a narrow phone. A one-storey project has no floor to choose, so it
+          // shows nothing here.
+          _levelStrip(p),
+          if (_floors > 1)
+            Padding(
+              padding: const EdgeInsets.only(right: 6, left: 2),
+              child: Container(
+                width: 1,
+                height: 16,
+                color: p.fill.withValues(alpha: 0.14),
+              ),
+            ),
           for (final l in PlanLayer.values)
             Padding(
               padding: const EdgeInsets.only(right: 5),
@@ -1551,16 +1609,16 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                         ],
                         Text(
                           tr(l.label),
-                          style: _manrope(TextStyle(
-                           
-                           
-                            fontSize: MTypeDrawing.micro,
-                            letterSpacing: planTracking(0.9),
-                            fontWeight: FontWeight.w800,
-                            color: _hidden.contains(l)
-                                ? p.mutedDeep
-                                : p.inkSoft,
-                          )),
+                          style: _manrope(
+                            TextStyle(
+                              fontSize: MTypeDrawing.micro,
+                              letterSpacing: planTracking(0.9),
+                              fontWeight: FontWeight.w800,
+                              color: _hidden.contains(l)
+                                  ? p.mutedDeep
+                                  : p.inkSoft,
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -1616,9 +1674,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 2),
           child: InkWell(
             onTap: () => _chooseTool(t),
-            borderRadius: BorderRadius.circular(
-              MRadius.inside(MRadius.sm, 2),
-            ),
+            borderRadius: BorderRadius.circular(MRadius.inside(MRadius.sm, 2)),
             child: Container(
               height: 42,
               decoration: BoxDecoration(
@@ -1643,14 +1699,14 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   Text(
                     tr(label),
                     maxLines: 1,
-                    style: _manrope(TextStyle(
-                     
-                     
-                      fontSize: MTypeDrawing.note,
-                      letterSpacing: planTracking(0.8),
-                      fontWeight: FontWeight.w700,
-                      color: on ? MColors.selection : p.muted,
-                    )),
+                    style: _manrope(
+                      TextStyle(
+                        fontSize: MTypeDrawing.note,
+                        letterSpacing: planTracking(0.8),
+                        fontWeight: FontWeight.w700,
+                        color: on ? MColors.selection : p.muted,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -1701,12 +1757,14 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
           ),
           child: Text(
             tr(label),
-            style: _manrope(TextStyle(
-              fontSize: MTypeDrawing.note,
-              letterSpacing: planTracking(0.9),
-              fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
-              color: on ? MColors.selection : SheetPalette.cad.mutedDeep,
-            )),
+            style: _manrope(
+              TextStyle(
+                fontSize: MTypeDrawing.note,
+                letterSpacing: planTracking(0.9),
+                fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
+                color: on ? MColors.selection : SheetPalette.cad.mutedDeep,
+              ),
+            ),
           ),
         ),
       ),
@@ -1955,14 +2013,16 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 ),
                 child: Text(
                   snap == null ? tr('FREE') : tr(snap.label),
-                  style: _manrope(TextStyle(
-                    fontSize: MTypeDrawing.dim,
-                    letterSpacing: planTracking(1),
-                    fontWeight: FontWeight.w800,
-                    color: (snap?.isSnap ?? false)
-                        ? MColors.surfaceDeep
-                        : p.mutedDeep,
-                  )),
+                  style: _manrope(
+                    TextStyle(
+                      fontSize: MTypeDrawing.dim,
+                      letterSpacing: planTracking(1),
+                      fontWeight: FontWeight.w800,
+                      color: (snap?.isSnap ?? false)
+                          ? MColors.surfaceDeep
+                          : p.mutedDeep,
+                    ),
+                  ),
                 ),
               ),
               const Spacer(),
@@ -2063,14 +2123,14 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                         PlanTool.beam => tr('BEAM'),
                         _ => tr('COLUMN'),
                       }} $sizeWord',
-                      style: _manrope(TextStyle(
-                       
-                       
-                        fontSize: MTypeDrawing.note,
-                        letterSpacing: planTracking(0.8),
-                        fontWeight: FontWeight.w700,
-                        color: p.inkSoft,
-                      )),
+                      style: _manrope(
+                        TextStyle(
+                          fontSize: MTypeDrawing.note,
+                          letterSpacing: planTracking(0.8),
+                          fontWeight: FontWeight.w700,
+                          color: p.inkSoft,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -2117,8 +2177,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               _showMissing
                   ? tr(
                       'ALL DIMENSIONS IN mm · NOT IN THIS BUILD: slabs · stairs · '
-                      'chained dimensions · properties · DXF and PDF out of this '
-                      'drawing',
+                      'chained dimensions · properties · PDF out of this drawing',
                     )
                   : tr(
                       'ALL DIMENSIONS IN mm · tap for what this screen does not '
@@ -2154,12 +2213,14 @@ class _Readout extends StatelessWidget {
       children: [
         Text(
           label,
-          style: _manrope(TextStyle(
-            fontSize: MTypeDrawing.note,
-            letterSpacing: planTracking(1),
-            fontWeight: FontWeight.w700,
-            color: SheetPalette.cad.mutedDeep,
-          )),
+          style: _manrope(
+            TextStyle(
+              fontSize: MTypeDrawing.note,
+              letterSpacing: planTracking(1),
+              fontWeight: FontWeight.w700,
+              color: SheetPalette.cad.mutedDeep,
+            ),
+          ),
         ),
         const SizedBox(width: 3),
         SizedBox(

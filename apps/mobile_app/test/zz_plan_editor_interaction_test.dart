@@ -152,7 +152,11 @@ void main() {
     await tester.pump();
     await tester.tapAt(_screenOf(tester, first.mid));
     await tester.pump();
-    expect(_picked(tester), first.id, reason: 'the list picks what the sheet picks');
+    expect(
+      _picked(tester),
+      first.id,
+      reason: 'the list picks what the sheet picks',
+    );
     expect(
       find.descendant(
         of: find.byType(PlanMembersPanel),
@@ -308,7 +312,11 @@ void main() {
     expect(find.text(doc.openings.first.id), findsOneWidget);
     await tester.tap(find.text(doc.openings.first.id));
     await tester.pump();
-    expect(picked, doc.openings.first.id, reason: 'a hole is picked like a member');
+    expect(
+      picked,
+      doc.openings.first.id,
+      reason: 'a hole is picked like a member',
+    );
   });
 
   testWidgets('the 3D beside the list is the same model, and it turns', (
@@ -332,9 +340,7 @@ void main() {
     await tester.drag(find.byType(Building3D), const Offset(60, 0));
     await _settle(tester);
 
-    final turned = tester
-        .widgetList<Building3D>(find.byType(Building3D))
-        .first;
+    final turned = tester.widgetList<Building3D>(find.byType(Building3D)).first;
     expect(
       turned.yaw,
       isNot(closeTo(yawBefore, 1e-6)),
@@ -355,9 +361,7 @@ void main() {
       ),
     );
     await _settle(tester);
-    final marked = tester
-        .widgetList<Building3D>(find.byType(Building3D))
-        .first;
+    final marked = tester.widgetList<Building3D>(find.byType(Building3D)).first;
     expect(marked.selected, isNotNull, reason: 'the picked wall is marked');
     expect(marked.selected!.kind, 'wall');
 

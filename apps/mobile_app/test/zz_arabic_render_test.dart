@@ -28,7 +28,6 @@ Widget _scope(Widget home) => MaterialApp(
   home: home,
 );
 
-
 Future<void> _loadFonts() async {
   const fonts = {
     'Manrope': 'Manrope.ttf',
@@ -57,7 +56,6 @@ Future<void> _wall(WidgetTester tester, Offset a, Offset b) async {
   await tester.tapAt(_screenOf(tester, b));
   await tester.pump();
 }
-
 
 Future<void> _column(WidgetTester tester, Offset at) async {
   await tester.tap(find.text('العمود'));
