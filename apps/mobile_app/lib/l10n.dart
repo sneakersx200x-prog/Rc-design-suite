@@ -1001,9 +1001,9 @@ const Map<String, String> _ar = {
       'كل خط كمرات في الموديل، وتصميمه داخل التطبيق',
   'No file is needed for this list. The load is the panel reduction for the slab plus the wall and the beam\'s own weight, both factored; the analysis is a continuous beam over each line\'s own spans. Tap a line for its shear, moment and steel.': 'هذه القائمة لا تحتاج أي ملف. الحمل هو تحميل البلاطة على الكمرة زائد الحائط والوزن الذاتي للكمرة، وكلاهما مضروب في معامله؛ والتحليل كمرة مستمرة على بحور الخط نفسه. اضغط على أي خط لترى القص والعزم والتسليح.',
   'Design load': 'حمل التصميم',
+  'The sheet halves it for a group that is not the last: Mx {0}, My {1} kN·m - the design uses the whole moment.':
+      'الشيت بينصّف العزم لمجموعة مش الأخيرة: Mx {0}، My {1} كيلو نيوتن.متر — والتصميم بياخد العزم كامل.',
   'spans {0} m · load {1} kN/m · As {2} bottom, {3} top mm²':
-      'بحور {0} م · حمل {1} kN/m · As {2} سفلي، {3} علوي مم²',
-  'spans {0} m  ·  load {1} kN/m  ·  As {2} bottom, {3} top mm²':
       'بحور {0} م  ·  حمل {1} kN/m  ·  As {2}\u00A0سفلي، {3}\u00A0علوي مم²',
   'no section fits the {0} m headroom: the shallowest section that works still leaves {1} m, and the card says so':
       'لا قطاع يناسب ارتفاع {0} م: أقل قطاع يعمل يترك {1} م، والكارت يقول ذلك',
@@ -1056,8 +1056,8 @@ const Map<String, String> _ar = {
   'WHAT IT DECIDED': 'ما قرره',
   'YOUR SECTION AND LOAD': 'قطاعك وحملك',
   'THE DETAIL': 'التفصيل',
-  'Width  b': 'العرض b',
-  'Depth  h': 'العمق h',
+  'the width b': 'العرض b',
+  'the depth h': 'العمق h',
   'Axial  Pu': 'المحوري Pu',
   'Fire': 'الحريق',
 
@@ -1242,8 +1242,8 @@ const Map<String, String> _ar = {
   'His row for the same column and group, as his file prints it. The codes line up because both number the grid the same way, so this is the same column and the difference is the method. His sheet has no frame in it: on the solid-slab system it takes the edge column moment as the beam\'s simple-span wL squared over 8 straight through, and gives an interior column none at all, so this interior column\'s design moment is its minimum-eccentricity floor. This card takes the joint moment the plane frame shares with the column. Two methods, not two frames disagreeing.': 'صفه لنفس العمود والمجموعة، كما يطبعه ملفه. الأكواد تتطابق لأن كليهما يرقم الشبكة بالطريقة نفسها، فهذا هو العمود نفسه والفرق في الطريقة. ولا يوجد في شيمته إطار: في نظام البلاطات المصمتة يأخذ عزم عمود الحافة كعزم بحر بسيط wL²/8 مباشرة، ولا يعطي العمود الداخلي شيئا، فعزم التصميم لهذا العمود الداخلي هو حد اللامركزية الأدنى. وهذه البطاقة تأخذ عزم العقدة الذي يقاسمه الإطار المستوي للعمود. طريقتان، لا إطاران متناقضان.',
   'OVER 1.0': 'أعلى من 1.0',
   'UNDER 1.0': 'أقل من 1.0',
-  'Steel provided  As': 'الحديد المقدم  As',
-  'Steel minimum  As,min': 'الحديد الأدنى  As,min',
+  'the steel provided As': 'الحديد المقدم  As',
+  'the least steel As,min': 'الحديد الأدنى  As,min',
   'Section did not settle: the sizing iteration oscillated between two sizes on this group, and the larger of the two was taken. That is a guard, not a converged answer, and it is said here rather than hidden.': 'القطاع لم يستقر: تكرار التحجيم تذبذب بين مقاسين في هذه المجموعة، وأخذ الأكبر منهما. هذا تحوط لا جواب متقارب، ويقال هنا بدلا من إخفائه.',
   'Section raised to the group above: this group sized smaller on its own load and was lifted to the size of the group above it, because a column is not detailed smaller than the one over it.': 'رفع القطاع إلى المجموعة الأعلى: هذه المجموعة حجمت أصغر على حملها وحدها فرفعت إلى مقاس المجموعة التي فوقها، لأن العمود لا يفصل أصغر من الذي فوقه.',
   'Axial is the magnified load Pd over the axial capacity, which is the ratio his sheet prints; Pd carries the slenderness amplification, so Pu over the capacity would read lower and wrong. Bending is the larger of Mx over Mcap x and My over Mcap y, not a biaxial interaction surface, and it is not presented as one.': 'المحوري هو الحمل المضخم Pd على قدرة المحوري، وهو النسبة التي تطبعها شيمته؛ وPd يحمل تضخيم النحافة، فلو قسم Pu على القدرة لقرأ أقل وخطأ. والانحناء هو الأكبر بين Mx على Mcap x وMy على Mcap y، وليس سطح تفاعل ثنائي المحاور، ولا يعرض كذلك.',

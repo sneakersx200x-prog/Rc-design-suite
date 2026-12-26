@@ -530,7 +530,7 @@ class _LineRow extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               trf(
-                'spans {0} m  ·  load {1} kN/m  ·  As {2} bottom, {3} top mm²',
+                'spans {0} m · load {1} kN/m · As {2} bottom, {3} top mm²',
                 [
                   _num(spans),
                   _num(design.designLoadKNm.toStringAsFixed(2)),

@@ -110,7 +110,21 @@ List<Entry> dictionary(String source) {
         continue;
       }
       final (text, after) = read;
-      final colon = _skipSpace(source, after);
+      // A key can be written as several adjacent literals, the same way a
+      // value can: a long sentence is broken over two lines and Dart joins
+      // them. Reading only the first literal made the second line the key,
+      // so two different long keys that share a second line looked like one
+      // key written twice - a collision the dictionary did not have.
+      final key = StringBuffer(text);
+      var afterKey = _skipSpace(source, after);
+      while (afterKey < source.length &&
+          (source[afterKey] == "'" || source[afterKey] == '"')) {
+        final more = _literal(source, afterKey);
+        if (more == null) break;
+        key.write(more.$1);
+        afterKey = _skipSpace(source, more.$2);
+      }
+      final colon = afterKey;
       if (colon < source.length && source[colon] == ':') {
         // A key. Its value is one literal or several adjacent ones.
         var j = _skipSpace(source, colon + 1);
@@ -121,7 +135,7 @@ List<Entry> dictionary(String source) {
           value.write(v.$1);
           j = _skipSpace(source, v.$2);
         }
-        out.add(Entry(text, value.toString()));
+        out.add(Entry(key.toString(), value.toString()));
         i = j;
         continue;
       }

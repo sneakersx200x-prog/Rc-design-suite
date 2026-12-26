@@ -152,3 +152,12 @@ What to do instead:
 - Read the screenshot before sending it. The three faults above were invisible
   to the tests and obvious in the picture, which is the whole point of the
   picture.
+
+## A branch that is dead, and how it is recorded
+
+`perf-guards` (head `735d0743`) is merged by content, not by history: the two
+guards it carries - `waits_have_a_way_out_test` and `no_raw_error_on_screen_test`
+- are on `train-preview-ci39` with a `_FailingStore` that makes the failure real
+rather than assumed. The branch itself is dead and is kept only so nobody
+re-derives it. Do not merge it; merging it would bring back the version of the
+guard whose failure was hoped for.

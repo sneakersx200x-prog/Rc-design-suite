@@ -200,7 +200,7 @@ class ColumnPdfReport {
           ReportShell.row(
             f,
             lang,
-            'Steel minimum  As,min',
+            'the least steel As,min',
             g.asMinMm2.toStringAsFixed(0),
             unitOf('mm²'),
             'his own minimum rule',
@@ -209,7 +209,7 @@ class ColumnPdfReport {
           ReportShell.row(
             f,
             lang,
-            'Steel provided  As',
+            'the steel provided As',
             g.asProvidedMm2.toStringAsFixed(0),
             unitOf('mm²'),
             '${g.barLayout}, ratio ${g.steelPct.toStringAsFixed(2)} %; '

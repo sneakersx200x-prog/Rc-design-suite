@@ -1196,12 +1196,12 @@ class _ColumnScreenState extends State<ColumnScreen> {
         valueColor: g.bendingUtil > 1.0 ? context.palette.fail : null,
       ),
       SheetValue(
-        label: tr('Steel provided  As'),
+        label: tr('the steel provided As'),
         value: g.asProvidedMm2.toStringAsFixed(0),
         unit: unitOf('mm²'),
       ),
       SheetValue(
-        label: tr('Steel minimum  As,min'),
+        label: tr('the least steel As,min'),
         value: g.asMinMm2.toStringAsFixed(0),
         unit: unitOf('mm²'),
       ),
@@ -1764,13 +1764,13 @@ class _ColumnScreenState extends State<ColumnScreen> {
         ),
         const SizedBox(height: 6),
         _EditRow(
-          label: tr('Width  b'),
+          label: tr('the width b'),
           value: AppState.instance.number('columns', '${g.code}:b', g.bMm),
           suffix: 'mm',
           onChanged: (v) => _set(g.code, 'b', v),
         ),
         _EditRow(
-          label: tr('Depth  h'),
+          label: tr('the depth h'),
           value: AppState.instance.number('columns', '${g.code}:h', g.hMm),
           suffix: 'mm',
           onChanged: (v) => _set(g.code, 'h', v),
