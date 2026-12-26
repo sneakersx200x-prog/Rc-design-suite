@@ -605,7 +605,7 @@ class StairDetailer {
         shape: 'nosing',
         position: 'nosing',
         areaPerMetre: 0,
-        source: 'practice — no clause: a bar at the nosing to hold the arris',
+        source: tr('practice — no clause: a bar at the nosing to hold the arris'),
       ),
     );
 
@@ -618,7 +618,7 @@ class StairDetailer {
         detail:
             '${asMain.toStringAsFixed(0)} mm2/m provided, '
             '${d.asRequired.toStringAsFixed(0)} mm2/m required for w L^2/2',
-        source: '6-2-1-1-1 to 6-2-1-3, on the cantilever moment',
+        source: tr('6-2-1-1-1 to 6-2-1-3, on the cantilever moment'),
       ),
       StairCheck(
         name: 'Main bar spacing',
@@ -627,7 +627,7 @@ class StairDetailer {
         limit: '200 mm',
         atMost: true,
         detail: '${d.spacingMm.toStringAsFixed(0)} mm c/c against 200 mm',
-        source: '6-2-1-3 item 4',
+        source: tr('6-2-1-3 item 4'),
       ),
       StairCheck(
         name: 'Top bars anchored into the beam',
@@ -643,7 +643,7 @@ class StairDetailer {
             : '${available.toStringAsFixed(0)} mm of beam available against '
                   '${ldHooked.toStringAsFixed(0)} mm needed with a 90 deg bend '
                   '(${ld.toStringAsFixed(0)} straight)',
-        source: 'Eq 4-66 (4-50); the bend factor 0.75 is table 4-7',
+        source: tr('Eq 4-66 (4-50); the bend factor 0.75 is table 4-7'),
       ),
       StairCheck(
         name: 'Down-turn at the free end fits the waist',
@@ -680,7 +680,7 @@ class StairDetailer {
             '${cantileverSpan + 1e-6 <= 10 * waist ? '' : ': a '
                       '${(cantileverSpan / 1000).toStringAsFixed(2)} m projection '
                       'needs a ${(cantileverSpan / 10).toStringAsFixed(0)} mm waist'}',
-        source: 'reference p.27, S2 Cantilever: practice, not a code clause',
+        source: tr('reference p.27, S2 Cantilever: practice, not a code clause'),
       ),
       StairCheck(
         name: 'Waist from the cantilever span',
@@ -690,7 +690,7 @@ class StairDetailer {
         detail:
             '${waist.toStringAsFixed(0)} mm against '
             '${d.minThicknessMm.toStringAsFixed(0)} mm = Lc / 10',
-        source: 'reference p.27, S2 Cantilever: practice, not a code clause',
+        source: tr('reference p.27, S2 Cantilever: practice, not a code clause'),
       ),
     ];
 
@@ -1042,7 +1042,7 @@ class StairDetailer {
         shape: 'straight',
         position: 'bottom',
         areaPerMetre: _areaFor(base.barMm, spacingLanding),
-        source: 'one-way slab design on the landing span, 6-2-1-1-1 to 6-2-1-3',
+        source: tr('one-way slab design on the landing span, 6-2-1-1-1 to 6-2-1-3'),
       ),
     );
 
@@ -1129,7 +1129,7 @@ class StairDetailer {
           shape: 'nosing',
           position: 'nosing',
           areaPerMetre: 0,
-          source: 'practice — no clause: a bar at the nosing to hold the arris',
+          source: tr('practice — no clause: a bar at the nosing to hold the arris'),
         ),
       );
 
@@ -1237,7 +1237,7 @@ class StairDetailer {
           detail:
               '${asMain.toStringAsFixed(0)} mm2/m provided, '
               '${d.asRequired.toStringAsFixed(0)} mm2/m required',
-          source: '6-2-1-1-1 to 6-2-1-3',
+          source: tr('6-2-1-1-1 to 6-2-1-3'),
         ),
       );
       checks.add(
@@ -1248,7 +1248,7 @@ class StairDetailer {
           limit: '200 mm',
           atMost: true,
           detail: '${spacingMain.toStringAsFixed(0)} mm c/c against 200 mm',
-          source: '6-2-1-3 item 4',
+          source: tr('6-2-1-3 item 4'),
         ),
       );
       checks.add(
@@ -1260,7 +1260,7 @@ class StairDetailer {
           detail:
               '${_areaFor(base.barMm, spacingTop).toStringAsFixed(0)} mm2/m '
               'provided, ${asTop.toStringAsFixed(0)} mm2/m required at the top',
-          source: '6-2-1-3 item 5, placed at the top face',
+          source: tr('6-2-1-3 item 5, placed at the top face'),
         ),
       );
       checks.add(
@@ -1272,7 +1272,7 @@ class StairDetailer {
           detail:
               '${_areaFor(distDia, spacingDist).toStringAsFixed(0)} mm2/m '
               'provided, ${asDist.toStringAsFixed(0)} mm2/m required',
-          source: '6-2-1-3 item 7',
+          source: tr('6-2-1-3 item 7'),
         ),
       );
     }
@@ -1398,7 +1398,7 @@ class StairDetailer {
                     'shear ${landingBeamDesign.shearKn.toStringAsFixed(1)} kN at '
                     '${landingBeamDesign.section}. Deepen the beam or shorten the '
                     'stair width it spans',
-          source: 'the beam engine: designBeam, ECP 203 ch.4',
+          source: tr('the beam engine: designBeam, ECP 203 ch.4'),
         ),
       );
     }
@@ -1815,7 +1815,7 @@ class StairDetailer {
         shape: 'hanger',
         position: 'bottom',
         areaPerMetre: hangerArea / goingM,
-        source: '2 phi 10 per step, reference p.187 (practice)',
+        source: tr('2 phi 10 per step, reference p.187 (practice)'),
       ),
     );
 
@@ -1837,7 +1837,7 @@ class StairDetailer {
         shape: 'straight',
         position: 'bottom',
         areaPerMetre: _areaFor(base.barMm, spacingLanding),
-        source: 'one-way slab design on the landing span, 6-2-1-1-1 to 6-2-1-3',
+        source: tr('one-way slab design on the landing span, 6-2-1-1-1 to 6-2-1-3'),
       ),
     );
 
@@ -1878,7 +1878,7 @@ class StairDetailer {
             '2 phi ${hangerDia.round()} = ${hangerArea.toStringAsFixed(0)} '
             'mm2 against ${(0.10 * design.asPerStepMm2).toStringAsFixed(0)} mm2 '
             '(a tenth of the step\'s main steel)',
-        source: '2 phi 10 per step, reference p.187 (practice)',
+        source: tr('2 phi 10 per step, reference p.187 (practice)'),
       ),
     );
     final hangerBend = bendDiameterFor(phiMm: hangerDia, fy: base.fy!);
@@ -1903,7 +1903,7 @@ class StairDetailer {
             't2 ${(base.toothRiserMm ?? 0).toStringAsFixed(0)} mm at the riser; '
             'the soffit falls to the riser and returns to the nose, so t2 is '
             'the deeper of the two',
-        source: 'the geometry of a saw-tooth soffit',
+        source: tr('the geometry of a saw-tooth soffit'),
       ),
     );
 

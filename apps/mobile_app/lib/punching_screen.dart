@@ -365,10 +365,10 @@ class _PunchingScreenState extends State<PunchingScreen> {
       const SizedBox(height: 10),
       SectionLabel(tr('CRITICAL PERIMETER AND CAPACITY, EQ 4-46')),
       if (d == null)
-        _kv('bo', '—', 'mm', 'C275')
+        _kv('b₀', '—', 'mm', 'C275')
       else ...[
-        _kv('bo', _f(d.boMm, 0), 'mm', 'C275'),
-        _kv('alpha', _f(d.alpha, 0), '', 'C276'),
+        _kv('b₀', _f(d.boMm, 0), 'mm', 'C275'),
+        _kv('α', _f(d.alpha, 0), '', 'C276'),
         _kv('lambda_s', _f(d.lambdaS, 3), '', 'C277'),
         _kv('qcup a', _f(d.qcupA, 3), 'N/mm²', 'C278'),
         _kv('qcup b', _f(d.qcupB, 3), 'N/mm²', 'C279'),
