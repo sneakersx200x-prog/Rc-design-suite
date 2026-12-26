@@ -472,14 +472,14 @@ const Map<String, String> _ar = {
   'Clear height over the flight is {0}, under the {1} the building code asks.': 'الارتفاع الصافي فوق القلبة \u2068{0}\u2069، أقل من \u2068{1}\u2069 اللي بيطلبها كود البناء.',
   'The opening gives {0} of run and the closest compliant stair needs {1}, {2} short.': 'الفتحة بتدي \u2068{0}\u2069 جري، وأقرب سلم مطابق محتاج \u2068{1}\u2069، أي ناقص \u2068{2}\u2069.',
   'The opening gives {0} of width and the closest compliant stair needs {1}, {2} short.': 'الفتحة بتدي \u2068{0}\u2069 عرض، وأقرب سلم مطابق محتاج \u2068{1}\u2069، أي ناقص \u2068{2}\u2069.',
-  '{0} risers of {1} with a {2} going, 2R + T = {3}': '\u2068{0}\u2069 قائمة ب\u2068{1}\u2069 ونائمة \u2068{2}\u2069، و\u20682R + T\u2069 = \u2068{3}\u2069',
+  '{0} risers of {1} with a {2} going, {3}': '\u2068{0}\u2069 قائمة ب\u2068{1}\u2069 ونائمة \u2068{2}\u2069، {3}',
   'one straight flight': 'قلبة واحدة مستقيمة',
   'two flights of {0} and {1} with a {2} half landing':
       'قلبتين \u2068{0}\u2069 و\u2068{1}\u2069 وبسطة وسطية \u2068{2}\u2069',
   'three flights of {0} with a {1} landing':
       'تلات قلبات \u2068{0}\u2069 وبسطة وسطية \u2068{1}\u2069',
   'an arrangement this app does not model': 'ترتيب التطبيق مش بيحسبه',
-  'Fits: {0}, {1}, inside {2} × {3} of the {4} × {5} opening.': 'يدخل: {0}، {1}، جوه \u2068{2}\u2069 × \u2068{3}\u2069 من فتحة \u2068{4}\u2069 × \u2068{5}\u2069.',
+  'Fits: {0}, {1}, inside {2} of the {3} opening.': 'يدخل: {0}، {1}، جوه {2} من فتحة {3}.',
   'Does not fit: {0}. {1}': 'مش بيدخل: {0}. {1}',
   'Does not fit: {0} needs more room than the opening gives.':
       'مش بيدخل: {0} محتاج مساحة أكتر من اللي الفتحة بتديها.',
@@ -3877,6 +3877,11 @@ String arName(String s) => s;
 /// A size pair, width × depth, as one left-to-right run: inside an Arabic
 /// sentence bidi would otherwise reverse the two numbers against each other and
 /// print 450 × 250 for a 250 × 450 section.
+/// A formula inside an Arabic sentence: `2R + T = 630 mm` is one
+/// left-to-right run, wrapped so bidi cannot split it at a line break and hang
+/// the "=" on the wrong side. A formula is read as one thing or not at all.
+String expr(String s) => isArabic ? '\u2066$s\u2069' : s;
+
 String sizePair(Object w, Object h) =>
     isArabic ? '\u2066$w × $h\u2069' : '$w × $h';
 
