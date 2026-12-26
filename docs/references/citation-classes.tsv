@@ -1,0 +1,734 @@
+num	count	class	source	confidence	clause_page
+6-5	81	clause	clause-index (row present)	certain	6-58
+4-66	75	page	footer on p.4-66 reads «صفحة رقم: ٤-٦٦» (PDF 146, read 26 Dec 2026)	certain	
+8-2	73	clause	clause-index (row present)	certain	8-1
+6-8-2-2-3	70	clause	clause-index (row present)	certain	6-84
+4-82	68	equation	p.4-66 prints «المعادلة (٤-٨٢)» and labels the formula [4-82]	certain	
+6-2	60	clause	clause-index (row present)	certain	6-2
+6-6	59	clause	clause-index (row present)	certain	6-64
+6-15	57	page	chapter 6 runs to p.6-112; 6-15 is a footer, not a clause row in clause-index-ch6	certain	
+6-91	57	page	p.6-91 is a footer inside 6-8's run; no clause row 6-91 in clause-index-ch6	certain	
+6-8	54	clause	clause-index (row present)	certain	6-78
+6-4	54	clause	clause-index (row present)	certain	6-41
+4-10	53	table	p.4-65 prints «جدول (٤-١٠)»	certain	
+7-3-3-1	51	clause	clause-index (row present)	certain	7-6
+6-84	49	page	p.6-84 footer, and PDF 275/277 both print it (clause 6-8-2-2-3 sits on it)	certain	
+6-8-3-3-2	49	clause	clause-index (row present)	certain	6-91
+6-8-2-3-2	46	clause	clause-index (row present)	certain	6-87
+6-56	46	equation	context word in lib/	inferred	
+6-14	46	page	context word in lib/	inferred	
+4-46	45	equation	context word in lib/	inferred	
+6-2-1-2-1	44	clause	clause-index (row present)	certain	6-4
+7-1	42	clause	clause-index (row present)	certain	81
+4-13	41	table	context word in lib/	inferred	
+6-55	41	page	context word in lib/	inferred	
+6-61	41	page	context word in lib/	inferred	
+7-3	39	clause	clause-index (row present)	certain	83
+4-51	36	page	context word in lib/	inferred	
+6-2-1-1-1	36	clause	clause-index (row present)	certain	6-3
+6-7	36	clause	clause-index (row present)	certain	6-69
+6-8-3-3-1	36	clause	clause-index (row present)	certain	6-91
+4-58	35	page	context word in lib/	inferred	
+6-2-1-3-2	35	clause	clause-index (row present)	certain	6-7
+7-6	34	clause	clause-index (row present)	certain	89
+4-9	34	table	context word in lib/	inferred	
+6-8-2-1	34	clause	clause-index (row present)	certain	6-81
+6-8-2-2-2	33	clause	clause-index (row present)	certain	6-83
+6-59	33	equation	context word in lib/	inferred	
+6-3	33	clause	clause-index (row present)	certain	6-34
+6-2-1-3	32	clause	clause-index (row present)	certain	6-7
+4-7	32	table	context word in lib/	inferred	
+6-4-2	32	clause	clause-index (row present)	certain	6-41
+6-58	32	equation	context word in lib/	inferred	
+6-7-1	31	clause	clause-index (row present)	certain	6-69
+2-41	29	page	context word in lib/	inferred	
+4-50	29	equation	context word in lib/	inferred	
+6-3-1-9	29	clause	clause-index (row present)	certain	6-39
+4-3-1-3-2	29	clause	clause-index (row present)	certain	4-66
+6-87	28	page	context word in lib/	inferred	
+6-38	28	page	context word in lib/	inferred	
+6-2-2-1	28	clause	clause-index (row present)	certain	6-14
+7-7	27	page	context word in lib/	inferred	
+4-11	26	table	context word in lib/	inferred	
+4-52	26	table	context word in lib/	inferred	
+4-27	26	equation	context word in lib/	inferred	
+4-53	26	page	context word in lib/	inferred	
+6-2-1-2-3	26	clause	clause-index (row present)	certain	6-6
+6-3-1-8	25	clause	clause-index (row present)	certain	6-38
+6-8-3-3	24	clause	clause-index (row present)	certain	6-91
+8-8	24	clause	clause-index (row present)	certain	8-10
+4-54	23	page	context word in lib/	inferred	
+6-2-4	23	clause	clause-index (row present)	certain	6-16
+4-2-5-1	22	clause	clause-index (row present)	certain	4-50
+4-72	22	table	context word in lib/	inferred	
+4-12	22	equation	context word in lib/	inferred	
+6-2-2-4	22	clause	clause-index (row present)	certain	6-15
+7-2	21	clause	clause-index (row present)	certain	82
+4-2-5-4-1	21	clause	clause-index (row present)	certain	4-57
+4-63	21	equation	context word in lib/	inferred	
+6-16	21	page	context word in lib/	inferred	
+6-2-2-3	21	clause	clause-index (row present)	certain	6-15
+6-93	21	page	context word in lib/	inferred	
+7-5	21	clause	clause-index (row present)	certain	87
+2-28	20	table	context word in lib/	inferred	
+4-67	20	equation	context word in lib/	inferred	
+4-29	20	equation	context word in lib/	inferred	
+4-4	20	table	context word in lib/	inferred	
+6-81	20	page	context word in lib/	inferred	
+4-28	20	page	context word in lib/	inferred	
+6-46	20	page	context word in lib/	inferred	
+6-54	20	page	context word in lib/	inferred	
+6-8-3-2	20	clause	clause-index (row present)	certain	6-90
+8-1	20	clause	clause-index (row present)	certain	8-1
+3-1	20	equation	context word in lib/	inferred	
+6-69	20	page	context word in lib/	inferred	
+4-57	19	page	context word in lib/	inferred	
+6-39	19	page	context word in lib/	inferred	
+4-21	19	page	context word in lib/	inferred	
+6-42	19	page	context word in lib/	inferred	
+6-5-2-2-1	19	clause	clause-index (row present)	certain	6-61
+6-62	19	page	context word in lib/	inferred	
+8-7-1	19	other	no index row, no context word	inferred	
+7-11	19	table	context word in lib/	inferred	
+6-8-2-3-1	18	clause	clause-index (row present)	certain	6-86
+4-1	18	clause	clause-index (row present)	certain	4-1
+4-2-5-3-1	18	clause	clause-index (row present)	certain	4-56
+3-5	18	page	context word in lib/	inferred	
+4-2-2-3	18	clause	clause-index (row present)	certain	4-25
+6-64	18	page	context word in lib/	inferred	
+6-80	18	page	context word in lib/	inferred	
+7-4	18	clause	clause-index (row present)	certain	85
+2-29	17	table	context word in lib/	inferred	
+4-2-5-3	17	clause	clause-index (row present)	certain	4-54
+6-8-3-3-3	17	clause	clause-index (row present)	certain	6-91
+4-47	16	page	context word in lib/	inferred	
+6-2-2-2	16	clause	clause-index (row present)	certain	6-14
+6-2-3	16	clause	clause-index (row present)	certain	6-15
+6-5-2-2	16	clause	clause-index (row present)	certain	6-61
+6-8-1-3	16	clause	clause-index (row present)	certain	6-79
+7-10	16	table	context word in lib/	inferred	
+6-70	15	equation	context word in lib/	inferred	
+4-68	15	table	context word in lib/	inferred	
+4-2-4-1	15	clause	clause-index (row present)	certain	4-49
+6-86	15	page	context word in lib/	inferred	
+4-19	15	equation	context word in lib/	inferred	
+6-4-7	15	clause	clause-index (row present)	certain	6-55
+6-4-6	15	clause	clause-index (row present)	certain	6-50
+6-8-3-1	15	clause	clause-index (row present)	certain	6-90
+8-7	15	clause	clause-index (row present)	certain	8-10
+6-1	15	clause	clause-index (row present)	certain	6-1
+2-39	14	page	context word in lib/	inferred	
+6-2-1-2	14	clause	clause-index (row present)	certain	6-4
+4-2-1-2-4-ج	14	other	no index row, no context word	inferred	
+4-65	14	page	context word in lib/	inferred	
+8-8-2-2	14	other	no index row, no context word	inferred	
+3-2	14	page	context word in lib/	inferred	
+٦-١٥	14	page	context word in lib/	inferred	
+8-5	14	clause	clause-index (row present)	certain	8-6
+2-25	13	table	context word in lib/	inferred	
+2-26	13	table	context word in lib/	inferred	
+6-7-2-2-5	13	clause	clause-index (row present)	certain	6-70
+4-70	13	equation	context word in lib/	inferred	
+4-71	13	equation	context word in lib/	inferred	
+6-3-1-7	13	clause	clause-index (row present)	certain	6-38
+4-23	13	page	context word in lib/	inferred	
+4-56	13	page	context word in lib/	inferred	
+6-2-2	13	clause	clause-index (row present)	certain	6-14
+8-8-2-4	13	other	no index row, no context word	inferred	
+6-45	13	page	context word in lib/	inferred	
+2-3	12	clause	clause-index (row present)	certain	2-18
+2-21	12	table	context word in lib/	inferred	
+2-1	12	clause	clause-index (row present)	certain	2-1
+4-3-2	12	clause	clause-index (row present)	certain	4-66
+4-30	12	equation	context word in lib/	inferred	
+4-62	12	equation	context word in lib/	inferred	
+4-69	12	page	context word in lib/	inferred	
+4-3-1-3	12	clause	clause-index (row present)	certain	4-64
+4-81	12	equation	context word in lib/	inferred	
+6-4-3	12	clause	clause-index (row present)	certain	6-42
+6-90	12	page	context word in lib/	inferred	
+6-71	12	page	context word in lib/	inferred	
+٦-١٤	12	page	context word in lib/	inferred	
+4-79	11	equation	context word in lib/	inferred	
+6-27	11	equation	context word in lib/	inferred	
+4-24	11	equation	context word in lib/	inferred	
+4-8	11	table	context word in lib/	inferred	
+4-61	11	page	context word in lib/	inferred	
+8-9	11	clause	clause-index (row present)	certain	8-11
+6-25	11	equation	context word in lib/	inferred	
+6-6-2	11	clause	clause-index (row present)	certain	6-65
+6-8-2-2	11	clause	clause-index (row present)	certain	6-82
+6-8-2-3	11	clause	clause-index (row present)	certain	6-86
+6-8-3-5	11	clause	clause-index (row present)	certain	6-92
+6-9	11	clause	clause-index (row present)	certain	6-94
+7-9	11	table	context word in lib/	inferred	
+4-6	10	table	context word in lib/	inferred	
+3-15	10	equation	context word in lib/	inferred	
+6-3-1-2	10	clause	clause-index (row present)	certain	6-34
+3-4	10	page	context word in lib/	inferred	
+6-2-1-2-2	10	clause	clause-index (row present)	certain	6-4
+6-4-4	10	clause	clause-index (row present)	certain	6-42
+6-8-1	10	clause	clause-index (row present)	certain	6-78
+6-8-2	10	clause	clause-index (row present)	certain	6-81
+8-4-1-4	10	other	no index row, no context word	inferred	
+7-4-2	10	clause	clause-index (row present)	certain	7-8
+6-43	10	figure	context word in lib/	inferred	
+8-3	10	clause	clause-index (row present)	certain	8-2
+8-18	10	equation	context word in lib/	inferred	
+4-20	10	equation	context word in lib/	inferred	
+7-8	10	table	context word in lib/	inferred	
+7-96	10	page	context word in lib/	inferred	
+6-7-5-1-3	9	clause	clause-index (row present)	certain	6-77
+4-74	9	equation	context word in lib/	inferred	
+4-80	9	equation	context word in lib/	inferred	
+6-78	9	page	context word in lib/	inferred	
+6-3-1-6	9	clause	clause-index (row present)	certain	6-37
+3-2-1-1	9	other	no index row, no context word	inferred	
+4-3-1-3-1	9	clause	clause-index (row present)	certain	4-64
+6-60	9	page	context word in lib/	inferred	
+7-86	9	page	context word in lib/	inferred	
+7-88	9	page	context word in lib/	inferred	
+6-44	9	figure	context word in lib/	inferred	
+4-46-أ	9	other	no index row, no context word	inferred	
+6-5-2-1-2-ج	9	other	no index row, no context word	inferred	
+6-92	9	page	context word in lib/	inferred	
+4-78	8	equation	context word in lib/	inferred	
+4-2-1-2-ج	8	clause	clause-index (row present)	certain	4-5
+4-43	8	page	context word in lib/	inferred	
+4-33	8	equation	context word in lib/	inferred	
+4-2	8	clause	clause-index (row present)	certain	4-1
+4-5	8	table	context word in lib/	inferred	
+4-2-3-3	8	clause	clause-index (row present)	certain	4-45
+4-18	8	equation	context word in lib/	inferred	
+3-3	8	page	context word in lib/	inferred	
+6-23	8	equation	context word in lib/	inferred	
+6-5-1	8	clause	clause-index (row present)	certain	6-58
+6-5-2-1-1	8	clause	clause-index (row present)	certain	6-58
+6-5-3	8	clause	clause-index (row present)	certain	6-63
+6-7-2-2-6	8	clause	clause-index (row present)	certain	6-71
+6-7-2-3-1	8	clause	clause-index (row present)	certain	6-71
+8-4-2-1-4	8	other	no index row, no context word	inferred	
+8-7-3-5-2	8	other	no index row, no context word	inferred	
+6-77	8	page	context word in lib/	inferred	
+4-2-5-1-ج	8	other	no index row, no context word	inferred	
+7-85	8	equation	context word in lib/	inferred	
+7-97	8	page	context word in lib/	inferred	
+4-73	7	equation	context word in lib/	inferred	
+4-3	7	clause	clause-index (row present)	certain	4-60
+4-2-3	7	clause	clause-index (row present)	certain	4-43
+4-2-1-2	7	clause	clause-index (row present)	certain	4-4
+4-64	7	page	context word in lib/	inferred	
+4-2-5-3-2	7	clause	clause-index (row present)	certain	4-56
+3-13	7	other	no index row, no context word	inferred	
+3-9	7	other	no index row, no context word	inferred	
+3-10	7	other	no index row, no context word	inferred	
+7-6-5	7	clause	clause-index (row present)	certain	96
+4-59	7	equation	context word in lib/	inferred	
+6-2-5-6	7	clause	clause-index (row present)	certain	6-26
+6-40	7	equation	context word in lib/	inferred	
+6-41	7	page	context word in lib/	inferred	
+6-49	7	page	context word in lib/	inferred	
+6-5-2-1-2	7	clause	clause-index (row present)	certain	6-60
+6-5-3-3	7	clause	clause-index (row present)	certain	6-63
+6-65	7	equation	context word in lib/	inferred	
+6-67	7	other	no index row, no context word	inferred	
+8-7-3-2-2	7	other	no index row, no context word	inferred	
+8-8-2-6	7	other	no index row, no context word	inferred	
+8-8-3-2	7	other	no index row, no context word	inferred	
+5-10	7	other	no index row, no context word	inferred	
+6-53	7	page	context word in lib/	inferred	
+3-16	7	equation	context word in lib/	inferred	
+٦-١٦	7	page	context word in lib/	inferred	
+6-13	7	table	context word in lib/	inferred	
+7-90	7	page	context word in lib/	inferred	
+4-2-1-3	6	clause	clause-index (row present)	certain	4-11
+4-2-2-2	6	clause	clause-index (row present)	certain	4-25
+3-11	6	other	no index row, no context word	inferred	
+2-4-4-3-2-1	6	other	no index row, no context word	inferred	
+6-20	6	equation	context word in lib/	inferred	
+6-4-5-2	6	clause	clause-index (row present)	certain	6-45
+6-7-2-3-3	6	clause	clause-index (row present)	certain	6-71
+6-8-1-1	6	clause	clause-index (row present)	certain	6-78
+6-8-3-6	6	clause	clause-index (row present)	certain	6-93
+6-8-3-7	6	clause	clause-index (row present)	certain	6-93
+6-94	6	equation	context word in lib/	inferred	
+8-4-2-1-3	6	other	no index row, no context word	inferred	
+8-4-2-5	6	other	no index row, no context word	inferred	
+8-4-2-6	6	other	no index row, no context word	inferred	
+8-6-3-2	6	other	no index row, no context word	inferred	
+8-6-3-3	6	other	no index row, no context word	inferred	
+8-7-3-2-1	6	other	no index row, no context word	inferred	
+6-73	6	page	context word in lib/	inferred	
+7-5-5	6	clause	clause-index (row present)	certain	88
+7-99	6	page	context word in lib/	inferred	
+7-6-10	6	clause	clause-index (row present)	certain	102
+٢-٢٨	5	table	context word in lib/	inferred	
+٢-٢٦	5	table	context word in lib/	inferred	
+4-2-2-1-6	5	clause	clause-index (row present)	certain	4-23
+4-49	5	page	context word in lib/	inferred	
+4-2-1-2-ح	5	clause	clause-index (row present)	certain	4-10
+4-39	5	equation	context word in lib/	inferred	
+4-2-2-1-5	5	clause	clause-index (row present)	certain	4-21
+4-2-3-1	5	clause	clause-index (row present)	certain	4-43
+4-2-3-2	5	clause	clause-index (row present)	certain	4-43
+4-45	5	page	context word in lib/	inferred	
+4-75	5	equation	context word in lib/	inferred	
+4-76	5	equation	context word in lib/	inferred	
+2-38	5	page	context word in lib/	inferred	
+2-4-4-3-2-2	5	other	no index row, no context word	inferred	
+4-2-5-2	5	clause	clause-index (row present)	certain	4-53
+4-2-2-1-4	5	clause	clause-index (row present)	certain	4-21
+4-2-2-1-3	5	clause	clause-index (row present)	certain	4-19
+4-2-1-2-أ	5	clause	clause-index (row present)	certain	4-4
+0-9	5	other	no index row, no context word	inferred	
+3-14	5	other	no index row, no context word	inferred	
+6-10	5	clause	clause-index (row present)	certain	6-100
+6-2-1-3-4	5	clause	clause-index (row present)	certain	6-9
+6-2-5	5	clause	clause-index (row present)	certain	6-16
+6-36	5	equation	context word in lib/	inferred	
+6-5-2-6	5	other	no index row, no context word	inferred	
+6-5-3-6	5	clause	clause-index (row present)	certain	6-64
+6-7-2-2-2	5	clause	clause-index (row present)	certain	6-70
+6-7-4	5	clause	clause-index (row present)	certain	6-75
+8-7-3-2-3	5	other	no index row, no context word	inferred	
+8-7-3-3	5	other	no index row, no context word	inferred	
+6-31	5	figure	context word in lib/	inferred	
+6-48	5	equation	context word in lib/	inferred	
+6-12-ب	5	table	context word in lib/	inferred	
+٢-٢٥	5	table	context word in lib/	inferred	
+4-46-ج	5	other	no index row, no context word	inferred	
+4-17	5	equation	context word in lib/	inferred	
+8-16	5	clause	clause-index (row present)	certain	8-21
+4-34	5	equation	context word in lib/	inferred	
+6-8-3-3-2-ج	5	other	no index row, no context word	inferred	
+7-98	5	page	context word in lib/	inferred	
+7-6-6	5	clause	clause-index (row present)	certain	97
+7-6-8	5	clause	clause-index (row present)	certain	100
+7-6-11	5	clause	clause-index (row present)	certain	103
+٤١-٢	4	other	no index row, no context word	inferred	
+4-2-5	4	clause	clause-index (row present)	certain	4-50
+4-77	4	equation	context word in lib/	inferred	
+4-2-3-4	4	clause	clause-index (row present)	certain	4-47
+4-48	4	page	context word in lib/	inferred	
+4-3-1-1-1	4	clause	clause-index (row present)	certain	4-60
+4-3-1-1-2	4	clause	clause-index (row present)	certain	4-62
+2-4-4-3-2-3	4	other	no index row, no context word	inferred	
+4-2-5-4	4	clause	clause-index (row present)	certain	4-57
+2-5-4-1	4	page	context word in lib/	inferred	
+4-2-2-1-2	4	clause	clause-index (row present)	certain	4-17
+3-2-1-2-3	4	page	context word in lib/	inferred	
+6-37	4	page	context word in lib/	inferred	
+4-3-4	4	other	no index row, no context word	inferred	
+4-4-7-6	4	other	no index row, no context word	inferred	
+4-85	4	other	no index row, no context word	inferred	
+6-1-3-3	4	other	no index row, no context word	inferred	
+6-1-7	4	other	no index row, no context word	inferred	
+6-2-1-3-3	4	clause	clause-index (row present)	certain	6-8
+6-5-2-2-1-2	4	page	context word in lib/	inferred	
+6-5-3-7	4	clause	clause-index (row present)	certain	6-64
+6-7-2-3	4	clause	clause-index (row present)	certain	6-71
+6-7-5-1-1	4	clause	clause-index (row present)	certain	6-77
+8-4-1	4	clause	clause-index (row present)	certain	8-4
+8-4-1-1	4	clause	clause-index (row present)	certain	8-4
+8-7-3-2-4	4	other	no index row, no context word	inferred	
+7-87	4	page	context word in lib/	inferred	
+6-37-أ	4	equation	context word in lib/	inferred	
+6-4-7-أ	4	other	no index row, no context word	inferred	
+2-42	4	other	no index row, no context word	inferred	
+2-23	4	other	no index row, no context word	inferred	
+2-1-2	4	other	no index row, no context word	inferred	
+2-1-3	4	other	no index row, no context word	inferred	
+٦-٢-٣	4	page	context word in lib/	inferred	
+8-15	4	clause	clause-index (row present)	certain	8-20
+6-83	4	page	context word in lib/	inferred	
+8-10	4	clause	clause-index (row present)	certain	8-14
+8-4	4	clause	clause-index (row present)	certain	8-4
+8-6	4	clause	clause-index (row present)	certain	8-7
+٦-٢-ب	4	table	context word in lib/	inferred	
+6-13-أ	4	table	context word in lib/	inferred	
+6-63	4	page	context word in lib/	inferred	
+7-5-3	4	clause	clause-index (row present)	certain	88
+7-95	4	page	context word in lib/	inferred	
+7-6-9	4	clause	clause-index (row present)	certain	101
+7-2-أ	3	figure	context word in lib/	inferred	
+2-3-4-4	3	clause	clause-index (row present)	certain	2-30
+2-32	3	page	context word in lib/	inferred	
+7-2-ب	3	figure	context word in lib/	inferred	
+4-40	3	other	no index row, no context word	inferred	
+4-44	3	page	context word in lib/	inferred	
+4-2-3-5	3	clause	clause-index (row present)	certain	4-48
+4-3-1-2	3	clause	clause-index (row present)	certain	4-63
+7-3-3	3	clause	clause-index (row present)	certain	7-6
+7-3-3-2	3	clause	clause-index (row present)	certain	7-7
+4-25	3	figure	context word in lib/	inferred	
+6-34	3	page	context word in lib/	inferred	
+3-12	3	other	no index row, no context word	inferred	
+2-4-4-3-2-5	3	other	no index row, no context word	inferred	
+3-2-1-1-3	3	other	no index row, no context word	inferred	
+3-2-2-6	3	other	no index row, no context word	inferred	
+4-2-1-1	3	clause	clause-index (row present)	certain	4-1
+4-3-1	3	clause	clause-index (row present)	certain	4-60
+4-3-2-3	3	clause	clause-index (row present)	certain	4-66
+4-83	3	other	no index row, no context word	inferred	
+6-10-3	3	clause	clause-index (row present)	certain	6-102
+6-10-6	3	clause	clause-index (row present)	certain	6-103
+6-11	3	clause	clause-index (row present)	certain	6-103
+6-12	3	table	context word in lib/	inferred	
+6-2-1-3-6	3	other	no index row, no context word	inferred	
+6-2-8-6	3	other	no index row, no context word	inferred	
+6-21	3	equation	context word in lib/	inferred	
+6-3-1-10	3	clause	clause-index (row present)	certain	6-39
+6-4-5-1	3	clause	clause-index (row present)	certain	6-44
+6-4-6-4	3	other	no index row, no context word	inferred	
+6-5-3-1	3	clause	clause-index (row present)	certain	6-63
+6-6-1	3	clause	clause-index (row present)	certain	6-64
+6-68	3	other	no index row, no context word	inferred	
+6-7-2-3-2	3	clause	clause-index (row present)	certain	6-71
+6-7-2-4	3	clause	clause-index (row present)	certain	6-73
+6-7-2-4-2	3	clause	clause-index (row present)	certain	6-73
+6-8-2-2-2-1	3	other	no index row, no context word	inferred	
+6-8-3	3	clause	clause-index (row present)	certain	6-90
+6-8-3-4	3	clause	clause-index (row present)	certain	6-92
+6-8-4-3	3	other	no index row, no context word	inferred	
+8-4-2-2	3	other	no index row, no context word	inferred	
+8-6-2-2-2	3	other	no index row, no context word	inferred	
+8-7-3	3	other	no index row, no context word	inferred	
+8-7-3-5-1	3	other	no index row, no context word	inferred	
+8-7-4	3	other	no index row, no context word	inferred	
+6-4-4-أ	3	other	no index row, no context word	inferred	
+6-9-ب	3	table	context word in lib/	inferred	
+6-50	3	page	context word in lib/	inferred	
+6-4-7-ب	3	other	no index row, no context word	inferred	
+6-4-7-ز	3	other	no index row, no context word	inferred	
+3-6	3	other	no index row, no context word	inferred	
+٣-٢	3	page	context word in lib/	inferred	
+2-7	3	table	context word in lib/	inferred	
+2-40	3	page	context word in lib/	inferred	
+4-46-ب	3	other	no index row, no context word	inferred	
+2-1-1-1	3	other	no index row, no context word	inferred	
+6-66	3	equation	context word in lib/	inferred	
+8-25	3	other	no index row, no context word	inferred	
+8-14	3	clause	clause-index (row present)	certain	8-18
+6-76	3	page	context word in lib/	inferred	
+18-19	3	page	context word in lib/	inferred	
+٦-٢-٢-١	3	other	no index row, no context word	inferred	
+2-4	3	clause	clause-index (row present)	certain	2-42
+7-93	3	page	context word in lib/	inferred	
+7-94	3	page	context word in lib/	inferred	
+7-6-7	3	clause	clause-index (row present)	certain	99
+٢-١	2	table	context word in lib/	inferred	
+٢-٣	2	table	context word in lib/	inferred	
+6-8-2-2-1	2	clause	clause-index (row present)	certain	6-82
+٤-٢-١-٢-٤-ج	2	other	no index row, no context word	inferred	
+4-2-1-2-4	2	page	context word in lib/	inferred	
+4-2-3-2-ب	2	other	no index row, no context word	inferred	
+4-2-2-1-6-و	2	other	no index row, no context word	inferred	
+4-60	2	other	no index row, no context word	inferred	
+4-3-1-1-3	2	clause	clause-index (row present)	certain	4-63
+2-37	2	page	context word in lib/	inferred	
+2-27	2	table	context word in lib/	inferred	
+4-26	2	figure	context word in lib/	inferred	
+4-2-5-4-1-ب	2	other	no index row, no context word	inferred	
+2-5-3-1	2	other	no index row, no context word	inferred	
+4-3-1-1	2	clause	clause-index (row present)	certain	4-60
+4-22	2	page	context word in lib/	inferred	
+4-2-2-1-1	2	clause	clause-index (row present)	certain	4-17
+4-2-2-7-1	2	clause	clause-index (row present)	certain	4-40
+6-22	2	other	no index row, no context word	inferred	
+3-7	2	other	no index row, no context word	inferred	
+3-8	2	other	no index row, no context word	inferred	
+2-3-4-2-3	2	other	no index row, no context word	inferred	
+2-3-4-4-2	2	clause	clause-index (row present)	certain	2-38
+2-4-4-3-2-4	2	other	no index row, no context word	inferred	
+3-5-3	2	other	no index row, no context word	inferred	
+3-5-3-10	2	other	no index row, no context word	inferred	
+4-1-4-6	2	other	no index row, no context word	inferred	
+4-2-1	2	clause	clause-index (row present)	certain	4-1
+4-2-1-1-4	2	page	context word in lib/	inferred	
+4-3-1-2-4	2	other	no index row, no context word	inferred	
+4-3-1-3-1-2	2	other	no index row, no context word	inferred	
+4-3-2-4	2	clause	clause-index (row present)	certain	4-70
+4-84	2	other	no index row, no context word	inferred	
+6-1-4-5	2	other	no index row, no context word	inferred	
+6-2-1	2	clause	clause-index (row present)	certain	6-3
+6-2-1-3-1	2	clause	clause-index (row present)	certain	6-7
+6-2-1-4	2	clause	clause-index (row present)	certain	6-10
+6-2-1-5-2	2	clause	clause-index (row present)	certain	6-13
+6-2-5-7-3	2	clause	clause-index (row present)	certain	6-31
+6-30	2	other	no index row, no context word	inferred	
+6-32	2	figure	context word in lib/	inferred	
+6-33	2	other	no index row, no context word	inferred	
+6-4-1	2	clause	clause-index (row present)	certain	6-41
+6-4-5	2	clause	clause-index (row present)	certain	6-43
+6-4-5-4	2	clause	clause-index (row present)	certain	6-50
+6-5-1-1	2	other	no index row, no context word	inferred	
+6-5-2-2-2	2	clause	clause-index (row present)	certain	6-62
+6-6-2-4	2	other	no index row, no context word	inferred	
+6-7-2	2	clause	clause-index (row present)	certain	6-69
+6-7-2-2-4	2	clause	clause-index (row present)	certain	6-70
+6-7-2-3-4	2	clause	clause-index (row present)	certain	6-72
+6-7-2-4-1	2	clause	clause-index (row present)	certain	6-73
+6-7-2-6	2	other	no index row, no context word	inferred	
+6-7-2-7-6	2	other	no index row, no context word	inferred	
+6-7-3	2	clause	clause-index (row present)	certain	6-73
+6-7-3-1	2	clause	clause-index (row present)	certain	6-73
+6-7-3-2	2	clause	clause-index (row present)	certain	6-74
+6-7-4-4	2	clause	clause-index (row present)	certain	6-76
+6-7-5-1-2	2	clause	clause-index (row present)	certain	6-77
+6-8-4-1	2	other	no index row, no context word	inferred	
+8-1-1	2	other	no index row, no context word	inferred	
+8-13	2	clause	clause-index (row present)	certain	8-17
+8-2-ب	2	table	context word in lib/	inferred	
+8-3-4	2	clause	clause-index (row present)	certain	8-3
+8-4-3	2	clause	clause-index (row present)	certain	8-5
+8-4-7	2	clause	clause-index (row present)	certain	8-6
+8-4-8	2	clause	clause-index (row present)	certain	8-6
+6-31-أ	2	figure	context word in lib/	inferred	
+6-31-ب	2	figure	context word in lib/	inferred	
+6-32-أ	2	other	no index row, no context word	inferred	
+6-24	2	figure	context word in lib/	inferred	
+6-12-أ	2	table	context word in lib/	inferred	
+6-4-7-ي	2	other	no index row, no context word	inferred	
+6-4-7-ك	2	other	no index row, no context word	inferred	
+4-12-أ	2	other	no index row, no context word	inferred	
+6-47	2	equation	context word in lib/	inferred	
+٣-٣	2	page	context word in lib/	inferred	
+٣-١	2	equation	context word in lib/	inferred	
+2-5	2	table	context word in lib/	inferred	
+21-2	2	other	no index row, no context word	inferred	
+4-47-أ	2	other	no index row, no context word	inferred	
+4-47-ب	2	other	no index row, no context word	inferred	
+5-6	2	other	no index row, no context word	inferred	
+٤-٥١	2	page	context word in lib/	inferred	
+5-3-6	2	other	no index row, no context word	inferred	
+2-5-3	2	other	no index row, no context word	inferred	
+3-1-2-6	2	other	no index row, no context word	inferred	
+25-0	2	other	no index row, no context word	inferred	
+٢-٣٩	2	page	context word in lib/	inferred	
+٤-٢٠	2	equation	context word in lib/	inferred	
+4-2-5-4-ج	2	other	no index row, no context word	inferred	
+8-19	2	other	no index row, no context word	inferred	
+8-11	2	clause	clause-index (row present)	certain	8-17
+6-4-ب	2	other	no index row, no context word	inferred	
+4-2-2-1-4-أ	2	other	no index row, no context word	inferred	
+٦-٢	2	table	context word in lib/	inferred	
+٦-٣	2	table	context word in lib/	inferred	
+٦-٢-٣-١	2	other	no index row, no context word	inferred	
+٦-٢-٥-٧	2	other	no index row, no context word	inferred	
+6-5-2-1-1-أ	2	other	no index row, no context word	inferred	
+6-8-3-4-ج	2	other	no index row, no context word	inferred	
+5-2-2	2	other	no index row, no context word	inferred	
+4-5-2	2	other	no index row, no context word	inferred	
+6-8-3-5-ب	2	other	no index row, no context word	inferred	
+7-5-4	2	clause	clause-index (row present)	certain	88
+7-1-4	2	clause	clause-index (row present)	certain	81
+7-81	2	page	context word in lib/	inferred	
+7-89	2	equation	context word in lib/	inferred	
+7-1-3	2	clause	clause-index (row present)	certain	81
+7-84	2	page	context word in lib/	inferred	
+٢-٤-ب	1	other	no index row, no context word	inferred	
+٢-٧	1	other	no index row, no context word	inferred	
+٢-٤٢	1	other	no index row, no context word	inferred	
+٢-٤٦	1	other	no index row, no context word	inferred	
+1-3-3-7	1	other	no index row, no context word	inferred	
+2-4-ب	1	other	no index row, no context word	inferred	
+6-82	1	page	context word in lib/	inferred	
+4-2-1-2-4-ز	1	page	context word in lib/	inferred	
+4-2-1-2-4-و	1	other	no index row, no context word	inferred	
+4-2-2-1-6-ب	1	other	no index row, no context word	inferred	
+4-65-ب	1	other	no index row, no context word	inferred	
+4-63-ب	1	equation	context word in lib/	inferred	
+4-65-أ	1	other	no index row, no context word	inferred	
+4-32	1	figure	context word in lib/	inferred	
+4-2-5-1-و	1	other	no index row, no context word	inferred	
+4-2-5-1-ب	1	other	no index row, no context word	inferred	
+4-55	1	page	context word in lib/	inferred	
+4-2-5-3-2-ج	1	other	no index row, no context word	inferred	
+4-2-5-4-1-ج	1	other	no index row, no context word	inferred	
+4-2-5-4-1-ذ	1	other	no index row, no context word	inferred	
+2-5-3-2	1	other	no index row, no context word	inferred	
+4-2-5-3-2-ب	1	other	no index row, no context word	inferred	
+4-2-5-2-أ	1	other	no index row, no context word	inferred	
+4-2-5-2-4-1-ب	1	other	no index row, no context word	inferred	
+2-2-1-4	1	other	no index row, no context word	inferred	
+4-2-2-1-6-ح	1	other	no index row, no context word	inferred	
+4-42	1	other	no index row, no context word	inferred	
+2-1-1-2-3	1	other	no index row, no context word	inferred	
+2-1-1-3-4	1	other	no index row, no context word	inferred	
+2-3-4-4-2-1	1	other	no index row, no context word	inferred	
+2-3-4-4-2-2	1	other	no index row, no context word	inferred	
+3-3-4-3-ب	1	other	no index row, no context word	inferred	
+4-2-2	1	clause	clause-index (row present)	certain	4-17
+4-2-2-1	1	clause	clause-index (row present)	certain	4-17
+4-2-4-2	1	other	no index row, no context word	inferred	
+4-2-4-5-4-1	1	other	no index row, no context word	inferred	
+4-2-5-1-1	1	other	no index row, no context word	inferred	
+4-2-5-2-4-1	1	other	no index row, no context word	inferred	
+4-2-5-4-7	1	other	no index row, no context word	inferred	
+4-2-7-2	1	other	no index row, no context word	inferred	
+4-2-7-6	1	other	no index row, no context word	inferred	
+4-3-1-4-2	1	other	no index row, no context word	inferred	
+4-3-1-5-2	1	other	no index row, no context word	inferred	
+4-4-1	1	other	no index row, no context word	inferred	
+4-4-1-2	1	other	no index row, no context word	inferred	
+4-4-1-3	1	other	no index row, no context word	inferred	
+6-1-3-6	1	other	no index row, no context word	inferred	
+6-1-3-6-10	1	other	no index row, no context word	inferred	
+6-1-3-8	1	other	no index row, no context word	inferred	
+6-10-1	1	clause	clause-index (row present)	certain	6-100
+6-12-1	1	other	no index row, no context word	inferred	
+6-2-1-2-2-3	1	other	no index row, no context word	inferred	
+6-2-2-5	1	other	no index row, no context word	inferred	
+6-2-3-1-2-2	1	other	no index row, no context word	inferred	
+6-2-3-1-2-4	1	other	no index row, no context word	inferred	
+6-2-7-3	1	other	no index row, no context word	inferred	
+6-2-7-3-2	1	other	no index row, no context word	inferred	
+6-3-1-2-6	1	other	no index row, no context word	inferred	
+6-4-7-5	1	other	no index row, no context word	inferred	
+6-5-1-2	1	other	no index row, no context word	inferred	
+6-5-2-1	1	clause	clause-index (row present)	certain	6-58
+6-5-2-1-1-1	1	other	no index row, no context word	inferred	
+6-5-2-6-2	1	other	no index row, no context word	inferred	
+6-5-3-2	1	clause	clause-index (row present)	certain	6-63
+6-7-1-1	1	other	no index row, no context word	inferred	
+6-7-1-2	1	other	no index row, no context word	inferred	
+6-7-1-3	1	other	no index row, no context word	inferred	
+6-7-1-5	1	other	no index row, no context word	inferred	
+6-7-5	1	clause	clause-index (row present)	certain	6-77
+6-7-5-1	1	clause	clause-index (row present)	certain	6-77
+6-8-1-3-1	1	other	no index row, no context word	inferred	
+6-8-2-4	1	other	no index row, no context word	inferred	
+6-9-4	1	clause	clause-index (row present)	certain	6-96
+6-9-4-2	1	clause	clause-index (row present)	certain	6-96
+6-9-5	1	clause	clause-index (row present)	certain	6-97
+6-9-5-1	1	clause	clause-index (row present)	certain	6-97
+6-9-5-2	1	clause	clause-index (row present)	certain	6-97
+6-9-5-3	1	clause	clause-index (row present)	certain	6-97
+7-3-7-1	1	other	no index row, no context word	inferred	
+8-1-2	1	other	no index row, no context word	inferred	
+8-1-2-6	1	other	no index row, no context word	inferred	
+8-2-أ	1	other	no index row, no context word	inferred	
+8-2-ج	1	other	no index row, no context word	inferred	
+8-4-1-3	1	clause	clause-index (row present)	certain	8-4
+8-4-2-7	1	other	no index row, no context word	inferred	
+9-6-4	1	other	no index row, no context word	inferred	
+9-6-5	1	other	no index row, no context word	inferred	
+9-6-5-أ	1	other	no index row, no context word	inferred	
+9-6-5-ب	1	other	no index row, no context word	inferred	
+9-6-5-ج	1	other	no index row, no context word	inferred	
+9-7-ج	1	other	no index row, no context word	inferred	
+9-7-ز	1	other	no index row, no context word	inferred	
+9-7-ط	1	other	no index row, no context word	inferred	
+9-7-ه	1	other	no index row, no context word	inferred	
+9-7-و	1	other	no index row, no context word	inferred	
+9-8	1	other	no index row, no context word	inferred	
+9-9-2	1	other	no index row, no context word	inferred	
+6-32-ب	1	other	no index row, no context word	inferred	
+6-4-5-1-ب	1	other	no index row, no context word	inferred	
+6-10-أ	1	table	context word in lib/	inferred	
+6-10-ب	1	table	context word in lib/	inferred	
+6-37-ب	1	other	no index row, no context word	inferred	
+6-37-ج	1	other	no index row, no context word	inferred	
+4-1-ب	1	other	no index row, no context word	inferred	
+6-4-3-أ	1	other	no index row, no context word	inferred	
+6-4-1-ب	1	other	no index row, no context word	inferred	
+6-51	1	page	context word in lib/	inferred	
+6-52	1	page	context word in lib/	inferred	
+6-46-أ	1	other	no index row, no context word	inferred	
+6-46-ب	1	other	no index row, no context word	inferred	
+6-46-ج	1	other	no index row, no context word	inferred	
+6-4-7-ج	1	other	no index row, no context word	inferred	
+6-4-7-د	1	other	no index row, no context word	inferred	
+6-4-7-و	1	other	no index row, no context word	inferred	
+6-4-7-ح	1	other	no index row, no context word	inferred	
+4-12-د	1	other	no index row, no context word	inferred	
+4-12-و	1	other	no index row, no context word	inferred	
+6-4-7-ل	1	other	no index row, no context word	inferred	
+8-1-1-أ	1	other	no index row, no context word	inferred	
+٨-٧	1	table	context word in lib/	inferred	
+٤-٩	1	table	context word in lib/	inferred	
+6-31-ج	1	figure	context word in lib/	inferred	
+4-2-5-4-1-د	1	other	no index row, no context word	inferred	
+6-72	1	other	no index row, no context word	inferred	
+7-5-1-2	1	other	no index row, no context word	inferred	
+7-5-1	1	other	no index row, no context word	inferred	
+6-75	1	page	context word in lib/	inferred	
+٦-٨-٢-٢-٣	1	other	no index row, no context word	inferred	
+٦-٨٤	1	page	context word in lib/	inferred	
+٦-٨-٢-٣-٢	1	other	no index row, no context word	inferred	
+٦-٨٧	1	page	context word in lib/	inferred	
+٦-٥-٢-٢-١	1	other	no index row, no context word	inferred	
+٦-٦١	1	other	no index row, no context word	inferred	
+٤-٢-٥-٣-أ	1	other	no index row, no context word	inferred	
+٤-٥٤	1	page	context word in lib/	inferred	
+٤-٦٦	1	other	no index row, no context word	inferred	
+٤-٦٧	1	other	no index row, no context word	inferred	
+٤-٥٠	1	page	context word in lib/	inferred	
+٤-٥٨	1	page	context word in lib/	inferred	
+2-5-6	1	other	no index row, no context word	inferred	
+1-3-2	1	other	no index row, no context word	inferred	
+20-21	1	other	no index row, no context word	inferred	
+٢٥-٢	1	table	context word in lib/	inferred	
+٢٦-٢	1	table	context word in lib/	inferred	
+٢-٣٨	1	page	context word in lib/	inferred	
+٦-٣٨	1	page	context word in lib/	inferred	
+٤-١٨	1	equation	context word in lib/	inferred	
+٤-١٧	1	equation	context word in lib/	inferred	
+20-31	1	other	no index row, no context word	inferred	
+6-26	1	page	context word in lib/	inferred	
+٦-٦	1	other	no index row, no context word	inferred	
+٦-٦-١	1	other	no index row, no context word	inferred	
+٦-٥٧-أ	1	other	no index row, no context word	inferred	
+٦-٥٧-ب	1	other	no index row, no context word	inferred	
+٦-٨-٣	1	other	no index row, no context word	inferred	
+٤-٢-٥-٤-٧-أ	1	other	no index row, no context word	inferred	
+٦-٤	1	figure	context word in lib/	inferred	
+٦-٢-٢-٢	1	page	context word in lib/	inferred	
+2-6	1	other	no index row, no context word	inferred	
+00-7	1	other	no index row, no context word	inferred	
+2-2	1	clause	clause-index (row present)	certain	2-1
+6-89	1	page	context word in lib/	inferred	
+6-88	1	page	context word in lib/	inferred	
+8-12	1	clause	clause-index (row present)	certain	8-17
+1-3	1	other	no index row, no context word	inferred	
+8-20	1	page	context word in lib/	inferred	
+32-4	1	figure	context word in lib/	inferred	
+2-1-2-2	1	other	no index row, no context word	inferred	
+6-4-ج	1	other	no index row, no context word	inferred	
+6-4-د	1	other	no index row, no context word	inferred	
+6-7-أ	1	other	no index row, no context word	inferred	
+6-7-ب	1	other	no index row, no context word	inferred	
+6-7-ج	1	other	no index row, no context word	inferred	
+10-1	1	other	no index row, no context word	inferred	
+6-19	1	page	context word in lib/	inferred	
+٢-٦	1	other	no index row, no context word	inferred	
+38-6	1	other	no index row, no context word	inferred	
+4-31	1	other	no index row, no context word	inferred	
+6-2-ب	1	table	context word in lib/	inferred	
+٦-٧	1	figure	context word in lib/	inferred	
+٦-٥	1	figure	context word in lib/	inferred	
+٤-٢-٢-٣	1	other	no index row, no context word	inferred	
+٤-٢٥	1	page	context word in lib/	inferred	
+1-1	1	other	no index row, no context word	inferred	
+6-5-2-1-1-ج	1	other	no index row, no context word	inferred	
+6-13-ب	1	table	context word in lib/	inferred	
+6-54-أ	1	other	no index row, no context word	inferred	
+6-55-أ	1	other	no index row, no context word	inferred	
+6-79	1	other	no index row, no context word	inferred	
+8-3-1	1	clause	clause-index (row present)	certain	8-2
+2-1-2-ح	1	other	no index row, no context word	inferred	
+5-3-7	1	other	no index row, no context word	inferred	
+6-99	1	page	context word in lib/	inferred	
+6-85	1	other	no index row, no context word	inferred	
+6-96	1	other	no index row, no context word	inferred	
+5-2-1-2	1	other	no index row, no context word	inferred	
+6-8-3-3-2-ب	1	other	no index row, no context word	inferred	
+٦-٩١	1	page	context word in lib/	inferred	
+٦-٩٠	1	page	context word in lib/	inferred	
+7-91	1	page	context word in lib/	inferred	
+7-83	1	page	context word in lib/	inferred	
+7-5-6	1	clause	clause-index (row present)	certain	89
+7-92	1	other	no index row, no context word	inferred	
+7-82	1	page	context word in lib/	inferred	
+0-10	1	other	no index row, no context word	inferred	
+30-50	1	other	no index row, no context word	inferred	

@@ -1,0 +1,22 @@
+file	line	clause	names_book	context
+lib/case_contract.dart	27	3-5	yes	/// S - earthquake, 203 (3-5), (3-9), (3-13-c). ECP 201 chapter 8 supplies
+lib/case_contract.dart	27	3-9	yes	/// S - earthquake, 203 (3-5), (3-9), (3-13-c). ECP 201 chapter 8 supplies
+lib/case_contract.dart	27	3-13	yes	/// S - earthquake, 203 (3-5), (3-9), (3-13-c). ECP 201 chapter 8 supplies
+lib/climate_screen.dart	179	7-1	yes	subtitle: 'ECP 201-2012 · tables (7-1) (7-2) (7-3) (8-2-b)',
+lib/climate_screen.dart	179	7-2	yes	subtitle: 'ECP 201-2012 · tables (7-1) (7-2) (7-3) (8-2-b)',
+lib/climate_screen.dart	179	7-3	yes	subtitle: 'ECP 201-2012 · tables (7-1) (7-2) (7-3) (8-2-b)',
+lib/climate_screen.dart	179	8-2	yes	subtitle: 'ECP 201-2012 · tables (7-1) (7-2) (7-3) (8-2-b)',
+lib/climate_tables.dart	143	5-10	yes	// The design temperature range, ECP 201-2012 clause 5-10, printed p.53.
+lib/climate_tables.dart	175	5-10	yes	const String kTemperatureSource = 'ECP 201-2012, clause 5-10, printed p.53';
+lib/column_engine.dart	151	8-7-1	yes	/// ECP 201 cl 8-7-1 stiffness for the frame this design is made on, as a
+lib/frame3_for_model.dart	68	8-7-1	yes	'ECP 201 8-7-1: columns ${columnStiffnessFactor.toStringAsFixed(2)} Ig, '
+lib/frame3_for_model.dart	89	8-7-1	yes	/// ECP 201 cl 8-7-1 stiffness for the columns, as a fraction of the gross
+lib/frame3_for_model.dart	489	8-7-1	yes	/// The analysis stiffness of each element, from ECP 201 cl 8-7-1, printed p.134.
+lib/frame3_for_model.dart	548	8-7-1	yes	/// ECP 201 cl 8-7-1 stiffness for the columns and the beams, as fractions of
+lib/frame3_for_model.dart	556	8-7-1	yes	/// of rigidity is worked out: ECP 201 cl 8-7-1's 0.70 for an uncracked wall.
+lib/seismic_detailing.dart	12	8-8	yes	// Table (8-8) of ECP 201, printed p.155: 7.0 for a frame of adequate ductility,
+lib/seismic_detailing.dart	34	8-8	yes	/// Table (8-8) of ECP 201, printed p.155: the response factor a grade earns when
+lib/seismic_engine.dart	2010	8-7-3-5-1	yes	/// ECP 201 8-7-3-5-1 p.143 against figure 8-4 p.144. A different subject from
+lib/seismic_engine.dart	2010	8-4	yes	/// ECP 201 8-7-3-5-1 p.143 against figure 8-4 p.144. A different subject from
+lib/seismic_zones.dart	1	8-2	yes	// The seismic zone of every city ECP 201 (2012) lists, table (8-2-b) p.119,
+lib/stiffness_note_text.dart	55	8-7-1	yes	'$c Ig, beams $b Ig. ECP 201 cl 8-7-1\'s defaults are $cc and $cb, and '
