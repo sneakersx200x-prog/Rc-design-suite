@@ -1308,6 +1308,22 @@ const Map<String, String> _ar = {
   'Deflection, total': 'الترخيم، الكلي',
   'Deflection, after the finishes': 'الترخيم، بعد التشطيبات',
   'Deflection, instantaneous (dead + live)': 'الترخيم، اللحظي (ميت + حي)',
+  'Thickness route': 'طريق السماكة',
+  'Pu not computed: the loads are not entered':
+      'Pu مش محسوب: الأحمال مش مدخلة',
+  'Two methods: the beam\'s end moment at this support is not computed, so only the frame solve is shown':
+      'طريقتين: عزم نهاية الكمرة عند الركيزة دي مش محسوب، فمعروض حل الفريم بس',
+  'No column of this suggestion can be shown yet: the model carries no column at that position':
+      'مفيش عمود من الاقتراح ده يظهر لسه: الموديل مافيهوش عمود في الموضع ده',
+  'Eq 4-82, its five conditions standing':
+      'معادلة 4-82 وشروطها الخمسة كلها متحققة',
+  'the span/depth ratio of 6-2-1-3-2, because a condition of Eq 4-82 does not hold':
+      'نسبة البحر/العمق في 6-2-1-3-2، لأن شرط من شروط معادلة 4-82 مش متحقق',
+  'The other route': 'الطريق التاني',
+  'the span/depth ratio would have given {0} mm, and Eq 4-82 governs here':
+      'نسبة البحر/العمق كانت هتدي {0} مم، ومعادلة 4-82 هي الحاكمة هنا',
+  'Eq 4-82 would have given {0} mm, and it cannot stand here; the ratio governs':
+      'معادلة 4-82 كانت هتدي {0} مم، ومش قادرة تقف هنا؛ فالنسبة هي الحاكمة',
   'not computed: the sustained share of the live load is the designer\'s, and it is not entered':
       'مش محسوب: الجزء الدائم من الحمل الحي بيحدده المصمم، ومش مدخل',
   'PARTIAL · deflection not computed': 'جزئي · الترخيم مش محسوب',

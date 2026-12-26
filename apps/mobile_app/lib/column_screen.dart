@@ -925,7 +925,25 @@ class _ColumnScreenState extends State<ColumnScreen> {
   /// support and that is a property of the methods, not an error in either.
   Widget _twoMethods(ColumnGroupResult g) {
     final his = hisBeamEndMoments[g.code];
-    if (his == null) return const SizedBox.shrink();
+    if (his == null) {
+      // The block stays and says which number it is waiting for: a block that
+      // vanishes reads as "nothing to report" instead of "one of the two
+      // methods has no moment to show".
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Text(
+          tr('Two methods: the beam\'s end moment at this support is not '
+              'computed, so only the frame solve is shown'),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 9.5,
+            height: 1.45,
+            color: context.palette.muted,
+          ),
+        ),
+      );
+    }
     final line = TextStyle(
       fontFamily: 'Manrope',
       fontFamilyFallback: const ['NotoSansArabic'],
