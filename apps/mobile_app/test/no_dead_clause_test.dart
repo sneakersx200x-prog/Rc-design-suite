@@ -47,6 +47,12 @@ void main() {
     final offenders = <String>[];
     for (final e in Directory('lib').listSync(recursive: true)) {
       if (e is! File || !e.path.endsWith('.dart')) continue;
+      // The register itself is not a citation of anything. citation_status.dart
+      // exists to say which numbers the print carries and which it does not,
+      // so its 'absent' entries are the record of the defect this test is
+      // about - reading them as citations made the file that documents the
+      // dead clause the only offender for it.
+      if (e.path.endsWith('citation_status.dart')) continue;
       final text = e.readAsStringSync();
       // Chapter 4 is cited as 4-x; the fire clauses of chapter two read
       // 2-4-4-3, so a bare 4-4 after a digit is a different clause and not a
