@@ -4,6 +4,8 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../column_engine.dart';
+import '../frame3_for_model.dart';
+import '../stiffness_note_text.dart';
 import 'report_fonts.dart';
 import 'drawing_palette.dart';
 import 'doc_l10n.dart';
@@ -341,7 +343,11 @@ class ColumnPdfReport {
           'corner bars ringed. HIS SHEET = his own cell, reproduced · '
           'ARITHMETIC ONLY = arithmetic checked, clause not · REVIEW = a value '
           'not established, nothing assumed. '
-          'The bars are drawn where the layout puts them, not to their own scale.',
+          'The bars are drawn where the layout puts them, not to their own scale. '
+          // What stiffness the joint moments on this sheet were solved on. The
+          // clause's numbers are the default and the project may declare its
+          // own, so the sentence is built from this project's config.
+          '${stiffnessLineFor(config.columnStiffnessFactor, config.beamStiffnessFactor, clauseColumn: kColumnStiffnessFactor, clauseBeam: kBeamStiffnessFactor, arabic: lang == 'ar')}',
     );
   }
 

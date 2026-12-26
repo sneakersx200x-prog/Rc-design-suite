@@ -11,6 +11,7 @@ import 'column_biaxial_check.dart';
 import 'column_convergence.dart';
 import 'column_brace_checklist.dart';
 import 'column_engine.dart';
+import 'stiffness_note_text.dart';
 import 'column_reference.dart';
 import 'column_seismic_checklist.dart';
 import 'column_seismic_detail.dart';
@@ -1349,6 +1350,34 @@ class _ColumnScreenState extends State<ColumnScreen> {
               fontSize: 10.5,
               height: 1.35,
               color: context.palette.ink,
+            ),
+          ),
+        ),
+      // What the moments above were solved on. Under the rows, because it
+      // describes the numbers and not the card: a moment from a frame of one
+      // stiffness is not a moment from a frame of another, and the reader is
+      // owed the difference rather than a tooltip.
+      if (g.mxByStoreyKNm.isNotEmpty || g.myByStoreyKNm.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Text(
+            pickText(
+              stiffnessCardLine(
+                design.config.columnStiffnessFactor,
+                design.config.beamStiffnessFactor,
+                arabic: true,
+              ),
+              stiffnessCardLine(
+                design.config.columnStiffnessFactor,
+                design.config.beamStiffnessFactor,
+              ),
+            ),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9.5,
+              height: 1.35,
+              color: context.palette.muted,
             ),
           ),
         ),
