@@ -10,6 +10,7 @@ import 'torsion_engine.dart';
 import 'cover_inputs.dart';
 import 'continuous_beam.dart';
 import 'crack_width.dart';
+import 'ec_modulus.dart' as ec;
 
 // The beam design pass: the section is chosen by the app from the moments the
 // continuous solve produces, using his workbook's own flexure and shear
@@ -1034,10 +1035,9 @@ String _crackRefusal(BeamDesignInputs inp) {
         '(BeamDesignInputs.section, Table 4-11 of cl. 4-3-2). Set it for $who; '
         'the mildest section is not assumed';
   }
-  if (inp.concreteModulusMpa == null) {
-    return 'REVIEW | $who: crack width not checked. Ec is not set '
-        '(BeamDesignInputs.concreteModulusMpa, N/mm2). It has no source in the '
-        'app yet and is not defaulted';
-  }
+  // Ec is no longer a refusal: cl. 2-3-2-3-1, Eq [2-1], p.2-23 gives it, and
+  // lib/ec_modulus.dart holds it once. A project can still override the field;
+  // what it cannot do any more is leave the check unrun for want of a number
+  // that has a page.
   return '';
 }

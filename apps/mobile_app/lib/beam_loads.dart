@@ -389,11 +389,9 @@ BeamLineDesign? designBeamLineWithLoads(
     // the live load is the code's own "permanent part" with no value printed.
     // Until both arrive the beam is PARTIAL, not WORKING, and the line says
     // which number is missing.
-    final deflectionLine = usedInputs.concreteModulusMpa == null
-        ? 'REVIEW | beam line ${line.name}: deflection not computed. Ec '
-            '(N/mm2) has no source in the app yet (BeamDesignInputs'
-            '.concreteModulusMpa), and it is not defaulted to 4400 sqrt(fcu)'
-        : usedInputs.sustainedLiveFraction == null
+    // Ec is no longer the blocker: cl. 2-3-2-3-1 gives it. What is still
+    // missing is the sustained share of the live load, and the line names it.
+    final deflectionLine = usedInputs.sustainedLiveFraction == null
             ? 'REVIEW | beam line ${line.name}: deflection not computed. The '
                 'sustained share of the live load is not held '
                 '(BeamDesignInputs.sustainedLiveFraction); the code names it and '
