@@ -10,6 +10,8 @@ import 'package:astruct/column_screen.dart';
 import 'loads_fixture.dart';
 import 'schedule_materials_fixture.dart';
 
+import 'app_frame.dart';
+
 // The loop settles, or it says why it cannot.
 //
 // "Solve the frame on the sections, size the columns on the moments that come
@@ -28,6 +30,10 @@ BuildingModel alternatingBuilding() =>
     BuildingModel(loads: loadsFor(23), floors: 12);
 
 void main() {
+  // The screen designs only with its inputs: a test that asserts a figure
+  // on a project with no loads is asserting the refusal.
+  setUp(enterDesignInputs);
+
   test('the demo building settles in two passes with no cycle', () {
     final c = convergeColumns(
       BuildingModel(),
