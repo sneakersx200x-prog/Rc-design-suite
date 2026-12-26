@@ -97,9 +97,9 @@ Future<FrameInk?> measure(Uint8List bytes) async {
   ui.Codec? codec;
   ui.Image? image;
   try {
-    codec = await ui.instantiateImageCodec(bytes).timeout(
-      const Duration(seconds: 5),
-    );
+    codec = await ui
+        .instantiateImageCodec(bytes)
+        .timeout(const Duration(seconds: 5));
     final frame = await codec.getNextFrame().timeout(
       const Duration(seconds: 5),
     );
