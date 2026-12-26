@@ -5,6 +5,7 @@ import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'footing_engine.dart';
 import 'footings_project.dart';
+import 'building_chain.dart';
 import 'load_chain.dart';
 import 'l10n.dart';
 
@@ -119,7 +120,7 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
         // The storeys, side by side, with each one's own slab: the building is
         // a stack, and one aggregate number hides that the first floor's slab
         // and the second's are two different slabs.
-        const SectionLabel('The storeys', trailing: 'PER STOREY'),
+        SectionLabel(tr('The storeys'), trailing: tr('PER STOREY')),
         SizedBox(
           height: 46,
           child: ListView.separated(
@@ -188,7 +189,7 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
             selected: selectedColumn,
             onPick: (id) => setState(() => _column = id),
           ),
-          ..._columnRows(chain, selectedColumn),
+          ..._columnRows(chain, selectedColumn, building: building),
         ],
         if (_tab == 1) ...[
           const SectionLabel('Where a panel goes', trailing: 'OWN ENGINE'),
@@ -556,7 +557,11 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
     return out;
   }
 
-  List<Widget> _columnRows(LoadChain chain, String columnId) {
+  List<Widget> _columnRows(
+    LoadChain chain,
+    String columnId, {
+    BuildingChain? building,
+  }) {
     final paths = chain.pathsTo(columnId);
     // The chain hands this column one link per floor from the beam ends, and one
     // more: its own weight over its whole length, from the top of the footing to
@@ -573,8 +578,13 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
         .fold(0.0, (a, l) => a + l.loadKN);
     final area = paths.fold(0.0, (a, p) => a + p.areaM2);
     final designed = chain.designedPuFor(columnId);
-    // The floors once each, and the column's own weight once.
-    final base = perFloor * chain.floors + ownWeight;
+    // What the column carries at its base: every storey's share that stands on
+    // it plus the column itself, from the building's own chains. This storey's
+    // chain alone is one floor's load, and printing that as the base of a
+    // ground column under-reports the column by every storey above it.
+    final base = building == null
+        ? perFloor * chain.floors + ownWeight
+        : building.baseLoadOf(columnId);
     final out = <Widget>[
       SheetValue(
         label: 'Area of slab it stands under',
@@ -603,7 +613,9 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
         label: 'Load at the base',
         value: base.toStringAsFixed(2),
         unit: 'kN',
-        source: 'one floor x ${chain.floors} floors, plus its own weight once',
+        source: building == null
+            ? 'one floor x ${chain.floors} floors, plus its own weight once'
+            : 'every storey that stands on it, plus the column itself',
       ),
     ];
     // The row prints whether or not the footings screen holds a number. It used
