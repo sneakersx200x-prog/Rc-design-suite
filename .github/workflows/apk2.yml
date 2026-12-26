@@ -69,6 +69,14 @@ jobs:
           python3 tools/build_expected.py "/tmp/$BUILD.xlsx" --out-dir /tmp/graph
           python3 tools/gate.py --graph "/tmp/graph/$BUILD.graph.json.gz" \
                                 --expected "/tmp/graph/$BUILD.expected.json.gz"
+          # A gate that modifies the tree it is judging is not a gate. This
+          # costs nothing and names itself the first time a step writes where
+          # it should have read.
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error::the evaluator gate changed the tree it checked"
+            git status --porcelain
+            exit 1
+          fi
           rm -f "/tmp/$BUILD.xlsx"
           {
             echo "### Evaluator gate: passed"
