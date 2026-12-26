@@ -150,7 +150,18 @@ class FootingsProject {
   }) {
     final rows = <FootingColumn>[];
     for (final c in model.columns) {
-      final perFloor = chain.arrivingAt(c.id).fold(0.0, (a, l) => a + l.loadKN);
+      // The floors' share once per floor, and the column's own weight once.
+      // Summing every link and multiplying by the floors counts the column five
+      // times: C1 came out at 1189.46 where the chain says 766.09, and every
+      // footing was designed on a load a third larger than the column carries.
+      final perFloor = chain
+          .arrivingAt(c.id)
+          .where((l) => l.from != LoadChain.kSelfWeight)
+          .fold(0.0, (a, l) => a + l.loadKN);
+      final own = chain
+          .arrivingAt(c.id)
+          .where((l) => l.from == LoadChain.kSelfWeight)
+          .fold(0.0, (a, l) => a + l.loadKN);
       final group = columnDesign == null
           ? null
           : _bottomGroup(columnDesign, '${c.id}-G1');
@@ -165,7 +176,7 @@ class FootingsProject {
             'edge' => FootingType.edge,
             _ => FootingType.interior,
           },
-          puKN: perFloor * model.floors,
+          puKN: perFloor * model.floors + own,
           columnBMm: section,
           columnHMm: group == null || group.hMm <= 0
               ? model.columnSideM * 1000
