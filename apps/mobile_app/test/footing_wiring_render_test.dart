@@ -17,6 +17,8 @@ import 'package:astruct/footings_project.dart';
 import 'package:astruct/footing_screen.dart';
 import 'package:astruct/project_store.dart';
 
+import 'app_frame.dart';
+
 /// The project a design is sized on: the two grades, the cover rule and the
 /// loads. Without them the screen refuses before it reads the allowable, and a
 /// test about the allowable unlocking the design would be measuring the wrong
@@ -45,6 +47,10 @@ Project _project() => Project(
 );
 
 void main() {
+  // The screen designs only with its inputs: a test that asserts a figure
+  // on a project with no loads is asserting the refusal.
+  setUp(enterDesignInputs);
+
   setUp(() {
     FootingsProject.resetShared();
     // The founding depth is on the drawings and the design is sized on it, so it

@@ -9,6 +9,8 @@ import 'package:astruct/feedback/feedback_action.dart';
 import 'package:astruct/inputs_screen.dart';
 import 'package:astruct/slab_screen.dart';
 
+import 'app_frame.dart';
+
 // The assistant and the flag are in the chrome, not on thirty screens, so the
 // guard is that the chrome really carries them: a sheet with a top bar and no
 // way to ask what a field means, or no way to report that it broke, is the
@@ -38,6 +40,10 @@ Future<void> _pump(WidgetTester t, Widget screen) async {
 }
 
 void main() {
+  // The screen designs only with its inputs: a test that asserts a figure
+  // on a project with no loads is asserting the refusal.
+  setUp(enterDesignInputs);
+
   testWidgets('every sheet carries the assistant and the flag', (t) async {
     for (final screen in <Widget>[const InputsScreen(), const SlabScreen()]) {
       await _pump(t, screen);

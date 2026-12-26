@@ -14,6 +14,10 @@ import 'full_project_fixture.dart';
 // tap, and that is tested here rather than assumed.
 
 void main() {
+  // The screen designs only with its inputs: a test that asserts a figure
+  // on a project with no loads is asserting the refusal.
+  setUp(enterDesignInputs);
+
   // A sheet with a design on it: the narration row exists only where the sheet
   // has something to narrate. The shared fixture carries the two grades and
   // nothing else, so the screen answers it with INVALID INPUT.

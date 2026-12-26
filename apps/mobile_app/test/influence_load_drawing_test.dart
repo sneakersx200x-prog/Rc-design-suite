@@ -39,6 +39,10 @@ BeamModel _model(List<BeamLoad> loads, {List<SupportKind?>? supports}) =>
     );
 
 void main() {
+  // The screen designs only with its inputs: a test that asserts a figure
+  // on a project with no loads is asserting the refusal.
+  setUp(enterDesignInputs);
+
   group('the drawn load is the load that was solved', () {
     test('a point load: its position and its size come from P and x', () {
       final box = _box();

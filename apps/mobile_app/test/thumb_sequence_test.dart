@@ -21,6 +21,8 @@ import 'package:astruct/design/tokens.dart' as sheet;
 import 'package:astruct/project_store.dart';
 import 'package:astruct/settings_screen.dart';
 
+import 'app_frame.dart';
+
 final _light = appTheme(Brightness.light);
 final _dark = appTheme(Brightness.dark);
 
@@ -72,6 +74,10 @@ Widget root(Widget home) {
 }
 
 void main() {
+  // The screen designs only with its inputs: a test that asserts a figure
+  // on a project with no loads is asserting the refusal.
+  setUp(enterDesignInputs);
+
   late Directory tmp;
 
   setUp(() async {

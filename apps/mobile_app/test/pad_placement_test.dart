@@ -225,6 +225,10 @@ Future<BuildingModel> _drawnModel(
 }
 
 void main() {
+  // The screen designs only with its inputs: a test that asserts a figure
+  // on a project with no loads is asserting the refusal.
+  setUp(enterDesignInputs);
+
   for (final theme in [Brightness.dark, Brightness.light]) {
     final name = theme == Brightness.dark ? 'dark' : 'light';
 

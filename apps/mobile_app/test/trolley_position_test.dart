@@ -9,6 +9,10 @@ import 'package:astruct/influence/influence_screen.dart';
 import 'app_frame.dart';
 
 void main() {
+  // The screen designs only with its inputs: a test that asserts a figure
+  // on a project with no loads is asserting the refusal.
+  setUp(enterDesignInputs);
+
   testWidgets('the trolley can be placed, and the value follows the place', (
     t,
   ) async {
