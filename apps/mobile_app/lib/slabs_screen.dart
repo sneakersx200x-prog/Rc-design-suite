@@ -656,6 +656,12 @@ class _SlabPanelListState extends State<SlabPanelList> {
     if (ratio < 2) {
       final tw = _twoWayDesign(p, thickness);
       if (tw == null) return ElementStatus.partial;
+      // What decides the design is the checks that ran: the thickness, the
+      // flexure, the shear, and the two instantaneous deflections. A part of
+      // the deflection that was never computed is a MISSING check, not a
+      // failed one - it does not turn the panel into REVIEW. What it does is
+      // keep the panel PARTIAL below, through hasDeflectionPath, so the badge
+      // can never claim more than the app checked.
       final defl = _deflection(p, thickness, tw);
       final ok =
           tw.thicknessOk &&

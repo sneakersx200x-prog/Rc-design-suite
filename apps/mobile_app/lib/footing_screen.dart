@@ -1170,6 +1170,17 @@ class _FootingScreenState extends State<FootingScreen> {
         : value == value.roundToDouble()
         ? value.toStringAsFixed(0)
         : value.toString();
+    // A load from the chain is 1186.33890625 and the box was cutting its tail
+    // off: the screen was not printing the number it computed. The field keeps
+    // its width and the type gets smaller as the number gets longer, so the
+    // whole number is on the screen at every length this screen produces.
+    final size = text.length <= 6
+        ? 12.0
+        : text.length <= 9
+        ? 10.5
+        : text.length <= 12
+        ? 9.0
+        : 8.0;
     return SizedBox(
       width: width,
       child: TextFormField(
@@ -1178,7 +1189,7 @@ class _FootingScreenState extends State<FootingScreen> {
         style: TextStyle(
           fontFamily: 'Manrope',
           fontFamilyFallback: const ['NotoSansArabic'],
-          fontSize: 12,
+          fontSize: size,
           color: context.palette.ink,
         ),
         decoration: InputDecoration(
