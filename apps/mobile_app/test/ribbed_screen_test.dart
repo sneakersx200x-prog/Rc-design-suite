@@ -12,6 +12,8 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/project_store.dart';
 import 'package:astruct/ribbed_screen.dart';
 
+import 'app_frame.dart';
+
 Future<void> _loadFonts() async {
   for (final entry in {
     'Manrope': 'assets/fonts/Manrope.ttf',
@@ -83,9 +85,12 @@ Future<void> _pump(WidgetTester t) async {
   t.view.physicalSize = const Size(400, 900);
   t.view.devicePixelRatio = 1.0;
   addTearDown(t.view.reset);
-  await t.pumpWidget(
-    const MaterialApp(debugShowCheckedModeBanner: false, home: RibbedScreen()),
-  );
+  // The app frame, not a bare MaterialApp: every sheet screen reads its
+  // palette from a SheetScope, and without one the screen asserts before it
+  // paints a single field. The harness is the same one the goldens use, so the
+  // picture a test takes is the picture the app draws - direction, palette and
+  // theme included.
+  await t.pumpWidget(appFrame(const RibbedScreen()));
   await t.pumpAndSettle();
 }
 

@@ -6,8 +6,8 @@ import 'app_commit.dart';
 
 export 'app_commit.dart';
 
-const String kAppVersion = '1.18.3';
-const int kAppBuild = 36;
+const String kAppVersion = '1.18.5';
+const int kAppBuild = 39;
 
 /// The commit this binary was built from. It lives in app_commit.dart, which
 /// tool/gen_app_commit.py writes at build time: he could not tell which file
