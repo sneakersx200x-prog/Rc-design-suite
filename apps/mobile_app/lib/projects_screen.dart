@@ -458,10 +458,10 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     return [
       if (_loadFailed) _loadFailedBanner(),
       if (_renameNote != null) _renameBanner(),
-      // Making a project is the reason to be on this tab, so it is a button on
-      // the page and not only the word NEW in the top bar.
-      _button(tr('NEW PROJECT'), _newProject),
-      const SizedBox(height: 14),
+      // One create button on this tab, and it is the one under the list: on a
+      // phone the list grows past the fold and the thumb is at the bottom, so a
+      // button at the top is a button that walks away from the hand. The two
+      // read as one control repeated, which is how they were reported.
       // The count belongs in the label, not in the dim trailing note: at the
       // trailing position it was too faint to read on the dark card.
       SectionLabel(trf('PROJECTS · {0} saved', ['${_projects.length}'])),
