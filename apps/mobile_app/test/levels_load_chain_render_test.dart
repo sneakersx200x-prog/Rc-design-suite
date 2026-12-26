@@ -194,6 +194,14 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
 
+    // The rows are the model's, on the load the chain gives them. The project
+    // seeded its footings when it opened - before this test's loads existed -
+    // and a row designed on nothing prints Pu 0 under a pad at the minimum
+    // size, which is what the master of this picture was recording. Entered
+    // here rather than in setUp so the levels and the chain pictures above are
+    // the pictures they were.
+    enterFootingsFromModel();
+
     await tester.pumpWidget(appFrame(const FootingScreen()));
     await tester.pumpAndSettle();
 

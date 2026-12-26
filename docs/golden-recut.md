@@ -178,3 +178,59 @@ M2 0.742 to 0.716, and the whole internal-forces table differs line by line
 (-30.77 / -15.10 / -478.70 against -13.52 / -6.65 / -202.05 at the first row).
 A master in one language cannot be compared with a render in another, and a
 moment that halves is a question for the frame's owner.
+
+### `influence_hall_frame_weak.png`, cut again after the engine fix
+
+The master this batch cut first recorded a defect: a sloping three-hinged
+frame was solved by the indeterminate solver, which has pin bases and no crown
+hinge, so it printed a two-hinged frame's numbers under the three-hinged name.
+`81d69fca` closes it - both cases go through the closed form, H = wL^2 /
+(8(h + rise)), and the crown moment is zero by definition.
+
+Cut again on that engine, and the two hinges are where they should be:
+**crown moment 0.00 kN m, base moment 0.00 kN m**. The connection moment is
+1713.73 kN m, the thrust 285.62 kN, the vertical at the base 514.12 kN, the
+total load 1028.24 kN with Sigma V equal to it, and the internal-forces table
+carries 1713.73 / 285.62 / 514.12 on every member.
+
+The thrust is 285.62 and not the 324.44 the fix was described with, and the
+reason is the load, not the formula: this frame carries 51.41 kN/m, and
+51.41 x 20^2 / (8 x (6 + 3)) = 285.6. The 324.44 belongs to the 58.4 kN/m
+frame in the fix's own test.
+
+### `footings_from_model.png`, parked: the load came back and it is not the master's
+
+The master was a picture of rows designed on nothing. `startProjectIfNone` seeds
+the footings at the moment the project opens, and every fixture enters the loads
+after that, so `FootingsProject.fromModel` read a chain with no loads in it: Pu
+0.0 on every column, every pad at the 0.50 m minimum, under a note that reads
+like a design. The soil was already entered in the fixture - it was never the
+soil that was missing.
+
+Re-seeded on the chain after the loads (`enterFootingsFromModel` in
+`test/app_frame.dart`), and twice, because the load a column carries includes
+its own weight, which is its length, which is the footing's thickness, which is
+the design the soil gives. One pass comes back light.
+
+Pu is back, and it is not the number the master holds:
+
+| row | master | render |
+| --- | --- | --- |
+| C1 corner | Pu 429.891406 kN, 1.20 x 1.25 m, t 714 | Pu 1186.33890 kN, 1.95 x 1.95 m, t 500 |
+| C2 edge | Pu 1166.25468 kN, 1.95 x 1.95 m, t 714 | Pu 2104.96718 kN, 2.60 x 2.60 m, t 500 |
+
+Parked, and not cut, for two reasons.
+
+1. Every number moved, and the load is the one that matters: the chain now
+   gives C1 237.27 kN a floor where the master was recorded on 85.98. That is
+   the same 18.5 m^2 the chain's own sub-line implies for a corner column on a
+   15 x 12 m grid - a question the chain owner already holds - and a footing
+   sized on it is 2.60 m square. Cutting this master would freeze a load nobody
+   has explained.
+2. The render clips it. `1186.33890` is drawn wider than the Pu field and the
+   last digits are cut off at the field's edge, so the picture does not even
+   print the number it computed. A field that clips a load is a defect in the
+   screen, and it is the screen's to fix before this master is recorded.
+
+The thickness is 500 and not 714 on both rows, which is cl. 6-7-1 (p.6-69) and
+not the 40 phi dowel rule the master was recorded on.
