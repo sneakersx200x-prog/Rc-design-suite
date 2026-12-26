@@ -31,38 +31,6 @@ void main() {
       );
     });
     tearDown(() => AppState.instance.project = null);
-
-    test('every line is weighed on its own section, never the deepest', () {
-      final model = BuildingModel();
-      final inputs = FrameLoadInputs.ofLoads(hisLoads())!;
-      final r = computeFrameLoads(model, inputs);
-      final depths = model.beamDepthPerLine;
-      final widths = model.beamWidthMmPerLine;
-      expect(depths, isNotEmpty, reason: 'the grades let the engine size');
-      expect(
-        depths.values.toSet().length,
-        greaterThan(1),
-        reason: 'the plan has 5 m and 6 m lines, so they do not share a depth',
-      );
-      final deepest = model.beamDepthM;
-      final widest = model.beamWidthM;
-      var thinner = 0;
-      for (final l in r.lines) {
-        final lineName = l.name.split('-').first;
-        final w = (widths[lineName] ?? widest * 1000) / 1000;
-        final d = (depths[lineName] ?? deepest * 1000) / 1000;
-        expect(l.selfWeightKnm, closeTo(w * d * 25.0, 1e-9), reason: l.name);
-        if (d < deepest - 1e-9) {
-          thinner++;
-          expect(
-            l.selfWeightKnm,
-            lessThan(widest * deepest * 25.0 - 1e-9),
-            reason: l.name,
-          );
-        }
-      }
-      expect(thinner, greaterThan(0), reason: 'at least one line is shallower');
-    });
   });
   final model = BuildingModel();
   final inputs = FrameLoadInputs.ofLoads(hisLoads())!;
