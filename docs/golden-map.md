@@ -523,3 +523,107 @@ screens the repository no longer draws:
 ### `test/zzz_theme_sweep_test.dart` - 22
 
 `sweep_beams_dark.png`, `sweep_beams_light.png`, `sweep_building_dark.png`, `sweep_building_light.png`, `sweep_cap_dark.png`, `sweep_cap_light.png`, `sweep_columns_dark.png`, `sweep_columns_light.png`, `sweep_combined_dark.png`, `sweep_combined_light.png`, `sweep_footings_dark.png`, `sweep_footings_light.png`, `sweep_home_dark.png`, `sweep_home_light.png`, `sweep_plan_dark.png`, `sweep_plan_light.png`, `sweep_projects_dark.png`, `sweep_projects_light.png`, `sweep_slabs_dark.png`, `sweep_slabs_light.png`, `sweep_walls_dark.png`, `sweep_walls_light.png`
+
+## Deleted - no code draws these
+
+Removed in `a4921ac1`. Not compared by any test, and named nowhere in `lib/`
+or `test/`. They come back with `git show a4921ac1^:apps/mobile_app/test/goldens/<name>`.
+
+- `bar_schedule_refused.png`
+- `beam_asset_results.png`
+- `beam_build357_results.png`
+- `beam_file_diagrams.png`
+- `beam_file_results.png`
+- `beam_tab_design.png`
+- `beam_tab_diagrams.png`
+- `beam_tab_geometry.png`
+- `beam_tab_loads.png`
+- `beam_tab_results.png`
+- `column_file_detail.png`
+- `combined_footing_file.png`
+- `footing_banner_1to1.png`
+- `footing_file_detail.png`
+- `footing_tab_detail.png`
+- `footing_tab_footings.png`
+- `footing_table_1to1.png`
+- `footing_wiring_b498.png`
+- `footing_wiring_nofile.png`
+- `geo_working_360.png`
+- `geotech_override_360.png`
+- `geotech_sample_button_360.png`
+- `geotech_sample_card_360.png`
+- `geotech_sample_cleared_360.png`
+- `geotech_xy_gamma_360.png`
+- `home_after2_dark_ar.png`
+- `home_after2_dark_en.png`
+- `home_after2_light_ar.png`
+- `home_after2_light_en.png`
+- `home_after3_dark_ar.png`
+- `home_after3_dark_en.png`
+- `home_after3_light_ar.png`
+- `home_after3_light_en.png`
+- `home_after4_light_ar.png`
+- `home_after5_light_ar.png`
+- `home_after6_light_en.png`
+- `home_after_dark_ar.png`
+- `home_after_dark_en.png`
+- `home_after_light_ar.png`
+- `home_after_light_en.png`
+- `home_before_dark_ar.png`
+- `home_before_dark_en.png`
+- `home_before_light_ar.png`
+- `home_before_light_en.png`
+- `home_workbook_open.png`
+- `loads_edited.png`
+- `loads_file.png`
+- `pilecap_file_checks.png`
+- `pilecap_tab_cap.png`
+- `pilecap_tab_checks.png`
+- `pilecap_tab_reinforcement.png`
+- `plan_3d.png`
+- `plan_3d_two_floors.png`
+- `plan_3d_under.png`
+- `plan_elements.png`
+- `plan_model.png`
+- `plan_rectangle.png`
+- `settings_report_language.png`
+- `slab_file_results.png`
+- `slab_results_360.png`
+- `x_footings_detail.png`
+- `x_footings_haunch.png`
+- `x_footings_inputs.png`
+- `x_footings_list.png`
+- `x_pilecap_b498.png`
+- `zz_building_dark.png`
+- `zz_building_light.png`
+- `zz_splash_dark.png`
+
+## The 23 named but never reached, and why
+
+Run one by one on this tree, the reason each never reaches its comparison:
+
+- **`test/goldens_test.dart` - 12 masters** (`home_screen_default`,
+  `home_screen_full`, `column_screen_full`, `column_screen_phone`,
+  `footing_screen_full`, `footing_screen_phone`, `slab_screen_full`,
+  `panel_table_full`, `pile_cap_full`, `pile_cap_phone`, `beam_screen_full`,
+  `column_tie_block`). Every test in the file opens with
+  `tap(find.textContaining('Get started'))` and the home screen no longer has
+  that text, so the tap throws before anything is drawn: *Found 0 widgets with
+  text containing Get started*. The home opens on the project now
+  (`81dba082`), so the button the tests reach for is gone.
+- **`test/zz_slab_render_test.dart` - 3** (`zz_slab_light`, `zz_slab_dark`,
+  `zz_slab_ar`). The same tap, the same message.
+- **`test/hall_frame_golden_test.dart` - 2** (`influence_hall_frame_weak`,
+  `influence_hall_frame_monolithic`). The first test fails on the pixel
+  comparison of `influence_hall_frame.png` (29.12%), and the two that follow
+  throw `Bad state: No element` - a finder that no longer matches - so the
+  weak and monolithic frames are never drawn.
+- **`test/levels_load_chain_render_test.dart` - 4** (`load_chain_columns`,
+  `load_chain_panels`, `load_chain_totals`, `footings_from_model`). **These are
+  not hidden coverage.** Their comparisons are written to
+  `matchesGoldenFile('${dir.path}/...')`, a scratch directory, not to
+  `test/goldens` - so the masters in `test/goldens` with those names are older
+  than the test. The tests themselves fail on the screen state first: *Found 0
+  widgets with text "0.000"*, *Found 0 widgets with text "C1"*.
+- **`beam_diagrams.png` and `slabs.png`** are named in `lib/`, not in a golden
+  expectation - a coincidence of string, not coverage.
