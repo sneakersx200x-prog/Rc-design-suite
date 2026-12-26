@@ -937,6 +937,16 @@ class AppState {
     if (p == null) return;
     p.setValue(module, key, value);
     store.saveSoon(p);
+    // The footings wait for the loads, so the moment the last one is entered is
+    // the moment they can be seeded. Without this the seed never ran in the
+    // real path: the project opens with no loads, the open-time seed returns,
+    // and the pads stayed on the starter example until somebody pressed the
+    // re-seed on the footings screen.
+    if (module == 'loads' &&
+        !FootingsProject.shared.seededFromModel &&
+        loadsResult != null) {
+      seedFootingsFromModel();
+    }
     valueRevision.value++;
   }
 
