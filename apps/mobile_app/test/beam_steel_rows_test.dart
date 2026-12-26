@@ -56,7 +56,26 @@ void main() {
           'hogging ${d.hoggingKNm} kN.m needs $need mm2, card says ${d.asNegMm2}',
     );
     // And the moment it was sized from is the one it prints.
-    expect(d.hoggingKNm, closeTo(line.result.maxHogging.abs(), 1e-9));
+    //
+    // Which moment that is depends on the redistribution. The steel is sized
+    // from the design moment, and when the beam redistributes the design moment
+    // is the redistributed one, not the elastic peak it came from: on this
+    // fixture the card prints "Steel, hogging 710 mm2 for M- 89.0 kN.m at d
+    // 397 mm", and two rows above it "Redistribution, hogging 89.0 kN.m after,
+    // 98.9 kN.m before". This assertion used to demand the design moment equal
+    // the elastic peak, which was true only before the beam redistributed, and
+    // it is what made a row sized correctly for its own demand read as a beam
+    // under it.
+    if (line.redistributionApplied) {
+      expect(d.hoggingKNm, closeTo(line.redistributedHoggingKNm.abs(), 1e-9));
+      expect(
+        d.hoggingKNm,
+        lessThan(line.elasticHoggingKNm.abs()),
+        reason: 'the redistributed hogging sits below the elastic peak',
+      );
+    } else {
+      expect(d.hoggingKNm, closeTo(line.elasticHoggingKNm.abs(), 1e-9));
+    }
   });
 
   test('the bottom steel carries the sagging the card prints, flange included', () {
