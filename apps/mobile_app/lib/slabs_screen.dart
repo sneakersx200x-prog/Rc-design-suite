@@ -20,6 +20,7 @@ import 'slab_panel_3d.dart';
 import 'slab_panel_continuity.dart';
 import 'slab_schedule.dart';
 import 'ribbed_slab.dart' show effectiveSpanMm;
+import 'slab_deflection.dart';
 import 'slab_two_way.dart';
 import 'number_input.dart';
 import 'design/project_model.dart';
@@ -594,6 +595,43 @@ class _SlabPanelListState extends State<SlabPanelList> {
   /// the row prints. The row and the badge both read this, so the word at the
   /// top of the screen and the word on a row can never disagree.
 
+  /// The panel's deflection, or null when a value it needs is not there.
+  ///
+  /// The service moment is the design's own coefficient at the service load:
+  /// the factored moment scaled by w_service / w_ultimate, which is exact while
+  /// the coefficient is the same one. Everything else is the design's own
+  /// numbers, so the check is on the section the panel will be built as.
+  SlabPanelDeflection? _deflection(PanelNode p, double thickness, TwoWayDesign tw) {
+    final loads = _loads;
+    if (loads == null || _wu == null || _wu! <= 0) return null;
+    final wService = loads.deadFloor + loads.liveFloor;
+    if (wService <= 0) return null;
+    final bar = chooseBar(tw.asPosShort);
+    return slabPanelDeflection(
+      SlabPanelDeflectionInput(
+        shortSpanMm: _effectiveSpanM(
+          (p.x1 - p.x0) < (p.y1 - p.y0) ? (p.x1 - p.x0) : (p.y1 - p.y0),
+          thickness,
+        ).m *
+            1000,
+        thicknessMm: tw.thickness,
+        effectiveDepthMm: tw.dShortMm,
+        fcu: _values.fcu!,
+        fy: _values.fy!,
+        asProvidedMm2: bar.providedMm2,
+        momentServiceKnm: tw.mPosShort * wService / _wu!,
+        wDeadKnm2: loads.deadFloor,
+        wLiveKnm2: loads.liveFloor,
+        zeta: LoadDuration.fiveYearsOrMore.zeta,
+        muDash: 0,
+        elasticFactor: 5 / 384,
+        elasticFactorBasis:
+            '5/384 for a span simply supported at both ends - structural '
+            'analysis, not a code value',
+      ),
+    );
+  }
+
   ElementStatus _panelStatus(PanelNode p, double thickness) {
     // A value the project has not set outranks every design question below:
     // nothing here was computed, so nothing here can be a partial pass.
@@ -604,13 +642,17 @@ class _SlabPanelListState extends State<SlabPanelList> {
     if (ratio < 2) {
       final tw = _twoWayDesign(p, thickness);
       if (tw == null) return ElementStatus.partial;
-      final ok = tw.thicknessOk && tw.flexureOk && tw.shearOk;
+      final defl = _deflection(p, thickness, tw);
+      final ok = tw.thicknessOk &&
+          tw.flexureOk &&
+          tw.shearOk &&
+          (defl == null || defl.ok);
       return ElementStatus.forPanel(
         design: ok ? ElementStatus.working : ElementStatus.review,
         clauseApplies: tw.thicknessPath.clauseApplies,
-        // No deflection path is computed yet. When one is, it decides this,
-        // and the panel stops being PARTIAL by itself.
-        hasDeflectionPath: false,
+        // The calculation is the check now: where it runs it decides, and
+        // where a value it needs is missing the panel stays PARTIAL.
+        hasDeflectionPath: defl != null,
       );
     }
     // One continuity for the panel, read once and used by the design and by
@@ -1006,6 +1048,33 @@ class _SlabPanelListState extends State<SlabPanelList> {
                           : '${thickness.toStringAsFixed(0)} mm',
                     ),
                     if (tw != null) ...[
+                      // The deflection the panel was held to, when it was
+                      // computed: the number, the limit and the equation.
+                      Builder(
+                        builder: (context) {
+                          final defl = _deflection(p, thickness, tw);
+                          if (defl == null) {
+                            return _kv(
+                              'Deflection',
+                              tr('not computed: a value the calculation needs is '
+                                  'not entered'),
+                            );
+                          }
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _kv('Deflection, total', defl.line),
+                              _kv(
+                                'Deflection, live instantaneous',
+                                '${defl.deltaLiveInstantMm.toStringAsFixed(2)} '
+                                'mm against '
+                                '${defl.limitLiveInstantMm.toStringAsFixed(2)} '
+                                'mm (L/360, Eq 4-76)',
+                              ),
+                            ],
+                          );
+                        },
+                      ),
                       _kv(
                         'Thickness required / adopted',
                         '${tw.thicknessRequired.toStringAsFixed(0)} / ${tw.thickness.toStringAsFixed(0)} mm',

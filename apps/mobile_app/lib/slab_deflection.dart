@@ -242,3 +242,157 @@ class DeflectionCheck {
       '${allowedMm.toStringAsFixed(1)} mm (L/${limit.divisor.toStringAsFixed(0)}, '
       'Eq ${limit.eq})';
 }
+
+/// One slab panel's deflection, assembled from the pieces above.
+///
+/// This is the check that closes a panel: Eq 4-70 for the effective inertia,
+/// Eq 4-74 for the total limit and Eq 4-76 for the instantaneous live part.
+/// Everything it needs is an argument - the effective depth, the steel the
+/// panel actually carries, the service moment, the two service loads - because
+/// a deflection computed from a value this file invented would be a number
+/// about another building.
+///
+/// Two of the inputs are not code values and the result carries them as notes:
+/// the elastic coefficient (5/384 simply supported, 1/384 fixed at both ends is
+/// structural analysis, not a clause) and the concrete modulus, which is the
+/// 4400 sqrt(fcu) this app's frame engines already use.
+class SlabPanelDeflectionInput {
+  const SlabPanelDeflectionInput({
+    required this.shortSpanMm,
+    required this.thicknessMm,
+    required this.effectiveDepthMm,
+    required this.fcu,
+    required this.fy,
+    required this.asProvidedMm2,
+    required this.momentServiceKnm,
+    required this.wDeadKnm2,
+    required this.wLiveKnm2,
+    required this.zeta,
+    required this.muDash,
+    required this.elasticFactor,
+    required this.elasticFactorBasis,
+  });
+
+  /// The short span the limit is measured on, and the depth the section is
+  /// built on, both mm.
+  final double shortSpanMm, thicknessMm, effectiveDepthMm;
+
+  final double fcu, fy;
+
+  /// Steel provided in the short direction, mm2 per metre.
+  final double asProvidedMm2;
+
+  /// The service moment in the short direction, kN.m per metre.
+  final double momentServiceKnm;
+
+  /// The service loads, kN/m2.
+  final double wDeadKnm2, wLiveKnm2;
+
+  /// The creep factor's two terms: the duration factor (Eq 4-73) and the
+  /// compression-steel ratio at the section the page names.
+  final double zeta, muDash;
+
+  /// The share of w L^4 / (E I) the support condition gives, and where it came
+  /// from. Required: it has no default, because it is not a code value.
+  final double elasticFactor;
+  final String elasticFactorBasis;
+}
+
+class SlabPanelDeflection {
+  const SlabPanelDeflection({
+    required this.deltaTotalMm,
+    required this.limitTotalMm,
+    required this.deltaLiveInstantMm,
+    required this.limitLiveInstantMm,
+    required this.inertiaMm4,
+    required this.crackedInertiaMm4,
+    required this.crackingMomentKnm,
+    required this.notes,
+  });
+
+  final double deltaTotalMm, limitTotalMm;
+  final double deltaLiveInstantMm, limitLiveInstantMm;
+  final double inertiaMm4, crackedInertiaMm4, crackingMomentKnm;
+  final List<String> notes;
+
+  bool get totalOk => deltaTotalMm <= limitTotalMm;
+  bool get liveOk => deltaLiveInstantMm <= limitLiveInstantMm;
+  bool get ok => totalOk && liveOk;
+
+  String get line =>
+      'delta ${deltaTotalMm.toStringAsFixed(1)} mm against '
+      '${limitTotalMm.toStringAsFixed(1)} mm (L/250, Eq 4-74)';
+}
+
+/// Null when a value the calculation needs is not there: the caller says which
+/// rather than printing a deflection it made up.
+SlabPanelDeflection? slabPanelDeflection(SlabPanelDeflectionInput i) {
+  if (i.shortSpanMm <= 0 ||
+      i.thicknessMm <= 0 ||
+      i.effectiveDepthMm <= 0 ||
+      i.fcu <= 0 ||
+      i.fy <= 0 ||
+      i.asProvidedMm2 <= 0 ||
+      i.momentServiceKnm <= 0 ||
+      i.wDeadKnm2 < 0 ||
+      i.wLiveKnm2 < 0 ||
+      i.elasticFactor <= 0) {
+    return null;
+  }
+  final notes = <String>[];
+  final ec = 4400 * math.sqrt(i.fcu);
+  final modularRatio = 200000 / ec;
+  const b = 1000.0;
+  final ig = b * math.pow(i.thicknessMm, 3) / 12;
+  final yt = i.thicknessMm / 2;
+  final mcrN = mCrNmm(fcu: i.fcu, fy: i.fy, igMm4: ig, ytMm: yt);
+  final icr = crackedInertiaMm4(
+    bMm: b,
+    dMm: i.effectiveDepthMm,
+    asMm2: i.asProvidedMm2,
+    modularRatio: modularRatio,
+  );
+  final ie = effectiveInertiaMm4(
+    mCrNmmValue: mcrN,
+    maNmm: i.momentServiceKnm * 1e6,
+    igMm4: ig,
+    icrMm4: icr,
+  );
+  final deadPlusLive = elasticDeflectionMm(
+    wKnm2: i.wDeadKnm2 + i.wLiveKnm2,
+    spanMm: i.shortSpanMm,
+    eNmm2: ec,
+    inertiaMm4: ie,
+    factor: i.elasticFactor,
+  );
+  final dead = elasticDeflectionMm(
+    wKnm2: i.wDeadKnm2,
+    spanMm: i.shortSpanMm,
+    eNmm2: ec,
+    inertiaMm4: ie,
+    factor: i.elasticFactor,
+  );
+  if (deadPlusLive.isNaN || dead.isNaN) return null;
+  notes.add(
+    'E_c = 4400 sqrt(f_cu) = ${ec.toStringAsFixed(0)} N/mm2, the value this '
+    'app\'s frame engines use; the print is not cited for it',
+  );
+  notes.add('elastic coefficient: ${i.elasticFactorBasis}');
+  notes.add(
+    'the instantaneous part is the dead-plus-live deflection less the dead '
+    'alone, Eq 4-77; the creep factor of Eq 4-73 is not applied to it',
+  );
+  return SlabPanelDeflection(
+    deltaTotalMm: deadPlusLive,
+    limitTotalMm: kLimitTotal.of(i.shortSpanMm),
+    deltaLiveInstantMm: instantLiveDeflectionMm(
+      deadPlusLiveMm: deadPlusLive,
+      deadMm: dead,
+    ),
+    limitLiveInstantMm: kLimitLiveInstant.of(i.shortSpanMm),
+    inertiaMm4: ie,
+    crackedInertiaMm4: icr,
+    crackingMomentKnm: mcrN / 1e6,
+    notes: notes,
+  );
+}
