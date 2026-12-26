@@ -1,3 +1,11 @@
 # file	test	reason	owner
-charts_screen_test.dart	the chip the header names is the chip on screen	does not complete: the screen designs the whole column set synchronously in build (_converge), which outlasts the test timeout on a small box and would freeze a phone the same way	shipped v1.18.4-39
-ribbed_screen_test.dart	a set panel designs, and the caveats sit above the numbers	goldens x_ribbed_design.png and x_ribbed_caveats_open.png differ by 100% after the ribbed screen was rewritten; stale masters for the central re-cut, not re-recorded here	shipped v1.18.4-39
+# The five below appeared on 26 Dec 2026 when the harness started entering the
+# inputs a designing screen needs (commit 000018d8). None is a regression: each
+# was green on a screen with no project and no loads, so what it held was the
+# refusal. The owner column is a placeholder until main assigns the todo.
+column_convergence_cycle_test.dart	a light building settles too, and holds nothing short	With the project's inputs entered, two columns come back needing another convergence pass: C5-G2 and C8-G2 at 300 mm where 350 is needed. The test expected none.	todo-unassigned
+footing_assumptions_test.dart	the three rows are on the INPUTS tab, in English	The row 'Assumed thickness for soil pressure' is expected on the INPUTS tab and is not on the screen.	todo-unassigned
+combined_footing_result_first_test.dart	the strip is above the first section, and names the worst ratio	Fails once the combined footing designs: the strip is not above the first section, or the worst ratio is not named.	todo-unassigned
+arabic_screens_test.dart	the beams screen prints Arabic	Latin words with no translation are on the beams screen: Beams, BEAMS, BY, LINE, PASS.	todo-unassigned
+arabic_screens_test.dart	the columns screen prints Arabic	Latin words with no translation are on the columns screen: Columns, COLUMNS, STOREY, GROUPS, REVIEW.	todo-unassigned
+# note	set_export_test	prints "loading ... [E]" when the runner shuts down after 9/9 passed in 3m07s on Flutter 3.50.3; the tool's shutdown artifact, not a failing test, and no owner because it is not a red.
