@@ -126,6 +126,7 @@ class RibbedDimensions {
     required this.ribWidthMm,
     required this.toppingMm,
     required this.depthMm,
+    this.stirrupMm = 8,
     this.limits = const RibbedLimits(),
   });
 
@@ -160,6 +161,15 @@ class RibbedDimensions {
 
   /// The overall depth, t.
   final double depthMm;
+
+  /// The link diameter, phi_link. Eight unless the project says otherwise.
+  ///
+  /// A rib has a link, and the cover is measured to the link's surface, so the
+  /// effective depth is t - cover - phi_link - phi_bar/2. Leaving the link out
+  /// makes d larger, and a larger d asks for less steel: the error is in the
+  /// unsafe direction. At t = 300, cover 25, phi 12 it was 269 mm instead of
+  /// 261, and the steel came out 3.5 per cent light.
+  final double stirrupMm;
 
   /// e/10 for a ribbed slab, e/12 for a waffle: the topping the spacing asks
   /// for before the 50 mm floor.
@@ -574,6 +584,7 @@ RibCurtailment? ribCurtailment({
   required double ribWidthMm,
   required double depthMm,
   required double coverMm,
+  required double stirrupMm,
   required double fy,
   required double fcu,
   required bool oneWay,
@@ -616,6 +627,8 @@ RibCurtailment? ribCurtailment({
     ribWidthMm: ribWidthMm,
     depthMm: depthMm,
     coverMm: coverMm,
+    stirrupMm: stirrupMm,
+    barMm: barMm,
     fcu: fcu,
     fy: fy,
   );
@@ -653,11 +666,13 @@ double _ribCapacityKNm({
   required double ribWidthMm,
   required double depthMm,
   required double coverMm,
+  required double stirrupMm,
+  required double barMm,
   required double fcu,
   required double fy,
 }) {
   final as = bars * barArea;
-  final d = depthMm - coverMm;
+  final d = depthMm - coverMm - stirrupMm - barMm / 2;
   final a = as * fy / (0.67 * fcu * ribWidthMm);
   return as * fy / 1.15 * (d - a / 2) / 1e6;
 }
@@ -939,6 +954,7 @@ RibSteel? ribSteelFor({
   required double ribWidthMm,
   required double depthMm,
   required double coverMm,
+  required double stirrupMm,
   required double barMm,
   required double fcu,
   required double fy,
@@ -947,12 +963,13 @@ RibSteel? ribSteelFor({
       ribWidthMm <= 0 ||
       depthMm <= 0 ||
       coverMm < 0 ||
+      stirrupMm < 0 ||
       barMm <= 0 ||
       fcu <= 0 ||
       fy <= 0) {
     return null;
   }
-  final d = depthMm - coverMm - barMm / 2;
+  final d = depthMm - coverMm - stirrupMm - barMm / 2;
   if (d <= 0) return null;
   final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
@@ -1439,6 +1456,7 @@ RibbedPanelDesign ribbedPanelDesign({
           ribWidthMm: dimensions.ribWidthMm,
           depthMm: dimensions.depthMm,
           coverMm: coverMm,
+          stirrupMm: dimensions.stirrupMm,
           barMm: barMm,
           fcu: fcu,
           fy: fy,
@@ -1472,6 +1490,7 @@ RibbedPanelDesign ribbedPanelDesign({
           ribWidthMm: dimensions.ribWidthMm,
           depthMm: dimensions.depthMm,
           coverMm: coverMm,
+          stirrupMm: dimensions.stirrupMm,
           barMm: barMm,
           fcu: fcu,
           fy: fy,
@@ -1487,6 +1506,7 @@ RibbedPanelDesign ribbedPanelDesign({
           ribWidthMm: dimensions.ribWidthMm,
           depthMm: dimensions.depthMm,
           coverMm: coverMm,
+          stirrupMm: dimensions.stirrupMm,
           fy: fy,
           fcu: fcu,
           oneWay: oneWay,

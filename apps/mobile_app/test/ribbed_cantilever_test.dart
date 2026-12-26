@@ -13,6 +13,7 @@ RibbedCantileverDesign? design({
   ribWidthMm: 100,
   depthMm: 300,
   coverMm: 30,
+        stirrupMm: 8,
   barMm: 16,
   fcu: 25,
   fy: 400,

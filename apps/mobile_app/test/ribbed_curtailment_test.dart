@@ -21,6 +21,7 @@ void main() {
     ribWidthMm: 120,
     depthMm: 300,
     coverMm: 25,
+        stirrupMm: 8,
     fy: 400,
     fcu: 30,
     oneWay: oneWay,

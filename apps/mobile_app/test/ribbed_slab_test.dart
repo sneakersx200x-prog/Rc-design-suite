@@ -115,12 +115,16 @@ void _ribSteel() {
         ribWidthMm: 120,
         depthMm: 300,
         coverMm: 25,
+        stirrupMm: 8,
         barMm: 12,
         fcu: 30,
         fy: 400,
       )!;
       expect(st.momentPerRibKNm, closeTo(12.0, 1e-9));
-      expect(st.effectiveDepthMm, closeTo(300 - 25 - 6, 1e-9));
+      // t - cover - phi_link - phi_bar/2: 300 - 25 - 8 - 6 = 261. The link
+      // was left out before this, which made d 269 and the steel 3.5 per
+      // cent light - an error in the unsafe direction.
+      expect(st.effectiveDepthMm, closeTo(300 - 25 - 8 - 6, 1e-9));
       expect(st.overStressed, isFalse);
       expect(st.asRequiredMm2, greaterThan(0));
     });
@@ -132,6 +136,7 @@ void _ribSteel() {
         ribWidthMm: 120,
         depthMm: 300,
         coverMm: 25,
+        stirrupMm: 8,
         barMm: 12,
         fcu: 30,
         fy: 400,
@@ -147,6 +152,7 @@ void _ribSteel() {
         ribWidthMm: 120,
         depthMm: 300,
         coverMm: 25,
+        stirrupMm: 8,
         barMm: 12,
         fcu: 30,
         fy: 400,
@@ -162,6 +168,7 @@ void _ribSteel() {
           ribWidthMm: 120,
           depthMm: 300,
           coverMm: 25,
+        stirrupMm: 8,
           barMm: 12,
           fcu: 30,
           fy: 400,
@@ -350,6 +357,7 @@ void _transverseRib() {
       ribWidthMm: 120,
       depthMm: 300,
       coverMm: 25,
+        stirrupMm: 8,
       barMm: 12,
       fcu: 30,
       fy: 400,

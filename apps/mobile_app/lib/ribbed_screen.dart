@@ -32,6 +32,12 @@ class _RibbedScreenState extends State<RibbedScreen> {
   double? _in(String key) =>
       AppState.instance.project?.value<num>('ribbed', key)?.toDouble();
 
+  /// The link diameter this rib is detailed with. Eight until the project says
+  /// otherwise, the same default a beam carries: a rib has a link, and the
+  /// cover is measured to its surface, so the depth on the sheet is
+  /// t - cover - phi_link - phi_bar/2.
+  double get _stirrupMm => _in('stirrupMm') ?? 8;
+
   /// The figures this panel is held against: the project's, or the engine's
   /// defaults when it has set none.
   ///
@@ -160,6 +166,7 @@ class _RibbedScreenState extends State<RibbedScreen> {
         ribWidthMm: _in('ribWidthMm')!,
         toppingMm: _in('toppingMm')!,
         depthMm: _in('depthMm')!,
+        stirrupMm: _stirrupMm,
         limits: _limits,
       ),
       shortSpanM: short,
@@ -487,6 +494,10 @@ class _RibbedScreenState extends State<RibbedScreen> {
           _num('Rib width b mm', 'ribWidthMm'),
           _num('Topping mm', 'toppingMm'),
           _num('Depth mm', 'depthMm'),
+          // The rib has a link, and the cover is measured to its surface. The
+          // number is on the line so the depth on the sheet can be checked
+          // against the arithmetic: t - cover - phi_link - phi_bar/2.
+          _num('Link mm', 'stirrupMm'),
           // His input, and only his: the workbook has no cell for the block.
           _num('Block kN/m³', 'blockKnm3'),
         ],
