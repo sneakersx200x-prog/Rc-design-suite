@@ -98,6 +98,10 @@ step row-sources python3 tool/row_sources.py --check lib/walls_screen.dart
 # or a screen that loses its way in, fails here instead of being noticed later.
 step capabilities python3 tool/capability_gate.py
 step capabilities-selftest python3 tool/capability_gate.py --selftest
+# The reader that finds the numbers, checked against the lines that broke it:
+# 1e-9 read as a 1 and a 9 stopped the tree for three hours on ci39, and every
+# rule test was green while it did.
+step numbers-selftest python3 tool/number_guard.py --selftest
 # A merge brought citecheck.py and gen_pending_clauses.py back 87 lines and the
 # citation register then reported 61 citations that were not there. The checkers
 # are not the app, so no test failed. This compares every file under tool/ with
