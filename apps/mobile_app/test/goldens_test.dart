@@ -115,7 +115,6 @@ Future<void> openModules(WidgetTester tester) async {
   }
 }
 
-
 /// The inputs a screen that designs needs. A screen with no loads or no cover
 /// is a screen of refusals, and a golden of it is a picture of this test's own
 /// gap - which is what three of these masters turned out to be.
