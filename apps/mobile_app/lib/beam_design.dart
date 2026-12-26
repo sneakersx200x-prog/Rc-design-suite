@@ -58,7 +58,7 @@ class BeamDesignInputs {
     this.elementLabel = '',
   });
 
-  /// The exposure section of this element (Table 4-11, cl. 4-3-3). Null is
+  /// The exposure section of this element (Table 4-11, cl. 4-3-2). Null is
   /// "not set", and the crack check refuses rather than taking the mildest
   /// section. It is not the cover class of cover_inputs.dart: the cover tables
   /// sort a member by what attacks it, this table sorts it by how exposed the
@@ -237,7 +237,7 @@ class BeamDesign {
   /// the section is designed on [muKNm] and the service checks run on these.
   final double serviceMomentKNm, serviceHoggingKNm;
 
-  /// The crack check of cl. 4-3-3, or the reason it did not run.
+  /// The crack check of cl. 4-3-2, or the reason it did not run.
   final String crackLine;
 
   final double depthMm;
@@ -914,7 +914,7 @@ String _crackRefusal(BeamDesignInputs inp) {
       : 'beam line ${inp.elementLabel}';
   if (inp.section == null) {
     return 'REVIEW | $who: crack width not checked. Exposure section is not set '
-        '(BeamDesignInputs.section, Table 4-11 of cl. 4-3-3). Set it for $who; '
+        '(BeamDesignInputs.section, Table 4-11 of cl. 4-3-2). Set it for $who; '
         'the mildest section is not assumed';
   }
   if (inp.concreteModulusMpa == null) {

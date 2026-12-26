@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/crack_width.dart';
 
-// Crack width, ECP 203-2025 cl. 4-3-3.
+// Crack width, ECP 203-2025 cl. 4-3-2 «حالات حدود التشريخ».
 //   [4-83] w_k = beta s_rm eps_sm;  [4-84] s_rm = 50 + 0.25 k1 k2 (phi/rho_r);
 //   [4-85] eps_sm = (1/Es)(1 - beta1 beta2 (M_cr/M)^2) sigma_s
 //   Table 4-12: 0.30 / 0.20 / 0.15 / 0.10 mm for exposure sections 1..4.
@@ -143,7 +143,7 @@ void main() {
       final r = crackWidth(_input());
       expect(r.assumedFromScan, isTrue);
       expect(crackLine(r), contains('PASS'));
-      expect(crackLine(r), contains('4-3-3'));
+      expect(crackLine(r), contains('4-3-2'));
       expect(crackLine(r), contains('assumed from the scan'));
       expect(r.notes.any((n) => n.contains('Table 4-11')), isTrue);
     },

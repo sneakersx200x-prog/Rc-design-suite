@@ -647,7 +647,7 @@ class PileCapPdfReport {
           ReportShell.row(
             f,
             lang,
-            'w_k / w_max',
+            'w_k / w_kmax',
             _f(d.crackRatio, 3),
             '',
             'against Table 4-12, exposure class ${_f(d.i.exposureWmaxMm, 2)} mm',
