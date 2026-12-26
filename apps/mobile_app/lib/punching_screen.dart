@@ -150,7 +150,11 @@ class _PunchingScreenState extends State<PunchingScreen> {
       }
     }
     if (code == null) return null;
-    return (code: code, kn: best / model.floors);
+    // What the links arriving at one column carry IS one floor's load: the beam
+    // ends hand the column a storey's share, and arrivingAt returns those links,
+    // not a running total down the building. Dividing by the storey count here
+    // would check a fifth of the force the slab actually puts in.
+    return (code: code, kn: best);
   }
 
   /// The constants the block divides by, with the project's grade on them.
