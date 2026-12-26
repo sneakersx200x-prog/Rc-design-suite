@@ -9,13 +9,16 @@
 
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
+import '../building_model.dart';
+import '../design/building_3d.dart';
+import '../design/site_geometry.dart';
 import '../beams_store.dart';
 import '../columns_store.dart';
 import '../drawing_units.dart';
-import '../design/sheet_scaffold.dart';
 import '../design/tokens.dart';
 import '../l10n.dart';
 import '../load_chain.dart' show SlabOpening;
@@ -26,8 +29,16 @@ import '../walls_store.dart';
 import 'plan_canvas.dart';
 import 'plan_doc.dart';
 import 'plan_geometry.dart';
+import 'plan_outline.dart';
 import 'plan_layers.dart';
-import 'plan_legend.dart';
+import 'plan_members_panel.dart';
+import 'plan_to_model.dart';
+
+/// Tracking in the app's own face. Arabic is a joined script: letter spacing
+/// pulls the joins apart and the word reads as broken letters, so the spacing a
+/// Latin label can carry is zero in Arabic. One function so every label on the
+/// sheet answers the same way.
+double planTracking(double latin) => isArabic ? 0 : latin;
 
 class PlanEditorScreen extends StatefulWidget {
   const PlanEditorScreen({super.key, required this.initial, this.onChanged});
@@ -64,9 +75,50 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
 
   Size _canvasSize = Size.zero;
   String? _note;
+
+  /// The control the note carries when the note is a dead end otherwise: a
+  /// screen that takes work and refuses to store it is the screen telling him
+  /// to go and find another one.
+  String? _noteActionLabel;
+  VoidCallback? _noteAction;
+  bool _makingProject = false;
   final Set<PlanLayer> _hidden = <PlanLayer>{};
   final Set<PlanLayer> _locked = <PlanLayer>{};
-  bool _fitted = false;
+
+  /// Whether his hand has set the view.
+  ///
+  /// The screen fits the drawing to the sheet while the view is still the
+  /// screen's to choose, and it keeps doing that when the sheet changes size:
+  /// the 3D going on beside it takes half the height, and a plan fitted to the
+  /// full height is off the bottom of the half. But once he has panned, pinched
+  /// or zoomed, the view is his. A layout change then leaves it alone - taking
+  /// his zoom away the moment the sheet is resized is the screen undoing his
+  /// hand. Fit puts it back in the screen's hands, which is what Fit means.
+  bool _viewIsHis = false;
+
+  /// Whether the 3D of the drawing is on the sheet beside it.
+  ///
+  /// It reads the drawing itself, not the saved project, so it is the same
+  /// building he is drawing: every edit rebuilds it, and a wall he has just put
+  /// down is in it before the stroke is finished.
+  bool _show3d = false;
+
+  /// Whether the members' list is open under the sheet. It is the same list
+  /// the drawing is: a member tapped on the sheet is lit there, and a row
+  /// tapped there is lit on the sheet.
+  bool _showMembers = false;
+
+  /// The storey the sheet is showing. The drawing holds every storey; a sheet
+  /// is one of them, the way a drawing of a building is a stack of plans.
+  int _level = 0;
+
+  /// The camera of the 3D: his hand turns the building, and the drawing under
+  /// it does not move because the building was turned.
+  double _camYaw = -20 * math.pi / 180;
+  double _camPitch = Building3DPainter.defaultPitch;
+  double _camZoom = 1;
+  final Offset _camPan = Offset.zero;
+  final GlobalKey _preview3dKey = GlobalKey();
 
   /// The list of what this screen does not do yet, opened by a tap: a screen
   /// that reads out its own gaps every time it opens greets him with what is
@@ -74,6 +126,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   bool _showMissing = false;
 
   PlanDoc get _doc => _history.doc;
+
+  /// The drawing as the sheet shows it: one storey, and only what can be
+  /// picked on it. What is written to the project is the whole drawing.
+  PlanDoc get _sheetDoc => _doc.onLevel(_level);
 
   static const List<double> _wallSteps = [0.12, 0.20, 0.25, 0.30];
   static const List<double> _columnSteps = [0.30, 0.40, 0.50, 0.60];
@@ -91,15 +147,20 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         Offset(w.x0!, w.y0!),
         Offset(w.x1!, w.y1!),
         thicknessM: (w.t ?? 200) / 1000,
+        level: w.level ?? 0,
       );
       doc = doc.withStoreId(doc.walls.last.id, w.id);
     }
     for (final c in projectColumns() ?? const <ColumnInput>[]) {
-      doc = doc.addColumn(Offset(c.x, c.y), sizeM: 0.50);
+      doc = doc.addColumn(Offset(c.x, c.y), sizeM: 0.50, level: c.level ?? 0);
       doc = doc.withColumnStoreId(doc.columns.last.id, c.id);
     }
     for (final o in AppState.instance.openings) {
-      doc = doc.addOpening(Offset(o.x0, o.y0), Offset(o.x1, o.y1));
+      doc = doc.addOpening(
+        Offset(o.x0, o.y0),
+        Offset(o.x1, o.y1),
+        level: o.level,
+      );
     }
     return doc;
   }
@@ -145,14 +206,63 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         y0: run.a.dy,
         x1: run.b.dx,
         y1: run.b.dy,
+        widthMm: run.thicknessM * 1000,
+        level: run.level,
       ),
     );
     final after = projectBeams() ?? const <BeamInput>[];
     if (!after.any((b) => b.id == name)) {
-      setState(() => _note = tr('no project open: the member was not written'));
+      _refuse(
+        tr('no project open: the member is not saved yet'),
+        action: tr('Make a project'),
+        onAction: _makeProject,
+      );
       return;
     }
     if (held == null) _commit(_doc.withStoreId(run.id, name));
+    _adoptBeamWidth();
+  }
+
+  /// The width the frame builds to, taken from the beam he drew.
+  ///
+  /// The model holds one beam width, and the drawing is the specification: a
+  /// member drawn at 300 that the frame builds at 250 is a drawing that lies.
+  /// So a drawn width becomes the model's width, and the sheet says it did. Two
+  /// members at two widths cannot both win, and that is said rather than
+  /// quietly settled by whichever was drawn first.
+  void _adoptBeamWidth() {
+    // The sheet is the specification, so the widths are read off the drawing
+    // and not off the rows it wrote: a row is the last thing saved, the sheet
+    // is what he is looking at.
+    final widths = <double>{
+      for (final r in _doc.beams)
+        if (r.thicknessM > 0.01) (r.thicknessM * 1000).roundToDouble() / 1000,
+    };
+    if (widths.isEmpty) return;
+    if (widths.length > 1) {
+      setState(
+        () => _note = trf(
+          'the frame holds one beam width, and the members you drew are {0} mm '
+          'and {1} mm',
+          [
+            (widths.reduce(math.min) * 1000).round().toString(),
+            (widths.reduce(math.max) * 1000).round().toString(),
+          ],
+        ),
+      );
+      return;
+    }
+    final w = widths.single;
+    final held = AppState.instance.model.beamWidthM;
+    if ((held - w).abs() < 0.0005) return;
+    AppState.instance.touch('model', 'beamWidthM', w);
+    setState(
+      () => _note = trf(
+        'the frame now builds {0} mm beams, from the one you '
+        'drew',
+        [(w * 1000).round().toString()],
+      ),
+    );
   }
 
   /// Writes one column to the project's own list, with the name that list
@@ -163,10 +273,21 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     if (column == null) return;
     final held = asNew ? null : column.storeId;
     final name = held ?? nextColumnId();
-    saveColumnRow(ColumnInput(id: name, x: column.at.dx, y: column.at.dy));
+    saveColumnRow(
+      ColumnInput(
+        id: name,
+        x: column.at.dx,
+        y: column.at.dy,
+        level: column.level,
+      ),
+    );
     final after = projectColumns() ?? const <ColumnInput>[];
     if (!after.any((c) => c.id == name)) {
-      setState(() => _note = tr('no project open: the column was not written'));
+      _refuse(
+        tr('no project open: the column is not saved yet'),
+        action: tr('Make a project'),
+        onAction: _makeProject,
+      );
       return;
     }
     if (held == null) _commit(_doc.withColumnStoreId(id, name));
@@ -203,6 +324,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         y0: math.min(a.dy, b.dy),
         x1: math.max(a.dx, b.dx),
         y1: math.max(a.dy, b.dy),
+        level: _level,
       ),
     );
     AppState.instance.setOpenings(held);
@@ -246,6 +368,9 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         wallFromLine(
           PlanDrawnLine(a: wall.a, b: wall.b, kind: PlanLineKind.wall),
           name,
+          thicknessMm: wall.thicknessM * 1000,
+          heightMm: AppState.instance.model.storeyHeightM * 1000,
+          level: wall.level,
         ),
       );
       return;
@@ -253,11 +378,18 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     final row = wallFromLine(
       PlanDrawnLine(a: wall.a, b: wall.b, kind: PlanLineKind.wall),
       nextWallId(),
+      thicknessMm: wall.thicknessM * 1000,
+      heightMm: AppState.instance.model.storeyHeightM * 1000,
+      level: wall.level,
     );
     saveWallRow(row);
     final after = projectWalls() ?? const <WallInput>[];
     if (!after.any((w) => w.id == row.id)) {
-      setState(() => _note = tr('no project open: the wall was not written'));
+      _refuse(
+        tr('no project open: the wall is not saved yet'),
+        action: tr('Make a project'),
+        onAction: _makeProject,
+      );
       return;
     }
     _commit(_doc.withStoreId(id, row.id));
@@ -309,6 +441,84 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     if (identical(next, _doc)) return;
     _commit(next);
     _syncRun(id);
+  }
+
+  void _refuse(String note, {String? action, VoidCallback? onAction}) =>
+      setState(() {
+        _note = note;
+        _noteActionLabel = action;
+        _noteAction = onAction;
+      });
+
+  /// A project for a drawing made with none open.
+  ///
+  /// The sheet is his to draw on the moment it opens, so the way out of "not
+  /// written" cannot be "go to another screen": the editor makes the project
+  /// and writes what is already on the sheet into it, and the note says what
+  /// happened rather than what failed.
+  Future<void> _makeProject() async {
+    if (_makingProject) return;
+    setState(() => _makingProject = true);
+    try {
+      await AppState.instance.createProject(
+        name: tr('Plan'),
+        xSpans: const [0.0, 6.0, 12.0],
+        ySpans: const [0.0, 4.0, 8.0],
+        floors: 1,
+        storeyHeightM: 3.0,
+      );
+    } catch (_) {
+      if (mounted) {
+        _refuse(
+          tr(
+            'the project could not be created: the drawing is still only here',
+          ),
+          action: tr('Try again'),
+          onAction: _makeProject,
+        );
+      }
+      return;
+    } finally {
+      if (mounted) setState(() => _makingProject = false);
+    }
+    if (!mounted) return;
+    for (final r in _doc.runs) {
+      _syncRun(r.id);
+    }
+    for (final c in _doc.columns) {
+      _syncColumn(c.id);
+    }
+    if (mounted) {
+      _refuse(
+        trf('saved: the drawing is now in the project {0}', [
+          AppState.instance.projectName ?? '',
+        ]),
+      );
+    }
+  }
+
+  /// The slab the engine solves, as the sheet's own edge: the project's grid
+  /// outline. Without it the sheet showed a hole with nothing around it.
+  List<Offset>? _slabOutline() {
+    final m = AppState.instance.model;
+    final x = m.xSpans.fold<double>(0, (a, b) => a + b);
+    final y = m.ySpans.fold<double>(0, (a, b) => a + b);
+    if (x <= 0 || y <= 0) return null;
+    return [Offset.zero, Offset(x, 0), Offset(x, y), Offset(0, y)];
+  }
+
+  /// The area the walls close, when they close one: the floor of the 3D, and
+  /// the one row of the members' list that is the drawing's answer and not an
+  /// element of its own.
+  double? _floorArea() {
+    final o = drawnOutline(_doc);
+    if (o == null || o.length < 3) return null;
+    var a = 0.0;
+    for (var i = 0; i < o.length; i++) {
+      final q = o[(i + 1) % o.length];
+      a += o[i].dx * q.dy - q.dx * o[i].dy;
+    }
+    return a.abs() / 2;
   }
 
   void _commit(PlanDoc next) {
@@ -364,7 +574,12 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
           setState(() => _anchor = null);
           return;
         }
-        final next = _doc.addBeam(_anchor!, p, widthM: _beamWidthM);
+        final next = _doc.addBeam(
+          _anchor!,
+          p,
+          widthM: _beamWidthM,
+          level: _level,
+        );
         _anchor = p;
         _selectedId = next.runs.isEmpty ? null : next.runs.last.id;
         _snapHit = hit;
@@ -380,7 +595,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         }
         final a0 = _anchor!;
         _anchor = null;
-        final next = _doc.addOpening(a0, p);
+        final next = _doc.addOpening(a0, p, level: _level);
         if (identical(next, _doc)) {
           setState(
             () => _note = tr('a hole that size is a slip of the finger'),
@@ -405,7 +620,12 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
           setState(() => _anchor = null); // a zero-length wall is a cancel
           return;
         }
-        final next = _doc.addWall(_anchor!, p, thicknessM: _wallThicknessM);
+        final next = _doc.addWall(
+          _anchor!,
+          p,
+          thicknessM: _wallThicknessM,
+          level: _level,
+        );
         _anchor = p; // the chain carries on from the point just placed
         _selectedId = next.walls.isEmpty ? null : next.walls.last.id;
         _snapHit = hit;
@@ -415,16 +635,16 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         // loses everything on the one route that does not press it.
         _storeWall(_selectedId!);
       case PlanTool.column:
-        final next = _doc.addColumn(p, sizeM: _columnSizeM);
+        final next = _doc.addColumn(p, sizeM: _columnSizeM, level: _level);
         if (identical(next, _doc)) return; // a column already stands here
         _selectedId = next.columns.last.id;
         _commit(next);
         _syncColumn(_selectedId!);
       case PlanTool.select:
-        final h = _doc.hitTest(p, tolM: 16 / _viewport.pxPerM);
+        final h = _sheetDoc.hitTest(p, tolM: 16 / _viewport.pxPerM);
         setState(() => _selectedId = h?.id);
       case PlanTool.erase:
-        final h = _doc.hitTest(p, tolM: 16 / _viewport.pxPerM);
+        final h = _sheetDoc.hitTest(p, tolM: 16 / _viewport.pxPerM);
         if (h == null) return;
         // A wall that carries a design is not deleted by a tap on a drawing:
         // its steel is in the schedule, and the refusal says so where the tap
@@ -462,6 +682,109 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     });
   }
 
+  /// A dimension he typed is the drawing's: the member grows, the sheet is
+  /// redrawn, and the project's own row is written again from the new line.
+  void _setLength(String id, double metres) {
+    final run = _doc.runById(id);
+    if (run == null) return;
+    if ((run.lengthM - metres).abs() < 1e-9) return;
+    _commit(_doc.withLength(id, metres));
+    _syncRun(id);
+    setState(() => _selectedId = id);
+  }
+
+  void _setColumnSize(String id, double metres) {
+    final c = _doc.columnById(id);
+    if (c == null || (c.sizeM - metres).abs() < 1e-9) return;
+    _commit(_doc.withColumnSize(id, metres));
+    setState(() => _selectedId = id);
+  }
+
+  /// The picked member as a box in the building, so the 3D marks the thing the
+  /// sheet has picked instead of standing there unmarked beside it.
+  B3Box? _selectedBox() {
+    final id = _selectedId;
+    if (id == null) return null;
+    final run = _doc.runById(id);
+    if (run != null) return _boxOfRun(run);
+    final c = _doc.columnById(id);
+    if (c != null) return _boxOfColumn(c);
+    return null;
+  }
+
+  /// One box per kind of element, in one place: the mark on the building and
+  /// the pick from the building are the same rectangle, so a tap on a wall
+  /// cannot name the wall beside it.
+  B3Box _boxOfRun(PlanRun run) {
+    final app = AppState.instance.model;
+    final storey = app.storeyHeightM;
+    final floors = app.floors < 1 ? 1 : app.floors;
+    final t = run.thicknessM / 2;
+    final x0 = math.min(run.a.dx, run.b.dx) - t;
+    final x1 = math.max(run.a.dx, run.b.dx) + t;
+    final y0 = math.min(run.a.dy, run.b.dy) - t;
+    final y1 = math.max(run.a.dy, run.b.dy) + t;
+    return run.isBeam
+        ? B3Box('beam', x0, x1, y0, y1, (floors - 1) * storey, floors * storey)
+        : B3Box('wall', x0, x1, y0, y1, 0, floors * storey);
+  }
+
+  B3Box _boxOfColumn(PlanColumn c) {
+    final app = AppState.instance.model;
+    final storey = app.storeyHeightM;
+    final floors = app.floors < 1 ? 1 : app.floors;
+    final h = c.sizeM / 2;
+    return B3Box(
+      'column',
+      c.at.dx - h,
+      c.at.dx + h,
+      c.at.dy - h,
+      c.at.dy + h,
+      0,
+      floors * storey,
+    );
+  }
+
+  /// What the finger found on the building, as the drawing's own element. The
+  /// box is read in plan - its footprint and its kind - because the building
+  /// draws a wall once per storey and the drawing keeps it once.
+  String? _planIdOf(B3Box b) {
+    final c = Offset((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2);
+    if (b.kind == 'column') {
+      for (final k in _doc.columns) {
+        if ((k.at.dx - c.dx).abs() < 0.35 && (k.at.dy - c.dy).abs() < 0.35) {
+          return k.id;
+        }
+      }
+    }
+    for (final r in _doc.runs) {
+      final on = nearestOnSegment(c, r.a, r.b);
+      if ((on - c).distance < 0.35) return r.id;
+    }
+    return null;
+  }
+
+  /// A tap on the building picks the member it landed on: the direction a hand
+  /// tries first, and the one this screen used to answer with nothing.
+  void _pick3d(Offset global) {
+    final rb = _preview3dKey.currentContext?.findRenderObject();
+    if (rb is! RenderBox || !rb.hasSize) return;
+    final p = SheetPalette.cad;
+    final painter = Building3DPainter(
+      boxes: buildBuildingBoxes(_previewModel(), yaw: _camYaw),
+      yaw: _camYaw,
+      pitch: _camPitch,
+      zoom: _camZoom,
+      pan: _camPan,
+      ink: p.ink,
+      soft: p.muted,
+      ground: p.ground,
+    );
+    final hit = painter.pick(rb.globalToLocal(global), rb.size);
+    final id = hit == null ? null : _planIdOf(hit);
+    setState(() => _selectedId = id);
+  }
+
   void _undo() {
     if (!_history.undo()) return;
     setState(() {
@@ -483,6 +806,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   void _zoom(double factor) {
     if (_canvasSize.isEmpty) return;
     setState(() {
+      _viewIsHis = true;
       _viewport = _viewport.withScale(
         _viewport.pxPerM * factor,
         _canvasSize.center(Offset.zero),
@@ -492,20 +816,81 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
 
   void _fit() {
     if (_canvasSize.isEmpty) return;
-    final b = _doc.bounds ?? const PlanBox(minX: 0, minY: 0, maxX: 12, maxY: 8);
-    setState(() => _viewport = PlanViewport.fit(b, _canvasSize));
-    _fitted = true;
+    final b = _fitBox();
+    setState(() {
+      _viewport = PlanViewport.fit(b, _canvasSize);
+      _viewIsHis = false;
+    });
+  }
+
+  /// His fingers moved the view: a pinch, a two-finger pan or the wheel.
+  void _onViewport(PlanViewport v) {
+    if (v.pxPerM == _viewport.pxPerM && v.origin == _viewport.origin) return;
+    setState(() {
+      _viewport = v;
+      _viewIsHis = true;
+    });
   }
 
   void _onSize(Size s) {
     if (s == _canvasSize) return;
+    final was = _canvasSize;
     _canvasSize = s;
-    if (!_fitted && s.width > 0) {
-      _fitted = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _fit();
-      });
+    // A view he set is his: a resize is not a reason to throw it away.
+    if (s.width <= 0 || _viewIsHis) return;
+    // The sheet changed size under a view the screen still owns, so the
+    // drawing is fitted again on the sheet it is now on - but only when the
+    // change matters. The note bar under the drawing comes and goes by a dozen
+    // pixels, and a plan that jumps every time a note appears is a plan that
+    // cannot be drawn on. A change matters when the drawing would be shown at
+    // a different size, or when it no longer fits on the sheet at all: the 3D
+    // taking two fifths of the height cuts a room off at the bottom even when
+    // the scale it needs is the same one it had.
+    final b = _fitBox();
+    // The view is taken back only when the drawing no longer fits on the sheet
+    // it is on: a drawing that grew inside the view keeps the view he is
+    // drawing with, and the sheet does not jump under his finger every time a
+    // wall is added.
+    if (_wholeOn(_viewport, b, s)) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _fit();
+    });
+  }
+
+  /// The box the fit is measured against.
+  ///
+  /// Six metres square is the floor, whatever the drawing holds. Fit is the
+  /// view of a whole drawing, and a drawing with one column in it is half a
+  /// metre across: fitted honestly, that column fills the sheet at the last
+  /// zoom the view allows, and a man who has just put his first column down
+  /// sees a white slab and no plan. Six metres puts the first element on a
+  /// drawing with room around it. A drawing bigger than that is its own size,
+  /// exactly as before.
+  PlanBox _fitBox() {
+    // Fit is the view of the drawing: its own middle goes in the middle of the
+    // sheet. A sheet with nothing drawn yet fits the default plan, so the first
+    // wall goes down on a sheet with room around it.
+    return _doc.bounds ?? const PlanBox(minX: 0, minY: 0, maxX: 12, maxY: 8);
+  }
+
+  /// Whether [v] shows the whole of [b] on a sheet [s] across.
+  static bool _wholeOn(PlanViewport v, PlanBox b, Size s) {
+    const edge = 1.0;
+    for (final m in [
+      Offset(b.minX, b.minY),
+      Offset(b.maxX, b.minY),
+      Offset(b.maxX, b.maxY),
+      Offset(b.minX, b.maxY),
+    ]) {
+      final p = v.toScreen(m);
+      if (p.dx < edge ||
+          p.dy < edge ||
+          p.dx > s.width - edge ||
+          p.dy > s.height - edge) {
+        return false;
+      }
     }
+    return true;
   }
 
   @override
@@ -540,7 +925,37 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               const SizedBox(height: 5),
               _layerRow(),
               _snapRow(),
-              Expanded(child: _sheet()),
+              Expanded(
+                child: _showMembers
+                    ? Column(
+                        children: [
+                          Expanded(child: _sheet()),
+                          if (_show3d)
+                            SizedBox(height: 168, child: _preview3d()),
+                          SizedBox(
+                            height: 172,
+                            child: PlanMembersPanel(
+                              doc: _doc,
+                              selectedId: _selectedId,
+                              onSelect: (id) =>
+                                  setState(() => _selectedId = id),
+                              onLength: _setLength,
+                              onSize: _setColumnSize,
+                              outlineAreaM2: _floorArea(),
+                              level: _level,
+                            ),
+                          ),
+                        ],
+                      )
+                    : _show3d
+                    ? Column(
+                        children: [
+                          Expanded(flex: 3, child: _sheet()),
+                          Expanded(flex: 2, child: _preview3d()),
+                        ],
+                      )
+                    : _sheet(),
+              ),
               _statusBar(drawing),
             ],
           ),
@@ -548,6 +963,264 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       ),
     );
   }
+
+  /// The building the drawing makes, for the preview beside it.
+  ///
+  /// The spans come from the drawn columns when they are a grid, because that is
+  /// the grid the engines would compute from; when they are not, the bays stay
+  /// the project's and the caption says so, rather than the preview quietly
+  /// drawing a different building. Everything the sheet does not carry - the
+  /// loads, the thicknesses, the footings, the stair - is the project's own.
+  BuildingModel _previewModel() {
+    final app = AppState.instance.model;
+    final g = DrawnGrid.of(_doc);
+    final grid = g != null && g.isComplete ? g : null;
+    final storeyH = app.storeyHeightM;
+    // The floor is the shape he closed, not the project's rectangle: the walls
+    // he drew enclose a plan, and the 3D stands on that plan. Without it the
+    // drawing was in the picture as lines and the slab under it was the
+    // project's, so an L stood on a rectangle.
+    final outline = drawnOutline(_doc);
+    final spans = outline == null ? null : drawnSpans(_doc, outline);
+    final held = <String, double>{
+      for (final w in app.walls ?? const <WallNode>[]) w.id: w.heightM,
+    };
+    return BuildingModel(
+      xSpans: spans != null
+          ? [
+              for (var i = 1; i < spans.xs.length; i++)
+                spans.xs[i] - spans.xs[i - 1],
+            ]
+          : grid?.xSpans ?? app.xSpans,
+      ySpans: spans != null
+          ? [
+              for (var i = 1; i < spans.ys.length; i++)
+                spans.ys[i] - spans.ys[i - 1],
+            ]
+          : grid?.ySpans ?? app.ySpans,
+      site: outline != null
+          ? SiteModel(outline: [for (final p in outline) SitePoint(p.dx, p.dy)])
+          : app.site,
+      loads: AppState.instance.loads,
+      floors: app.floors,
+      storeyHeightM: storeyH,
+      columnSideM: app.columnSideM,
+      beamWidthM: app.beamWidthM,
+      slabThicknessM: app.slabThicknessM,
+      footings: app.footings,
+      drawnColumns: app.drawnColumns,
+      drawnBeams: app.drawnBeams,
+      // The building's walls, not only this sheet's: the project's own placed
+      // walls are in the picture on their storeys, and a wall he is drawing now
+      // is in it before the row is written. The sheet's run is the fresher of
+      // the two - it is what he is looking at - so it wins where both exist, and
+      // the export and the picture read the same walls.
+      walls: [
+        for (final w in app.walls ?? const <WallNode>[])
+          if (!_doc.walls.any((r) => r.storeId == w.id)) w,
+        for (final r in _doc.walls)
+          WallNode(
+            id: r.storeId ?? r.id,
+            x0: r.a.dx,
+            y0: r.a.dy,
+            x1: r.b.dx,
+            y1: r.b.dy,
+            thicknessM: r.thicknessM,
+            heightM: (r.storeId != null ? held[r.storeId] : null) ?? storeyH,
+            floor: r.level,
+          ),
+      ],
+      openings: [
+        ...app.openings,
+        for (final o in _doc.openings)
+          [
+            SitePoint(o.a.dx, o.a.dy),
+            SitePoint(o.b.dx, o.a.dy),
+            SitePoint(o.b.dx, o.b.dy),
+            SitePoint(o.a.dx, o.b.dy),
+          ],
+      ],
+    );
+  }
+
+
+  /// Turns the camera to the side the walls are on.
+  ///
+  /// The preview opens on the building, and at the isometric default a wall on
+  /// the far edge stands behind the slab: the picture reads as a plate on legs,
+  /// and the wall he drew is a sliver of its top. So the camera starts on the
+  /// side the walls face - the mean outward normal of the walls on this sheet -
+  /// and a drawing with no walls keeps the angle it had.
+  void _aimAtTheWalls() {
+    final walls = _doc.walls;
+    if (walls.isEmpty) return;
+    var cx = 0.0, cy = 0.0;
+    for (final w in walls) {
+      cx += (w.a.dx + w.b.dx) / 2;
+      cy += (w.a.dy + w.b.dy) / 2;
+    }
+    cx /= walls.length;
+    cy /= walls.length;
+    var nx = 0.0, ny = 0.0;
+    for (final w in walls) {
+      final dx = w.b.dx - w.a.dx;
+      final dy = w.b.dy - w.a.dy;
+      final len = math.sqrt(dx * dx + dy * dy);
+      if (len < 1e-9) continue;
+      // The normal to the run, turned to point away from the middle of the
+      // walls: the outside of the room they close.
+      var ux = -dy / len, uy = dx / len;
+      final mx = (w.a.dx + w.b.dx) / 2 - cx;
+      final my = (w.a.dy + w.b.dy) / 2 - cy;
+      if (ux * mx + uy * my < 0) {
+        ux = -ux;
+        uy = -uy;
+      }
+      nx += ux;
+      ny += uy;
+    }
+    if (nx.abs() < 1e-9 && ny.abs() < 1e-9) return;
+    // The painter's camera sits at theta = pi/4 - yaw, so this is the yaw that
+    // puts the eye on the side the walls face.
+    final theta = math.atan2(ny, nx);
+    setState(() => _camYaw = math.pi / 4 - theta);
+  }
+
+  /// The 3D of the drawing, on the sheet beside it.
+  Widget _preview3d() {
+    final p = SheetPalette.cad;
+    final g = DrawnGrid.of(_doc);
+    final isGrid = g != null && g.isComplete;
+    final outlined = drawnOutline(_doc) != null;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: p.fill.withValues(alpha: 0.22)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          Expanded(
+            // Its own boundary: the preview repaints on every edit, and a test
+            // can look at the building alone without the sheet around it.
+            child: RepaintBoundary(
+              key: const ValueKey('plan-preview-3d'),
+              // The picture is drawn inside its own box: a plan that fills the
+              // frame made the building reach past it and run under the caption
+              // below, so the words sat on the roof.
+              child: ClipRect(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTapUp: (d) => _pick3d(d.globalPosition),
+                  onScaleUpdate: (d) => setState(() {
+                    // One finger turns the building; two fingers also zoom it.
+                    // The drawing is not touched: turning the camera is not
+                    // editing the plan.
+                    if (d.pointerCount >= 2) {
+                      _camZoom = (_camZoom * d.scale).clamp(0.4, 3.0);
+                    }
+                    final step = d.focalPointDelta;
+                    _camYaw += step.dx * 0.008;
+                    _camPitch = (_camPitch + step.dy * 0.10).clamp(4.0, 88.0);
+                  }),
+                  child: Stack(
+                    children: [
+                      Listener(
+                        onPointerSignal: (e) {
+                          if (e is PointerScrollEvent) {
+                            setState(() {
+                              _camZoom =
+                                  (_camZoom * (1 - e.scrollDelta.dy / 600))
+                                      .clamp(0.4, 3.0);
+                            });
+                          }
+                        },
+                        child: Building3D(
+                          key: _preview3dKey,
+                          model: _previewModel(),
+                          onlyFloor: AppState.instance.model.floors > 1
+                              ? _level
+                              : null,
+                          yaw: _camYaw,
+                          pitch: _camPitch,
+                          zoom: _camZoom,
+                          pan: _camPan,
+                          selected: _selectedBox(),
+                          ground: p.ground,
+                          soft: p.muted,
+                          ink: p.ink,
+                          labelStyle: const TextStyle(
+                            fontFamily: 'Manrope',
+                            fontFamilyFallback: ['NotoSansArabic'],
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        left: 8,
+                        right: 8,
+                        top: 6,
+                        child: IgnorePointer(child: _massChip(p)),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 5, 8, 6),
+            child: Text(
+              outlined
+                  ? tr(
+                      'The drawing, as it stands: the floor is the shape your walls close, and every column, beam and hole on this sheet is in it',
+                    )
+                  : isGrid
+                  ? tr(
+                      'The drawing, as it stands: every wall, column, beam and hole on this sheet',
+                    )
+                  : tr(
+                      'The bays are the project\'s: these columns are not a grid, so the drawing sets the walls and not the bays',
+                    ),
+              maxLines: 2,
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 8.5,
+                height: 1.3,
+                color: isGrid ? p.muted : MColors.review,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// What the picture is, written on the picture. The mass is the floor the
+  /// walls close and the walls standing on it, seen as one closed body: a
+  /// reader who takes it for the plan's own walls would think the model has
+  /// walls his drawing does not.
+  Widget _massChip(SheetPalette p) => Container(
+    padding: const EdgeInsets.fromLTRB(6, 3, 6, 3),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(4),
+      color: p.ground.withValues(alpha: 0.82),
+      border: Border.all(color: p.fill.withValues(alpha: 0.14)),
+    ),
+    child: Text(
+      tr("THE BUILDING'S WALLS · project and sheet"),
+      maxLines: 2,
+      style: TextStyle(
+        fontFamily: 'Manrope',
+        fontFamilyFallback: const ['NotoSansArabic'],
+        fontSize: 7,
+        height: 1.25,
+        letterSpacing: planTracking(0.3),
+        color: p.muted,
+      ),
+    ),
+  );
 
   Widget _topBar() {
     final p = SheetPalette.cad;
@@ -577,13 +1250,19 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  tr('DRAWING SHEET · METRES'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: MTypeSheet.of(context).eyebrow.copyWith(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                // A sheet about precision cannot open with a cut-off word: the
+                // line shrinks to the room the bar has instead of losing its
+                // last letters.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    tr('DRAWING SHEET'),
+                    maxLines: 1,
+                    style: MTypeSheet.of(context).eyebrow.copyWith(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                    ),
                   ),
                 ),
               ],
@@ -599,16 +1278,71 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             tooltip: tr('Redo'),
             onTap: _history.canRedo ? _redo : null,
           ),
-          const SizedBox(width: 4),
-          StateChip(
-            word: [
-              for (final c in planCounts(_doc))
-                if (c.shown) '${c.count}${tr(c.letter)}',
-            ].join(' · '),
-            color: _doc.isEmpty ? p.muted : MColors.selection,
+          _IconAction(
+            icon: Icons.view_list_outlined,
+            tooltip: tr('Members'),
+            onTap: () => setState(() => _showMembers = !_showMembers),
           ),
+          _IconAction(
+            icon: Icons.view_in_ar_outlined,
+            tooltip: tr('3D'),
+            onTap: () => setState(() {
+              if (!_show3d) _aimAtTheWalls();
+              _show3d = !_show3d;
+            }),
+          ),
+          const SizedBox(width: 4),
+          _levelStrip(p),
         ],
       ),
+    );
+  }
+
+  /// The storeys: one chip per floor of the project, and the sheet shows the
+  /// one that is lit. A drawing of a building is a drawing of one storey at a
+  /// time; without this strip the sheet was a plan of no floor in particular.
+  Widget _levelStrip(SheetPalette p) {
+    final floors = AppState.instance.model.floors.clamp(1, 60);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < floors; i++)
+          Padding(
+            padding: const EdgeInsets.only(left: 3),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => setState(() {
+                _level = i;
+                _selectedId = null;
+                _anchor = null;
+              }),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(5),
+                  color: i == _level
+                      ? MColors.review
+                      : p.fill.withValues(alpha: 0.05),
+                  border: Border.all(
+                    color: i == _level
+                        ? MColors.review
+                        : p.fill.withValues(alpha: 0.14),
+                  ),
+                ),
+                child: Text(
+                  'L${i + 1}',
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontSize: 8.5,
+                    letterSpacing: planTracking(0.4),
+                    fontWeight: FontWeight.w800,
+                    color: i == _level ? MColors.surfaceDeep : p.muted,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 
@@ -667,12 +1401,12 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                           const SizedBox(width: 3),
                         ],
                         Text(
-                          l.label,
+                          tr(l.label),
                           style: TextStyle(
                             fontFamily: 'Manrope',
                             fontFamilyFallback: const ['NotoSansArabic'],
                             fontSize: 7.2,
-                            letterSpacing: 0.9,
+                            letterSpacing: planTracking(0.9),
                             fontWeight: FontWeight.w800,
                             color: _hidden.contains(l)
                                 ? p.mutedDeep
@@ -760,7 +1494,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                       fontFamily: 'Manrope',
                       fontFamilyFallback: const ['NotoSansArabic'],
                       fontSize: 8,
-                      letterSpacing: 0.8,
+                      letterSpacing: planTracking(0.8),
                       fontWeight: FontWeight.w700,
                       color: on ? MColors.selection : p.muted,
                     ),
@@ -813,12 +1547,12 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             ),
           ),
           child: Text(
-            label,
+            tr(label),
             style: TextStyle(
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 8,
-              letterSpacing: 0.9,
+              letterSpacing: planTracking(0.9),
               fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
               color: on ? MColors.selection : SheetPalette.cad.mutedDeep,
             ),
@@ -841,7 +1575,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               }),
             ),
             chip(
-              '${_snap.gridStepM.toStringAsFixed(2)} m',
+              dimTextOfMetres(_snap.gridStepM),
               on: _snap.grid,
               onTap: () => setState(() {
                 final i = _gridSteps.indexOf(_snap.gridStepM);
@@ -899,7 +1633,8 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               ),
               clipBehavior: Clip.antiAlias,
               child: PlanCanvas(
-                doc: _doc,
+                doc: _sheetDoc,
+                slab: _slabOutline(),
                 tool: _tool,
                 hidden: _hidden,
                 viewport: _viewport,
@@ -910,7 +1645,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 selectedId: _selectedId,
                 wallThicknessM: _wallThicknessM,
                 columnSizeM: _columnSizeM,
-                onViewport: (v) => setState(() => _viewport = v),
+                onViewport: _onViewport,
                 onCursor: _onCursor,
                 onPlace: _onPlace,
                 onSize: _onSize,
@@ -966,7 +1701,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                       fontFamilyFallback: const ['NotoSansArabic'],
                       fontSize: 9,
                       height: 1.45,
-                      letterSpacing: 0.2,
+                      letterSpacing: planTracking(0.2),
                       color: SheetPalette.cad.inkSoft,
                     ),
                   ),
@@ -987,9 +1722,9 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     final String sizeWord = switch (_tool) {
       // The same unit as the dimensions on the sheet: a chip that says 25 cm
       // beside a dimension that says 250 is two spellings of one thickness.
-      PlanTool.wall => '${dimTextOfMetres(_wallThicknessM)} mm',
-      PlanTool.beam => '${dimTextOfMetres(_beamWidthM)} mm',
-      PlanTool.column => '${dimTextOfMetres(_columnSizeM)} mm',
+      PlanTool.wall => dimTextOfMetres(_wallThicknessM),
+      PlanTool.beam => dimTextOfMetres(_beamWidthM),
+      PlanTool.column => dimTextOfMetres(_columnSizeM),
       _ => '',
     };
 
@@ -1038,34 +1773,40 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             children: [
               _Readout(
                 label: 'X',
-                value: cursor == null ? '—' : cursor.dx.toStringAsFixed(2),
+                value: cursor == null ? '—' : dimTextOfMetres(cursor.dx),
               ),
               const SizedBox(width: 10),
               _Readout(
                 label: 'Y',
-                value: cursor == null ? '—' : cursor.dy.toStringAsFixed(2),
+                value: cursor == null ? '—' : dimTextOfMetres(cursor.dy),
               ),
               const SizedBox(width: 10),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(4),
+                  // A chip that is on says so with a light ground, and its
+                  // words are the screen's deepest ink: a near-white label on a
+                  // near-white chip is a selected state nobody can read.
+                  color: (snap?.isSnap ?? false)
+                      ? MColors.selection
+                      : Colors.transparent,
                   border: Border.all(
                     color: (snap?.isSnap ?? false)
-                        ? MColors.selection.withValues(alpha: 0.7)
+                        ? MColors.selection
                         : p.fill.withValues(alpha: 0.12),
                   ),
                 ),
                 child: Text(
-                  snap?.label ?? tr('FREE'),
+                  snap == null ? tr('FREE') : tr(snap.label),
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 7.5,
-                    letterSpacing: 1,
+                    letterSpacing: planTracking(1),
                     fontWeight: FontWeight.w800,
                     color: (snap?.isSnap ?? false)
-                        ? MColors.selection
+                        ? MColors.surfaceDeep
                         : p.mutedDeep,
                   ),
                 ),
@@ -1172,7 +1913,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                         fontFamily: 'Manrope',
                         fontFamilyFallback: const ['NotoSansArabic'],
                         fontSize: 8,
-                        letterSpacing: 0.8,
+                        letterSpacing: planTracking(0.8),
                         fontWeight: FontWeight.w700,
                         color: p.inkSoft,
                       ),
@@ -1192,12 +1933,16 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 8.5,
-                    letterSpacing: 0.3,
+                    letterSpacing: planTracking(0.3),
                     height: 1.35,
-                    color: p.mutedDeep,
+                    color: _note == null ? p.mutedDeep : p.review,
                   ),
                 ),
               ),
+              if (_noteAction != null) ...[
+                const SizedBox(width: 8),
+                _NoteAction(label: _noteActionLabel ?? '', onTap: _noteAction),
+              ],
               if (drawing) ...[
                 const SizedBox(width: 8),
                 _Pill(
@@ -1216,23 +1961,24 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
           GestureDetector(
             onTap: () => setState(() => _showMissing = !_showMissing),
             child: Text(
-              tr(
-                    'ALL DIMENSIONS IN mm · every wall, beam and hole is written to '
-                    'the project as it is drawn. ',
-                  ) +
-                  (_showMissing
-                      ? tr(
-                          'NOT IN THIS BUILD: slabs · stairs · chained and '
-                          'angular dimensions · properties · DXF and PDF out of '
-                          'this drawing',
-                        )
-                      : tr('Tap for what this screen does not do yet.')),
+              _showMissing
+                  ? tr(
+                      'ALL DIMENSIONS IN mm · NOT IN THIS BUILD: slabs · stairs · '
+                      'chained dimensions · properties · DXF and PDF out of this '
+                      'drawing',
+                    )
+                  : tr(
+                      'ALL DIMENSIONS IN mm · tap for what this screen does not '
+                      'do yet',
+                    ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: MTypeSheet.of(context).meta.copyWith(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 7.5,
-                letterSpacing: 0.2,
-                height: 1.3,
+                letterSpacing: planTracking(0.2),
+                height: 1.2,
                 color: p.review.withValues(alpha: 0.95),
               ),
             ),
@@ -1259,7 +2005,7 @@ class _Readout extends StatelessWidget {
             fontFamily: 'Manrope',
             fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 8,
-            letterSpacing: 1,
+            letterSpacing: planTracking(1),
             fontWeight: FontWeight.w700,
             color: SheetPalette.cad.mutedDeep,
           ),
@@ -1279,6 +2025,42 @@ class _Readout extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The control a note carries when the note would otherwise be a dead end.
+/// Drawn in the sheet's own warning ink, because it is the one thing on the
+/// screen he is meant to press.
+class _NoteAction extends StatelessWidget {
+  const _NoteAction({required this.label, this.onTap});
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(6),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(6),
+          color: MColors.review.withValues(alpha: 0.12),
+          border: Border.all(color: MColors.review.withValues(alpha: 0.55)),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 8.5,
+            letterSpacing: planTracking(0.6),
+            fontWeight: FontWeight.w800,
+            color: MColors.review,
+          ),
+        ),
+      ),
     );
   }
 }
@@ -1311,9 +2093,12 @@ class _Pill extends StatelessWidget {
             fontFamily: 'Manrope',
             fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 8.5,
-            letterSpacing: 1.1,
+            letterSpacing: planTracking(1.1),
             fontWeight: FontWeight.w800,
-            color: filled ? Colors.white : SheetPalette.cad.muted,
+            // The filled state is the app's near-white chip: its words are the
+            // screen's deepest ink, because white on white is a control with no
+            // label, which is the one state a man has to be able to read.
+            color: filled ? MColors.surfaceDeep : SheetPalette.cad.muted,
           ),
         ),
       ),

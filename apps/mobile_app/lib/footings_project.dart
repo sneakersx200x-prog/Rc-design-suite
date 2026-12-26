@@ -15,6 +15,7 @@ import 'dart:convert';
 import 'building_model.dart';
 import 'column_engine.dart';
 import 'footing_engine.dart';
+import 'building_chain.dart';
 import 'load_chain.dart';
 import 'loads_engine.dart';
 
@@ -145,18 +146,20 @@ class FootingsProject {
   /// different column than the column screen for the same corner.
   factory FootingsProject.fromModel(
     BuildingModel model,
-    LoadChain chain, {
+    BuildingChain chain, {
     ColumnsDesign? columnDesign,
   }) {
     final rows = <FootingColumn>[];
     for (final c in model.columns) {
-      final perFloor = chain.arrivingAt(c.id).fold(0.0, (a, l) => a + l.loadKN);
       final group = columnDesign == null
           ? null
           : _bottomGroup(columnDesign, '${c.id}-G1');
       final section = group == null || group.bMm <= 0
           ? model.columnSideM * 1000
           : group.bMm;
+      // What the column carries at its base: every storey's share that
+      // stands on it, from the building's own chains.
+      final base = chain.baseLoadOf(c.id);
       rows.add(
         FootingColumn(
           code: c.id,
@@ -165,7 +168,7 @@ class FootingsProject {
             'edge' => FootingType.edge,
             _ => FootingType.interior,
           },
-          puKN: perFloor * model.floors,
+          puKN: base,
           columnBMm: section,
           columnHMm: group == null || group.hMm <= 0
               ? model.columnSideM * 1000

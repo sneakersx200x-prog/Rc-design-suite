@@ -18,10 +18,18 @@ import 'app_state.dart';
 
 /// A column placed on the plan: its name, and where it stands in metres.
 class ColumnInput {
-  const ColumnInput({required this.id, required this.x, required this.y});
+  const ColumnInput({
+    required this.id,
+    required this.x,
+    required this.y,
+    this.level,
+  });
 
   final String id;
   final double x, y;
+
+  /// The storey this column is on, 0 for the lowest, or null on an older row.
+  final int? level;
 }
 
 /// The columns placed on the plan, or null when the project has none.
@@ -41,6 +49,7 @@ List<ColumnInput>? projectColumns() {
             id: '${e['id'] ?? ''}',
             x: (e['x'] as num).toDouble(),
             y: (e['y'] as num).toDouble(),
+            level: (e['lvl'] as num?)?.toInt(),
           ),
     ];
   } catch (_) {
@@ -97,7 +106,8 @@ void _writeColumns(List<ColumnInput> columns) {
     'columns',
     'list',
     jsonEncode([
-      for (final c in columns) {'id': c.id, 'x': c.x, 'y': c.y},
+      for (final c in columns)
+        {'id': c.id, 'x': c.x, 'y': c.y, if (c.level != null) 'lvl': c.level},
     ]),
   );
 }

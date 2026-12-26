@@ -5,6 +5,7 @@ import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'footing_engine.dart';
 import 'footings_project.dart';
+import 'building_chain.dart';
 import 'load_chain.dart';
 import 'l10n.dart';
 
@@ -29,13 +30,21 @@ class LoadChainScreen extends StatefulWidget {
 
 class _LoadChainScreenState extends State<LoadChainScreen> {
   int _tab = 0;
+
+  /// The storey this screen is showing. The building is a stack of chains, and
+  /// one number for all of them is the number this screen was built to stop
+  /// being the only one.
+  int _level = 0;
+
   String? _column;
   String? _panel;
   String? _element;
 
   @override
   Widget build(BuildContext context) {
-    final chain = AppState.instance.loadChain;
+    final building = AppState.instance.buildingChain;
+    final level = _level.clamp(0, building.storeys.length - 1);
+    final chain = building.storeys[level].chain;
     // A chain with no elements has nothing to draw, and this screen indexes the
     // first column and the first panel. The chain starts at the loads, so until
     // they are entered there is no edge to show: the screen names the missing
@@ -108,6 +117,71 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       children: [
+        // The storeys, side by side, with each one's own slab: the building is
+        // a stack, and one aggregate number hides that the first floor's slab
+        // and the second's are two different slabs.
+        SectionLabel(tr('The storeys'), trailing: tr('PER STOREY')),
+        SizedBox(
+          height: 46,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            itemCount: building.storeys.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
+            itemBuilder: (context, i) {
+              final s = building.storeys[i];
+              final on = i == level;
+              final load = s.slabKN;
+              return InkWell(
+                onTap: () => setState(() {
+                  _level = i;
+                  _column = null;
+                  _panel = null;
+                }),
+                borderRadius: BorderRadius.circular(8),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    color: on
+                        ? context.palette.ink.withValues(alpha: 0.10)
+                        : Colors.transparent,
+                    border: Border.all(
+                      color: on
+                          ? context.palette.ink.withValues(alpha: 0.5)
+                          : context.palette.ink.withValues(alpha: 0.14),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        tr('Floor {0}').replaceFirst('{0}', '${i + 1}'),
+                        style: TextStyle(
+                          color: context.palette.ink,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        '${s.panelAreaM2.toStringAsFixed(2)} m2'
+                        '${load == null ? '' : ' · ${load.toStringAsFixed(0)} kN'}',
+                        style: TextStyle(
+                          color: context.palette.muted,
+                          fontSize: 9.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
         if (_tab == 0) ...[
           const SectionLabel('What a column carries', trailing: 'OWN ENGINE'),
           _Picker(
@@ -115,7 +189,7 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
             selected: selectedColumn,
             onPick: (id) => setState(() => _column = id),
           ),
-          ..._columnRows(chain, selectedColumn),
+          ..._columnRows(chain, selectedColumn, building: building),
         ],
         if (_tab == 1) ...[
           const SectionLabel('Where a panel goes', trailing: 'OWN ENGINE'),
@@ -483,7 +557,11 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
     return out;
   }
 
-  List<Widget> _columnRows(LoadChain chain, String columnId) {
+  List<Widget> _columnRows(
+    LoadChain chain,
+    String columnId, {
+    BuildingChain? building,
+  }) {
     final paths = chain.pathsTo(columnId);
     // The chain hands this column one link per floor from the beam ends, and one
     // more: its own weight over its whole length, from the top of the footing to
@@ -500,14 +578,19 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
         .fold(0.0, (a, l) => a + l.loadKN);
     final area = paths.fold(0.0, (a, p) => a + p.areaM2);
     final designed = chain.designedPuFor(columnId);
-    // The floors once each, and the column's own weight once.
-    final base = perFloor * chain.floors + ownWeight;
+    // What the column carries at its base: every storey's share that stands on
+    // it plus the column itself, from the building's own chains. This storey's
+    // chain alone is one floor's load, and printing that as the base of a
+    // ground column under-reports the column by every storey above it.
+    final base = building == null
+        ? perFloor * chain.floors + ownWeight
+        : building.baseLoadOf(columnId);
     final out = <Widget>[
       SheetValue(
         label: 'Area of slab it stands under',
         value: area.toStringAsFixed(3),
         unit: 'm2',
-        source: '${paths.length} routes, each counted once',
+        source: trf('{0} routes, each counted once', ['${paths.length}']),
       ),
       SheetValue(
         label: 'Load, one floor',
@@ -530,7 +613,9 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
         label: 'Load at the base',
         value: base.toStringAsFixed(2),
         unit: 'kN',
-        source: 'one floor x ${chain.floors} floors, plus its own weight once',
+        source: building == null
+            ? 'one floor x ${chain.floors} floors, plus its own weight once'
+            : tr('every storey that stands on it, plus the column itself'),
       ),
     ];
     // The row prints whether or not the footings screen holds a number. It used
@@ -584,9 +669,9 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
           // The area is geometric; the load the column takes is the
           // continuous beam's reaction, which is a different number on
           // purpose and is printed above.
-          source:
-              'geometric share, ${p.loadKN.toStringAsFixed(2)} kN at the '
-              'areal load',
+          source: trf('geometric share, {0} kN at the areal load', [
+            p.loadKN.toStringAsFixed(2),
+          ]),
         ),
       );
     }
