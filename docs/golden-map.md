@@ -619,11 +619,14 @@ Run one by one on this tree, the reason each never reaches its comparison:
   throw `Bad state: No element` - a finder that no longer matches - so the
   weak and monolithic frames are never drawn.
 - **`test/levels_load_chain_render_test.dart` - 4** (`load_chain_columns`,
-  `load_chain_panels`, `load_chain_totals`, `footings_from_model`). **These are
-  not hidden coverage.** Their comparisons are written to
-  `matchesGoldenFile('${dir.path}/...')`, a scratch directory, not to
-  `test/goldens` - so the masters in `test/goldens` with those names are older
-  than the test. The tests themselves fail on the screen state first: *Found 0
-  widgets with text "0.000"*, *Found 0 widgets with text "C1"*.
+  `load_chain_panels`, `load_chain_totals`, `footings_from_model`). **First
+  written down here as a path bug. That was wrong.** `_shots()` resolves to
+  `test/goldens` whenever that folder exists and only falls back to a temp
+  directory when it does not, so the comparisons do reach the masters. The
+  tests stop earlier, on the screen's state: *Found 0 widgets with text
+  "0.000"* and *Found 0 widgets with text "C1"*, both read off the engine and
+  looked for on the screen. That is either a screen that stopped printing the
+  chain or an engine that returned nothing - the next thing to look at, and
+  not a golden question.
 - **`beam_diagrams.png` and `slabs.png`** are named in `lib/`, not in a golden
   expectation - a coincidence of string, not coverage.
