@@ -131,6 +131,11 @@ const Map<String, String> _ar = {
   'Support {0} = {1} kN in tension': 'الركيزة {0} = {1} kN شد',
   'Support {0} is fixed and takes {1} kN in tension':
       'الركيزة {0} مثبتة وبتتحمل شد {1} kN',
+  'Frames resisting sideways': 'عدد الإطارات المقاومة في الاتجاه ده',
+  'Seismic case: {0} kN horizontal at the beam, base shear {1} kN, column utilisation {2}. The whole storey force is on this frame - change the frame count if more than one frame resists this direction.':
+      'حالة زلازل: {0} kN أفقي على الكمرة، دفع القاعدة {1} kN، إجهاد العمود {2}. القوة كلها على الإطار ده — عدّل عدد الإطارات لو فيه أكتر من واحد مقاوم في الاتجاه ده.',
+  'Seismic case: {3} kN on the building, of which {0} kN on this frame (frames resisting sideways: {4}); base shear {1} kN, column utilisation {2}.':
+      'حالة زلازل: {3} kN على المبنى، منها {0} kN للإطار ده (عدد الإطارات المقاومة: {4})؛ دفع القاعدة {1} kN، إجهاد العمود {2}.',
   'M - bending moment (kNm)': 'M — عزم الانحناء (kNm)',
   'Q - shear force (kN)': 'Q — قوة القص (kN)',
   'Influence lines - a unit load travelling the span':
