@@ -40,6 +40,7 @@ beam_design.dart	400.0	1	bare
 beam_design.dart	50	1	bare
 beam_design.dart	50.0	1	bare
 beam_design.dart	75	1	code:'cl 6-8-2-2-3: no seismic stirrup limits were computed for this row.';
+beam_design.dart	300	1	code:cl 6-3-1-9 (5): the side-face bar spacing on a web deeper than 750 mm, read on p.6-39 - the count above is what this spacing produced
 beam_engine.dart	0.0	3	bare
 beam_engine.dart	0.001	1	bare
 beam_engine.dart	0.003	1	code:cl 6-3-1-9 (2): top bars across the web at 0.30 per cent of the slab
