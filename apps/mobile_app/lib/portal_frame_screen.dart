@@ -38,6 +38,7 @@ import 'design/tokens.dart';
 import 'design/usage_guide.dart';
 import 'design/value_row.dart';
 import 'family_verdict.dart';
+import 'seismic_note.dart';
 import 'frame_joint_checks.dart';
 import 'l10n.dart';
 import 'verification/element_checks.dart';
@@ -964,6 +965,10 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         ],
       ),
       const SizedBox(height: 8),
+      // The same sentence, from the same constant, that the footing and pile
+      // cap screens carry: this frame is computed from gravity alone, and a
+      // caveat written twice in two wordings is two caveats.
+      const SeismicNote(),
       _note(_verdictAr(d), stateColour),
       _note(
         tr(

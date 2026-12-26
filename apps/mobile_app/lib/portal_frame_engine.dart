@@ -38,11 +38,19 @@ import 'seismic_engine.dart' show DuctilityLevel;
 
 /// Which of the two joint types of 6-6-1 this frame is.
 ///
-/// Type (1): the frame is designed with no special ductility requirement and
-/// carries moments and shears from gravity and wind, not from earthquakes.
-/// Type (2): the frame is designed for special ductility and carries the
-/// earthquake moments and shears as well. The type is not a detail: it sets
-/// lambda to 1.0 or 1.25 in Eqs [6-57a] and [6-57b].
+/// Type (1): the frame is designed with no special ductility requirement, and
+/// the joint's steel is detailed for the gravity moments this screen computes.
+/// Type (2): the frame is designed for special ductility and its joint carries
+/// the earthquake moments as well.
+///
+/// Neither case carries a lateral load yet: the input holds the dead and the
+/// live load on the beam and nothing else, so wind and earthquake actions reach
+/// the joint only as a ductility choice, never as a force. Until the wind case
+/// is fed in, no moment, thrust or bar on this screen comes from a horizontal
+/// load, and the seismic note under the board says so.
+///
+/// The type is not a detail: it sets lambda to 1.0 or 1.25 in Eqs [6-57a] and
+/// [6-57b].
 enum PortalJointType {
   type1('١', 1.00),
   type2('٢', 1.25);
