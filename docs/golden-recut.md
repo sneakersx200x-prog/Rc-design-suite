@@ -45,6 +45,27 @@ A frame that differs only by chrome is not 396 defects. It is one re-cut.
 runs on every CI run and it will go red the moment the footing seeding lands.
 That one is not a quiet rot; it is a build that stops.
 
+### The two ribbed frames, re-cut because the screen was rebuilt
+
+`x_ribbed_design.png` and `x_ribbed_caveats_open.png` failed at 100% and were
+re-cut on purpose. What changed, master against render, opened side by side
+first: the header gained the help, frame and menu buttons and the OPEN chip
+became a filled badge with a dot; the tab row gained CHECKS AND TESTS; the foot
+gained the app bar (Home, Modules, Projects, Tools, Settings); and the content
+lost the room those took, so it sits higher and the last rows fall below the
+fold. Nothing in the numbers moved: Table 6-2-a, centre to centre 5400 mm,
+alpha 0.653, beta 0.177, M short 29.5, M long 15.4, steel in the rib 209 mm2,
+support state continuous, top steel 100 mm2, bottom bars 2 x 12, and all six
+caveats word for word.
+
+The provenance says the same thing the pixels do: both masters were cut in
+`3b04f8ba` at 20:28 on 24 Dec, and the chrome that moved them landed on 25 Dec
+- `81dba082` at 13:49 (the bar at the foot of every screen) and `d4fb1e11` at
+20:42 (the CHECKS AND TESTS tab). The screen was rebuilt under the picture.
+
+Both frames are still cut in English, because the test sets no language. They
+will move again in the Arabic pass, and that is expected.
+
 ## Frames examined one by one, with the verdict
 
 Each of these was opened as a pair — master on the left, what the screen draws
