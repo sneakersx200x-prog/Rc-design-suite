@@ -3092,6 +3092,10 @@ const Map<String, String> _ar = {
   'Nothing on the sheet yet': 'مفيش حاجة على الشيت لسه',
   'Try again': 'حاول تاني',
   'closed outline': 'محيط مقفول',
+  'SLAB · the project\'s grid outline': 'البلاطة · محيط شبكة المشروع',
+  'The bays are the project\'s: these columns are not a grid, so the drawing sets the walls and not the bays': 'البحور بتاعة المشروع: الأعمدة دي مش شبكة، فالرسمة هي اللي بتحدد الحيطان مش البحور',
+  'ALL DIMENSIONS IN mm · tap for what this screen does not do yet': 'كل الأبعاد بالمليمتر · اضغط تشوف اللي الشاشة دي لسه مش بتعمله',
+  'ALL DIMENSIONS IN mm · NOT IN THIS BUILD: slabs · stairs · chained dimensions · properties · DXF and PDF out of this drawing': 'كل الأبعاد بالمليمتر · مش في البيلد ده: بلاطات · سلالم · أبعاد متسلسلة · خصائص · DXF و PDF من الرسمة دي',
   'no project open: the wall is not saved yet':
       'مفيش مشروع مفتوح: الحيطة مش محفوظة',
   'no project open: the column is not saved yet':

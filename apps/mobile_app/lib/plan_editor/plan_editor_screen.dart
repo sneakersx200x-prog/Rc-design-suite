@@ -1357,7 +1357,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                           const SizedBox(width: 3),
                         ],
                         Text(
-                          l.label,
+                          tr(l.label),
                           style: TextStyle(
                             fontFamily: 'Manrope',
                             fontFamilyFallback: const ['NotoSansArabic'],
@@ -1503,7 +1503,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             ),
           ),
           child: Text(
-            label,
+            tr(label),
             style: TextStyle(
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
@@ -1754,7 +1754,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   ),
                 ),
                 child: Text(
-                  snap?.label ?? tr('FREE'),
+                  snap == null ? tr('FREE') : tr(snap.label),
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
