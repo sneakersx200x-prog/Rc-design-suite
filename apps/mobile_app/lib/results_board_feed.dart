@@ -1,0 +1,50 @@
+// The board's rows, taken from the engines that computed them.
+//
+// The board draws a row; it does not decide what a row says. Every row here is
+// one engine's own check, mapped to the board's shape: the engine keeps the
+// verdict, the number and the reason it could not compute one, and this file
+// only translates. A board that recomputed a ratio would be the second place a
+// verdict is decided, and the two disagree the first time one is edited.
+//
+// One family at a time, because the engines do not share a check type. The
+// pattern is the same for each: `boardRowsFromX` returns one row per check the
+// engine produced, and an empty list means the engine produced none - which the
+// board must print as a row that says so, never as a silent gap.
+
+import 'aggregate_engine.dart';
+import 'design/results_board.dart';
+
+/// One aggregate check, as a board row.
+///
+/// The aggregate limits are ceilings: the bar is the provided size over the
+/// limit it must stay under, and the row says "of allowed" rather than "of
+/// available" so the number under the bar is not read as capacity left.
+BoardCheck boardRowFromAggregate(AggregateCheck check) {
+  final limit = check.limitMm;
+  final state = switch (check.state) {
+    CheckState.pass => BoardState.ok,
+    CheckState.fail => BoardState.fail,
+    // A review with an input missing has no verdict at all: the number the
+    // check is about was never computed, and printing REVIEW would say the
+    // print was read and the result is doubtful. The reason names the input.
+    CheckState.review =>
+      check.missingInput ? BoardState.notComputed : BoardState.review,
+  };
+  return BoardCheck(
+    label: check.title,
+    value: '${check.actualMm.toStringAsFixed(1)} mm',
+    maxLimit: limit == null ? null : '${limit.toStringAsFixed(1)} mm',
+    utilisation: limit == null || limit <= 0 ? null : check.actualMm / limit,
+    rule: BoardRule.ceiling,
+    providedValue: check.actualMm,
+    requiredValue: limit,
+    state: state,
+    reason: check.state == CheckState.review ? check.reason : null,
+    note: 'cl ${check.clause} · p ${check.page}',
+  );
+}
+
+/// The aggregate family's rows, in the engine's own order.
+List<BoardCheck> boardRowsFromAggregate(Iterable<AggregateCheck> checks) => [
+  for (final c in checks) boardRowFromAggregate(c),
+];
