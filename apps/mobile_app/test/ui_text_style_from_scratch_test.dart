@@ -35,11 +35,6 @@ List<int> fromScratchSites(String src) {
   return sites;
 }
 
-/// The one file that may name the family: it is where the theme's own font is
-/// defined. Excluded by name, not by a number in the baseline, so a style built
-/// from scratch anywhere inside it is still caught.
-const _mayNameTheFamily = <String>{'lib/design/system/tokens.dart'};
-
 void main() {
   test('no new TextStyle is built from scratch with its own fontFamily', () {
     final baseline = <String, int>{};
@@ -54,7 +49,6 @@ void main() {
     final found = <String, int>{};
     for (final f in Directory('lib').listSync(recursive: true)) {
       if (f is! File || !f.path.endsWith('.dart')) continue;
-      if (_mayNameTheFamily.contains(f.path)) continue;
       final n = fromScratchSites(f.readAsStringSync()).length;
       if (n > 0) found[f.path] = n;
     }
@@ -89,16 +83,5 @@ void main() {
       reason: 'The baseline is behind the code. Lower these counts:\n'
           '${stale.join('\n')}',
     );
-
-    // Printed, not failed: these sites name the family from a variable, so the
-    // theme cannot supply it. It is a debt, and the count is the size of it -
-    // when the variable becomes a constant, the line leaves the baseline.
-    final debt = found.entries
-        .where((e) => e.value > 0)
-        .map((e) => '${e.key}: ${e.value}')
-        .toList();
-    // ignore: avoid_print
-    print('text styles that still name their own family: ${debt.length} files, '
-        '${found.values.fold<int>(0, (a, b) => a + b)} sites - ${debt.join(', ')}');
   });
 }
