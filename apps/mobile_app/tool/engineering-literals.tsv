@@ -408,6 +408,7 @@ portal_frame_screen.dart	10.5	1	bare
 projects_screen.dart	0.55	1	bare
 projects_screen.dart	7	1	bare
 punching_engine.dart	0.0	1	code:C275, Fig 4-13.
+punching_screen.dart	0.05	1	unresolved:a tolerance on comparing a typed punching force with the chain's, in kN, not a design number
 report/beam_pdf.dart	0.002	1	bare
 report/beam_pdf.dart	0.51	1	bare
 report/beam_pdf.dart	80	2	bare

@@ -36,15 +36,15 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   // The project's building, not the app's default one: a schedule page that
   // opened on `BuildingModel()` printed bars for five 5 m bays whatever the
   // project held.
-  final _modelRead = ProjectRead<BuildingModel>(
+  ProjectRead<BuildingModel>? _modelRead;
+  BuildingModel get _model => (_modelRead ??= ProjectRead<BuildingModel>(
     () => widget.model ?? AppState.instance.model,
-  );
-  BuildingModel get _model => _modelRead();
+  ))();
 
-  final _scheduleRead = ProjectRead<BarSchedule>(
+  ProjectRead<BarSchedule>? _scheduleRead;
+  BarSchedule get _schedule => (_scheduleRead ??= ProjectRead<BarSchedule>(
     () => scheduleForModel(_model),
-  );
-  BarSchedule get _schedule => _scheduleRead();
+  ))();
 
   /// Why there are no rows, when there are none: the grades, or the loads. A
   /// page that says "0 LINES" and stops reads as a page with nothing to count,

@@ -103,10 +103,10 @@ class _WallsScreenState extends State<WallsScreen> {
   /// The project's grades, or none: a wall designed on the app's own 30/400 is
   /// a wall for another building, and the screen says which input it is waiting
   /// for instead of drawing one.
-  final _configRead = ProjectRead<WallConfig?>(
+  ProjectRead<WallConfig?>? _configRead;
+  WallConfig? get _config => (_configRead ??= ProjectRead<WallConfig?>(
     () => widget.config ?? wallConfigFromAppState(),
-  );
-  WallConfig? get _config => _configRead();
+  ))();
 
   /// The walls of the open project, or the demo set when the project has none
   /// yet. The screen says which it is: four designed-looking rows that are not

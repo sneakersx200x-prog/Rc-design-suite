@@ -59,25 +59,26 @@ class _ChartsScreenState extends State<ChartsScreen> {
 
   /// The project's beam lines and their designs, computed once when the room
   /// opens: the same pass the beams screen runs, so a point here is that beam.
-  final _beamModelRead = ProjectRead<BuildingModel>(
-    () => widget.model ?? AppState.instance.model,
-  );
-  BuildingModel get _beamModel => _beamModelRead();
+  ProjectRead<BuildingModel>? _beamModelRead;
+  BuildingModel get _beamModel =>
+      (_beamModelRead ??= ProjectRead<BuildingModel>(
+        () => widget.model ?? AppState.instance.model,
+      ))();
 
-  final _beamLinesRead = ProjectRead<List<BeamLine>>(
-    () => _beamModel.beamLines,
-  );
-  List<BeamLine> get _beamLines => _beamLinesRead();
+  ProjectRead<List<BeamLine>>? _beamLinesRead;
+  List<BeamLine> get _beamLines => (_beamLinesRead ??=
+      ProjectRead<List<BeamLine>>(() => _beamModel.beamLines))();
 
   /// A line with no design load is absent, and the chart says why instead of
   /// plotting a curve for a beam nobody designed.
-  final _beamDesignsRead = ProjectRead<List<BeamLineDesign>>(
-    () => [
-      for (final l in _beamLines)
-        if (designBeamLineWithLoads(_beamModel, l) case final d?) d,
-    ],
-  );
-  List<BeamLineDesign> get _beamDesigns => _beamDesignsRead();
+  ProjectRead<List<BeamLineDesign>>? _beamDesignsRead;
+  List<BeamLineDesign> get _beamDesigns =>
+      (_beamDesignsRead ??= ProjectRead<List<BeamLineDesign>>(
+        () => [
+          for (final l in _beamLines)
+            if (designBeamLineWithLoads(_beamModel, l) case final d?) d,
+        ],
+      ))();
   int _beamRow = 0;
 
   /// The axial the Mx–My contours are drawn at, as a fraction of the section's
@@ -92,14 +93,15 @@ class _ChartsScreenState extends State<ChartsScreen> {
   bool _beamTop = false;
 
   /// The project's walls, the same list the walls screen designs.
-  final _wallsRead = ProjectRead<List<WallInput>>(
+  ProjectRead<List<WallInput>>? _wallsRead;
+  List<WallInput> get _walls => (_wallsRead ??= ProjectRead<List<WallInput>>(
     () => projectWalls() ?? const <WallInput>[],
-  );
-  List<WallInput> get _walls => _wallsRead();
+  ))();
 
   /// The wall constants the walls screen designs with.
-  final _wallConfigRead = ProjectRead<WallConfig?>(wallConfigFromAppState);
-  WallConfig? get _wallConfig => _wallConfigRead();
+  ProjectRead<WallConfig?>? _wallConfigRead;
+  WallConfig? get _wallConfig =>
+      (_wallConfigRead ??= ProjectRead<WallConfig?>(wallConfigFromAppState))();
   int _wallRow = 0;
   ColumnConvergence get convergence => _convergence ??= _converge();
 
@@ -141,16 +143,19 @@ class _ChartsScreenState extends State<ChartsScreen> {
   // The project's config, cover and geometry included: a chart drawn on the
   // engine's own 25 mm cover and five 3.0 m storeys is a chart of another
   // building, and it disagreed with the column screen beside it.
-  late final ColumnsDesign _base = modelColumnDesign(
-    widget.model ?? AppState.instance.model,
-    columnsConfigFromAppState(),
-    const {},
-    null,
-    null,
-    const {},
-    null,
-    AppState.instance.lateralCasesForFrame,
-  );
+  ProjectRead<ColumnsDesign>? _baseRead;
+  ColumnsDesign get _base => (_baseRead ??= ProjectRead<ColumnsDesign>(
+    () => modelColumnDesign(
+      widget.model ?? AppState.instance.model,
+      columnsConfigFromAppState(),
+      const {},
+      null,
+      null,
+      const {},
+      null,
+      AppState.instance.lateralCasesForFrame,
+    ),
+  ))();
 
   /// What he typed on this screen and on the columns screen: one set of
   /// overrides, so the section on the chart is the section in the design.
