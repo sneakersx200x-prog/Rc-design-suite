@@ -77,9 +77,15 @@ void main() {
     // Twelve storeys at 23 kN/m2 ask for sections up to 650 mm; a design that
     // allows 400 cannot build them. The verdict is the frame branch's; this
     // holds the sentence that names the columns and the cap it hit.
+    // One pass, not six: the cap refuses on the first one, and the other five
+    // re-solve the same twelve-storey frame to reach the same refusal. This
+    // test holds the sentence, not the cycle count - `maxPasses` is what the
+    // convergence tests are for - and six passes took 64 s of a suite that has
+    // to run on every commit.
     final c = convergeColumns(
       BuildingModel(loads: loadsFor(23), floors: 12),
       config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400, maxDimMm: 400),
+      maxPasses: 1,
     );
     expect(c.converged, isFalse);
     expect(c.refusal, isNotNull);
