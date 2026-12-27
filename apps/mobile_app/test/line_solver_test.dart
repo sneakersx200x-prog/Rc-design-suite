@@ -56,7 +56,7 @@ void main() {
     final model = LineModel(
       nodes: [
         const LineNode(x: 0, y: 0, support: SupportKind.fixed),
-        const LineNode(x: l, y: 0),
+        const LineNode(x: l, y: 0, support: SupportKind.free),
       ],
       members: const [
         LineMember(i: 0, j: 1, eModulusKNm2: _e, areaM2: _a, inertiaM4: _i),
@@ -80,7 +80,7 @@ void main() {
     final model = LineModel(
       nodes: [
         const LineNode(x: 0, y: 0, support: SupportKind.fixed),
-        const LineNode(x: l, y: 0),
+        const LineNode(x: l, y: 0, support: SupportKind.free),
       ],
       members: const [
         LineMember(i: 0, j: 1, eModulusKNm2: _e, areaM2: _a, inertiaM4: _i),
@@ -214,7 +214,7 @@ void main() {
       nodes: const [
         LineNode(x: 0, y: 0, support: SupportKind.pin),
         LineNode(x: 4, y: 0, support: SupportKind.roller),
-        LineNode(x: 2, y: 2),
+        LineNode(x: 2, y: 2, support: SupportKind.free),
       ],
       members: const [
         LineMember(

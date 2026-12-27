@@ -133,7 +133,7 @@ class ColumnsConfig {
     this.coverMm = 25,
     this.barDiaMm = 16,
     this.stirrupDiaMm = 8,
-    this.nFloors = 5,
+    required this.nFloors,
     this.floorsPerGroup = 3,
     this.hGroundM = 3.5,
     this.hTypicalM = 3.0,
@@ -219,15 +219,14 @@ class ColumnsConfig {
   final double coverMm;
   final double barDiaMm;
   final double stirrupDiaMm;
-  /// The storeys the building has.
+  /// The storeys the building has, and it has no default.
   ///
-  /// It still defaults to 5, and that default is a trap: six places built a
-  /// config by hand without it and designed a two-storey building against a
-  /// five-storey group cut. Every call site in lib/ now states it, and
-  /// test/columns_config_storeys_test.dart fails if a seventh is written
-  /// without it. Making the field required is the stronger guard and is the
-  /// next step: it needs the three `const ColumnsConfig()` default parameters
-  /// in this engine replaced first, since a required field cannot have one.
+  /// The default was 5, and it cost the footings: six places built a config by
+  /// hand with the grades and the cover and left the storeys to the default, so
+  /// a two-storey building was cut into a group over storeys 4 and 5 that the
+  /// analysis never solved - and every column of it was refused. A number that
+  /// stands for the building is not one the engine may invent; the compiler
+  /// makes every caller say it.
   final int nFloors;
   final int floorsPerGroup;
   final double hGroundM;
@@ -1568,7 +1567,7 @@ const Map<String, (double, double)> _strainCheck = {
 /// The rule that follows for anything copied from the workbook: either read the
 /// cell, or store the value with the cell it came from and a test that fails
 /// when the two disagree. A bare constant is a claim nobody is checking.
-ColumnsDesign workbookDesign([ColumnsConfig config = const ColumnsConfig()]) {
+ColumnsDesign workbookDesign(ColumnsConfig config) {
   // The sheet's columns carry one moment each, and this design has the project's
   // storeys. The value is repeated for every storey the config has, so a group
   // covering three of them reads the sheet's number and not a hole: the sheet
@@ -1686,8 +1685,8 @@ ColumnsDesign workbookDesign([ColumnsConfig config = const ColumnsConfig()]) {
 /// on every row. They are not his frame's numbers and the screen does not
 /// present them as his.
 ColumnsDesign modelColumnDesign(
-  BuildingModel model, [
-  ColumnsConfig config = const ColumnsConfig(),
+  BuildingModel model,
+  ColumnsConfig config, [
   Map<String, double> overrides = const {},
   Map<String, int>? columnSideMmByCode,
   Map<String, LineFrameResult>? frameCache,

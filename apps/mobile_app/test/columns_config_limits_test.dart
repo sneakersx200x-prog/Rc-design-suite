@@ -44,7 +44,10 @@ void main() {
     'a config with no grades refuses by name instead of designing',
     () async {
       await _projectWithLoadsAndNoGrades();
-      final result = convergeColumns(BuildingModel());
+      final result = convergeColumns(
+        BuildingModel(),
+        config: const ColumnsConfig(nFloors: 1),
+      );
       expect(result.refusal, isNotNull);
       expect(result.refusal, contains('f_cu'));
       expect(result.refusal, contains('f_y'));

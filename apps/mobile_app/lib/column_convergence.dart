@@ -200,7 +200,7 @@ List<String> columnDesignMissing(BuildingModel model) {
 
 ColumnConvergence convergeColumns(
   BuildingModel model, {
-  ColumnsConfig config = const ColumnsConfig(),
+  required ColumnsConfig config,
   Map<String, double> overrides = const {},
   int maxPasses = 6,
 }) {

@@ -26,7 +26,10 @@ void main() {
   test(
     'a design on a project with no grade is empty, not a design on 30/400',
     () {
-      final design = modelColumnDesign(BuildingModel());
+      final design = modelColumnDesign(
+        BuildingModel(),
+        const ColumnsConfig(nFloors: 1),
+      );
       // [locations] is what the model handed in; [groups] is what the engine
       // computed from it. Nothing computed means nothing to print.
       expect(design.groups, isEmpty);
