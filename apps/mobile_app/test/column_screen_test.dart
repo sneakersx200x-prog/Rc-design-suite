@@ -86,9 +86,21 @@ void main() {
   testWidgets('opens on the governing column and follows a tap', (
     tester,
   ) async {
+    // The design the screen builds, not a second one built beside it: the
+    // screen reads the project's model, the project's config and the project's
+    // lateral cases, and a test that assembles its own model and config is
+    // asserting against a different design. It read "expected 10 bars, drew 12"
+    // the day the column axial started coming from the frame, because the two
+    // designs stopped agreeing on which column governs.
     final design = modelColumnDesign(
-      BuildingModel(),
-      const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      AppState.instance.model,
+      columnsConfigFromAppState(),
+      const {},
+      null,
+      null,
+      const {},
+      null,
+      AppState.instance.lateralCasesForFrame,
     );
     var worst = design.groups.first;
     var worstU = 0.0;
@@ -125,9 +137,21 @@ void main() {
   });
 
   testWidgets('the detail card names the selected column', (tester) async {
+    // The design the screen builds, not a second one built beside it: the
+    // screen reads the project's model, the project's config and the project's
+    // lateral cases, and a test that assembles its own model and config is
+    // asserting against a different design. It read "expected 10 bars, drew 12"
+    // the day the column axial started coming from the frame, because the two
+    // designs stopped agreeing on which column governs.
     final design = modelColumnDesign(
-      BuildingModel(),
-      const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      AppState.instance.model,
+      columnsConfigFromAppState(),
+      const {},
+      null,
+      null,
+      const {},
+      null,
+      AppState.instance.lateralCasesForFrame,
     );
     final target = design.groups[3];
 
