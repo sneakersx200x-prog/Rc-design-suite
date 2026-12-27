@@ -1,0 +1,97 @@
+// A column's clear height is measured to the deepest beam that meets its joint,
+// not to one number for the building.
+//
+// `ColumnsConfig.beamMaxDepthMm` is 700 by default and nothing changed it, so
+// every column in every building had its clear height taken off 700: a column
+// with 300 mm beams all round read 400 mm shorter than it is, came out less
+// slender, and was designed for less added moment than the clause asks. That is
+// the unsafe direction, and it is the same defect as a single load for every
+// storey - one number standing where the joint's own number belongs.
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/app_state.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/column_engine.dart';
+import 'package:astruct/joint_beam_depth.dart';
+
+import 'schedule_materials_fixture.dart';
+
+void main() {
+  setUp(projectWithMaterials);
+  tearDown(() => AppState.instance.project = null);
+
+  BuildingModel model() => BuildingModel(
+    xSpans: const [5.0, 5.0, 5.0],
+    ySpans: const [6.0, 6.0],
+    floors: 5,
+    storeyHeightM: 3.1,
+    loads: AppState.instance.loads,
+  );
+
+  test('the joint decides the depth, and two joints can decide differently', () {
+    final m = model();
+    final depths = beamDepthByJoint(m);
+    expect(depths, isNotEmpty);
+
+    // Every column meets one X line and one Y line, so its value is the larger
+    // of the two. His building's 5 m X lines are shallower than its 6 m Y
+    // lines, and the two Y lines are not the same depth - so the columns on
+    // them must not come out the same.
+    final values = depths.values.toSet();
+    expect(
+      values.length,
+      greaterThan(1),
+      reason: 'every joint in the building got one depth: $depths',
+    );
+  });
+
+  test('300 mm beams leave a longer clear height than a 700 mm beam', () {
+    final m = model();
+    // Injected depths, so the comparison is about the rule and not about which
+    // span the engine happened to size deeper. Y1 is the shallow one.
+    final depths = beamDepthByJoint(m, depthMmByLine: {
+      'X1': 300, 'X2': 300, 'X3': 300, 'X4': 300,
+      'Y1': 300, 'Y2': 700, 'Y3': 300,
+    });
+    // Which code sits on which intersection is the model's numbering, not the
+    // rule: what the rule says is that a joint meeting the 700 line carries
+    // 700 and a joint meeting only 300 lines carries 300, and that both exist.
+    final values = depths.values.toSet();
+    expect(values, containsAll(<double>[300, 700]), reason: '$depths');
+    expect(
+      depths.length,
+      m.columns.length,
+      reason: 'every column is in the map when every line has a depth',
+    );
+
+    final shallow = modelColumnDesign(
+      m,
+      const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      const {}, null, null, const {}, null,
+    );
+    // The end-to-end half: the design's own clear heights differ by the
+    // difference between the joints, and neither is 3.1 - 0.7 for every column.
+    final byCode = {
+      for (final g in shallow.groups)
+        if (g.group == 1) g.code: g.clearHeightM,
+    };
+    expect(byCode, isNotEmpty);
+    final distinct = byCode.values.toSet();
+    expect(
+      distinct.length,
+      greaterThan(1),
+      reason: 'one clear height for the whole building: $byCode',
+    );
+    for (final e in byCode.entries) {
+      final depth = beamDepthByJoint(m)[e.key.split('-').first]!;
+      // Group 1 is measured on the config's ground storey, `hGroundM` 3.5 -
+      // the design's own number, not the model's 3.1, which is the input the
+      // storey heights are given in and not what the group is cut from.
+      expect(
+        e.value,
+        closeTo(3.5 - depth / 1000, 1e-9),
+        reason: '${e.key} is measured to $depth mm',
+      );
+    }
+  });
+}

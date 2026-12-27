@@ -21,6 +21,7 @@ import 'beam_loads.dart';
 import 'continuous_beam.dart';
 import 'building_model.dart';
 import 'frame3_for_model.dart';
+import 'joint_beam_depth.dart';
 import 'line_frame.dart';
 import 'stirrup_detail.dart';
 
@@ -1824,6 +1825,20 @@ ColumnsDesign modelColumnDesign(
     }
   }
 
+  // The deepest beam at each column's joint, from the building's geometry.
+  // `ColumnsConfig.beamMaxDepthMm` is one number for the whole building, and a
+  // single number cannot be the deepest beam at two joints that meet different
+  // beams: a column with 300 mm beams all round was given the same clear height
+  // as one meeting a 700, so it read as less slender than it is and was
+  // designed for less added moment than the clause asks. A column that is not
+  // in this map has no solved joint, and it is refused below by name rather
+  // than given the building's number.
+  final jointDepthMm = beamDepthByJoint(
+    model,
+    fcu: config.fcu,
+    fy: config.fy,
+  );
+
   final locations = <ColumnLocation>[];
   final unanalysed = <String>[];
   for (var k = 0; k < model.columns.length; k++) {
@@ -1910,6 +1925,13 @@ ColumnsDesign modelColumnDesign(
       unanalysed.add('C${c.id}');
       continue;
     }
+    // A joint whose beams have no design has no deepest beam, and a clear
+    // height measured to a number nobody computed is the building's 700 by
+    // another name. The column is named and left out.
+    if (!jointDepthMm.containsKey(c.id)) {
+      unanalysed.add('C${c.id}');
+      continue;
+    }
     // His per-floor reaction is not the frame's support reaction alone. Each
     // direction's reaction carries the beam's own reaction correction factor
     // (Beams!AE), a load-pattern ratio of the dead part plus the shear-side
@@ -1978,10 +2000,9 @@ ColumnsDesign modelColumnDesign(
         myByStoreyKNm: yByStorey,
         mxBottomByStoreyKNm: xBottomByStorey,
         myBottomByStoreyKNm: yBottomByStorey,
-        beamMaxDepthMm: math.max(
-          xDesign.$2.design.depthMm,
-          yDesign.$2.design.depthMm,
-        ),
+        // From the joint, not from the building: `jointDepthMm` is computed
+        // once above and a column missing from it was refused before this line.
+        beamMaxDepthMm: jointDepthMm[c.id]!,
         mxBaseKNm: baseAt(xFrame, c.i),
         myBaseKNm: baseAt(yFrame, c.j),
         sourceCells:
