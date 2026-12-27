@@ -222,7 +222,12 @@ List<ToolLink> _linksOf(String id) => switch (id) {
 
 /// The section, reachable from the home page's bar and from its page grid.
 class ToolsScreen extends StatelessWidget {
-  const ToolsScreen({super.key});
+  const ToolsScreen({super.key, this.iconSize = 22, this.touchSize = 40});
+
+  /// Passed straight to the bar, so the same screen can be drawn at another
+  /// size while the reader chooses one.
+  final double iconSize;
+  final double touchSize;
 
   @override
   Widget build(BuildContext context) {
@@ -251,7 +256,7 @@ class ToolsScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const _ToolsHeader(),
+                    _ToolsHeader(iconSize: iconSize, touchSize: touchSize),
                     const SizedBox(height: 12),
                     for (final group in _toolGroups()) ...[
                       _GroupHeader(label: group.label, note: group.note),
@@ -275,7 +280,10 @@ class ToolsScreen extends StatelessWidget {
 }
 
 class _ToolsHeader extends StatelessWidget {
-  const _ToolsHeader();
+  const _ToolsHeader({required this.iconSize, required this.touchSize});
+
+  final double iconSize;
+  final double touchSize;
 
   @override
   Widget build(BuildContext context) {
@@ -283,33 +291,63 @@ class _ToolsHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            IconButton(
-              onPressed: () => Navigator.of(context).maybePop(),
-              icon: Icon(Icons.arrow_back, size: 17, color: p.ink),
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 28, minHeight: 34),
-              tooltip: tr('Back'),
-            ),
-            const SizedBox(width: 2),
-            Expanded(
-              child: Text(
-                tr('Tools'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.w800,
-                  color: p.ink,
-                  letterSpacing: track(-0.2),
+        // The reader's own arrangement, and not the RTL default: the name on
+        // the left and the controls on the right, in Arabic and in English
+        // alike. He asked for it in those words, and it does not mirror with
+        // the language - so the row is pinned to one direction here and the
+        // control group keeps its own so its order does not flip inside it.
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Row(
+            children: [
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      tr('Tools'),
+                      maxLines: 1,
+                      softWrap: false,
+                      style: TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                        color: p.ink,
+                        letterSpacing: track(-0.5),
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ),
-            // This screen builds its own bar, so it carries the sheet's three
-            // controls itself; the other sheets get them from their scaffold.
-            SheetBarActions(screenTitle: tr('Tools')),
-          ],
+              const SizedBox(width: 8),
+              // The controls are allowed to shrink rather than run the row
+              // off the edge: at 360 px the name and the arrow leave them less
+              // than four 48 px squares, and a control that does not fit is a
+              // control the reader never sees.
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: SheetBarActions(
+                      screenTitle: tr('Tools'),
+                      iconSize: iconSize,
+                      touchSize: touchSize,
+                    ),
+                  ),
+                ),
+              ),
+              IconButton(
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: Icon(Icons.chevron_left, size: 18, color: p.ink),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 28, minHeight: 34),
+                tooltip: tr('Back'),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 4),
         Text(

@@ -21,7 +21,14 @@ class FeedbackAction extends StatelessWidget {
     required this.screen,
     this.subtitle = '',
     this.store,
+    this.size = 14,
+    this.touchSize = 40,
   });
+
+  /// The glyph and the square it is touched in, handed down by the bar so the
+  /// one control that is not a stock button is not the one that differs.
+  final double size;
+  final double touchSize;
 
   /// The screen the report is about, in the app's own words.
   final String screen;
@@ -39,9 +46,9 @@ class FeedbackAction extends StatelessWidget {
       // shape rather than an icon. Filled, at 14, on the same 24x28 box as the
       // controls beside it - the default 48x48 padding is also what makes a
       // group of six too wide for a 360 bar and gets it scaled down.
-      icon: const Icon(Icons.flag_rounded, size: 14),
+      icon: Icon(Icons.flag_rounded, size: size),
       padding: EdgeInsets.zero,
-      constraints: const BoxConstraints(minWidth: 24, minHeight: 28),
+      constraints: BoxConstraints(minWidth: touchSize, minHeight: touchSize),
       onPressed: () => showFeedbackSheet(
         context,
         screen: screen,

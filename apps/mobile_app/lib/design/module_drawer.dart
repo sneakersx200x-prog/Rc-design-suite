@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../design/tokens.dart';
 
 import '../app_route.dart';
+import '../feedback/feedback_action.dart';
 import '../l10n.dart';
 import 'module_nav.dart';
 import 'modules_page.dart';
@@ -113,6 +114,47 @@ class ModuleDrawerPanel extends StatelessWidget {
                 const SizedBox(height: 14),
                 _ModulesRow(onTap: onOpenModules!),
               ],
+              // The two controls the bar no longer carries (the user's
+              // decision, 27 December): the report flag and the attention
+              // bell. They live here rather than disappearing, so the app
+              // still has both and the bar has room for four that are read.
+              const SizedBox(height: 10),
+              _DrawerAction(
+                icon: Icons.flag_rounded,
+                label: tr('Report a problem'),
+                onTap: () => showFeedbackSheet(
+                  context,
+                  screen: tr('Modules'),
+                  subtitle: tr('OWN ENGINE'),
+                ),
+              ),
+              const SizedBox(height: 6),
+              _DrawerAction(
+                icon: Icons.notifications_none_rounded,
+                label: tr('Needs attention'),
+                onTap: () => showDialog<void>(
+                  context: context,
+                  builder: (context) => AlertDialog(
+                    backgroundColor: context.palette.card,
+                    title: Text(
+                      tr('Needs attention'),
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: context.palette.ink,
+                      ),
+                    ),
+                    content: Text(
+                      tr('Nothing is waiting on this project yet.'),
+                      style: TextStyle(
+                        fontSize: 12,
+                        height: 1.5,
+                        color: context.palette.muted,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
               const SizedBox(height: 22),
               for (final group in NavGroup.values) ...[
                 Text(
@@ -235,6 +277,48 @@ class _DrawerRow extends StatelessWidget {
                   color: p.mutedDeep,
                 ),
               ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One control in the drawer: an icon, a name, and the same 34 px row the
+/// modules list uses, so the drawer reads as one list.
+class _DrawerAction extends StatelessWidget {
+  const _DrawerAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 7),
+        child: Row(
+          children: [
+            Icon(icon, size: 16, color: p.ink),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  color: p.ink,
+                ),
+              ),
+            ),
           ],
         ),
       ),

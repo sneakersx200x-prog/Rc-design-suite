@@ -456,14 +456,13 @@ class SheetTopBar extends StatelessWidget {
               ),
               IconButton(
                 onPressed: () => Navigator.of(context).maybePop(),
-                // A chevron pinned to ltr points left in an Arabic bar, which
-                // is the direction of going forward. arrow_back mirrors with
-                // the text direction, so it points right in Arabic - the way
-                // back actually goes here - and left in English.
-                icon: Icon(
-                  Icons.arrow_back,
-                  size: 17,
-                  color: context.palette.muted,
+                icon: Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Icon(
+                    Icons.chevron_left,
+                    size: 18,
+                    color: context.palette.muted,
+                  ),
                 ),
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 28, minHeight: 34),
@@ -1791,7 +1790,15 @@ class SheetBarActions extends StatelessWidget {
     this.attention = 0,
     this.onMenu,
     this.screenTitle = '',
+    this.iconSize = 24,
+    this.touchSize = 48,
   });
+
+  /// The glyph size of the bar's controls, and the square they are touched in.
+  /// Both are named here so the bar can be drawn at another size while the
+  /// reader picks one, and so no screen carries its own numbers.
+  final double iconSize;
+  final double touchSize;
 
   /// The sheet the controls sit in, so the assistant answers about this
   /// element and the report says which screen it came from.
@@ -1808,7 +1815,7 @@ class SheetBarActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     Widget action(Widget child) => Padding(
-      padding: const EdgeInsetsDirectional.only(start: 2),
+      padding: const EdgeInsetsDirectional.only(start: 1),
       child: child,
     );
     return Row(
@@ -1823,51 +1830,19 @@ class SheetBarActions extends StatelessWidget {
             child: IconButton(
               key: const ValueKey('sheet-drawer-button'),
               onPressed: onMenu,
-              icon: Icon(Icons.menu, size: 16, color: p.ink),
+              icon: Icon(Icons.menu, size: iconSize, color: p.ink),
               padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 30, minHeight: 34),
+              constraints: BoxConstraints(minWidth: touchSize, minHeight: touchSize),
               tooltip: tr('Modules'),
             ),
           ),
-        action(FeedbackAction(screen: screenTitle, subtitle: tr('OWN ENGINE'))),
+        // The user's decision, 27 December: this bar carries four controls -
+        // the language, the theme, the assistant and the drawer. The report
+        // flag and the attention bell left it and live in the drawer instead:
+        // the flag is not a daily control, and an offline app has no
+        // notifications for a bell to count. Both are still one tap away, and
+        // nothing is to put them back in this bar unless he asks for them.
         action(AssistantAction(screenTitle: screenTitle)),
-        action(
-          IconButton(
-            onPressed: () => _attention(context),
-            icon: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Icon(Icons.notifications_none_rounded, size: 16, color: p.ink),
-                if (attention > 0)
-                  Positioned(
-                    right: -3,
-                    top: -3,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 3),
-                      constraints: const BoxConstraints(minWidth: 13),
-                      decoration: BoxDecoration(
-                        color: p.review,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        '$attention',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 8.5,
-                          fontWeight: FontWeight.w700,
-                          height: 1.4,
-                          color: p.ground,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-            tooltip: tr('Needs attention'),
-          ),
-        ),
         action(
           IconButton(
             onPressed: () => AppState.instance.setThemeMode(
@@ -1877,11 +1852,11 @@ class SheetBarActions extends StatelessWidget {
               AppState.instance.themeMode == 'dark'
                   ? Icons.light_mode_outlined
                   : Icons.dark_mode_outlined,
-              size: 16,
+              size: iconSize,
               color: p.ink,
             ),
             padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 30, minHeight: 32),
+            constraints: BoxConstraints(minWidth: touchSize, minHeight: touchSize),
             tooltip: tr('Theme'),
           ),
         ),
@@ -1890,8 +1865,8 @@ class SheetBarActions extends StatelessWidget {
             onTap: () => AppState.instance.setLanguage(isArabic ? 'en' : 'ar'),
             behavior: HitTestBehavior.opaque,
             child: Container(
-              height: 28,
-              padding: const EdgeInsets.symmetric(horizontal: 6),
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
