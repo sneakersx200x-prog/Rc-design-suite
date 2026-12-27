@@ -29,7 +29,7 @@ void main() {
   final model = BuildingModel();
   final design = modelColumnDesign(
     model,
-    const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+    const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
   );
 
   test('the top of the diagram is the engine\'s axial capacity, number for number', () {
@@ -314,7 +314,7 @@ void main() {
   test('the steel ceiling the row is held to follows the column position', () {
     // ECP 203 cl. 6-4-7-b, p.6-55: 4% interior, 5% edge, 6% corner. One flat
     // number for every column held an edge column to the interior ceiling.
-    const c = ColumnsConfig(nFloors: 5, fcu: 30, fy: 400);
+    const c = ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400);
     expect(c.muMaxFor(ColumnType.interior), 0.04);
     expect(c.muMaxFor(ColumnType.edge), 0.05);
     expect(c.muMaxFor(ColumnType.corner), 0.06);

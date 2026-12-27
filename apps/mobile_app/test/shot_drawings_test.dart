@@ -54,7 +54,7 @@ void main() {
   testWidgets('the column section, drawn from the design', (tester) async {
     final design = modelColumnDesign(
       BuildingModel(),
-      const ColumnsConfig(
+      const ColumnsConfig(beamMaxDepthMm: 700, 
         fcu: 30,
         fy: 400,
         nFloors: 3,

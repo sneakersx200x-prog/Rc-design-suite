@@ -88,7 +88,7 @@ void main() {
         longContinuity: 1,
         thicknessOverrideMm: 140,
       )!;
-      final columns = workbookDesign(const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400));
+      final columns = workbookDesign(const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400));
       final line = ContinuousBeam([
         const BeamSpan(lengthM: 5, wKnm: 38.6),
         const BeamSpan(lengthM: 5, wKnm: 38.6),

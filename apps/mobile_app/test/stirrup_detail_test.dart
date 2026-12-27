@@ -137,7 +137,7 @@ void main() {
   });
 
   group('the engine quantifies the tie it draws', () {
-    final design = workbookDesign(const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400));
+    final design = workbookDesign(const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400));
 
     test('every row: length, count and weight are the tie object\'s', () {
       expect(design.groups, isNotEmpty);

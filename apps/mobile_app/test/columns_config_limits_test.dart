@@ -34,7 +34,7 @@ void main() {
     await _projectWithLoadsAndNoGrades();
     final result = convergeColumns(
       BuildingModel(),
-      config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
     );
     expect(result.refusal, isNull);
     expect(result.design.groups, isNotEmpty);
@@ -46,7 +46,7 @@ void main() {
       await _projectWithLoadsAndNoGrades();
       final result = convergeColumns(
         BuildingModel(),
-        config: const ColumnsConfig(nFloors: 1),
+        config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 1),
       );
       expect(result.refusal, isNotNull);
       expect(result.refusal, contains('f_cu'));

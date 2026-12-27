@@ -4,6 +4,7 @@
 
 import 'dart:math' as math;
 
+import '../joint_beam_depth.dart';
 import '../bar_spacing.dart';
 import '../report/column_drawing.dart';
 import '../report/set_from_model.dart' show twoWayDesignFor;
@@ -965,6 +966,8 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
             fy: columns.config.fy,
             // From the design that sized these columns, not the engine's five.
             nFloors: columns.config.nFloors,
+      // The building's own `bm_tmax`, computed from its lines.
+      beamMaxDepthMm: beamMaxDepthInBuilding(model),
             coverMm: columnCoverMm,
           ),
           projectName: projectName,

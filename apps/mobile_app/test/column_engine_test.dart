@@ -615,7 +615,7 @@ void main() {
   // fireHours is the sheet's own period: the parity run is the workbook at
   // two hours, and a config with no period has no fire row to compare.
   final design = workbookDesign(
-    const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400, fireHours: 2),
+    const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400, fireHours: 2),
   );
 
   test('the workbook has 12 active columns and 24 rows', () {

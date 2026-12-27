@@ -29,7 +29,7 @@ void main() {
     loads: loadsFor(12.853),
   );
 
-  ColumnsConfig config({bool? seismic, bool? caseComputed}) => ColumnsConfig(nFloors: 5, 
+  ColumnsConfig config({bool? seismic, bool? caseComputed}) => ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, 
     fcu: 30,
     fy: 400,
     coverMm: 25,

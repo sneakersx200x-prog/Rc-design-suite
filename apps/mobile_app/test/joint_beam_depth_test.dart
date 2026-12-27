@@ -69,7 +69,12 @@ void main() {
 
     final shallow = modelColumnDesign(
       m,
-      const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      const ColumnsConfig(
+        nFloors: 5,
+        fcu: 30,
+        fy: 400,
+        beamMaxDepthMm: 700,
+      ),
       const {}, null, null, const {}, null,
     );
     // The end-to-end half: the design's own clear heights differ by the

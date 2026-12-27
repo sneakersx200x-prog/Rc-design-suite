@@ -65,7 +65,7 @@ void main() {
       model: model,
       columns: convergeColumns(
         model,
-        config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+        config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
       ).design,
       projectName: 'Test project',
       levelNote: '-1.500 m',
@@ -84,9 +84,9 @@ void main() {
       model: model,
       columns: convergeColumns(
         model,
-        config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+        config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
       ).design,
-      config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
       projectName: 'Test project',
       levelNote: '-1.500 m',
       coverNote: '40 mm',
@@ -364,7 +364,7 @@ void main() {
       model: model,
       columns: convergeColumns(
         model,
-        config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+        config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
       ).design,
       footings: footings,
       projectName: 'Test project',
@@ -410,7 +410,7 @@ void main() {
       model: model,
       columns: convergeColumns(
         model,
-        config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+        config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
       ).design,
       footings: footings,
       projectName: 'Test project',
@@ -466,7 +466,7 @@ void main() {
       model: model,
       columns: convergeColumns(
         model,
-        config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+        config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
       ).design,
       footings: footings,
       projectName: 'Test project',

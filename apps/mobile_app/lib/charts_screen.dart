@@ -10,6 +10,7 @@
 // design path carries (see column_interaction.dart), so the diagram and the
 // column row are two readings of one section, and the tests hold them together.
 
+import 'joint_beam_depth.dart';
 import 'dart:async';
 
 import 'equation_rows.dart';
@@ -257,6 +258,8 @@ class _ChartsScreenState extends State<ChartsScreen> {
       fcu: materialsFromAppState().fcu,
       fy: materialsFromAppState().fy,
       nFloors: model.floors,
+      // The building's own `bm_tmax`, computed from its lines.
+      beamMaxDepthMm: beamMaxDepthInBuilding(model),
     );
     final overrides = _overrides;
     ColumnConvergence? design;

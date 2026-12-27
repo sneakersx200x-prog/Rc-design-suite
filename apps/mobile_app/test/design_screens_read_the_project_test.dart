@@ -60,7 +60,7 @@ void main() {
 
       final before = convergeColumns(
         AppState.instance.model,
-        config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+        config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
       ).design;
       final beforeAs = before.groups.map((g) => g.asProvidedMm2).toList();
       final beforeB = before.groups.map((g) => g.bMm).toList();
@@ -71,7 +71,7 @@ void main() {
 
       final after = convergeColumns(
         AppState.instance.model,
-        config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+        config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
       ).design;
       final afterAs = after.groups.map((g) => g.asProvidedMm2).toList();
       final afterB = after.groups.map((g) => g.bMm).toList();
@@ -119,7 +119,7 @@ void main() {
 
       final plain = convergeColumns(
         AppState.instance.model,
-        config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+        config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
       ).design;
       final code = plain.groups.first.code;
 
@@ -135,7 +135,7 @@ void main() {
       final withOverride = convergeColumns(
         AppState.instance.model,
         overrides: overrides,
-        config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+        config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
       ).design;
       final row = withOverride.groups.firstWhere((g) => g.code == code);
       expect(row.bMm, 300, reason: 'the section he typed was not used');

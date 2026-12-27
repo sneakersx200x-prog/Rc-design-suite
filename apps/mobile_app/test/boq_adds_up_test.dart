@@ -26,7 +26,7 @@ BoqPdfReport _boq() {
     footings: footingsForModel(model),
     columns: convergeColumns(
       model,
-      config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
     ).design,
     schedule: scheduleForModel(model),
     pileCap: PileCapDesign.tryFrom(
@@ -40,11 +40,11 @@ BoqPdfReport _boq() {
     overallHeightM: model.heightM,
     columnLocations: convergeColumns(
       model,
-      config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
     ).design.byLocation.length,
     columnGroups: convergeColumns(
       model,
-      config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
     ).design.groups.length,
     beamLineCount: model.beamLines.length,
   );
@@ -166,7 +166,7 @@ void boqWithoutCapOrCombined() {
       footings: footingsForModel(model),
       columns: convergeColumns(
         model,
-        config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+        config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
       ).design,
       schedule: scheduleForModel(model),
       pileCap: null,

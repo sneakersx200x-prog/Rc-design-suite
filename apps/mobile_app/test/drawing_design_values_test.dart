@@ -44,7 +44,7 @@ void main() {
     project.setValue('slab', 'fy', 460.0);
     final design = modelColumnDesign(
       AppState.instance.model,
-      const ColumnsConfig(nFloors: 5, fcu: 35, fy: 460),
+      const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 35, fy: 460),
     );
     expect(design.groups, isNotEmpty, reason: 'no group to draw');
     tester.view.physicalSize = const Size(1080, 7200);

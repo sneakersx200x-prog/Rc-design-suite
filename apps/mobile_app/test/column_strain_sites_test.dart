@@ -23,7 +23,7 @@ void main() {
   final model = BuildingModel();
   final design = modelColumnDesign(
     model,
-    ColumnsConfig(nFloors: 5, 
+    ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, 
       fcu: sampleFootingsConfig.fcu,
       fy: sampleFootingsConfig.fy,
       seismicCaseComputed: false,

@@ -30,7 +30,7 @@ void main() {
       storeyTorsionKNm: [20, 16],
     );
 
-    ColumnsConfig cfg({required bool braced}) => ColumnsConfig(
+    ColumnsConfig cfg({required bool braced}) => ColumnsConfig(beamMaxDepthMm: 700, 
       fcu: 30,
       fy: 400,
       coverMm: 25,

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 // dart:core is imported under a prefix because the design tokens declare their
 // own `Type`, and the gesture map is keyed by the core one.
+import 'joint_beam_depth.dart';
 import 'dart:core';
 import 'dart:core' as core;
 
@@ -271,6 +272,8 @@ class _BuildingModelViewState extends State<BuildingModelView> {
           fcu: materialsFromAppState().fcu,
           fy: materialsFromAppState().fy,
           nFloors: m.floors,
+      // The building's own `bm_tmax`, computed from its lines.
+      beamMaxDepthMm: beamMaxDepthInBuilding(m),
           coverMm: cover.columnMm,
           fireHours: AppState.instance.projectFireHours,
         ),

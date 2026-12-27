@@ -81,7 +81,7 @@ void main() {
   test('the design follows the section and load he set', () {
     final design = modelColumnDesign(
       BuildingModel(),
-      const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
       const {'C8-G1:b': 550, 'C8-G1:h': 600, 'C8-G1:pu': 2800},
     );
     final c8 = design.groups.firstWhere((g) => g.code == 'C8-G1');
@@ -91,7 +91,7 @@ void main() {
     // And the checks were made on those, not on the engine's own.
     final plain = modelColumnDesign(
       BuildingModel(),
-      const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
     ).groups.firstWhere((g) => g.code == 'C8-G1');
     expect(c8.axialUtil, isNot(closeTo(plain.axialUtil, 1e-9)));
   });

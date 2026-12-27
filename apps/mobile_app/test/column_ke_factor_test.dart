@@ -32,7 +32,7 @@ void main() {
     // and hide the effect being measured.
     const held = {'C1-G1': 400};
     final low = ColumnsDesign(
-      const ColumnsConfig(nFloors: 5, 
+      const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, 
         fcu: 30,
         fy: 400,
         effectiveLengthFactor: 1.2,
@@ -42,7 +42,7 @@ void main() {
       heldMm: held,
     ).groups.first;
     final high = ColumnsDesign(
-      const ColumnsConfig(nFloors: 5, 
+      const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, 
         fcu: 30,
         fy: 400,
         effectiveLengthFactor: 1.6,

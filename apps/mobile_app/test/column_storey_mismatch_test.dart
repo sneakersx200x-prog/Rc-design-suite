@@ -40,7 +40,7 @@ void main() {
   test('a config with more storeys refuses in one sentence', () {
     final d = modelColumnDesign(
       model(),
-      const ColumnsConfig(fcu: 30, fy: 400, nFloors: 5),
+      const ColumnsConfig(beamMaxDepthMm: 700, fcu: 30, fy: 400, nFloors: 5),
     );
     expect(d.groups, isEmpty);
     expect(d.unanalysed, isEmpty, reason: 'no column is blamed for it');

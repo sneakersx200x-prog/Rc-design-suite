@@ -41,7 +41,7 @@ void main() {
       isDemo: true,
       columns: convergeColumns(
         model,
-        config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+        config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
       ).design,
       schedule: scheduleForModel(model),
       footings: footingsForModel(model),

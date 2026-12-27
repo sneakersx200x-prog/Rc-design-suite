@@ -28,7 +28,7 @@ void main() {
   test('the column drawing builds at A4 and at phone width', () async {
     final design = convergeColumns(
       BuildingModel(),
-      config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
     ).design;
     final g = design.groups.first;
     final row = SectionsPdfReport(

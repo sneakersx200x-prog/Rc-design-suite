@@ -34,7 +34,7 @@ void main() {
     );
     final c = convergeColumns(
       model,
-      config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
     );
     expect(
       c.design.unanalysed,
@@ -60,7 +60,7 @@ void main() {
     // fixture has to be the building it says it is.
     final c = convergeColumns(
       BuildingModel(xSpans: [9, 9], ySpans: [9, 9], loads: loadsFor(30)),
-      config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
     );
     final past = [
       for (final g in c.design.groups)

@@ -74,7 +74,7 @@ void main() {
       // f_cu and f_y from the project (30 and 420 here, his workbook's steel).
       // A column designed on 400 against beams designed on 420 is two buildings
       // compared, and the reaction cannot match.
-      const ColumnsConfig(nFloors: 5, fcu: 30, fy: 420),
+      const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 420),
     );
     final x2 = model.beamLines.firstWhere((l) => l.name == 'X2');
     final y3 = model.beamLines.firstWhere((l) => l.name == 'Y3');

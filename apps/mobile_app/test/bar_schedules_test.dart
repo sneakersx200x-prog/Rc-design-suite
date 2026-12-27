@@ -112,7 +112,7 @@ void main() {
   test('a column group is counted from the group, per column', () {
     final g = convergeColumns(
       BuildingModel(),
-      config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
     ).design.groups.first;
     final s = columnElementSchedule(g, fcu: 30, fy: 400, nominalMaxAggMm: 20);
     final main = s.rows[0];
@@ -258,7 +258,7 @@ void main() {
       columnElementSchedule(
         convergeColumns(
           model,
-          config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+          config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
         ).design.groups.first,
         nominalMaxAggMm: 20,
       ),

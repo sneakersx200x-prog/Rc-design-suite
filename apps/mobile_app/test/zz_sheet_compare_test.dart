@@ -22,7 +22,7 @@ void main() {
       floors: 5,
       loads: hisLoads(),
     );
-    final config = ColumnsConfig(
+    final config = ColumnsConfig(beamMaxDepthMm: 700, 
       fcu: 30,
       fy: 400,
       coverMm: 25,

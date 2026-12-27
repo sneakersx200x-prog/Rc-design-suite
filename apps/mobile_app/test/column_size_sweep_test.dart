@@ -18,7 +18,7 @@ double _ceilTo(double v, double step) => (v / step).ceilToDouble() * step;
 
 void main() {
   test('every published size carries its own demand, over eight building shapes', () {
-    const c = ColumnsConfig(nFloors: 5, fcu: 30, fy: 400);
+    const c = ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400);
     final cases = <String, BuildingModel>{
       'demo': BuildingModel(),
       'light 8': BuildingModel(loads: loadsFor(8)),
@@ -77,7 +77,7 @@ void main() {
       // building's own number: the design reads the storeys the envelope was
       // solved for, so a config that says five over a three-storey model asks
       // for two storeys that do not exist and every column is refused by name.
-      final cfg = ColumnsConfig(fcu: 30, fy: 400, nFloors: entry.value.floors);
+      final cfg = ColumnsConfig(beamMaxDepthMm: 700, fcu: 30, fy: 400, nFloors: entry.value.floors);
       final design = modelColumnDesign(entry.value, cfg, const {}, null);
       for (final g in design.groups) {
         rows++;

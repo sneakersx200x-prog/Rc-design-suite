@@ -32,7 +32,7 @@ void main() {
   final model = fixtureModel();
   final design = modelColumnDesign(
     model,
-    const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+    const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
   );
   final x2 = model.beamLines.firstWhere((l) => l.name == 'X2');
   final hogging = designBeamLineWithLoads(model, x2)!.result.maxHogging.abs();

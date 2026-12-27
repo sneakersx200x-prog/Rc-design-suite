@@ -32,7 +32,7 @@ void main() {
       if (_allowed.containsKey(rel)) continue;
       final lines = entity.readAsStringSync().split('\n');
       for (var i = 0; i < lines.length; i++) {
-        if (!lines[i].contains('ColumnsConfig(nFloors: 5, ')) continue;
+        if (!lines[i].contains('ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, ')) continue;
         // The call, not the line: a config is written over several lines and
         // the cover can be on any of them.
         final window = lines.skip(i).take(16).join('\n');

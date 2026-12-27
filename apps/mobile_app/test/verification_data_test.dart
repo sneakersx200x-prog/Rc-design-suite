@@ -222,7 +222,7 @@ void main() {
     };
 
     // The column groups and the screens that are not a member.
-    final workbook = workbookDesign(const ColumnsConfig(nFloors: 5, fcu: 30, fy: 420));
+    final workbook = workbookDesign(const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 420));
     for (final g in workbook.groups.where((g) => g.active).take(3)) {
       sheets['columns/${g.code}'] = columnVerification(
         g,

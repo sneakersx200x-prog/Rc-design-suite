@@ -62,7 +62,7 @@ void main() {
     // written for (the last group gives 394 kN where the base gives 2900).
     final columns = modelColumnDesign(
       model,
-      ColumnsConfig(nFloors: 5, 
+      ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, 
         fcu: sampleFootingsConfig.fcu,
         fy: sampleFootingsConfig.fy,
         seismicCaseComputed: false,

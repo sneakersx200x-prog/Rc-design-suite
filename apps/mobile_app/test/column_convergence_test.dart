@@ -14,12 +14,12 @@ void main() {
     final model = BuildingModel();
     final c = convergeColumns(
       model,
-      config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
     );
     final first = c.passes.first;
     // The catalogue is keyed per column and band, so pass 1 has an entry for
     // every band, and every one of them starts from the uniform section.
-    final bands = const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400).groupCount;
+    final bands = const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400).groupCount;
     for (final col in model.columns) {
       for (var g = 1; g <= bands; g++) {
         expect(
@@ -38,7 +38,7 @@ void main() {
       final model = BuildingModel();
       final c = convergeColumns(
         model,
-        config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+        config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
       );
       expect(c.converged, isTrue, reason: 'the loop must settle on this model');
       expect(c.passes.last.moved, 0);
@@ -55,11 +55,11 @@ void main() {
     final model = BuildingModel();
     final c = convergeColumns(
       model,
-      config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
     );
     final direct = modelColumnDesign(
       model,
-      const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
       const {},
       c.sectionsMm,
     );
@@ -75,7 +75,7 @@ void main() {
     final c = convergeColumns(
       model,
       maxPasses: 1,
-      config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
     );
     // One pass cannot settle unless the design happens to agree with the model
     // section; whatever it says, it must say it honestly.
@@ -89,11 +89,11 @@ void main() {
   test('a heavier building takes at least as many passes as a light one', () {
     final light = convergeColumns(
       BuildingModel(loads: loadsFor(8)),
-      config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
     );
     final heavy = convergeColumns(
       BuildingModel(loads: loadsFor(24)),
-      config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
     );
     expect(heavy.passCount, greaterThanOrEqualTo(1));
     expect(light.passCount, greaterThanOrEqualTo(1));
@@ -113,7 +113,7 @@ void main() {
     );
     final c = convergeColumns(
       model,
-      config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
     );
     final groups = c.design.groups;
     final tally = groupSizeTally(groups);
@@ -142,9 +142,9 @@ void main() {
     );
     final c = convergeColumns(
       model,
-      config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
     );
-    final bands = const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400).groupCount;
+    final bands = const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400).groupCount;
 
     test('one entry per column and band, not one per column', () {
       expect(c.sectionsMm.length, model.columns.length * bands);

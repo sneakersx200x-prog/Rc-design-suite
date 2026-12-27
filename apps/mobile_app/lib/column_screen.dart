@@ -1,3 +1,4 @@
+import 'joint_beam_depth.dart';
 import 'dart:async';
 
 import 'dart:math' as math;
@@ -1051,6 +1052,8 @@ class _ColumnScreenState extends State<ColumnScreen> {
           // but it states the storeys anyway so the guard that every hand-built
           // config carries them has no exception to remember.
           nFloors: _model.floors,
+      // The building's own `bm_tmax`, computed from its lines.
+      beamMaxDepthMm: beamMaxDepthInBuilding(_model),
           braceWallsConcrete: _braceWalls,
           braceSymmetric: _braceSymmetric,
           braceNoLargeOpenings: _braceNoLargeOpenings,

@@ -74,7 +74,7 @@ void main() {
         'app': {'language': 'ar', 'theme': 'dark'},
       },
     );
-    await pumpIt(tester, const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400));
+    await pumpIt(tester, const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400));
     expect(find.text('توزيع متماثل تقريبا في المسقط'), findsOneWidget);
     expect(find.text('مفيش شرط متأكد - حدود غير المقيد'), findsOneWidget);
     await shot(tester, 'brace-checklist-none.png');
@@ -89,7 +89,7 @@ void main() {
     );
     await pumpIt(
       tester,
-      const ColumnsConfig(nFloors: 5, 
+      const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, 
         fcu: 30,
         fy: 400,
         braceWallsConcrete: true,
@@ -112,7 +112,7 @@ void main() {
     );
     await pumpIt(
       tester,
-      const ColumnsConfig(nFloors: 5, 
+      const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, 
         fcu: 30,
         fy: 400,
         braceWallsConcrete: true,

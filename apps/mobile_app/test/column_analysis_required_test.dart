@@ -34,7 +34,7 @@ void main() {
       final model = BuildingModel();
       final design = modelColumnDesign(
         model,
-        const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+        const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
         const {},
         null,
         null,
@@ -60,7 +60,7 @@ void main() {
       };
       final design = modelColumnDesign(
         model,
-        const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+        const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
         const {},
         null,
         null,
@@ -88,7 +88,7 @@ void main() {
     final model = BuildingModel();
     final design = modelColumnDesign(
       model,
-      const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
     );
     expect(design.everyColumnAnalysed, isTrue);
     expect(design.unanalysed, isEmpty);
@@ -105,7 +105,7 @@ void main() {
     final model = BuildingModel();
     final design = modelColumnDesign(
       model,
-      const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
       const {},
       null,
       null,

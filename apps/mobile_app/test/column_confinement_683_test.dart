@@ -93,9 +93,9 @@ void main() {
     // refuses and its groups are empty. The grades here are the sheet's own
     // 30/400 - the same two the rest of the workbook's fixtures are built on -
     // and they are what this test's 8 d_b and its floored 125 are measured at.
-    final ordinary = workbookDesign(const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400));
+    final ordinary = workbookDesign(const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400));
     final seismic = workbookDesign(
-      const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400, seismic: true),
+      const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400, seismic: true),
     );
     final o = ordinary.groups.first;
     final s = seismic.groups.first;

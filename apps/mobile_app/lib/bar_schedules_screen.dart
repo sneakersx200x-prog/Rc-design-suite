@@ -7,6 +7,7 @@
 // has no engine of ours, the cap's top mesh is sized by area without a bar
 // call, and the walls and stairs have no design yet. A missing schedule that is
 // simply absent reads as an oversight; one that says why reads as the truth.
+import 'joint_beam_depth.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'design/sheet_body_scaffold.dart';
@@ -835,6 +836,8 @@ _ScheduleSet _buildScheduleSet(
       // the engine's own five, and a two-storey building then cuts a group over
       // storeys the analysis never solved - every column refused, nothing said.
       nFloors: model.floors,
+      // The building's own `bm_tmax`, computed from its lines.
+      beamMaxDepthMm: beamMaxDepthInBuilding(model),
       coverMm: covers.covers.columnMm,
       fireHours: AppState.instance.projectFireHours,
     ),

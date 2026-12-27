@@ -1,3 +1,4 @@
+import 'joint_beam_depth.dart';
 import 'building_model.dart';
 import 'column_engine.dart';
 import 'cover_inputs.dart';
@@ -1730,6 +1731,8 @@ FootingsDesign footingsForModel(
       // the engine's own five storeys over a two-storey building refuses every
       // column and the footing set comes back empty.
       nFloors: model.floors,
+      // The building's own `bm_tmax`, computed from its lines.
+      beamMaxDepthMm: beamMaxDepthInBuilding(model),
       coverMm: covers.columnMm,
       fireHours: covers.fireHours,
       seismicCaseComputed: lateralCases.any((c) => c.isSeismic),

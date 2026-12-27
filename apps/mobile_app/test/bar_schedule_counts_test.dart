@@ -203,7 +203,7 @@ void main() {
     // weight would be the engine's over the factor and nothing would notice.
     final g = convergeColumns(
       BuildingModel(),
-      config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
     ).design.groups.firstWhere((g) => g.barCount >= 12);
     final s = columnElementSchedule(g, fcu: 30, fy: 400, nominalMaxAggMm: 20);
     final links = s.rows.firstWhere((r) => r.mark.endsWith('-S'));
@@ -313,7 +313,7 @@ void main() {
     final model = BuildingModel();
     final g = convergeColumns(
       model,
-      config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
     ).design.groups.firstWhere((g) => g.code == 'C5-G1');
     final row = columnElementSchedule(
       g,

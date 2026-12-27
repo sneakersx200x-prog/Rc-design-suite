@@ -95,7 +95,7 @@ void main() {
     // design path's. Nothing in the cross-check writes to the row.
     final design = modelColumnDesign(
       BuildingModel(),
-      const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
     );
     final before = design.groups
         .map(

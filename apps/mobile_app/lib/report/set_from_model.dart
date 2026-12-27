@@ -1,3 +1,4 @@
+import '../joint_beam_depth.dart';
 import '../beam_design.dart';
 import '../beam_loads.dart';
 import '../building_model.dart';
@@ -84,6 +85,8 @@ SetPdfReport setForModel(
     // The model's storeys, not the engine's five: a report set built on the
     // wrong count refuses every column and prints a set with no columns in it.
     nFloors: model.floors,
+      // The building's own `bm_tmax`, computed from its lines.
+      beamMaxDepthMm: beamMaxDepthInBuilding(model),
     coverMm: covers.columnMm,
     fireHours: covers.fireHours,
   );

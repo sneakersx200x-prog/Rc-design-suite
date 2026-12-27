@@ -37,7 +37,7 @@ void main() {
     final model = BuildingModel();
     final columns = convergeColumns(
       model,
-      config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
     );
     final failures = <String>[];
     final checked = <String>[];

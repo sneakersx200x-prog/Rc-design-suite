@@ -48,7 +48,7 @@ void main() {
   test('a column row carries the engine\'s own count, diameter and length', () {
     final groups = convergeColumns(
       BuildingModel(),
-      config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
     ).design.groups;
     expect(groups, isNotEmpty);
     for (final g in groups.take(6)) {

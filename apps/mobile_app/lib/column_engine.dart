@@ -138,7 +138,7 @@ class ColumnsConfig {
     this.floorsPerGroup = 3,
     this.hGroundM = 3.5,
     this.hTypicalM = 3.0,
-    this.beamMaxDepthMm = 700,
+    required this.beamMaxDepthMm,
     this.brace = BraceState.unknown,
     this.braceWallsConcrete = false,
     this.braceSymmetric = false,
@@ -232,7 +232,7 @@ class ColumnsConfig {
   final int floorsPerGroup;
   final double hGroundM;
   final double hTypicalM;
-  final double beamMaxDepthMm;
+  final double? beamMaxDepthMm;
 
   /// cl 6-4-2: whether the building is braced. Three states, not two: a
   /// building whose concrete walls and four conditions have not been confirmed
@@ -821,6 +821,17 @@ class ColumnsDesign {
     // caller that skips the check still cannot read a number off it.
     if (config.missing.isNotEmpty) return;
     if (refusal != null) return;
+    // No beam depth anywhere is no clear height anywhere: the slenderness, the
+    // second-order moment and the size all come off it. Said once, for the
+    // whole design, instead of one refusal per column that never says why.
+    if (config.beamMaxDepthMm == null &&
+        !locations.any((l) => l.beamMaxDepthMm > 0)) {
+      refusal =
+          'the clear height is not known: this project has no designed beam and '
+          'no beam depth is stated, so there is no slenderness and no column '
+          'size.';
+      return;
+    }
     _run();
   }
 
@@ -830,7 +841,7 @@ class ColumnsDesign {
   /// reason nobody can act on: the screen says nine columns are unanalysed and
   /// never says the config asks for five storeys and the model has two. One
   /// sentence at the level of the mismatch is what the reader can fix.
-  final String? refusal;
+  String? refusal;
 
   /// Columns designed for some of their groups and not all, with the count.
   ///
@@ -930,7 +941,9 @@ class ColumnsDesign {
           : count * c.hTypicalM;
       clear[i] =
           (g == 1 ? math.max(c.hGroundM, c.hTypicalM) : c.hTypicalM) -
-          (loc.beamMaxDepthMm > 0 ? loc.beamMaxDepthMm : c.beamMaxDepthMm) /
+          (loc.beamMaxDepthMm > 0
+                  ? loc.beamMaxDepthMm
+                  : c.beamMaxDepthMm!) /
               1000.0;
     }
 

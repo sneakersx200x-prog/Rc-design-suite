@@ -129,7 +129,7 @@ void main() {
   group('column', () {
     ColumnGroupResult first() => convergeColumns(
       BuildingModel(),
-      config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
+      config: const ColumnsConfig(beamMaxDepthMm: 700, nFloors: 5, fcu: 30, fy: 400),
     ).design.groups.first;
 
     test('passes on the model\'s own columns at the project aggregate', () {
