@@ -831,6 +831,10 @@ _ScheduleSet _buildScheduleSet(
     config: ColumnsConfig(
       fcu: fcu,
       fy: fy,
+      // The storeys the model has. A config built by hand without this carries
+      // the engine's own five, and a two-storey building then cuts a group over
+      // storeys the analysis never solved - every column refused, nothing said.
+      nFloors: model.floors,
       coverMm: covers.covers.columnMm,
       fireHours: AppState.instance.projectFireHours,
     ),

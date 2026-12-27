@@ -270,6 +270,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
         config: ColumnsConfig(
           fcu: materialsFromAppState().fcu,
           fy: materialsFromAppState().fy,
+          nFloors: m.floors,
           coverMm: cover.columnMm,
           fireHours: AppState.instance.projectFireHours,
         ),

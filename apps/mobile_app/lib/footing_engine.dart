@@ -1726,6 +1726,10 @@ FootingsDesign footingsForModel(
     ColumnsConfig(
       fcu: config.fcu,
       fy: config.fy,
+      // The footings stand under the columns of this model: a config carrying
+      // the engine's own five storeys over a two-storey building refuses every
+      // column and the footing set comes back empty.
+      nFloors: model.floors,
       coverMm: covers.columnMm,
       fireHours: covers.fireHours,
       seismicCaseComputed: lateralCases.any((c) => c.isSeismic),

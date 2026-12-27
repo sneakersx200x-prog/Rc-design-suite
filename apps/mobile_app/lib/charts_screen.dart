@@ -256,6 +256,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
     final config = ColumnsConfig(
       fcu: materialsFromAppState().fcu,
       fy: materialsFromAppState().fy,
+      nFloors: model.floors,
     );
     final overrides = _overrides;
     ColumnConvergence? design;

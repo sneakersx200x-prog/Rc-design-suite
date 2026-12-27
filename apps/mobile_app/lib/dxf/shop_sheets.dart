@@ -963,6 +963,8 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
           config: ColumnsConfig(
             fcu: columns.config.fcu,
             fy: columns.config.fy,
+            // From the design that sized these columns, not the engine's five.
+            nFloors: columns.config.nFloors,
             coverMm: columnCoverMm,
           ),
           projectName: projectName,

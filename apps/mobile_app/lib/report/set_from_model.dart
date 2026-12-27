@@ -81,6 +81,9 @@ SetPdfReport setForModel(
   final columnsConfig = ColumnsConfig(
     fcu: slab.fcu,
     fy: slab.fy,
+    // The model's storeys, not the engine's five: a report set built on the
+    // wrong count refuses every column and prints a set with no columns in it.
+    nFloors: model.floors,
     coverMm: covers.columnMm,
     fireHours: covers.fireHours,
   );

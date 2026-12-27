@@ -1019,6 +1019,10 @@ class _ColumnScreenState extends State<ColumnScreen> {
       const SizedBox(height: 10),
       ColumnBraceChecklist(
         config: ColumnsConfig(
+          // Not a design config - the brace checklist reads only the flags -
+          // but it states the storeys anyway so the guard that every hand-built
+          // config carries them has no exception to remember.
+          nFloors: _model.floors,
           braceWallsConcrete: _braceWalls,
           braceSymmetric: _braceSymmetric,
           braceNoLargeOpenings: _braceNoLargeOpenings,
