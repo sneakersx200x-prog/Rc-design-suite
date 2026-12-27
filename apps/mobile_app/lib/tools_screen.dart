@@ -31,6 +31,7 @@ import 'design/app_bottom_bar.dart';
 import 'design/module_glyphs.dart';
 import 'design/module_nav.dart';
 import 'design/modules_page.dart';
+import 'design/module_drawer.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
 import 'source_ref.dart';
@@ -229,8 +230,16 @@ class ToolsScreen extends StatelessWidget {
   final double iconSize;
   final double touchSize;
 
+  // The screen carries the app's drawer, like every other one: the bar's fourth
+  // control opens it, and the report flag and the attention bell - which left
+  // the bar on the user's word - are reachable from here. A screen without the
+  // drawer would have made those two unreachable, which is worse than leaving
+  // them in the bar.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      DrawerOverlay(builder: _buildTools);
+
+  Widget _buildTools(BuildContext context, VoidCallback openMenu) {
     final p = context.palette;
     return Scaffold(
       backgroundColor: p.ground,
@@ -256,7 +265,11 @@ class ToolsScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _ToolsHeader(iconSize: iconSize, touchSize: touchSize),
+                    _ToolsHeader(
+                      iconSize: iconSize,
+                      touchSize: touchSize,
+                      onMenu: openMenu,
+                    ),
                     const SizedBox(height: 12),
                     for (final group in _toolGroups()) ...[
                       _GroupHeader(label: group.label, note: group.note),
@@ -280,10 +293,15 @@ class ToolsScreen extends StatelessWidget {
 }
 
 class _ToolsHeader extends StatelessWidget {
-  const _ToolsHeader({required this.iconSize, required this.touchSize});
+  const _ToolsHeader({
+    required this.iconSize,
+    required this.touchSize,
+    required this.onMenu,
+  });
 
   final double iconSize;
   final double touchSize;
+  final VoidCallback onMenu;
 
   @override
   Widget build(BuildContext context) {
@@ -335,6 +353,7 @@ class _ToolsHeader extends StatelessWidget {
                       screenTitle: tr('Tools'),
                       iconSize: iconSize,
                       touchSize: touchSize,
+                      onMenu: onMenu,
                     ),
                   ),
                 ),
