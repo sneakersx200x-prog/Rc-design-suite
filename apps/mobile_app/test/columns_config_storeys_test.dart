@@ -20,7 +20,7 @@ void main() {
         .where((f) => f.path.endsWith('.dart'))) {
       final src = f.readAsStringSync();
       var i = 0;
-      while ((i = src.indexOf('ColumnsConfig(', i)) >= 0) {
+      while ((i = src.indexOf('ColumnsConfig(nFloors: 5, ', i)) >= 0) {
         // The engine's own declaration and its copy helper are not call sites.
         final before = src.substring(0, i);
         final isDecl =

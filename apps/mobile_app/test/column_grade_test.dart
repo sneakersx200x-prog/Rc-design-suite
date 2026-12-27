@@ -12,15 +12,15 @@ import 'package:astruct/column_engine.dart';
 
 void main() {
   test('a project with no grade refuses, and names the grade it wants', () {
-    const cfg = ColumnsConfig();
+    const cfg = ColumnsConfig(nFloors: 5, );
     expect(cfg.fcu, isNull);
     expect(cfg.fy, isNull);
     expect(cfg.missing, ['the concrete grade f_cu', 'the steel grade f_y']);
   });
 
   test('one grade entered still refuses, and names only the other', () {
-    expect(const ColumnsConfig(fcu: 30).missing, ['the steel grade f_y']);
-    expect(const ColumnsConfig(fy: 400).missing, ['the concrete grade f_cu']);
+    expect(const ColumnsConfig(nFloors: 5, fcu: 30).missing, ['the steel grade f_y']);
+    expect(const ColumnsConfig(nFloors: 5, fy: 400).missing, ['the concrete grade f_cu']);
   });
 
   test(
@@ -34,7 +34,7 @@ void main() {
   );
 
   test('the project\'s grade is the one the design carries, number for number', () {
-    const cfg = ColumnsConfig(fcu: 40, fy: 500);
+    const cfg = ColumnsConfig(nFloors: 5, fcu: 40, fy: 500);
     final design = modelColumnDesign(BuildingModel(), cfg);
     expect(design.config.fcu, 40);
     expect(design.config.fy, 500);
@@ -58,11 +58,11 @@ void main() {
   test('two different grades give two different designs', () {
     final a = modelColumnDesign(
       BuildingModel(),
-      const ColumnsConfig(fcu: 30, fy: 400),
+      const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
     );
     final b = modelColumnDesign(
       BuildingModel(),
-      const ColumnsConfig(fcu: 40, fy: 500),
+      const ColumnsConfig(nFloors: 5, fcu: 40, fy: 500),
     );
     final aSteel = a.groups.fold<double>(0, (s, g) => s + g.asProvidedMm2);
     final bSteel = b.groups.fold<double>(0, (s, g) => s + g.asProvidedMm2);

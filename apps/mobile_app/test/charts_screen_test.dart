@@ -98,7 +98,7 @@ void main() {
       () => warmChartsDesign(
         AppState.instance.model,
         overrides: const {},
-        config: ColumnsConfig(
+        config: ColumnsConfig(nFloors: 5, 
           fcu: materialsFromAppState().fcu,
           fy: materialsFromAppState().fy,
         ),
@@ -150,7 +150,7 @@ void main() {
   ) async {
     final design = convergeColumns(
       BuildingModel(),
-      config: const ColumnsConfig(fcu: 30, fy: 400),
+      config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
     ).design;
     var worst = design.groups.first;
     var worstU = 0.0;
@@ -222,7 +222,7 @@ void main() {
   ) async {
     final design = convergeColumns(
       BuildingModel(),
-      config: const ColumnsConfig(fcu: 30, fy: 400),
+      config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
     ).design;
     tester.view.physicalSize = const Size(1080, 7200);
     tester.view.devicePixelRatio = 3.0;

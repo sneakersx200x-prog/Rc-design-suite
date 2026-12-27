@@ -6,7 +6,7 @@ import 'package:astruct/column_engine.dart';
 /// them from the model, so the checklist is the user's confirmations, and
 /// anything short of all five stays on the unbraced limits.
 void main() {
-  const none = ColumnsConfig(fcu: 30, fy: 400);
+  const none = ColumnsConfig(nFloors: 5, fcu: 30, fy: 400);
 
   test('nothing confirmed is unknown, not braced', () {
     expect(none.braceResolved, BraceState.unknown);
@@ -28,7 +28,7 @@ void main() {
   });
 
   test('four of five confirmed still leaves it unknown', () {
-    const four = ColumnsConfig(
+    const four = ColumnsConfig(nFloors: 5, 
       fcu: 30,
       fy: 400,
       braceWallsConcrete: true,
@@ -45,7 +45,7 @@ void main() {
   });
 
   test('all five confirmed is braced and drops the note', () {
-    const all = ColumnsConfig(
+    const all = ColumnsConfig(nFloors: 5, 
       fcu: 30,
       fy: 400,
       braceWallsConcrete: true,
@@ -64,7 +64,7 @@ void main() {
   test('brick walls confirmed four times is still not braced', () {
     // The precondition the clause puts before the four conditions: the walls
     // have to be concrete, full height, tied to the foundations.
-    const brick = ColumnsConfig(
+    const brick = ColumnsConfig(nFloors: 5, 
       fcu: 30,
       fy: 400,
       braceSymmetric: true,
@@ -77,7 +77,7 @@ void main() {
   });
 
   test('a declared state beats the checklist both ways', () {
-    const declaredBraced = ColumnsConfig(
+    const declaredBraced = ColumnsConfig(nFloors: 5, 
       fcu: 30,
       fy: 400,
       brace: BraceState.braced,
@@ -85,7 +85,7 @@ void main() {
     expect(declaredBraced.braceResolved, BraceState.braced);
     expect(declaredBraced.isBraced, isTrue);
 
-    const declaredUnbraced = ColumnsConfig(
+    const declaredUnbraced = ColumnsConfig(nFloors: 5, 
       fcu: 30,
       fy: 400,
       brace: BraceState.unbraced,

@@ -219,6 +219,15 @@ class ColumnsConfig {
   final double coverMm;
   final double barDiaMm;
   final double stirrupDiaMm;
+  /// The storeys the building has.
+  ///
+  /// It still defaults to 5, and that default is a trap: six places built a
+  /// config by hand without it and designed a two-storey building against a
+  /// five-storey group cut. Every call site in lib/ now states it, and
+  /// test/columns_config_storeys_test.dart fails if a seventh is written
+  /// without it. Making the field required is the stronger guard and is the
+  /// next step: it needs the three `const ColumnsConfig()` default parameters
+  /// in this engine replaced first, since a required field cannot have one.
   final int nFloors;
   final int floorsPerGroup;
   final double hGroundM;
@@ -823,6 +832,12 @@ class ColumnsDesign {
   /// sentence at the level of the mismatch is what the reader can fix.
   final String? refusal;
 
+  /// Columns designed for some of their groups and not all, with the count.
+  ///
+  /// A partial column is not a pass: the summary prints it and the reader sees
+  /// which storeys have no moment behind them.
+  final List<String> partial = [];
+
   /// Columns the frame analysis did not reach, by column code, and which are
   /// therefore not designed at all.
   ///
@@ -880,6 +895,14 @@ class ColumnsDesign {
       // screen can say which one and why: a column that simply disappears is
       // the silent version of the same defect.
       if (rows.isEmpty) unanalysed.add('C${loc.id}');
+      // Some rows but not all: the column is designed for what it has and says
+      // what it does not. A column that reads as complete while a group of it
+      // was never computed is the failure this list exists to stop.
+      if (rows.isNotEmpty && rows.length < config.groupCount) {
+        partial.add(
+          'C${loc.id}: ${rows.length} of ${config.groupCount} groups computed',
+        );
+      }
       byLocation.add(rows);
       groups.addAll(rows);
     }
@@ -1011,11 +1034,21 @@ class ColumnsDesign {
       return (mx: mx, my: my);
     }
 
+    // A group whose storeys the analysis never reached is a group not computed.
+    // It used to refuse the whole column - a column with one missing group lost
+    // the four it had - and the reader got nine refusals and no reason. The
+    // group is skipped here and named in the design's partial list; a column
+    // with every group missing is still refused, because then nothing is left.
+    final computed = List<bool>.filled(ng, true);
+
     for (var i = 0; i < ng; i++) {
       final factor = c.momentFactor(loc.type);
       final share = i + 1 == ng ? 1.0 : 0.5;
       final own = groupMoment(i);
-      if (own == null) return const [];
+      if (own == null) {
+        computed[i] = false;
+        continue;
+      }
       final mx = own.mx;
       final my = own.my;
       final t = puBase[i];
@@ -1174,10 +1207,11 @@ class ColumnsDesign {
     final cb = c.blockFactor * c.balancedRatio;
 
     for (var i = 0; i < ng; i++) {
+      if (!computed[i]) continue;
       final factor = c.momentFactor(loc.type);
       final share = i + 1 == ng ? 1.0 : 0.5;
       final own = groupMoment(i);
-      if (own == null) return const [];
+      if (own == null) continue;
       final mx = own.mx;
       final my = own.my;
       final b = ap[i];

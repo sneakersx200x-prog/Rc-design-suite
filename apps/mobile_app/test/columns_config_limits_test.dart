@@ -34,7 +34,7 @@ void main() {
     await _projectWithLoadsAndNoGrades();
     final result = convergeColumns(
       BuildingModel(),
-      config: const ColumnsConfig(fcu: 30, fy: 400),
+      config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
     );
     expect(result.refusal, isNull);
     expect(result.design.groups, isNotEmpty);

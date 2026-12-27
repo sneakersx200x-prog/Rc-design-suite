@@ -27,7 +27,7 @@ SectionsPdfReport _report() {
     isDemo: true,
     columns: convergeColumns(
       model,
-      config: const ColumnsConfig(fcu: 30, fy: 400),
+      config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
     ).design,
     schedule: schedule,
     footings: footingsForModel(model),

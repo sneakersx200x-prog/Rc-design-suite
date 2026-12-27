@@ -88,7 +88,7 @@ void main() {
   ) async {
     final design = modelColumnDesign(
       BuildingModel(),
-      const ColumnsConfig(fcu: 30, fy: 400),
+      const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
     );
     var worst = design.groups.first;
     var worstU = 0.0;
@@ -127,7 +127,7 @@ void main() {
   testWidgets('the detail card names the selected column', (tester) async {
     final design = modelColumnDesign(
       BuildingModel(),
-      const ColumnsConfig(fcu: 30, fy: 400),
+      const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
     );
     final target = design.groups[3];
 

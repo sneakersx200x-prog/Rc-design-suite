@@ -48,7 +48,7 @@ void main() {
     () {
       final c = convergeColumns(
         BuildingModel(loads: incompleteLoads()),
-        config: const ColumnsConfig(fcu: 30, fy: 400),
+        config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
       );
       expect(c.converged, isFalse);
       expect(
@@ -79,7 +79,7 @@ void main() {
     // holds the sentence that names the columns and the cap it hit.
     final c = convergeColumns(
       BuildingModel(loads: loadsFor(23), floors: 12),
-      config: const ColumnsConfig(fcu: 30, fy: 400, maxDimMm: 400),
+      config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400, maxDimMm: 400),
     );
     expect(c.converged, isFalse);
     expect(c.refusal, isNotNull);
@@ -92,7 +92,7 @@ void main() {
     // there is no reaction to hand the column. Pu = 0.0 is not an answer.
     final c = convergeColumns(
       BuildingModel(designLoadKnm2: 20),
-      config: const ColumnsConfig(fcu: 30, fy: 400),
+      config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
     );
     expect(c.converged, isFalse);
     expect(c.refusal, isNotNull);
@@ -115,7 +115,7 @@ void main() {
     () {
       final c = convergeColumns(
         BuildingModel(),
-        config: const ColumnsConfig(fcu: 30, fy: 400),
+        config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
       );
       expect(c.converged, isTrue, reason: 'the demo building settles');
       expect(c.refusal, isNull);

@@ -26,7 +26,7 @@ void main() {
     ]) {
       final c = convergeColumns(
         m,
-        config: const ColumnsConfig(fcu: 30, fy: 400),
+        config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
       );
       for (final g in c.design.groups) {
         final passesCapacity =
@@ -46,7 +46,7 @@ void main() {
   test('every published size passes the capacity model', () {
     final c = convergeColumns(
       heavyGrid,
-      config: const ColumnsConfig(fcu: 30, fy: 400),
+      config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
     );
     for (final g in c.design.groups) {
       expect(g.bendingUtil, lessThanOrEqualTo(1.0 + 1e-9), reason: g.code);

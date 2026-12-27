@@ -14,7 +14,7 @@ import 'package:astruct/column_convergence.dart';
 import 'package:astruct/column_engine.dart';
 
 void main() {
-  const cfg = ColumnsConfig(fcu: 30, fy: 400);
+  const cfg = ColumnsConfig(nFloors: 5, fcu: 30, fy: 400);
 
   test('the engine designs on the section he typed', () {
     final model = BuildingModel();

@@ -47,7 +47,7 @@ class _Case {
 }
 
 void main() {
-  const config = ColumnsConfig(fcu: 30, fy: 400);
+  const config = ColumnsConfig(nFloors: 5, fcu: 30, fy: 400);
   const barArea = math.pi * 16 * 16 / 4;
 
   test('eight distinct designs, each recomputed from its own printed numbers', () {
@@ -121,7 +121,7 @@ void main() {
         expect(c.code.isNotEmpty, isTrue);
       }
       expect(
-        ColumnsConfig(fcu: 30, fy: 400).coverMm,
+        ColumnsConfig(nFloors: 5, fcu: 30, fy: 400).coverMm,
         lessThan(40),
         reason: 'the printed FAIL FIRE is cover 25 against 40 for 2 h',
       );

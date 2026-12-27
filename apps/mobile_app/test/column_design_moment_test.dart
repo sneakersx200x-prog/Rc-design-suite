@@ -16,10 +16,10 @@ double _floor(double dimMm, double puKN) =>
 /// The workbook's rows and the frame's rows both have to hold.
 void main() {
   final designs = <String, ColumnsDesign>{
-    'workbook rows': workbookDesign(const ColumnsConfig(fcu: 30, fy: 400)),
+    'workbook rows': workbookDesign(const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400)),
     'frame rows': modelColumnDesign(
       BuildingModel(),
-      const ColumnsConfig(fcu: 30, fy: 400),
+      const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
     ),
   };
 
@@ -75,7 +75,7 @@ void main() {
       test('the bending utilisation is the one the design moment gives', () {
         // Recompute max(mEqX / mCapX, mEqY / mCapY) from the printed Md, Pu, b,
         // h and the two capacities, and hold the printed utilisation to it.
-        const c = ColumnsConfig(fcu: 30, fy: 400);
+        const c = ColumnsConfig(nFloors: 5, fcu: 30, fy: 400);
         for (final g in design.groups) {
           final dPrime = c.coverMm + g.stirrupDiaMm + g.barDiaMm / 2;
           final depthX = g.bMm - 2 * dPrime;
@@ -108,7 +108,7 @@ void main() {
         // At least one group where the floor governs must read differently from
         // the joint moment's own utilisation, or the design moment is on the card
         // but not in the design.
-        const c = ColumnsConfig(fcu: 30, fy: 400);
+        const c = ColumnsConfig(nFloors: 5, fcu: 30, fy: 400);
         var differs = 0;
         for (final g in design.groups) {
           final dPrime = c.coverMm + g.stirrupDiaMm + g.barDiaMm / 2;
@@ -150,7 +150,7 @@ void main() {
     // His sheet gives an interior column no moment at all, so the floor is the
     // whole of its design moment. Ours must show the same shape where the frame
     // hands the column nothing.
-    final design = workbookDesign(const ColumnsConfig(fcu: 30, fy: 400));
+    final design = workbookDesign(const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400));
     final interior = design.groups.where(
       (g) => g.type == ColumnType.interior && g.mxKNm == 0,
     );

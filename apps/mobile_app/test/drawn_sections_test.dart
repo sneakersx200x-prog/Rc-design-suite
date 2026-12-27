@@ -100,7 +100,7 @@ void chain() {
     final design = convergeColumns(
       m,
       overrides: const {'C1-G1:b': 300, 'C1-G1:h': 500},
-      config: const ColumnsConfig(fcu: 30, fy: 400),
+      config: const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400),
     ).design;
     final sections = columnSectionsMm(m, design);
     expect(sections['C1#1'], (300.0, 500.0));

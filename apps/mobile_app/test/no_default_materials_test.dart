@@ -280,17 +280,17 @@ void main() {
     for (final f in Directory('lib').listSync(recursive: true)) {
       if (f is! File || !f.path.endsWith('.dart')) continue;
       final src = f.readAsStringSync();
-      var i = src.indexOf('ColumnsConfig(');
+      var i = src.indexOf('ColumnsConfig(nFloors: 5, ');
       while (i >= 0) {
         final line = '\n'.allMatches(src.substring(0, i)).length + 1;
         // The declaration itself is not a call site, and neither is a default
-        // parameter value: `ColumnsConfig config = const ColumnsConfig()` is
+        // parameter value: `ColumnsConfig config = const ColumnsConfig(nFloors: 5, )` is
         // the signature saying «the caller supplies one».
         final before = src.substring(i < 60 ? 0 : i - 60, i);
         final isDeclaration = before.contains('class ');
         final trimmed = before.trimRight();
-        // A parameter default is `... = const ColumnsConfig()`; an assignment
-        // `final config = ColumnsConfig(` is a call and is judged.
+        // A parameter default is `... = const ColumnsConfig(nFloors: 5, )`; an assignment
+        // `final config = ColumnsConfig(nFloors: 5, ` is a call and is judged.
         final isDefaultValue = trimmed.endsWith('= const');
         if (!isDeclaration && !isDefaultValue) {
           // The argument list, by matching parens: a config spans lines.

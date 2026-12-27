@@ -77,7 +77,7 @@ void main() {
   });
 
   test('the column sheet agrees with itself', () {
-    final design = workbookDesign(const ColumnsConfig(fcu: 30, fy: 400));
+    final design = workbookDesign(const ColumnsConfig(nFloors: 5, fcu: 30, fy: 400));
     for (final g in design.groups) {
       final r = ColumnPdfReport(
         lang: DocLang.english,

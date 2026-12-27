@@ -23,7 +23,7 @@ void main() {
   final model = BuildingModel();
   final design = modelColumnDesign(
     model,
-    ColumnsConfig(
+    ColumnsConfig(nFloors: 5, 
       fcu: sampleFootingsConfig.fcu,
       fy: sampleFootingsConfig.fy,
       seismicCaseComputed: false,
