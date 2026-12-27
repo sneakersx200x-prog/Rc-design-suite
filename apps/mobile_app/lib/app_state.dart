@@ -14,6 +14,7 @@ import 'frame3_for_model.dart';
 import 'lateral_cases_for_project.dart';
 import 'wind_project.dart';
 import 'column_engine.dart';
+import 'joint_beam_depth.dart';
 import 'column_convergence.dart';
 import 'footing_engine.dart';
 import 'slab_self_weight.dart';
@@ -1859,6 +1860,15 @@ ColumnsConfig columnsConfigFromAppState({
     hTypicalM: heights != null && heights.isNotEmpty
         ? heights.last
         : m.storeyHeightM,
+    // The sheet's `bm_tmax` - `'Beams Beams'!$J$6`, `MAX` over the active
+    // beams' depths - computed from this project's lines instead of frozen at
+    // the 700 it happened to be the day it was read. Null when the project has
+    // no beam design, and then the sheet's column design has no clear height to
+    // measure rather than one measured to a constant.
+    // Null when the project has no beam design: the config then keeps its own
+    // number and the sheet's column design is measured to it. A project with
+    // lines computes its own `bm_tmax` instead of the frozen 700.
+    beamMaxDepthMm: beamMaxDepthInBuilding(m, fcu: fcu, fy: fy) ?? 700,
     // cl 6-8-2-2-3 (p.6-84): the brace conditions are the project's answers.
     // They live on the column screen, so the caller that has them passes them;
     // the default is "nobody said", which is what the config means by false.

@@ -7,9 +7,12 @@
 // slender, and was designed for less added moment than the clause asks. That is
 // the unsafe direction, and it is the same defect as a single load for every
 // storey - one number standing where the joint's own number belongs.
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/app_state.dart';
+import 'package:astruct/beam_loads.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/column_engine.dart';
 import 'package:astruct/joint_beam_depth.dart';
@@ -93,5 +96,34 @@ void main() {
         reason: '${e.key} is measured to $depth mm',
       );
     }
+  });
+
+  test('the building\'s deepest beam is computed, and moves with its lines', () {
+    // The sheet's `bm_tmax` is MAX over the active beams, and it was 700 the
+    // day it was read - so the code held 700. Two buildings whose deepest line
+    // is not the same must not come out with the same number.
+    BuildingModel withY(List<double> y) => BuildingModel(
+      xSpans: const [5.0, 5.0, 5.0],
+      ySpans: y,
+      floors: 5,
+      loads: AppState.instance.loads,
+    );
+    double deepest(BuildingModel m) => m.beamLines
+        .map((l) => designBeamLineWithLoads(m, l)?.design.depthMm ?? 0)
+        .reduce(math.max);
+
+    final shallow = withY(const [4.0, 4.0]);
+    final deep = withY(const [9.0, 9.0]);
+    final a = beamMaxDepthInBuilding(shallow);
+    final b = beamMaxDepthInBuilding(deep);
+    expect(a, isNotNull);
+    expect(b, isNotNull);
+    expect(a, deepest(shallow), reason: 'the deepest line, not a constant');
+    expect(b, deepest(deep));
+    expect(
+      b!,
+      greaterThan(a!),
+      reason: 'a 9 m line is deeper than a 4 m one, so bm_tmax moves',
+    );
   });
 }

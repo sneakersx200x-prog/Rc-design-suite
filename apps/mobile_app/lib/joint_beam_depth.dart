@@ -59,3 +59,29 @@ Map<String, double> beamDepthByJoint(
   }
   return out;
 }
+
+/// The deepest beam in the building, mm: the sheet's `bm_tmax`, computed from
+/// the lines rather than stored.
+///
+/// `'Beams Beams'!$J$6` is `MAX` over the active beams' depths, and its value
+/// in the sheet is 700 - the number `ColumnsConfig.beamMaxDepthMm` used to hold
+/// frozen in the code. Frozen is the defect: a beam that changes depth changes
+/// the sheet's number and not the app's.
+///
+/// Null when no line has a design. Not 700, and not zero: a building with no
+/// active beam has no deepest beam, and the column design then has no clear
+/// height to measure.
+double? beamMaxDepthInBuilding(
+  BuildingModel model, {
+  double? fcu,
+  double? fy,
+}) {
+  double? deepest;
+  for (final line in model.beamLines) {
+    final d = designBeamLineWithLoads(model, line, fcu: fcu, fy: fy);
+    final depth = d?.design.depthMm ?? 0;
+    if (depth <= 0) continue;
+    if (deepest == null || depth > deepest) deepest = depth;
+  }
+  return deepest;
+}
