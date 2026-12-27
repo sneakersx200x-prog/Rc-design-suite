@@ -1772,6 +1772,15 @@ ColumnsDesign modelColumnDesign(
   // Empty here means the design keeps the plane frame's moment, which is what
   // every screen gets today.
   final Map<String, Map<int, ColumnEnvelopeMoment>> envelope = {};
+  // The axial the frame itself carries at each column's base, from the same
+  // solve that gave it its moments. The design used to compute its own axial
+  // from the beam line's reaction envelope, a third number beside the frame's:
+  // on the project's own building that put a corner column on 930.6 kN where
+  // the frame carries 1039.9, a column designed on 89.5% of the load whose
+  // moment it was designed for. The maximum over the cases is the gravity one,
+  // because every case carries the full factored gravity and a lateral case
+  // only adds to it.
+  final envelopeAxialKN = <String, double>{};
   final fcuForFrame = config.fcu;
   // No grade, no frame: the design below refuses by name on the missing grade,
   // and a frame solved on the engine's own 30 would be a frame of another
@@ -1805,6 +1814,13 @@ ColumnsDesign modelColumnDesign(
     );
     for (final m in e.moments) {
       (envelope[m.columnId] ??= <int, ColumnEnvelopeMoment>{})[m.storey] = m;
+    }
+    for (final pc in e.perCase) {
+      if (pc.storey != 1) continue;
+      final a = pc.axialKN.abs();
+      if (a > (envelopeAxialKN[pc.columnId] ?? 0)) {
+        envelopeAxialKN[pc.columnId] = a;
+      }
     }
   }
 
@@ -1950,7 +1966,14 @@ ColumnsDesign modelColumnDesign(
         // to carry the largest reaction any pattern can put on it. The moments
         // still come from the frame, which is what tells you how the joint
         // shares.
-        reactionKN: ex[c.i] * fx + ey[c.j] * fy,
+        // The frame's own axial when there is a frame: the joint's number,
+        // divided by the storeys it was summed over, so the group arithmetic
+        // below still reads a per-floor reaction. The plane frame's reaction
+        // envelope is the fallback for a caller that handed in its own
+        // analysis, which has no space frame to ask.
+        reactionKN: envelopeAxialKN[c.id] != null
+            ? envelopeAxialKN[c.id]! / model.floors
+            : ex[c.i] * fx + ey[c.j] * fy,
         mxByStoreyKNm: xByStorey,
         myByStoreyKNm: yByStorey,
         mxBottomByStoreyKNm: xBottomByStorey,
