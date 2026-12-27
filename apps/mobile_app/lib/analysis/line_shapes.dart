@@ -118,7 +118,7 @@ LineShape buildShape(
     case LineShapeKind.cantilever:
       nodes = [
         const LineNode(x: 0, y: 0, support: SupportKind.fixed),
-        LineNode(x: l, y: 0),
+        LineNode(x: l, y: 0, support: SupportKind.free),
       ];
       members = [_beamMember(0, 1)];
       path = [0];
@@ -141,10 +141,10 @@ LineShape buildShape(
       // A middle span of half the total, overhanging a quarter each side.
       final a = l * 0.25;
       nodes = [
-        const LineNode(x: 0, y: 0),
+        const LineNode(x: 0, y: 0, support: SupportKind.free),
         LineNode(x: a, y: 0, support: SupportKind.pin),
         LineNode(x: a + l / 2, y: 0, support: SupportKind.roller),
-        LineNode(x: 2 * a + l / 2, y: 0),
+        LineNode(x: 2 * a + l / 2, y: 0, support: SupportKind.free),
       ];
       members = [_beamMember(0, 1), _beamMember(1, 2), _beamMember(2, 3)];
       path = [0, 1, 2];
@@ -175,13 +175,13 @@ LineShape buildShape(
       final h = l / 5;
       nodes = [
         const LineNode(x: 0, y: 0, support: SupportKind.pin),
-        LineNode(x: p, y: 0),
-        LineNode(x: 2 * p, y: 0),
-        LineNode(x: 3 * p, y: 0),
+        LineNode(x: p, y: 0, support: SupportKind.free),
+        LineNode(x: 2 * p, y: 0, support: SupportKind.free),
+        LineNode(x: 3 * p, y: 0, support: SupportKind.free),
         LineNode(x: 4 * p, y: 0, support: SupportKind.roller),
-        LineNode(x: p, y: h),
-        LineNode(x: 2 * p, y: h),
-        LineNode(x: 3 * p, y: h),
+        LineNode(x: p, y: h, support: SupportKind.free),
+        LineNode(x: 2 * p, y: h, support: SupportKind.free),
+        LineNode(x: 3 * p, y: h, support: SupportKind.free),
       ];
       members = [
         _trussMember(0, 1),

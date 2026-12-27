@@ -260,16 +260,35 @@ LineFrameMesh buildLineFrame(
   }
   final dead = <double>[], live = <double>[];
   for (var i = 0; i < line.beams.length; i++) {
-    final l = frameLoads.lines.firstWhere(
-      (e) => e.name == '${line.name}-${i + 1}',
-      orElse: () => frameLoads.lines.first,
-    );
+    final l = bayLoadFor(frameLoads, line.name, i + 1);
     final liveKnm = frameLoads.inputs.liveFactor * l.liveKnm;
     live.add(liveKnm);
     // Checked above: a design load that is null or not positive has thrown.
     dead.add(designLoad - liveKnm);
   }
   return (dead: dead, live: live);
+}
+
+/// The load row for one bay of one line, or a refusal that names the bay.
+///
+/// This lookup used to carry `orElse: () => frameLoads.lines.first`: a bay with
+/// no row of its own was solved on the first bay's load in the project. Nothing
+/// said so, the number that came out was consistent with the rest of the
+/// design, and a bay carrying less than its own load was designed for the
+/// smaller one - the direction that loses steel.
+///
+/// A bay with no load has no frame. The refusal names the bay and lists the
+/// rows that do exist, because the reader's next question is which name was
+/// expected.
+FrameLoadLine bayLoadFor(FrameLoadResult frameLoads, String lineName, int bay) {
+  for (final l in frameLoads.lines) {
+    if (l.name == '$lineName-$bay') return l;
+  }
+  throw StateError(
+    'line $lineName, bay $bay: the frame load model has no row for this bay, '
+    'so this frame would be solved on a load nobody gave it. The rows it has: '
+    '${frameLoads.lines.map((e) => e.name).join(", ")}.',
+  );
 }
 
 /// The column a line's support stands on: line `X{k}` runs at grid index j = k-1
@@ -318,12 +337,7 @@ LineFrameResult? solveLineFrame(
         final frameLoads = computeFrameLoads(model, inputs);
         return <double>[
           for (var i = 0; i < spans.length; i++)
-            frameLoads.lines
-                .firstWhere(
-                  (l) => l.name == '$prefix-${i + 1}',
-                  orElse: () => frameLoads.lines.first,
-                )
-                .factoredKnm(inputs),
+            bayLoadFor(frameLoads, prefix, i + 1).factoredKnm(inputs),
         ];
       }();
   // The loads are not entered: there is no frame to solve, and the caller says

@@ -166,9 +166,17 @@ BuildingFrame buildBuildingFrame(
   final config = columnsConfigFromAppState(fcu: fcu, fy: fy);
   final columns = modelColumnDesign(building, config, columnOverrides);
   final lineName = '${axis == 'X' ? 'X' : 'Y'}${lineIndex + 1}';
+  // The line the caller asked for, or a refusal that names it. This used to
+  // fall back to the first line in the building: a frame for a line that does
+  // not exist would be solved on another line's spans, loads and sections, and
+  // the numbers would look exactly like real ones.
   final line = building.beamLines.firstWhere(
     (l) => l.name == lineName,
-    orElse: () => building.beamLines.first,
+    orElse: () => throw StateError(
+      'the building has no line $lineName; it has '
+      '${building.beamLines.map((l) => l.name).join(", ")}. A frame drawn on '
+      'another line is a frame of another building.',
+    ),
   );
   // No design load: the frame is stiffened by the section the model draws, the
   // same provisional one it uses when no line could be sized, and the screen

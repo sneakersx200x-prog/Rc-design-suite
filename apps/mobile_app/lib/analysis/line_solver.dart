@@ -21,13 +21,19 @@ import 'dart:math' as math;
 
 /// A support: a fixed node, a pin (both translations held), a roller (the
 /// vertical translation held) or a free end (nothing held).
+///
+/// A node states its support; nothing here defaults to free. A default of free
+/// is a cantilever, and a cantilever solves: it produces moments, they are
+/// finite, and they are not the ones the reader drew. A missing support has to
+/// be a refusal at the place it is missing, not a different structure that
+/// happens to compute.
 enum SupportKind { fixed, pin, roller, free }
 
 class LineNode {
   const LineNode({
     required this.x,
     required this.y,
-    this.support = SupportKind.free,
+    required this.support,
   });
   final double x, y;
   final SupportKind support;

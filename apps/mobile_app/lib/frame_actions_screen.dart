@@ -39,9 +39,15 @@ class _FrameActionsScreenState extends State<FrameActionsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // The line this screen was opened on. A missing line is a refusal, not the
+    // first line in the building: the diagram would be another line's and would
+    // look exactly like the right one.
     final line = model.beamLines.firstWhere(
       (l) => l.name == _line,
-      orElse: () => model.beamLines.first,
+      orElse: () => throw StateError(
+        'the building has no line $_line; it has '
+        '${model.beamLines.map((l) => l.name).join(", ")}.',
+      ),
     );
     final env = envelopeLineFrame(model, line);
     // No frame to draw: a load the frame needs is not entered, and the screen

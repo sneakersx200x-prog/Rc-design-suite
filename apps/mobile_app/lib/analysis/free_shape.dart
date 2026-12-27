@@ -153,10 +153,18 @@ class LineDraft {
           LineNode(
             x: d(n['x']),
             y: d(n['y']),
-            support: SupportKind.values.firstWhere(
-              (k) => k.name == n['support'],
-              orElse: () => SupportKind.free,
-            ),
+            // A support the file does not name is a refusal, not a free end.
+            // Free solves: it produces a cantilever's moments, and they are not
+            // the ones the file drew. The node index is named because the
+            // reader's next question is which node.
+            support: switch (n['support']) {
+              final String s when SupportKind.values.any((k) => k.name == s) =>
+                SupportKind.values.firstWhere((k) => k.name == s),
+              final other => throw FormatException(
+                'unknown support "$other" on a drawn node. The kinds are '
+                '${SupportKind.values.map((k) => k.name).join(", ")}.',
+              ),
+            },
           ),
     ];
     final members = <LineMember>[
