@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'beam_loads.dart';
 import 'building_model.dart';
 import 'column_sections.dart';
@@ -411,6 +412,88 @@ List<SpaceColumnMoment> spaceColumnMoments(
     }
   }
   return out;
+}
+
+/// The stiffness a joint holds, in the two planes, from the members that meet
+/// there.
+///
+/// cl 6-5-1-2 [6-35] asks for `alpha = sum(Ec Ic / H0) / sum(Ec Ib / Lb)` - the
+/// columns' stiffness over the beams' at one joint - and the frame had the
+/// pieces but never put them side by side: each member carries its modulus and
+/// its second moment, and its length comes off the nodes.
+///
+/// The sums are kept apart by plane because a column bends in one plane at a
+/// time: the members whose inertia about the local z axis resist a push along
+/// X, and the ones about y resist a push along Y. A caller that adds the two
+/// planes together is asking a different question, and it is not this one.
+///
+/// Nothing here divides: the ratio is the column engine's, and a ratio computed
+/// in two places is a ratio that disagrees with itself.
+class JointStiffness {
+  const JointStiffness({
+    required this.sumEcIcOverHZ,
+    required this.sumEcIbOverLbZ,
+    required this.sumEcIcOverHY,
+    required this.sumEcIbOverLbY,
+  });
+
+  /// Columns, in the plane whose bending is about the local z axis (a push
+  /// along X), kN m per m.
+  final double sumEcIcOverHZ;
+
+  /// Beams, in the same plane.
+  final double sumEcIbOverLbZ;
+
+  /// The same two for a push along Y.
+  final double sumEcIcOverHY;
+  final double sumEcIbOverLbY;
+
+  bool get isEmpty =>
+      sumEcIcOverHZ == 0 &&
+      sumEcIbOverLbZ == 0 &&
+      sumEcIcOverHY == 0 &&
+      sumEcIbOverLbY == 0;
+}
+
+/// Every node's joint stiffness, from the members that meet it.
+///
+/// A vertical member is a column and a horizontal one is a beam, decided by the
+/// nodes' own coordinates rather than by a label: a label is a name somebody
+/// typed, and the geometry is what the solver solved.
+List<JointStiffness> jointStiffness(ModelFrame3 mf) {
+  final nodes = mf.frame.nodes;
+  final zc = List<double>.filled(nodes.length, 0);
+  final zb = List<double>.filled(nodes.length, 0);
+  final yc = List<double>.filled(nodes.length, 0);
+  final yb = List<double>.filled(nodes.length, 0);
+  for (final m in mf.frame.members) {
+    final a = nodes[m.i];
+    final b = nodes[m.j];
+    final dx = b.x - a.x;
+    final dy = b.y - a.y;
+    final dz = b.z - a.z;
+    final length = math.sqrt(dx * dx + dy * dy + dz * dz);
+    if (length <= 0) continue;
+    final vertical = dy.abs() > (dx.abs() + dz.abs());
+    for (final n in [m.i, m.j]) {
+      if (vertical) {
+        zc[n] += m.eModulusKNm2 * m.inertiaZ / length;
+        yc[n] += m.eModulusKNm2 * m.inertiaY / length;
+      } else {
+        zb[n] += m.eModulusKNm2 * m.inertiaZ / length;
+        yb[n] += m.eModulusKNm2 * m.inertiaY / length;
+      }
+    }
+  }
+  return [
+    for (var n = 0; n < nodes.length; n++)
+      JointStiffness(
+        sumEcIcOverHZ: zc[n],
+        sumEcIbOverLbZ: zb[n],
+        sumEcIcOverHY: yc[n],
+        sumEcIbOverLbY: yb[n],
+      ),
+  ];
 }
 
 /// One column's governing moment at one storey, and the case that produced it.
