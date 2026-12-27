@@ -10,6 +10,7 @@ import '../design/tokens.dart';
 
 import '../app_route.dart';
 import '../feedback/feedback_action.dart';
+import '../app_state.dart';
 import '../l10n.dart';
 import 'module_nav.dart';
 import 'modules_page.dart';
@@ -50,10 +51,13 @@ class _DrawerOverlayState extends State<DrawerOverlay> {
               child: ColoredBox(color: Colors.black.withValues(alpha: 0.45)),
             ),
           ),
-          Positioned(
+          // The panel takes the reading edge: the right in Arabic, the left in
+          // English. Pinned to left it opened from the wrong side in an RTL
+          // app, and its inner edge cut the ends of the longest names.
+          PositionedDirectional(
             top: 0,
             bottom: 0,
-            left: 0,
+            start: 0,
             child: ModuleDrawerPanel(
               onPick: _pick,
               onOpenModules: () {
@@ -121,7 +125,9 @@ class ModuleDrawerPanel extends StatelessWidget {
               const SizedBox(height: 10),
               _DrawerAction(
                 icon: Icons.flag_rounded,
-                label: tr('Report a problem'),
+                label: AppState.instance.language == 'ar'
+                    ? 'بلغ عن مشكلة'
+                    : 'Report a problem',
                 onTap: () => showFeedbackSheet(
                   context,
                   screen: tr('Modules'),
@@ -131,7 +137,9 @@ class ModuleDrawerPanel extends StatelessWidget {
               const SizedBox(height: 6),
               _DrawerAction(
                 icon: Icons.notifications_none_rounded,
-                label: tr('Needs attention'),
+                label: AppState.instance.language == 'ar'
+                    ? 'محتاج انتباه'
+                    : 'Needs attention',
                 onTap: () => showDialog<void>(
                   context: context,
                   builder: (context) => AlertDialog(
