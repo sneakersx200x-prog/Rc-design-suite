@@ -901,7 +901,19 @@ class AppState {
     // column above it is its own length. A column whose length cannot be
     // computed is left out of the self weight rather than given a zero.
     final m = model;
-    final lv = levels;
+    // A column's length is measured from the top of its footing, and before
+    // anything is designed there is no thickness to measure from: the length
+    // came out null, the self weight dropped out of the chain, and every
+    // footing was seeded on a load short by the column's own weight. The
+    // engine's own 600 mm assumption is what the sizing starts from, so the
+    // chain starts there too - named as an assumption, not as a design.
+    final lv = Levels.of(
+      m,
+      input: levelsInput,
+      footingThicknessM:
+          deepestFootingThicknessM ??
+          FootingsProject.shared.config.assumedThicknessM,
+    );
     final lengths = <String, double>{};
     for (final c in m.columns) {
       final len = lv.columnLengthAt(c.xM, c.yM);
@@ -1023,7 +1035,19 @@ class AppState {
     // column above it is its own length. A column whose length cannot be
     // computed is left out of the self weight rather than given a zero.
     final m = model;
-    final lv = levels;
+    // A column's length is measured from the top of its footing, and before
+    // anything is designed there is no thickness to measure from: the length
+    // came out null, the self weight dropped out of the chain, and every
+    // footing was seeded on a load short by the column's own weight. The
+    // engine's own 600 mm assumption is what the sizing starts from, so the
+    // chain starts there too - named as an assumption, not as a design.
+    final lv = Levels.of(
+      m,
+      input: levelsInput,
+      footingThicknessM:
+          deepestFootingThicknessM ??
+          FootingsProject.shared.config.assumedThicknessM,
+    );
     final lengths = <String, double>{};
     for (final c in m.columns) {
       final len = lv.columnLengthAt(c.xM, c.yM);
