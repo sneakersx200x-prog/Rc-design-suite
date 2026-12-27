@@ -482,6 +482,7 @@ class ColumnLocation {
     this.myByStoreyKNm = const [],
     this.mxBottomByStoreyKNm = const [],
     this.myBottomByStoreyKNm = const [],
+    this.beamMaxDepthMm = 0,
     this.mxBaseKNm = 0,
     this.myBaseKNm = 0,
     this.sourceCells = '',
@@ -505,6 +506,17 @@ class ColumnLocation {
   /// always solved both ends; this is the one that used to be dropped.
   final List<double> mxBottomByStoreyKNm;
   final List<double> myBottomByStoreyKNm;
+
+  /// The deepest beam that meets this column, in mm, from the two lines that
+  /// cross at it. Zero means nobody computed it, and the design then falls back
+  /// to the config's single number rather than to a guessed depth.
+  ///
+  /// The clear height is the storey height less the deepest beam the column
+  /// meets: a column surrounded by shallow beams has a longer clear height than
+  /// one meeting a deep beam, and using the building's deepest beam everywhere
+  /// shortens the clear height of the first kind - which lowers the slenderness,
+  /// lowers the moment it is designed for, and errs on the unsafe side.
+  final double beamMaxDepthMm;
 
   /// The moment the frame leaves at this column's own base, kN.m: what the
   /// footing under it is designed for. The joint moments above are what the
@@ -885,7 +897,8 @@ class ColumnsDesign {
           : count * c.hTypicalM;
       clear[i] =
           (g == 1 ? math.max(c.hGroundM, c.hTypicalM) : c.hTypicalM) -
-          c.beamMaxDepthMm / 1000.0;
+          (loc.beamMaxDepthMm > 0 ? loc.beamMaxDepthMm : c.beamMaxDepthMm) /
+              1000.0;
     }
 
     // Top down: the weight of the columns above feeds the group below it.
@@ -1877,6 +1890,10 @@ ColumnsDesign modelColumnDesign(
         myByStoreyKNm: yByStorey,
         mxBottomByStoreyKNm: xBottomByStorey,
         myBottomByStoreyKNm: yBottomByStorey,
+        beamMaxDepthMm: math.max(
+          xDesign.$2.design.depthMm,
+          yDesign.$2.design.depthMm,
+        ),
         mxBaseKNm: baseAt(xFrame, c.i),
         myBaseKNm: baseAt(yFrame, c.j),
         sourceCells:
