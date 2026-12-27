@@ -382,10 +382,24 @@ class _BeamsScreenState extends State<BeamsScreen> {
       if (va != vb) return va.compareTo(vb);
       return b.$2.design.asPosMm2.compareTo(a.$2.design.asPosMm2);
     });
-    final picked = designed.firstWhere(
-      (e) => e.$1 == _pickedLine,
-      orElse: () => designed.first,
-    );
+    // The line the reader picked, or the governing line when nobody has picked
+    // one. This used to fall back to the governing line when the picked line
+    // was not in the list either - a line the engine refused - so the screen
+    // showed one line's check under another line's name.
+    final pickedRows = designed.where((e) => e.$1 == _pickedLine).toList();
+    if (pickedRows.isEmpty && _pickedLine != null) {
+      return [
+        Text(
+          trf(
+            'Line {0} has no design, so it has no check to show. The line list '
+            'says what it is missing.',
+            [_pickedLine!],
+          ),
+          style: Type.caption(p),
+        ),
+      ];
+    }
+    final picked = pickedRows.isEmpty ? designed.first : pickedRows.first;
     return [
       Text(
         tr('The governing line is the one that opens'),

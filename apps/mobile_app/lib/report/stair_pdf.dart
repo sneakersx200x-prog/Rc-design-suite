@@ -109,11 +109,17 @@ class StairPdfReport {
                   'the minimum)'}',
       );
     }
-    final governing = flights.firstWhere(
-      (f) => f.isWorst,
-      orElse: () => flights.first,
-    );
-    final d = governing.design;
+    // The flight the check is reported for. This used to fall back to the first
+    // flight when none was marked as governing: a sheet would print one
+    // flight's verdict as the stair's, and a stair whose governing flight is
+    // not the first would carry a check nobody made.
+    final governing = flights.where((f) => f.isWorst).toList();
+    if (governing.isEmpty) {
+      return 'Waist adopted: ${adopted.join(' · ')} · Thickness check: not '
+          'reported — no flight is marked as the governing one, so the sheet '
+          'does not know which flight the check belongs to.';
+    }
+    final d = governing.first.design;
     return 'Waist adopted: ${adopted.join(' · ')} · Thickness check: '
         '${d.thicknessVerdict} — ${d.minThicknessBasis}';
   }
