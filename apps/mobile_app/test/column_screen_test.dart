@@ -94,7 +94,7 @@ void main() {
     // designs stopped agreeing on which column governs.
     final design = modelColumnDesign(
       AppState.instance.model,
-      columnsConfigFromAppState(),
+      columnsConfigForScreen(),
       const {},
       null,
       null,
@@ -145,7 +145,7 @@ void main() {
     // designs stopped agreeing on which column governs.
     final design = modelColumnDesign(
       AppState.instance.model,
-      columnsConfigFromAppState(),
+      columnsConfigForScreen(),
       const {},
       null,
       null,

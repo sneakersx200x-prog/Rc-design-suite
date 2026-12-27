@@ -42,6 +42,34 @@ import 'stirrup_detail.dart';
 // rebuilt in the app and checked against the Columns sheet's cached cells; it
 // is not the evaluator. The screen opens on the governing row, the one with the
 // highest utilisation of either kind, and every number says what it is.
+/// The config every design on this screen runs on.
+///
+/// One place, because a test that builds a config of its own is testing a
+/// design the screen does not show. `column_screen_test` did exactly that: it
+/// assembled `columnsConfigFromAppState()` without the screen's arguments and
+/// compared its governing group against a screen running on another one, so
+/// the assertion was about whether two configs happened to agree. They stopped
+/// agreeing the day the column axial started coming from the frame, and the
+/// failure read as a drawing that draws twelve bars where the design says ten.
+///
+/// Every caller that wants the screen's design calls this, and any argument
+/// added here reaches the test without being copied into it.
+ColumnsConfig columnsConfigForScreen({
+  int? floorsPerGroup,
+  bool braceWallsConcrete = false,
+  bool braceSymmetric = false,
+  bool braceNoLargeOpenings = false,
+  bool braceNoSuddenStiffness = false,
+  bool braceUniformLoads = false,
+}) => columnsConfigFromAppState(
+  floorsPerGroup: floorsPerGroup ?? 3,
+  braceWallsConcrete: braceWallsConcrete,
+  braceSymmetric: braceSymmetric,
+  braceNoLargeOpenings: braceNoLargeOpenings,
+  braceNoSuddenStiffness: braceNoSuddenStiffness,
+  braceUniformLoads: braceUniformLoads,
+);
+
 class ColumnScreen extends StatefulWidget {
   const ColumnScreen({super.key, this.model, this.floorsPerGroup});
 
@@ -119,8 +147,8 @@ class _ColumnScreenState extends State<ColumnScreen> {
   /// which has no grades on purpose. So `_base` was a refused design with no
   /// groups, `_overrides` walked its empty list, and the section he typed never
   /// reached the screen that typed it.
-  ColumnsConfig get _config => columnsConfigFromAppState(
-    floorsPerGroup: widget.floorsPerGroup ?? 3,
+  ColumnsConfig get _config => columnsConfigForScreen(
+    floorsPerGroup: widget.floorsPerGroup,
     braceWallsConcrete: _braceWalls,
     braceSymmetric: _braceSymmetric,
     braceNoLargeOpenings: _braceNoLargeOpenings,
