@@ -480,6 +480,8 @@ class ColumnLocation {
     required this.reactionKN,
     this.mxByStoreyKNm = const [],
     this.myByStoreyKNm = const [],
+    this.mxBottomByStoreyKNm = const [],
+    this.myBottomByStoreyKNm = const [],
     this.mxBaseKNm = 0,
     this.myBaseKNm = 0,
     this.sourceCells = '',
@@ -494,6 +496,15 @@ class ColumnLocation {
   /// each floor gives instead of one number repeated.
   final List<double> mxByStoreyKNm;
   final List<double> myByStoreyKNm;
+
+  /// The same storeys' moments at the column's lower end, bottom first.
+  ///
+  /// The design needs the pair: cl 6-5-1-2 [6-39] sizes the section on
+  /// 0.4 M1 + 0.6 M2, with M1 the smaller of the two end moments of the member,
+  /// and one number per storey cannot say which end it came from. The frame
+  /// always solved both ends; this is the one that used to be dropped.
+  final List<double> mxBottomByStoreyKNm;
+  final List<double> myBottomByStoreyKNm;
 
   /// The moment the frame leaves at this column's own base, kN.m: what the
   /// footing under it is designed for. The joint moments above are what the
@@ -1744,6 +1755,10 @@ ColumnsDesign modelColumnDesign(
 
     var xByStorey = momentsAt(xFrame, c.i);
     var yByStorey = momentsAt(yFrame, c.j);
+    // The lower end of each storey's member, from the same envelope. Empty when
+    // the envelope was not solved, which is the state the refusal below reads.
+    var xBottomByStorey = <double>[];
+    var yBottomByStorey = <double>[];
     // The moment at the foundation, which is not the moment at the joint above
     // it: the frame fixes the column base, and what the footing takes is that
     // end moment. The envelope above covers the tops of the storeys; the base
@@ -1769,6 +1784,8 @@ ColumnsDesign modelColumnDesign(
       // is the one that is wrong.
       final xs = <double>[];
       final ys = <double>[];
+      final xsBottom = <double>[];
+      final ysBottom = <double>[];
       var complete = true;
       final storeys = model.floors;
       for (var storey = 1; storey <= storeys; storey++) {
@@ -1779,6 +1796,8 @@ ColumnsDesign modelColumnDesign(
         }
         xs.add(m.momentXKNm.abs());
         ys.add(m.momentYKNm.abs());
+        xsBottom.add(m.momentXBottomKNm.abs());
+        ysBottom.add(m.momentYBottomKNm.abs());
       }
       if (!complete) {
         unanalysed.add('C${c.id}');
@@ -1786,6 +1805,8 @@ ColumnsDesign modelColumnDesign(
       }
       xByStorey = xs;
       yByStorey = ys;
+      xBottomByStorey = xsBottom;
+      yBottomByStorey = ysBottom;
     }
     // A column whose line has no frame has no joint moment, and a joint moment
     // of zero is not the same thing: it is a column designed as if it carried
@@ -1854,6 +1875,8 @@ ColumnsDesign modelColumnDesign(
         reactionKN: ex[c.i] * fx + ey[c.j] * fy,
         mxByStoreyKNm: xByStorey,
         myByStoreyKNm: yByStorey,
+        mxBottomByStoreyKNm: xBottomByStorey,
+        myBottomByStoreyKNm: yBottomByStorey,
         mxBaseKNm: baseAt(xFrame, c.i),
         myBaseKNm: baseAt(yFrame, c.j),
         sourceCells:

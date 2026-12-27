@@ -345,6 +345,8 @@ class SpaceColumnMoment {
     required this.storey,
     required this.momentXKNm,
     required this.momentYKNm,
+    required this.momentXBottomKNm,
+    required this.momentYBottomKNm,
   });
 
   final String columnId;
@@ -360,6 +362,15 @@ class SpaceColumnMoment {
 
   /// The moment in the Y plane at the top of this column, |M_y|.
   final double momentYKNm;
+
+  /// The same two at the column's lower end, |M_z| and |M_y| of the I end.
+  ///
+  /// The solver always computed them - a member carries a moment at both ends -
+  /// and this adapter kept only the upper one. The column design needs the pair:
+  /// cl 6-5-1-2 [6-39] sizes the section on 0.4 M1 + 0.6 M2 with M1 the smaller
+  /// end moment, and a single number cannot tell which end is which.
+  final double momentXBottomKNm;
+  final double momentYBottomKNm;
 }
 
 /// Every column's joint moment per storey, from the one space-frame solve.
@@ -392,6 +403,8 @@ List<SpaceColumnMoment> spaceColumnMoments(
           columnId: model.columns[k].id,
           storey: level + 1,
           momentXKNm: m.momentZJ.abs(),
+          momentXBottomKNm: m.momentZI.abs(),
+          momentYBottomKNm: m.momentYI.abs(),
           momentYKNm: m.momentYJ.abs(),
         ),
       );
@@ -409,6 +422,10 @@ class ColumnEnvelopeMoment {
     required this.momentYKNm,
     required this.governingCaseX,
     required this.governingCaseY,
+    required this.momentXBottomKNm,
+    required this.momentYBottomKNm,
+    required this.governingCaseXBottom,
+    required this.governingCaseYBottom,
   });
 
   final String columnId;
@@ -421,6 +438,18 @@ class ColumnEnvelopeMoment {
   final double momentYKNm;
   final String governingCaseX;
   final String governingCaseY;
+
+  /// The same two planes at the column's lower end, each with its own case.
+  ///
+  /// The upper and lower ends can be governed by different cases - a live
+  /// pattern that bends a column one way at the top and the other way at the
+  /// bottom - so a design that reads M1 and M2 has to know that, and a design
+  /// that pairs a top from one case with a bottom from another is designing a
+  /// state the building never sees.
+  final double momentXBottomKNm;
+  final double momentYBottomKNm;
+  final String governingCaseXBottom;
+  final String governingCaseYBottom;
 }
 
 /// What the envelope could and could not compute.
@@ -777,6 +806,8 @@ Frame3Envelope frame3Envelope(
       final prev = best[key];
       final xWins = prev == null || m.momentXKNm > prev.momentXKNm;
       final yWins = prev == null || m.momentYKNm > prev.momentYKNm;
+      final xbWins = prev == null || m.momentXBottomKNm > prev.momentXBottomKNm;
+      final ybWins = prev == null || m.momentYBottomKNm > prev.momentYBottomKNm;
       best[key] = ColumnEnvelopeMoment(
         columnId: m.columnId,
         storey: m.storey,
@@ -784,6 +815,14 @@ Frame3Envelope frame3Envelope(
         momentYKNm: yWins ? m.momentYKNm : prev.momentYKNm,
         governingCaseX: xWins ? entry.name : prev.governingCaseX,
         governingCaseY: yWins ? entry.name : prev.governingCaseY,
+        momentXBottomKNm:
+            xbWins ? m.momentXBottomKNm : prev.momentXBottomKNm,
+        momentYBottomKNm:
+            ybWins ? m.momentYBottomKNm : prev.momentYBottomKNm,
+        governingCaseXBottom:
+            xbWins ? entry.name : prev.governingCaseXBottom,
+        governingCaseYBottom:
+            ybWins ? entry.name : prev.governingCaseYBottom,
       );
     }
   }
