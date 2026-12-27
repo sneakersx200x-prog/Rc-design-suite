@@ -804,14 +804,24 @@ class ColumnsDesign {
     this.overrides = const {},
     this.heldMm = const {},
     List<String> unanalysed = const [],
+    this.refusal,
   }) : unanalysed = List<String>.of(unanalysed) {
     // A project that does not hold the column's grades gets no design at all,
     // not a design on a default. The refusal sentence is spoken by
     // [convergeColumns] and by the screen; here the design stays empty so a
     // caller that skips the check still cannot read a number off it.
     if (config.missing.isNotEmpty) return;
+    if (refusal != null) return;
     _run();
   }
+
+  /// Why there is no design at all, when the reason is not a missing input.
+  ///
+  /// A reason that only shows up as every column refusing, one by one, is a
+  /// reason nobody can act on: the screen says nine columns are unanalysed and
+  /// never says the config asks for five storeys and the model has two. One
+  /// sentence at the level of the mismatch is what the reader can fix.
+  final String? refusal;
 
   /// Columns the frame analysis did not reach, by column code, and which are
   /// therefore not designed at all.
@@ -1666,6 +1676,28 @@ ColumnsDesign modelColumnDesign(
       const [],
       overrides: overrides,
       heldMm: heldMm,
+    );
+  }
+
+  // The config's storey count has to be the model's. The groups are cut from
+  // the config's count and the moments come from the model's storeys, so a
+  // config asking for five storeys over a two-storey model cuts a group with no
+  // storeys in it - and that group, missing, used to refuse every column in the
+  // building one at a time, saying nothing about why.
+  //
+  // A building analysed with a different storey count is a different building,
+  // and the sentence that says so is one the reader can act on.
+  if (config.nFloors != model.floors) {
+    return ColumnsDesign(
+      config,
+      const [],
+      overrides: overrides,
+      heldMm: heldMm,
+      refusal:
+          'the column design asks for ${config.nFloors} storeys and the model '
+          'has ${model.floors}: the groups would be cut over storeys the '
+          'analysis never solved, so no column is designed. Set the storey '
+          'count the building has.',
     );
   }
 

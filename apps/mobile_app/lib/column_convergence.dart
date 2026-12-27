@@ -258,6 +258,19 @@ ColumnConvergence convergeColumns(
     );
   }
 
+  // A storey count that is not the model's is one sentence, not nine columns
+  // refusing one at a time. The engine refuses before designing anything and
+  // says which two counts disagree; the loop passes that sentence through so
+  // the screen can print it.
+  if (cfg.nFloors != model.floors) {
+    return refused(
+      'no column design: the design asks for ${cfg.nFloors} storeys and the '
+      'model has ${model.floors}. The groups would be cut over storeys the '
+      'analysis never solved.',
+      [for (final c in columns) c.id],
+    );
+  }
+
   // No load, no design. This is the one input the loop cannot work around:
   // everything it sizes comes from the load, and a column designed on a load
   // nobody entered is a column for another building. The cover card and the
