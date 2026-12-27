@@ -119,7 +119,15 @@ jobs:
       # punching in six places while no such clause exists. This refuses a
       # number known to be wrong, and refuses a number nobody has added to the
       # verified list.
+      # A failing gate records itself and lets the rest of the job run. The
+      # steps under it - Analyse, the compile, the whole suite - were all
+      # "skipped" on every run for a week while this one stopped the job at the
+      # seventh line, so the gate below reported nothing and the run read red
+      # for a reason nobody could see past. It still fails the job: at the end,
+      # after everything else has had its say.
       - name: Citations
+        id: citations
+        continue-on-error: true
         run: python3 tool/citecheck.py
 
       # The checker is what counts the numbers the user will read, and four
@@ -261,6 +269,14 @@ jobs:
   # a job that is cut prints no list. Split by what the file does - a file with
   # testWidgets pumps the framework, a file without it does not - each half
   # reports its own duration and its own reds.
+      - name: the citations gate, failed at the end of the job
+        if: always()
+        run: |
+          if [ "${{ steps.citations.outcome }}" != "success" ]; then
+            echo "::error::Citations failed - see the Citations step above; everything after it did run"
+            exit 1
+          fi
+
   unit-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 90
