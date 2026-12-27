@@ -348,6 +348,7 @@ class SpaceColumnMoment {
     required this.momentYKNm,
     required this.momentXBottomKNm,
     required this.momentYBottomKNm,
+    required this.axialKN,
   });
 
   final String columnId;
@@ -372,6 +373,12 @@ class SpaceColumnMoment {
   /// end moment, and a single number cannot tell which end is which.
   final double momentXBottomKNm;
   final double momentYBottomKNm;
+
+  /// The axial force in the member, kN, as the solver reports it at the lower
+  /// end. It travels with the moments because a column is designed on a pair:
+  /// an axial from one case and a moment from another is a state the building
+  /// never sees.
+  final double axialKN;
 }
 
 /// Every column's joint moment per storey, from the one space-frame solve.
@@ -406,6 +413,7 @@ List<SpaceColumnMoment> spaceColumnMoments(
           momentXKNm: m.momentZJ.abs(),
           momentXBottomKNm: m.momentZI.abs(),
           momentYBottomKNm: m.momentYI.abs(),
+          axialKN: m.axialI,
           momentYKNm: m.momentYJ.abs(),
         ),
       );
@@ -535,15 +543,52 @@ class ColumnEnvelopeMoment {
   final String governingCaseYBottom;
 }
 
+/// One column's moments and axial at one storey, under one case.
+class ColumnCaseMoment {
+  const ColumnCaseMoment({
+    required this.columnId,
+    required this.storey,
+    required this.caseName,
+    required this.momentXTopKNm,
+    required this.momentXBottomKNm,
+    required this.momentYKTopKNm,
+    required this.momentYBottomKNm,
+    required this.axialKN,
+  });
+
+  final String columnId;
+  final int storey;
+  final String caseName;
+
+  /// |M| at the member's two ends, in each plane, all from this case.
+  final double momentXTopKNm;
+  final double momentXBottomKNm;
+  final double momentYKTopKNm;
+  final double momentYBottomKNm;
+
+  /// The axial in the same member under the same case, kN.
+  final double axialKN;
+}
+
 /// What the envelope could and could not compute.
 class Frame3Envelope {
   const Frame3Envelope({
     required this.moments,
     required this.casesSolved,
     required this.casesMissing,
+    this.perCase = const [],
   });
 
   final List<ColumnEnvelopeMoment> moments;
+
+  /// Every case's own numbers, one row per case per column per storey.
+  ///
+  /// [moments] is a maximum, and a maximum is not a state: a design that reads
+  /// the largest top moment and the largest bottom moment is designing the pair
+  /// they make, which the building never produces. cl 6-5-1-2 [6-39] reads
+  /// 0.4 M1 + 0.6 M2 off one moment diagram under one case, so the cases are
+  /// kept here and the design takes the largest result over them.
+  final List<ColumnCaseMoment> perCase;
 
   /// The case names that were solved, in the order they were solved.
   final List<String> casesSolved;
@@ -869,6 +914,7 @@ Frame3Envelope frame3Envelope(
       ];
 
   final best = <String, ColumnEnvelopeMoment>{};
+  final perCase = <ColumnCaseMoment>[];
   final solved = <String>[];
   for (final entry in cases) {
     final mf = frame3ForModel(
@@ -885,6 +931,18 @@ Frame3Envelope frame3Envelope(
     final r = mf.frame.solve();
     solved.add(entry.name);
     for (final m in spaceColumnMoments(mf, r, model)) {
+      perCase.add(
+        ColumnCaseMoment(
+          columnId: m.columnId,
+          storey: m.storey,
+          caseName: entry.name,
+          momentXTopKNm: m.momentXKNm,
+          momentXBottomKNm: m.momentXBottomKNm,
+          momentYKTopKNm: m.momentYKNm,
+          momentYBottomKNm: m.momentYBottomKNm,
+          axialKN: m.axialKN,
+        ),
+      );
       final key = '${m.columnId}|${m.storey}';
       final prev = best[key];
       final xWins = prev == null || m.momentXKNm > prev.momentXKNm;
@@ -918,6 +976,7 @@ Frame3Envelope frame3Envelope(
     );
 
   return Frame3Envelope(
+    perCase: perCase,
     moments: moments,
     casesSolved: solved,
     casesMissing: {
