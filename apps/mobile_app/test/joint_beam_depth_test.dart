@@ -53,8 +53,8 @@ void main() {
     // Injected depths, so the comparison is about the rule and not about which
     // span the engine happened to size deeper. Y1 is the shallow one.
     final depths = beamDepthByJoint(m, depthMmByLine: {
-      'X1': 300, 'X2': 300, 'X3': 300, 'X4': 300,
-      'Y1': 300, 'Y2': 700, 'Y3': 300,
+      'X1': 300, 'X2': 300, 'X3': 300,
+      'Y1': 300, 'Y2': 700, 'Y3': 300, 'Y4': 300,
     });
     // Which code sits on which intersection is the model's numbering, not the
     // rule: what the rule says is that a joint meeting the 700 line carries
@@ -125,5 +125,36 @@ void main() {
       greaterThan(a!),
       reason: 'a 9 m line is deeper than a 4 m one, so bm_tmax moves',
     );
+  });
+
+  test('the slab is above every joint, and governs when nothing is deeper', () {
+    // A flat slab has no beams, and the sheet's `sys_i = 3` branch deducts the
+    // slab for exactly that reason: a column under a 200 mm slab on a 3.00 m
+    // storey has 2.80 m of clear height, not 3.00. The same maximum covers the
+    // beamed case, where the beam is deeper than the slab and governs.
+    final m = BuildingModel(
+      xSpans: const [5.0, 5.0, 5.0],
+      ySpans: const [6.0, 6.0],
+      floors: 5,
+      storeyHeightM: 3.0,
+      slabThicknessM: 0.20,
+      loads: AppState.instance.loads,
+    );
+    // Nothing deeper than the slab: every joint takes the slab's 200 mm.
+    final flat = beamDepthByJoint(m, depthMmByLine: {
+      'X1': 120, 'X2': 120, 'X3': 120,
+      'Y1': 120, 'Y2': 120, 'Y3': 120, 'Y4': 120,
+    });
+    expect(flat.values.toSet(), {200.0}, reason: '$flat');
+    for (final depth in flat.values) {
+      expect(3.0 - depth / 1000, closeTo(2.80, 1e-9));
+    }
+
+    // Deeper than the slab: the beam governs, as before.
+    final beamed = beamDepthByJoint(m, depthMmByLine: {
+      'X1': 600, 'X2': 600, 'X3': 600,
+      'Y1': 400, 'Y2': 400, 'Y3': 400, 'Y4': 400,
+    });
+    expect(beamed.values.toSet(), {600.0}, reason: '$beamed');
   });
 }

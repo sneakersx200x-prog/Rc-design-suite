@@ -10,6 +10,8 @@
 //
 // Pure Dart: no Flutter, no file.
 
+import 'dart:math' as math;
+
 import 'beam_loads.dart';
 import 'building_model.dart';
 
@@ -49,13 +51,29 @@ Map<String, double> beamDepthByJoint(
     return d.design.depthMm;
   }
 
+  // The slab sits on the column whether or not a beam does. A joint with no
+  // beam still has a slab above it, so the clear height is never the full
+  // storey: the sheet says the same in its `sys_i = 3` branch, where a flat
+  // slab deducts `t_slab` because there is no beam to deduct. Written as a
+  // maximum it covers both, and needs no `sys_i` - a flat building takes the
+  // slab because it has nothing deeper, a beamed one takes its beam because
+  // the beam is deeper than any slab.
+  final slabMm = model.slabThicknessM * 1000;
+
   for (final c in model.columns) {
     // The X line at this column's y and the Y line at its x: the two beams that
     // meet the joint.
     final x = depthOf('X${c.j + 1}');
     final y = depthOf('Y${c.i + 1}');
-    if (x == null || y == null) continue;
-    out[c.id] = x > y ? x : y;
+    if (x == null || y == null) {
+      // No line at all: a building with no beams, where the slab is the only
+      // thing above the column. A line that exists but has no design is a
+      // different matter and stays absent, because then the joint was not
+      // solved and a depth from the slab alone would read as a solved one.
+      if (model.beamLines.isEmpty) out[c.id] = slabMm;
+      continue;
+    }
+    out[c.id] = math.max(math.max(x, y), slabMm);
   }
   return out;
 }
