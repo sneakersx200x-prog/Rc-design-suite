@@ -271,11 +271,13 @@ LineFrameMesh buildLineFrame(
 
 /// The load row for one bay of one line, or a refusal that names the bay.
 ///
-/// This lookup used to carry `orElse: () => frameLoads.lines.first`: a bay with
-/// no row of its own was solved on the first bay's load in the project. Nothing
-/// said so, the number that came out was consistent with the rest of the
-/// design, and a bay carrying less than its own load was designed for the
-/// smaller one - the direction that loses steel.
+/// This lookup used to carry `orElse: () => frameLoads.lines.first`. It did not
+/// fire in normal operation: `computeFrameLoads` builds each row's name as
+/// `'${line.name}-${k + 1}'` from the same `model.beamLines` this reads, so the
+/// two names match by construction. It is removed because a fallback that
+/// returns a design value from the first row in the project is the wrong thing
+/// to do if the naming ever changes - and the number it would produce would
+/// look exactly like a real one.
 ///
 /// A bay with no load has no frame. The refusal names the bay and lists the
 /// rows that do exist, because the reader's next question is which name was
