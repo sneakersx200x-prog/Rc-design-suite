@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/building_model.dart';
+import 'package:astruct/column_convergence.dart';
 import 'package:astruct/column_engine.dart';
 import 'package:astruct/column_screen.dart';
 import 'package:astruct/design/sheet_scaffold.dart';
@@ -92,16 +93,13 @@ void main() {
     // asserting against a different design. It read "expected 10 bars, drew 12"
     // the day the column axial started coming from the frame, because the two
     // designs stopped agreeing on which column governs.
-    final design = modelColumnDesign(
+    // The design the screen shows is the settled one, not the first pass:
+    // `convergeColumns` re-solves with the sections it adopted, so its groups
+    // carry the sections and the bar counts the cards print.
+    final design = convergeColumns(
       AppState.instance.model,
-      columnsConfigForScreen(),
-      const {},
-      null,
-      null,
-      const {},
-      null,
-      AppState.instance.lateralCasesForFrame,
-    );
+      config: columnsConfigForScreen(),
+    ).design;
     var worst = design.groups.first;
     var worstU = 0.0;
     for (final g in design.groups) {
@@ -143,16 +141,13 @@ void main() {
     // asserting against a different design. It read "expected 10 bars, drew 12"
     // the day the column axial started coming from the frame, because the two
     // designs stopped agreeing on which column governs.
-    final design = modelColumnDesign(
+    // The design the screen shows is the settled one, not the first pass:
+    // `convergeColumns` re-solves with the sections it adopted, so its groups
+    // carry the sections and the bar counts the cards print.
+    final design = convergeColumns(
       AppState.instance.model,
-      columnsConfigForScreen(),
-      const {},
-      null,
-      null,
-      const {},
-      null,
-      AppState.instance.lateralCasesForFrame,
-    );
+      config: columnsConfigForScreen(),
+    ).design;
     final target = design.groups[3];
 
     tester.view.physicalSize = const Size(1080, 7200);
