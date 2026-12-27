@@ -111,6 +111,7 @@ class ModuleDrawerPanel extends StatelessWidget {
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                   letterSpacing: track(0.4),
+                  fontFamilyFallback: const ['NotoSansArabic'],
                   color: p.ink,
                 ),
               ),
@@ -268,9 +269,15 @@ class _DrawerRow extends StatelessWidget {
             Expanded(
               child: Text(
                 tr(entry.title),
+                // Arabic must not carry a letter spacing: the letters stop
+                // joining and the word reads as cut. The theme's Latin body
+                // style has one, and a row that did not say otherwise inherited
+                // it - which is what made every name in this drawer look torn.
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,
+                  letterSpacing: 0,
+                  fontFamilyFallback: const ['NotoSansArabic'],
                   color: built ? p.ink : p.mutedDeep,
                 ),
               ),
@@ -323,6 +330,8 @@ class _DrawerAction extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,
+                  letterSpacing: 0,
+                  fontFamilyFallback: const ['NotoSansArabic'],
                   color: p.ink,
                 ),
               ),
